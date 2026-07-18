@@ -1,8 +1,8 @@
 # واژه‌بان (Vajehban)
 
-A modern **multiplatform language-learning app** — build vocabulary with spaced repetition, flashcards, quizzes, and progress tracking.
+A modern **multiplatform German-learning app** — Leitner-box spaced repetition, word bag, 4-skill exams, a 36-mode practice engine, lessons, a resource library, courses, and a full dictionary.
 
-اپلیکیشن چندپلتفرمی آموزش زبان و مدیریت واژگان با مرور با فاصله (SRS)، فلش‌کارت، آزمون و آمار پیشرفت.
+اپلیکیشن چندپلتفرمی یادگیری زبان آلمانی: جعبه‌ی لایتنر ۵ خانه‌ای، کیف لغت، آزمون چهارمهارته، موتور تمرین با ۳۶ نوع تمرین، مسیر آموزش، کتابخانه‌ی منابع، دوره‌ها و دیکشنری کامل.
 
 ## Platforms
 
@@ -18,8 +18,8 @@ A modern **multiplatform language-learning app** — build vocabulary with space
 ## Docs
 
 - 📐 [سند معماری و پلن پیاده‌سازی](docs/ARCHITECTURE_PLAN.md)
+- 🎨 [دیزاین کامل (hifi handoff)](docs/design/design_handoff_vazheban/README.md)
 - 🤖 [قراردادهای توسعه (AGENTS.md)](AGENTS.md)
-- 🎨 [دیزاین](docs/design/)
 
 ## Status
 

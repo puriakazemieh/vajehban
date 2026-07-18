@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #F4F4F6; }
+    * { box-sizing: border-box; }
+    a { color: #4F46E5; }
+    a:hover { color: #3F38C7; }
+  </style>
+</helmet>
+<div dir="rtl" style="min-height:100vh;background:#F4F4F6;font-family:'Vazirmatn',sans-serif;padding:40px 20px 64px;color:#18181B;">
+  <div style="max-width:760px;margin:0 auto;">
+
+    <!-- header -->
+    <div style="margin-bottom:28px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:#EEF0FC;color:#4F46E5;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;margin-bottom:14px;">نقشه‌ی راه محصول · واژه‌بان</div>
+      <div style="font-size:30px;font-weight:800;line-height:1.4;">۳۶ ایده برای یادگیری بهتر زبان</div>
+      <div style="font-size:15px;color:#6B6A75;line-height:1.9;margin-top:10px;max-width:600px;">بررسی عمیق اپ و فهرستی از ایده‌های عملی برای تقویت حافظه، تولید زبان، شنیدن، انگیزه و شخصی‌سازی. هر ایده با یک جمله دلیل که چرا به یادگیری کمک می‌کند.</div>
+    </div>
+
+    <!-- current state note -->
+    <div style="background:#FFFFFF;border:1px solid #E7E5EA;border-radius:16px;padding:18px 20px;margin-bottom:28px;">
+      <div style="font-size:13px;font-weight:800;color:#4F46E5;margin-bottom:8px;">آنچه اکنون داریم</div>
+      <div style="font-size:14px;color:#4B4A55;line-height:2;">جعبه لایتنر ۵ خانه، کیف لغت جدا برای حفظ آزاد، افزودن لغت به هر دو مقصد، مسیر آموزشی و کتابخانه، دیکشنری، بازی‌ها (تطبیق، حافظه، دیکته، کلمه روز) و پروفایل با پیشرفت و لیگ. ایده‌های زیر روی همین پایه ساخته می‌شوند.</div>
+    </div>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+      <div style="margin-bottom:30px;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+          <span style="width:10px;height:10px;border-radius:3px;background:{{g.color}};display:inline-block;"></span>
+          <span style="font-size:18px;font-weight:800;">{{g.title}}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <sc-for list="{{g.ideas}}" as="i" hint-placeholder-count="4">
+            <div style="display:flex;gap:14px;background:#FFFFFF;border:1px solid #E7E5EA;border-radius:14px;padding:16px 18px;">
+              <div style="width:34px;height:34px;border-radius:10px;background:{{g.tintBg}};color:{{g.color}};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0;"><bdi>{{i.n}}</bdi></div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:700;line-height:1.6;">{{i.title}}</div>
+                <div style="font-size:13px;color:#6B6A75;line-height:1.95;margin-top:5px;">{{i.desc}}</div>
+                <div style="font-size:12px;color:{{g.color}};font-weight:600;margin-top:8px;">چرا؟ {{i.why}}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="text-align:center;font-size:12px;color:#ABAAB4;margin-top:36px;">واژه‌بان · سند ایده‌ها — برای اولویت‌بندی، هر ایده را با تیم علامت بزنید</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const groups = [
+      { title: 'حافظه و مرور هوشمند', color: '#4F46E5', tintBg: '#EEF0FC', ideas: [
+        { n: '۱', title: 'یادآوری دوطرفه', desc: 'هر کارت را هم فارسی←آلمانی و هم آلمانی←فارسی مرور کن؛ تسلط واقعی وقتی است که هر دو جهت را بدانی.', why: 'بازیابی فعال از هر دو سو، رد حافظه را عمیق‌تر می‌کند.' },
+        { n: '۲', title: 'کارت‌های هم‌خانواده', desc: 'لغات هم‌ریشه و هم‌خانواده (arbeiten, Arbeit, Arbeiter) را کنار هم گروه‌بندی کن.', why: 'یادگیری الگوی ساخت‌واژه، ده‌ها لغت را یک‌جا باز می‌کند.' },
+        { n: '۳', title: 'بازگشت خودکار خطاها', desc: 'لغاتی که مکرر اشتباه می‌زنی خودکار به جعبه ۱ برگردند و بیشتر تکرار شوند.', why: 'زمان مرور روی همان چیزی می‌رود که هنوز نیاموخته‌ای.' },
+        { n: '۴', title: 'کدگذاری تصویری (Mnemonic)', desc: 'برای هر لغت یک تصویر یا داستان کوتاه پیوند بزن؛ کاربر بتواند خودش بسازد.', why: 'تصویر ذهنی، بازیابی واژه را بسیار آسان‌تر می‌کند.' },
+        { n: '۵', title: 'مرور ۵ دقیقه‌ای قبل خواب', desc: 'یک حالت سبک شبانه که فقط چند کارت کلیدی روز را نشان می‌دهد.', why: 'مرور نزدیک خواب، تثبیت حافظه را تقویت می‌کند.' },
+      ]},
+      { title: 'تولید زبان و گفتار', color: '#12806A', tintBg: '#E9F6F2', ideas: [
+        { n: '۶', title: 'جمله‌سازی با لغت روز', desc: 'کاربر با واژه‌ی امروز یک جمله بسازد و بازخورد بگیرد.', why: 'تولید فعال، لغت را از شناختن به به‌کارگیری می‌رساند.' },
+        { n: '۷', title: 'امتیاز تلفظ واج‌به‌واج', desc: 'تشخیص گفتار که دقیقاً بگوید کدام صدا را باید اصلاح کنی.', why: 'بازخورد دقیق، سریع‌تر از تکرار کور جواب می‌دهد.' },
+        { n: '۸', title: 'شادوئینگ با صدای بومی', desc: 'همزمان با پخش صدای بومی، جمله را تکرار کن.', why: 'ریتم و آهنگ گفتار طبیعی درونی می‌شود.' },
+        { n: '۹', title: 'چالش گفتاری روزانه', desc: 'یک تصویر را در ۳۰ ثانیه توصیف کن.', why: 'تمرین کوتاه روزانه، روانی گفتار را می‌سازد.' },
+      ]},
+      { title: 'شنیدن و خواندن', color: '#B4790E', tintBg: '#FBF2E3', ideas: [
+        { n: '۱۰', title: 'دیکته از کلیپ‌های واقعی', desc: 'جمله‌های کوتاه از پادکست را بشنو و بنویس.', why: 'پیوند صدا به نوشتار، درک شنیداری را تیز می‌کند.' },
+        { n: '۱۱', title: 'متن‌های تدریجی (Graded)', desc: 'متن‌های سطح‌بندی‌شده که با یک کلیک، هر لغت به کیف یا لایتنر می‌رود.', why: 'یادگیری لغت در بافت، ماندگارتر از فهرست خشک است.' },
+        { n: '۱۲', title: 'زیرنویس دوزبانه‌ی کلیک‌پذیر', desc: 'روی هر واژه‌ی ویدیو کلیک کن تا معنی و افزودن سریع ببینی.', why: 'یادگیری از محتوای واقعی، انگیزه و بافت می‌دهد.' },
+        { n: '۱۳', title: 'گوش کن و بچین', desc: 'جمله را بشنو و کلمات را به ترتیب درست بچین.', why: 'هم‌زمان ساختار جمله و درک شنیداری را تمرین می‌کند.' },
+      ]},
+      { title: 'دستور زبان و ساختار', color: '#4B5768', tintBg: '#EEF1F4', ideas: [
+        { n: '۱۴', title: 'کارت جنسیت و صرف', desc: 'der/die/das و صرف فعل با رنگ‌بندی ثابت برای هر جنسیت.', why: 'رنگ ثابت، جنسیت اسم را به حافظه‌ی بصری می‌سپارد.' },
+        { n: '۱۵', title: 'تمرین حروف اضافه در موقعیت', desc: 'حروف اضافه را در جمله‌های واقعی و پرکاربرد تمرین کن.', why: 'حروف اضافه فقط در بافت درست جا می‌افتند.' },
+        { n: '۱۶', title: 'پازل جمله‌سازی', desc: 'بلوک‌های جمله (Satzbausteine) را بچین تا جمله‌ی درست بسازی.', why: 'ساختار جمله‌ی آلمانی با تمرین چیدن نهادینه می‌شود.' },
+      ]},
+      { title: 'بافت و کاربرد واقعی', color: '#B4456B', tintBg: '#FBEAF0', ideas: [
+        { n: '۱۷', title: 'بسته‌های موقعیتی', desc: 'بسته‌ی لغت بر پایه‌ی موقعیت: خرید، دکتر، اداره‌ی مهاجرت.', why: 'یادگیری هدف‌محور، فوراً در زندگی به‌کار می‌آید.' },
+        { n: '۱۸', title: 'لغت در سه جمله', desc: 'هر لغت لایتنر را داخل سه جمله‌ی واقعی نشان بده.', why: 'دیدن کاربردهای متنوع، معنی را تثبیت می‌کند.' },
+        { n: '۱۹', title: 'هم‌آیندها (Collocation)', desc: 'به‌جای تک‌لغت، ترکیب‌های رایج را یاد بده (Entscheidung treffen).', why: 'زبان طبیعی از ترکیب‌هاست نه واژه‌های تنها.' },
+      ]},
+      { title: 'انگیزه و عادت', color: '#C2410C', tintBg: '#FCEEE4', ideas: [
+        { n: '۲۰', title: 'هدف روزانه‌ی تطبیقی', desc: 'هدف روزانه با روند واقعی کاربر بالا و پایین شود.', why: 'هدف واقع‌بینانه، تداوم را حفظ می‌کند.' },
+        { n: '۲۱', title: 'یادآور هوشمند', desc: 'یادآوری در ساعتی که کاربر معمولاً فعال است.', why: 'یادآوری به‌موقع، عادت روزانه می‌سازد.' },
+        { n: '۲۲', title: 'چالش دونفره و لیگ', desc: 'گسترش لیگ فعلی به چالش‌های دوستانه و گروهی.', why: 'رقابت سبک، انگیزه‌ی بازگشت را زیاد می‌کند.' },
+        { n: '۲۳', title: 'نقشه‌ی مهارت‌ها', desc: 'به‌جای فقط XP، پیشرفت را در شنیدن/گفتن/خواندن/نوشتن نشان بده.', why: 'دیدن نقاط ضعف، تمرین را هدفمند می‌کند.' },
+      ]},
+      { title: 'شخصی‌سازی و هوش مصنوعی', color: '#6D28D9', tintBg: '#F0EAFB', ideas: [
+        { n: '۲۴', title: 'هم‌صحبت هوش مصنوعی', desc: 'مکالمه‌ی نقش‌محور در سطح کاربر (مثلاً سفارش در کافه).', why: 'تمرین مکالمه‌ی بی‌استرس و در دسترس هر لحظه.' },
+        { n: '۲۵', title: 'تولید خودکار مثال و مترادف', desc: 'برای لغات کیف لغت، مثال و مترادف خودکار پیشنهاد بده.', why: 'غنای بافت بدون کار دستی کاربر.' },
+        { n: '۲۶', title: 'تمرین اختصاصی نقاط ضعف', desc: 'با تحلیل خطاها، هر روز یک تمرین سفارشی بساز.', why: 'یادگیری روی چیزی متمرکز می‌شود که واقعاً لازم است.' },
+      ]},
+      { title: 'ایده‌های تکمیلی', color: '#0E7490', tintBg: '#E4F4F7', ideas: [
+        { n: '۲۷', title: 'کارت خالی‌جای‌پرکن (Cloze)', desc: 'جمله‌ای با یک جای خالی؛ لغت درست را از میان گزینه‌ها انتخاب کن.', why: 'یادآوری در بافت، از یادآوری تک‌واژه قوی‌تر است.' },
+        { n: '۲۸', title: 'حالت سریع ۶۰ ثانیه‌ای', desc: 'هرچه بیشتر کارت درست بزن در یک دقیقه؛ رکورد ثبت شود.', why: 'فشار زمان، سرعت بازیابی خودکار را بالا می‌برد.' },
+        { n: '۲۹', title: 'نقشه‌ی حرارتی تسلط', desc: 'نمای رنگی از اینکه هر دسته‌ی موضوعی چقدر مسلط شده‌ای.', why: 'دیدن شکاف‌ها، مرور را هدفمند می‌کند.' },
+        { n: '۳۰', title: 'کارت صوتی فقط‌شنیداری', desc: 'فقط صدا پخش می‌شود و باید معنی یا املا را بگویی.', why: 'جدا کردن کانال شنیداری، گوش را تقویت می‌کند.' },
+        { n: '۳۱', title: 'جمله‌ی روز کاربر', desc: 'هر روز یک جمله‌ی کاربردی برای حفظ و استفاده در مکالمه.', why: 'الگوهای جمله‌ی آماده، روانی گفتار را می‌سازند.' },
+        { n: '۳۲', title: 'برچسب‌گذاری موضوعی لغات', desc: 'به هر لغت برچسب (سفر، کار، غذا) بزن و بر اساس آن مرور کن.', why: 'دسته‌بندی معنایی، بازیابی را آسان‌تر می‌کند.' },
+        { n: '۳۳', title: 'تمرین اعداد و تاریخ', desc: 'تمرین ویژه‌ی شنیدن و گفتن اعداد، قیمت‌ها و تاریخ‌ها.', why: 'اعداد نقطه‌ضعف رایج‌اند و تمرین جدا می‌خواهند.' },
+        { n: '۳۴', title: 'یادگیری آفلاین', desc: 'دانلود بسته‌ها برای مرور بدون اینترنت.', why: 'دسترسی همیشگی، تداوم عادت را حفظ می‌کند.' },
+        { n: '۳۵', title: 'گزارش هفتگی هوشمند', desc: 'خلاصه‌ی هفته: چه آموختی، کجا ضعف داشتی، هفته‌ی بعد چه کن.', why: 'بازخورد دوره‌ای، مسیر یادگیری را اصلاح می‌کند.' },
+        { n: '۳۶', title: 'مرور با تصویر (تطبیق تصویر-واژه)', desc: 'واژه را به تصویرش وصل کن به‌جای ترجمه.', why: 'پیوند مستقیم مفهوم به تصویر، وابستگی به ترجمه را کم می‌کند.' },
+      ]},
+    ];
+    return { groups };
+  }
+}
+</script>
+</body>
+</html>
