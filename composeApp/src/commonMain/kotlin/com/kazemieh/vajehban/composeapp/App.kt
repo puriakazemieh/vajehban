@@ -47,8 +47,13 @@ import com.kazemieh.vajehban.designsystem.generated.resources.tab_lessons
 import com.kazemieh.vajehban.designsystem.generated.resources.tab_library
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import com.kazemieh.vajehban.domain.repository.StatsRepository
+import com.kazemieh.vajehban.domain.usecase.domainModule
+import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
+import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
 import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
+import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
+import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
 import com.kazemieh.vajehban.preferences.preferencesModule
 import com.kazemieh.vajehban.storage.storageModule
@@ -69,9 +74,12 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
         modules(
             databaseModule,
             dataModule,
+            domainModule,
             preferencesModule,
             storageModule,
             homePresentationModule,
+            leitnerPresentationModule,
+            addWordPresentationModule,
         )
     }
 }
@@ -175,18 +183,33 @@ fun App() {
             // Full-Screen Overlay Layer
             val overlay = activeOverlay
             if (overlay != null) {
-                Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        OverlayTopBar(
-                            title = overlay::class.simpleName ?: "واژه‌بان",
-                            onClose = { activeOverlay = null },
-                        )
-                        Box(modifier = Modifier.fillMaxSize().padding(18.dp)) {
-                            EmptyStateDashed(
-                                message = "صفحه‌ی ${overlay::class.simpleName} آماده اتصال به ماژول اختصاصی است",
-                                actionLabel = "بازگشت",
-                                onAction = { activeOverlay = null },
+                when (overlay) {
+                    is Screen.LeitnerHome -> LeitnerScreen(
+                        onNavigateBack = { activeOverlay = null },
+                        onStartReview = { mode, boxNum -> activeOverlay = Screen.ReviewSession(mode, boxNum) },
+                        onOpenAddWord = { activeOverlay = Screen.AddWord("leitner") },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.AddWord -> AddWordScreen(
+                        initialDest = overlay.dest,
+                        onNavigateBack = {
+                            activeOverlay = if (overlay.dest == "bag") Screen.WordBag else Screen.LeitnerHome
+                        },
+                        onShowToast = { toastMessage = it },
+                    )
+                    else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            OverlayTopBar(
+                                title = overlay::class.simpleName ?: "واژه‌بان",
+                                onClose = { activeOverlay = null },
                             )
+                            Box(modifier = Modifier.fillMaxSize().padding(18.dp)) {
+                                EmptyStateDashed(
+                                    message = "صفحه‌ی ${overlay::class.simpleName} آماده اتصال به ماژول اختصاصی است",
+                                    actionLabel = "بازگشت",
+                                    onAction = { activeOverlay = null },
+                                )
+                            }
                         }
                     }
                 }

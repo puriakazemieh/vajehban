@@ -87,6 +87,8 @@ kotlin {
             implementation(project(":core:linguistics"))
             implementation(project(":core:audio"))
             implementation(project(":feature-container:home"))
+            implementation(project(":feature-share:leitner"))
+            implementation(project(":feature-share:addword"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)

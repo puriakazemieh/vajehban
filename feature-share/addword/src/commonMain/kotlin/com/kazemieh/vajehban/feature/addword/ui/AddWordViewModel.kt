@@ -1,0 +1,177 @@
+package com.kazemieh.vajehban.feature.addword.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kazemieh.vajehban.common.model.Word
+import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.time.Clock
+
+enum class AddWordTab { MANUAL, BULK }
+enum class WordDestination { LEITNER, BAG }
+
+data class BulkCandidate(
+    val de: String,
+    val fa: String,
+    val article: String? = null,
+    val category: String,
+)
+
+data class AddWordState(
+    val activeTab: AddWordTab = AddWordTab.MANUAL,
+    val destination: WordDestination = WordDestination.LEITNER,
+    val german: String = "",
+    val persian: String = "",
+    val selectedArticle: String? = null,
+    val exampleDe: String = "",
+    val mnemonic: String = "",
+    val tagInput: String = "",
+    val selectedCategory: String = "افعال",
+    val bulkCandidates: List<BulkCandidate> = defaultBulkCandidates(),
+    val selectedBulkDe: Set<String> = emptySet(),
+    val isSaving: Boolean = false,
+) {
+    val canSaveManual: Boolean
+        get() = german.isNotBlank() && persian.isNotBlank()
+    val filteredCandidates: List<BulkCandidate>
+        get() = bulkCandidates.filter { it.category == selectedCategory }
+}
+
+sealed interface AddWordIntent {
+    data class SetTab(val tab: AddWordTab) : AddWordIntent
+    data class SetDestination(val dest: WordDestination) : AddWordIntent
+    data class GermanChanged(val value: String) : AddWordIntent
+    data class PersianChanged(val value: String) : AddWordIntent
+    data class ArticleSelected(val article: String?) : AddWordIntent
+    data class ExampleChanged(val value: String) : AddWordIntent
+    data class MnemonicChanged(val value: String) : AddWordIntent
+    data class TagChanged(val value: String) : AddWordIntent
+    data class CategorySelected(val category: String) : AddWordIntent
+    data class ToggleBulkItem(val de: String) : AddWordIntent
+    data object SaveManual : AddWordIntent
+    data object SaveBulk : AddWordIntent
+    data object Close : AddWordIntent
+}
+
+sealed interface AddWordEffect {
+    data class ShowToast(val message: String) : AddWordEffect
+    data object NavigateBack : AddWordEffect
+}
+
+class AddWordViewModel(
+    private val useCases: LeitnerUseCaseGroup,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(AddWordState())
+    val state: StateFlow<AddWordState> = _state.asStateFlow()
+
+    private val _effect = Channel<AddWordEffect>(Channel.BUFFERED)
+    val effect = _effect.receiveAsFlow()
+
+    fun setInitialDestination(dest: String) {
+        val target = if (dest == "bag") WordDestination.BAG else WordDestination.LEITNER
+        _state.update { it.copy(destination = target) }
+    }
+
+    fun onIntent(intent: AddWordIntent) {
+        when (intent) {
+            is AddWordIntent.SetTab -> _state.update { it.copy(activeTab = intent.tab) }
+            is AddWordIntent.SetDestination -> _state.update { it.copy(destination = intent.dest) }
+            is AddWordIntent.GermanChanged -> _state.update { it.copy(german = intent.value) }
+            is AddWordIntent.PersianChanged -> _state.update { it.copy(persian = intent.value) }
+            is AddWordIntent.ArticleSelected -> _state.update {
+                it.copy(selectedArticle = if (it.selectedArticle == intent.article) null else intent.article)
+            }
+            is AddWordIntent.ExampleChanged -> _state.update { it.copy(exampleDe = intent.value) }
+            is AddWordIntent.MnemonicChanged -> _state.update { it.copy(mnemonic = intent.value) }
+            is AddWordIntent.TagChanged -> _state.update { it.copy(tagInput = intent.value) }
+            is AddWordIntent.CategorySelected -> _state.update { it.copy(selectedCategory = intent.category) }
+            is AddWordIntent.ToggleBulkItem -> _state.update { s ->
+                val next = if (intent.de in s.selectedBulkDe) s.selectedBulkDe - intent.de else s.selectedBulkDe + intent.de
+                s.copy(selectedBulkDe = next)
+            }
+            AddWordIntent.SaveManual -> saveManual()
+            AddWordIntent.SaveBulk -> saveBulk()
+            AddWordIntent.Close -> viewModelScope.launch { _effect.send(AddWordEffect.NavigateBack) }
+        }
+    }
+
+    private fun saveManual() {
+        val s = _state.value
+        if (!s.canSaveManual || s.isSaving) return
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true) }
+            val now = Clock.System.now().toEpochMilliseconds()
+            val tags = s.tagInput.split(",", "،").map { it.trim() }.filter { it.isNotEmpty() }
+            useCases.addWord(
+                word = Word(
+                    de = s.german.trim(),
+                    fa = s.persian.trim(),
+                    article = s.selectedArticle,
+                    exampleDe = s.exampleDe.trim().ifEmpty { null },
+                    mnemonic = s.mnemonic.trim().ifEmpty { null },
+                    tags = tags,
+                ),
+                toBag = s.destination == WordDestination.BAG,
+                nowMillis = now,
+            )
+            val destLabel = if (s.destination == WordDestination.BAG) "کیف لغت" else "جعبه ۱ لایتنر"
+            _state.update { it.copy(isSaving = false, german = "", persian = "", exampleDe = "", mnemonic = "") }
+            _effect.send(AddWordEffect.ShowToast("«${s.german.trim()}» به $destLabel اضافه شد"))
+            _effect.send(AddWordEffect.NavigateBack)
+        }
+    }
+
+    private fun saveBulk() {
+        val s = _state.value
+        if (s.selectedBulkDe.isEmpty() || s.isSaving) return
+        viewModelScope.launch {
+            _state.update { it.copy(isSaving = true) }
+            val now = Clock.System.now().toEpochMilliseconds()
+            val toAdd = s.bulkCandidates.filter { it.de in s.selectedBulkDe }
+            toAdd.forEach { item ->
+                useCases.addWord(
+                    word = Word(
+                        de = item.de,
+                        fa = item.fa,
+                        article = item.article,
+                        tags = listOf(item.category),
+                    ),
+                    toBag = s.destination == WordDestination.BAG,
+                    nowMillis = now,
+                )
+            }
+            val destLabel = if (s.destination == WordDestination.BAG) "کیف لغت" else "جعبه لایتنر"
+            _state.update { it.copy(isSaving = false, selectedBulkDe = emptySet()) }
+            _effect.send(AddWordEffect.ShowToast("${toAdd.size.toFa()} لغت به $destLabel اضافه شد"))
+            _effect.send(AddWordEffect.NavigateBack)
+        }
+    }
+}
+
+private fun defaultBulkCandidates() = listOf(
+    BulkCandidate("sprechen", "صحبت کردن", null, "افعال"),
+    BulkCandidate("verstehen", "فهمیدن", null, "افعال"),
+    BulkCandidate("arbeiten", "کار کردن", null, "افعال"),
+    BulkCandidate("wohnen", "زندگی کردن", null, "افعال"),
+    BulkCandidate("kaufen", "خریدن", null, "افعال"),
+    BulkCandidate("Flughafen", "فرودگاه", "der", "سفر"),
+    BulkCandidate("Fahrkarte", "بلیط", "die", "سفر"),
+    BulkCandidate("Gepäck", "چمدان", "das", "سفر"),
+    BulkCandidate("Bahnhof", "ایستگاه قطار", "der", "سفر"),
+    BulkCandidate("Brot", "نان", "das", "غذا"),
+    BulkCandidate("Kaffee", "قهوه", "der", "غذا"),
+    BulkCandidate("Milch", "شیر", "die", "غذا"),
+    BulkCandidate("Apfel", "سیب", "der", "غذا"),
+    BulkCandidate("Antrag", "درخواست اداری", "der", "مهاجرت"),
+    BulkCandidate("Termin", "وقت ملاقات", "der", "مهاجرت"),
+    BulkCandidate("Anmeldung", "ثبت‌نام محل سکونت", "die", "مهاجرت"),
+    BulkCandidate("Ausweis", "کارت شناسایی", "der", "مهاجرت"),
+)
