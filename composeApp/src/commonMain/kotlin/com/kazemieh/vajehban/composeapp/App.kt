@@ -37,6 +37,7 @@ import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.audio.audioModule
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
+import com.kazemieh.vajehban.composeapp.navigation.PlatformBackHandler
 import com.kazemieh.vajehban.composeapp.navigation.Screen
 import com.kazemieh.vajehban.composeapp.notifications.DefaultSmartReminderScheduler
 import com.kazemieh.vajehban.composeapp.notifications.SmartReminderScheduler
@@ -168,11 +169,36 @@ fun App(initialSharedText: String? = null) {
     }
 
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
-    var activeOverlay by remember { mutableStateOf<Screen?>(null) }
+    var overlayStack by remember { mutableStateOf<List<Screen>>(emptyList()) }
+    val activeOverlay = overlayStack.lastOrNull()
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var popupWordToken by remember(initialSharedText) { mutableStateOf(initialSharedText) }
     val leitnerUseCases = koinInject<com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup>()
     val appScope = androidx.compose.runtime.rememberCoroutineScope()
+
+    fun pushOverlay(screen: Screen) {
+        if (overlayStack.lastOrNull() != screen) {
+            overlayStack = overlayStack + screen
+        }
+    }
+
+    fun popOverlay() {
+        overlayStack = if (overlayStack.isNotEmpty()) overlayStack.dropLast(1) else emptyList()
+    }
+
+    fun clearOverlays() {
+        overlayStack = emptyList()
+    }
+
+    // Intercept system Back button everywhere except when resting on Home with no overlay/popup
+    val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
+    PlatformBackHandler(enabled = shouldHandleBack) {
+        when {
+            popupWordToken != null -> popupWordToken = null
+            overlayStack.isNotEmpty() -> popOverlay()
+            currentTab != MainTab.HOME -> currentTab = MainTab.HOME
+        }
+    }
 
     LaunchedEffect(toastMessage) {
         if (toastMessage != null) {
@@ -231,14 +257,14 @@ fun App(initialSharedText: String? = null) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when (currentTab) {
                         MainTab.HOME -> HomeScreen(
-                            onOpenLeitner = { activeOverlay = Screen.LeitnerHome },
-                            onOpenWordBag = { activeOverlay = Screen.WordBag },
-                            onStartReview = { activeOverlay = Screen.ReviewSession() },
+                            onOpenLeitner = { pushOverlay(Screen.LeitnerHome) },
+                            onOpenWordBag = { pushOverlay(Screen.WordBag) },
+                            onStartReview = { pushOverlay(Screen.ReviewSession()) },
                             onOpenLessons = { currentTab = MainTab.LESSONS },
-                            onOpenPracticeHub = { activeOverlay = Screen.PracticeHub },
-                            onOpenDrill = { id -> activeOverlay = Screen.Drill(id) },
-                            onOpenSettings = { activeOverlay = Screen.Settings },
-                            onOpenStats = { activeOverlay = Screen.StatsDashboard },
+                            onOpenPracticeHub = { pushOverlay(Screen.PracticeHub) },
+                            onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
+                            onOpenSettings = { pushOverlay(Screen.Settings) },
+                            onOpenStats = { pushOverlay(Screen.StatsDashboard) },
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LESSONS -> LessonsScreen(
@@ -248,11 +274,11 @@ fun App(initialSharedText: String? = null) {
                         MainTab.LIBRARY -> LibraryScreen(
                             onOpenWordPopup = { token -> popupWordToken = token },
                             onPlayTts = { text, speed -> tts.speak(text, speed) },
-                            onOpenDrill = { id -> activeOverlay = Screen.Drill(id) },
+                            onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
                             onNavigateToBooks = { currentTab = MainTab.LESSONS },
-                            onNavigateToNotes = { activeOverlay = Screen.Notes },
-                            onNavigateToPracticeHub = { activeOverlay = Screen.PracticeHub },
-                            onNavigateToAiChat = { activeOverlay = Screen.AiStudio() },
+                            onNavigateToNotes = { pushOverlay(Screen.Notes) },
+                            onNavigateToPracticeHub = { pushOverlay(Screen.PracticeHub) },
+                            onNavigateToAiChat = { pushOverlay(Screen.AiStudio()) },
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.COURSES -> CoursesScreen(
@@ -271,7 +297,7 @@ fun App(initialSharedText: String? = null) {
                         currentTab = currentTab,
                         onSelectTab = { tab ->
                             currentTab = tab
-                            activeOverlay = null
+                            clearOverlays()
                         },
                     )
                 }
@@ -282,83 +308,79 @@ fun App(initialSharedText: String? = null) {
             if (overlay != null) {
                 when (overlay) {
                     is Screen.LeitnerHome -> LeitnerScreen(
-                        onNavigateBack = { activeOverlay = null },
-                        onStartReview = { mode, boxNum -> activeOverlay = Screen.ReviewSession(mode, boxNum) },
-                        onOpenAddWord = { activeOverlay = Screen.AddWord("leitner") },
+                        onNavigateBack = { popOverlay() },
+                        onStartReview = { mode, boxNum -> pushOverlay(Screen.ReviewSession(mode, boxNum)) },
+                        onOpenAddWord = { pushOverlay(Screen.AddWord("leitner")) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.WordBag -> WordBagScreen(
-                        onNavigateBack = { activeOverlay = null },
-                        onOpenAddWord = { activeOverlay = Screen.AddWord("bag") },
-                        onStartExam = { activeOverlay = Screen.BagExam },
-                        onStartReview = { activeOverlay = Screen.ReviewSession("bag") },
-                        onOpenPracticeHub = { activeOverlay = Screen.PracticeHub },
+                        onNavigateBack = { popOverlay() },
+                        onOpenAddWord = { pushOverlay(Screen.AddWord("bag")) },
+                        onStartExam = { pushOverlay(Screen.BagExam) },
+                        onStartReview = { pushOverlay(Screen.ReviewSession("bag")) },
+                        onOpenPracticeHub = { pushOverlay(Screen.PracticeHub) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.AddWord -> AddWordScreen(
                         initialDest = overlay.dest,
-                        onNavigateBack = {
-                            activeOverlay = if (overlay.dest == "bag") Screen.WordBag else Screen.LeitnerHome
-                        },
+                        onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.ReviewSession -> ReviewScreen(
                         mode = overlay.mode,
                         boxNum = overlay.boxNum,
-                        onNavigateBack = {
-                            activeOverlay = if (overlay.mode == "bag") Screen.WordBag else Screen.LeitnerHome
-                        },
+                        onNavigateBack = { popOverlay() },
                         onSpeakGerman = { text -> tts.speak(text) },
                     )
                     is Screen.BagExam -> BagExamScreen(
-                        onNavigateBack = { activeOverlay = Screen.WordBag },
+                        onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                     )
                     is Screen.PracticeHub -> PracticeHubScreen(
-                        onClose = { activeOverlay = null },
-                        onOpenDrill = { id -> activeOverlay = Screen.Drill(id) },
-                        onStartReviewMode = { mode -> activeOverlay = Screen.ReviewSession(mode) },
+                        onClose = { popOverlay() },
+                        onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
+                        onStartReviewMode = { mode -> pushOverlay(Screen.ReviewSession(mode)) },
                     )
                     is Screen.Drill -> PracticeDrillScreen(
                         drillType = overlay.type,
-                        onNavigateBack = { activeOverlay = Screen.PracticeHub },
+                        onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Notes -> NotesScreen(
-                        onNavigateBack = { activeOverlay = null },
+                        onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.AiStudio, is Screen.AiWritingCoach, is Screen.AiScanner -> AiStudioScreen(
-                        onNavigateBack = { activeOverlay = null },
+                        onNavigateBack = { popOverlay() },
                         onPlayTts = { tts.speak(it) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.StatsDashboard, is Screen.CommunityHub, is Screen.SkillMap -> StatsDashboardScreen(
-                        onNavigateBack = { activeOverlay = null },
+                        onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.WordOfDay -> PracticeDrillScreen(
                         drillType = "wordday",
-                        onNavigateBack = { activeOverlay = null },
+                        onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Families -> PracticeDrillScreen(
                         drillType = "families",
-                        onNavigateBack = { activeOverlay = null },
+                        onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Situations -> PracticeDrillScreen(
                         drillType = "situations",
-                        onNavigateBack = { activeOverlay = null },
+                        onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.MistakesClinic -> PracticeDrillScreen(
                         drillType = "mistakes",
-                        onNavigateBack = { activeOverlay = null },
+                        onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                         onShowToast = { toastMessage = it },
                     )
@@ -369,7 +391,7 @@ fun App(initialSharedText: String? = null) {
                     -> {
                         LaunchedEffect(overlay) {
                             currentTab = MainTab.LESSONS
-                            activeOverlay = null
+                            clearOverlays()
                         }
                     }
                     is Screen.GrammarDetail,
@@ -381,22 +403,22 @@ fun App(initialSharedText: String? = null) {
                     -> {
                         LaunchedEffect(overlay) {
                             currentTab = MainTab.LIBRARY
-                            activeOverlay = null
+                            clearOverlays()
                         }
                     }
                     is Screen.CourseDetail, is Screen.Checkout -> {
                         LaunchedEffect(overlay) {
                             currentTab = MainTab.COURSES
-                            activeOverlay = null
+                            clearOverlays()
                         }
                     }
                     is Screen.Settings -> SettingsScreen(
-                        onNavigateBack = { activeOverlay = null },
-                        onOpenOnboarding = { activeOverlay = Screen.Welcome },
+                        onNavigateBack = { popOverlay() },
+                        onOpenOnboarding = { pushOverlay(Screen.Welcome) },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Welcome, is Screen.Login, is Screen.Register -> OnboardingScreen(
-                        onFinished = { activeOverlay = null },
+                        onFinished = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Home,
@@ -407,7 +429,7 @@ fun App(initialSharedText: String? = null) {
                     -> {
                         LaunchedEffect(overlay) {
                             MainTab.entries.firstOrNull { it.route == overlay }?.let { currentTab = it }
-                            activeOverlay = null
+                            clearOverlays()
                         }
                     }
                 }
