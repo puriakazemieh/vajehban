@@ -68,6 +68,96 @@ object LibraryCatalog {
             listOf("Ich bleibe zu Hause, weil ich krank bin." to "در خانه می‌مانم چون بیمارم.", "Er sagt, dass er morgen kommt." to "او می‌گوید که فردا می‌آید."),
             "cloze",
         ),
+        GrammarTopicUi(
+            6, "A1", "صرف افعال حال ساده (Präsens)",
+            "ریشه‌ی فعل + پایانه‌های ثابت: ich -e، du -st، er/sie/es -t، wir -en، ihr -t، sie/Sie -en.",
+            listOf("ich lerne / du lernst / er lernt" to "یاد می‌گیرم / می‌گیری / می‌گیرد"),
+            "cloze",
+        ),
+        GrammarTopicUi(
+            7, "A1", "افعال جداشدنی (Trennbare Verben)",
+            "پیشوندهای تأکیدی (an-, auf-, aus-, ein-, mit-, vor-, zurück-) در جمله‌ی خبری حال به انتهای جمله می‌روند.",
+            listOf("Ich stehe um 7 Uhr auf." to "ساعت ۷ بیدار می‌شوم.", "Er ruft mich morgen an." to "او فردا به من زنگ می‌زند."),
+            "sentenceBuild",
+        ),
+        GrammarTopicUi(
+            8, "A1", "افعال مدال (Modalverben)",
+            "können، müssen، dürfen، wollen، sollen، möchten: فعل مدال صرف‌شده جایگاه ۲ و مصدر فعل اصلی در انتهای جمله.",
+            listOf("Ich muss heute arbeiten." to "باید امروز کار کنم.", "Wir können Deutsch sprechen." to "می‌توانیم آلمانی صحبت کنیم."),
+            "sentenceBuild",
+        ),
+        GrammarTopicUi(
+            9, "A1", "ساختن جمع اسم‌ها (Pluralbildung)",
+            "حرف تعریف جمع برای همه‌ی اسم‌ها «die» است. الگوهای رایج: -e، -er، -n/-en، -s و تغییر اوملائوت.",
+            listOf("der Tag → die Tage" to "روز → روزها", "das Haus → die Häuser" to "خانه → خانه‌ها"),
+            "gender",
+        ),
+        GrammarTopicUi(
+            10, "A2", "زمان گذشته‌ی کامل محاوره‌ای (Perfekt)",
+            "haben/sein (جایگاه ۲) + Partizip II (آخر جمله). افعال حرکتی و تغییر حالت با sein ساخته می‌شوند.",
+            listOf("Ich habe Deutsch gelernt." to "آلمانی یاد گرفتم.", "Wir sind nach Berlin gefahren." to "به برلین رفتیم."),
+            "cloze",
+        ),
+        GrammarTopicUi(
+            11, "A2", "گذشته‌ی ساده (Präteritum) برای sein/haben/Modalverben",
+            "در مکالمه‌ی روزمره برای sein (war)، haben (hatte) و افعال مدال (konnte، musste) معمولاً Präteritum به‌کار می‌رود.",
+            listOf("Ich war gestern müde." to "دیروز خسته بودم.", "Er hatte keine Zeit." to "او وقت نداشت."),
+            "cloze",
+        ),
+        GrammarTopicUi(
+            12, "A2", "ضمایر شخصی و ملکی در Akkusativ و Dativ",
+            "ضمیر mich/dich/ihn/uns در مفعول بی‌واسطه و mir/dir/ihm/ihr/uns در مفعول باواسطه (Dativ).",
+            listOf("Er hilft mir." to "او به من کمک می‌کند.", "Ich sehe dich." to "تو را می‌بینم."),
+            "cases",
+        ),
+        GrammarTopicUi(
+            13, "A2", "صفت تفضیلی و عالی (Komparativ & Superlativ)",
+            "برای مقایسه: Komparativ + als (schneller als)؛ برای برابری: so ... wie؛ برای عالی: am ...-sten.",
+            listOf("Berlin ist größer als Bonn." to "برلین بزرگ‌تر از بن است.", "gut → besser → am besten" to "خوب → بهتر → بهترین"),
+            "cloze",
+        ),
+        GrammarTopicUi(
+            14, "B1", "آینده‌ی ساده (Futur I)",
+            "فعل کمکی werden (جایگاه ۲) + مصدر فعل اصلی در انتهای جمله. برای برنامه یا پیش‌بینی آینده.",
+            listOf("Ich werde morgen lernen." to "فردا درس خواهم خواند."),
+            "sentenceBuild",
+        ),
+        GrammarTopicUi(
+            15, "B1", "صرف صفت پیش از اسم (Adjektivdeklination)",
+            "پایانه‌ی صفت بر اساس حرف تعریف (معرف، نامعرف، بدون حرف تعریف)، جنسیت و Kasus تغییر می‌کند.",
+            listOf("der gute Freund / einen guten Freund" to "دوست خوب (Nom / Akk)"),
+            "cases",
+        ),
+        GrammarTopicUi(
+            16, "B1", "جملات موصولی (Relativsätze)",
+            "ضمیر موصولی جنسیت و شمار را از اسم مرجع و Kasus را از نقش خود در جمله‌ی پیرو می‌گیرد.",
+            listOf("Das Buch, das ich lese, ist spannend." to "کتابی که می‌خوانم هیجان‌انگیز است."),
+            "cases",
+        ),
+        GrammarTopicUi(
+            17, "B1", "مصدر با zu (Infinitiv mit zu)",
+            "پس از افعال و عباراتی مثل versuchen، planen، vergessen، es ist wichtig ساختار zu + Infinitiv می‌آید.",
+            listOf("Ich versuche, pünktlich zu kommen." to "سعی می‌کنم سر وقت بیایم."),
+            "sentenceBuild",
+        ),
+        GrammarTopicUi(
+            18, "B2", "جملات مجهول (Passiv)",
+            "werden + Partizip II برای Passiv عملی (Vorgangspassiv) و sein + Partizip II برای حالت (Zustandspassiv).",
+            listOf("Das Haus wird gebaut." to "خانه در حال ساخته شدن است.", "Die Tür ist geöffnet." to "در باز است."),
+            "cloze",
+        ),
+        GrammarTopicUi(
+            19, "B2", "وجه شرطی و مؤدبانه (Konjunktiv II)",
+            "برای آرزو، شرط غیرواقعی و درخواست بسیار مؤدبانه: wäre، hätte، könnte، würde + Infinitiv.",
+            listOf("Wenn ich Zeit hätte, würde ich reisen." to "اگر وقت داشتم، سفر می‌کردم."),
+            "cloze",
+        ),
+        GrammarTopicUi(
+            20, "C1", "اسمی‌سازی و نقل‌قول غیرمستقیم (Nominalisierung & Konjunktiv I)",
+            "در متون علمی، خبری و اداری آلمان به‌جای جمله‌ی پیرو از ساختار اسمی و برای نقل‌قول از Konjunktiv I استفاده می‌شود.",
+            listOf("Wegen des Regens bleiben wir hier." to "به‌علت باران اینجا می‌مانیم.", "Er sagte, er habe keine Zeit." to "او گفت وقت ندارد."),
+            "cloze",
+        ),
     )
 
     val stories = listOf(
