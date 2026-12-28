@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +38,7 @@ import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
@@ -380,7 +382,12 @@ fun LibraryScreen(
                                         modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(t.tintBg),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text(t.glyph, color = t.tintFg, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                        when (t.category) {
+                                            LibraryCategory.NOTES -> Icon(VajehbanIcons.Pencil, contentDescription = null, tint = t.tintFg, modifier = Modifier.size(20.dp))
+                                            LibraryCategory.PRACTICE -> Icon(VajehbanIcons.Bolt, contentDescription = null, tint = t.tintFg, modifier = Modifier.size(20.dp))
+                                            LibraryCategory.VIDEO -> Icon(VajehbanIcons.Play, contentDescription = null, tint = t.tintFg, modifier = Modifier.size(20.dp))
+                                            else -> Text(t.glyph, color = t.tintFg, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                        }
                                     }
                                     Spacer(Modifier.height(10.dp))
                                     Text(t.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)

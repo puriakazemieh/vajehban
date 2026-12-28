@@ -287,4 +287,160 @@ object VajehbanIcons {
             }
         }.build()
     }
+
+    val Speaker: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Speaker",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(11f, 5f)
+                lineTo(6f, 9f)
+                horizontalLineTo(3f)
+                verticalLineTo(15f)
+                horizontalLineTo(6f)
+                lineTo(11f, 19f)
+                close()
+                moveTo(15.5f, 8.5f)
+                curveTo(16.8f, 9.8f, 16.8f, 14.2f, 15.5f, 15.5f)
+                moveTo(18.5f, 6f)
+                curveTo(21f, 8.5f, 21f, 15.5f, 18.5f, 18f)
+            }
+        }.build()
+    }
+
+    val Lock: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Lock",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(6f, 11f)
+                horizontalLineTo(18f)
+                arcTo(2f, 2f, 0f, false, true, 20f, 13f)
+                verticalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, true, 18f, 21f)
+                horizontalLineTo(6f)
+                arcTo(2f, 2f, 0f, false, true, 4f, 19f)
+                verticalLineTo(13f)
+                arcTo(2f, 2f, 0f, false, true, 6f, 11f)
+                close()
+                moveTo(8f, 11f)
+                verticalLineTo(8f)
+                arcTo(4f, 4f, 0f, false, true, 16f, 8f)
+                verticalLineTo(11f)
+            }
+        }.build()
+    }
+
+    val Check: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Check",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(5f, 12.5f)
+                lineTo(10f, 17.5f)
+                lineTo(19f, 7f)
+            }
+        }.build()
+    }
+
+    val Play: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Play",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = SolidColor(Color.Black),
+                stroke = null,
+            ) {
+                moveTo(8f, 6f)
+                lineTo(18f, 12f)
+                lineTo(8f, 18f)
+                close()
+            }
+        }.build()
+    }
+
+    val Bolt: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Bolt",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2.0f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(13f, 2f)
+                lineTo(4f, 13.5f)
+                horizontalLineTo(11.5f)
+                lineTo(10.5f, 22f)
+                lineTo(20f, 10.5f)
+                horizontalLineTo(12.5f)
+                close()
+            }
+        }.build()
+    }
+
+    val Pencil: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Pencil",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(16.5f, 3.5f)
+                lineTo(20.5f, 7.5f)
+                lineTo(8.5f, 19.5f)
+                lineTo(4f, 20f)
+                lineTo(4.5f, 15.5f)
+                close()
+            }
+        }.build()
+    }
 }

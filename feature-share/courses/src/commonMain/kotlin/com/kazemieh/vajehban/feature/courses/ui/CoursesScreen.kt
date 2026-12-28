@@ -261,14 +261,33 @@ fun CoursesScreen(
                     state.courses.forEach { c ->
                         VajehbanCard(onClick = { viewModel.onIntent(CoursesIntent.OpenCourse(c)) }) {
                             Box(
-                                modifier = Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(12.dp))
+                                modifier = Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(14.dp))
                                     .background(Brush.linearGradient(listOf(Color(c.colorStart), Color(c.colorEnd))))
-                                    .padding(12.dp),
-                                contentAlignment = Alignment.TopStart,
+                                    .padding(14.dp),
                             ) {
-                                Box(Modifier.clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                Text(
+                                    text = c.level,
+                                    color = Color.White.copy(alpha = 0.14f),
+                                    fontSize = 54.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    modifier = Modifier.align(Alignment.BottomEnd),
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(Color.Black.copy(alpha = 0.24f))
+                                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                                ) {
                                     Text(c.level, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
+                                Text(
+                                    text = c.meta,
+                                    color = Color.White.copy(alpha = 0.90f),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.align(Alignment.BottomStart),
+                                )
                             }
                             Spacer(Modifier.height(10.dp))
                             Text(c.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)

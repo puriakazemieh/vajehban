@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +39,7 @@ import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
 import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
@@ -185,11 +187,21 @@ fun DictionaryScreen(
                                             Text(entry.cefrLevel, color = colors.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Spacer(Modifier.weight(1f))
-                                        Text(
-                                            text = "🔊",
-                                            fontSize = 16.sp,
-                                            modifier = Modifier.clickable { viewModel.onIntent(DictionaryIntent.Speak(entry.lemma)) }.padding(4.dp),
-                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .size(34.dp)
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(colors.brandTint)
+                                                .clickable { viewModel.onIntent(DictionaryIntent.Speak(entry.lemma)) },
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Icon(
+                                                imageVector = VajehbanIcons.Speaker,
+                                                contentDescription = "پخش تلفظ",
+                                                tint = colors.brand,
+                                                modifier = Modifier.size(18.dp),
+                                            )
+                                        }
                                     }
                                     hit.matchedInflectionTag?.let { tag ->
                                         Text("↩ فرم صرف‌شده: $tag", color = colors.brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -207,9 +219,14 @@ fun DictionaryScreen(
                         } else {
                             state.parallelExamples.forEach { ex ->
                                 VajehbanCard(contentPadding = PaddingValues(14.dp)) {
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                         Text(ex.level, color = colors.brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                        Text("🔊", modifier = Modifier.clickable { viewModel.onIntent(DictionaryIntent.Speak(ex.de)) })
+                                        Icon(
+                                            imageVector = VajehbanIcons.Speaker,
+                                            contentDescription = "پخش جمله",
+                                            tint = colors.brand,
+                                            modifier = Modifier.size(18.dp).clickable { viewModel.onIntent(DictionaryIntent.Speak(ex.de)) },
+                                        )
                                     }
                                     Spacer(Modifier.height(4.dp))
                                     BidiText(ex.de, color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -300,7 +317,12 @@ private fun WordDetailView(
                                 .clickable { onIntent(DictionaryIntent.Speak(entry.lemma)) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text("🔊", fontSize = 22.sp)
+                            Icon(
+                                imageVector = VajehbanIcons.Speaker,
+                                contentDescription = "پخش تلفظ",
+                                tint = colors.brand,
+                                modifier = Modifier.size(22.dp),
+                            )
                         }
                         Text(entry.accentTag, color = colors.textMuted, fontSize = 9.sp)
                     }

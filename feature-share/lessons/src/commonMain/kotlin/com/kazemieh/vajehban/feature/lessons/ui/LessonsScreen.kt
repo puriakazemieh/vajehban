@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,6 +39,7 @@ import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.VajehbanDarkButton
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
@@ -126,10 +128,10 @@ fun LessonsScreen(
                                         }
                                     }
                                     unit.lessons.forEach { lesson ->
-                                        val (icon, iconBg, iconFg) = when (lesson.status) {
-                                            LessonStatus.DONE -> Triple("✓", colors.successTint, colors.successText)
-                                            LessonStatus.CURRENT -> Triple("▶", colors.brandTint, colors.brand)
-                                            LessonStatus.LOCKED -> Triple("🔒", colors.surfaceNeutral, colors.textMuted)
+                                        val (iconVec, iconBg, iconFg) = when (lesson.status) {
+                                            LessonStatus.DONE -> Triple(VajehbanIcons.Check, colors.successTint, colors.successText)
+                                            LessonStatus.CURRENT -> Triple(VajehbanIcons.Play, colors.brandTint, colors.brand)
+                                            LessonStatus.LOCKED -> Triple(VajehbanIcons.Lock, colors.surfaceNeutral, colors.textMuted)
                                         }
                                         VajehbanCard(
                                             contentPadding = PaddingValues(14.dp),
@@ -140,7 +142,12 @@ fun LessonsScreen(
                                                     modifier = Modifier.size(40.dp).clip(CircleShape).background(iconBg),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
-                                                    Text(icon, color = iconFg, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                                                    Icon(
+                                                        imageVector = iconVec,
+                                                        contentDescription = lesson.status.name,
+                                                        tint = iconFg,
+                                                        modifier = Modifier.size(18.dp),
+                                                    )
                                                 }
                                                 Column(modifier = Modifier.weight(1f)) {
                                                     Text(lesson.title, color = if (lesson.status == LessonStatus.LOCKED) colors.textSecondary else colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
