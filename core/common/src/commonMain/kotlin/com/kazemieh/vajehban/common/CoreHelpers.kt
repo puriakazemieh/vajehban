@@ -22,3 +22,32 @@ sealed interface AppResult<out T> {
     data class Success<T>(val data: T) : AppResult<T>
     data class Error(val message: String, val cause: Throwable? = null) : AppResult<Nothing>
 }
+
+data class PageRequest(
+    val page: Int = 0,
+    val pageSize: Int = 30,
+) {
+    val safePage: Int get() = page.coerceAtLeast(0)
+    val safePageSize: Int get() = pageSize.coerceIn(1, 200)
+    val offset: Int get() = safePage * safePageSize
+}
+
+data class PagedResult<T>(
+    val items: List<T>,
+    val totalCount: Int,
+    val page: Int,
+    val pageSize: Int,
+) {
+    val hasNext: Boolean get() = (page + 1) * pageSize < totalCount
+}
+
+fun <T> List<T>.paginate(request: PageRequest): PagedResult<T> {
+    val from = request.offset.coerceAtMost(size)
+    val to = (from + request.safePageSize).coerceAtMost(size)
+    return PagedResult(
+        items = subList(from, to),
+        totalCount = size,
+        page = request.safePage,
+        pageSize = request.safePageSize,
+    )
+}
