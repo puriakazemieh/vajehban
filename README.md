@@ -17,10 +17,11 @@ A modern **multiplatform German-learning app** — Leitner-box spaced repetition
 
 ## Docs
 
-- 📐 [سند معماری و پلن پیاده‌سازی](docs/ARCHITECTURE_PLAN.md)
+- 📐 [سند معماری و پلن پیاده‌سازی ۵۱ فازه](docs/ARCHITECTURE_PLAN.md)
+- 📊 [گزارش بنچمارک جامع ۱۱۴ اپلیکیشن آموزش زبان + منابع رایگان دیکشنری + معماری AI](docs/BENCHMARK_REPORT.md)
 - 🎨 [دیزاین کامل (hifi handoff)](docs/design/design_handoff_vazheban/README.md)
 - 🤖 [قراردادهای توسعه (AGENTS.md)](AGENTS.md)
 
 ## Status
 
-🚧 Planning phase — implementation follows the phased roadmap in the architecture plan (Phase 0: project skeleton).
+🚧 Planning phase — implementation follows the 51-phase roadmap in the architecture plan (Phase 0: project skeleton).
