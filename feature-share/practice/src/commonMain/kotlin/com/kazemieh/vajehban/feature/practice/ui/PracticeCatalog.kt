@@ -1,0 +1,166 @@
+package com.kazemieh.vajehban.feature.practice.ui
+
+data class PracticeFeatureItem(
+    val id: String,
+    val icon: String,
+    val title: String,
+    val sub: String,
+)
+
+data class PracticeFeatureGroup(
+    val title: String,
+    val colorIndex: Int,
+    val items: List<PracticeFeatureItem>,
+)
+
+data class WordFamily(
+    val root: String,
+    val fa: String,
+    val members: List<Triple<String, String, String?>>,
+)
+
+data class SituationPack(
+    val id: String,
+    val title: String,
+    val icon: String,
+    val words: List<Triple<String, String, String?>>,
+)
+
+object PracticeCatalog {
+    val groups = listOf(
+        PracticeFeatureGroup(
+            title = "حافظه و مرور هوشمند",
+            colorIndex = 0,
+            items = listOf(
+                PracticeFeatureItem("reverse", "⇄", "یادآوری دوطرفه", "فارسی ↔ آلمانی"),
+                PracticeFeatureItem("families", "🌳", "کارت‌های هم‌خانواده", "واژه‌های هم‌ریشه"),
+                PracticeFeatureItem("mistakes", "↩", "کلینیک نقاط ضعف", "اشتباهات پرتکرار"),
+                PracticeFeatureItem("night", "🌙", "مرور شبانه", "۵ کارت کلیدی روز"),
+            ),
+        ),
+        PracticeFeatureGroup(
+            title = "دستور زبان و ساختار آلمانی",
+            colorIndex = 3,
+            items = listOf(
+                PracticeFeatureItem("gender", "🎨", "جنسیت اسم‌ها", "der / die / das"),
+                PracticeFeatureItem("prep", "🔗", "حروف اضافه", "در بافت جمله"),
+                PracticeFeatureItem("cases", "📐", "حالت‌های چهارگانه", "Nom / Akk / Dat / Gen"),
+                PracticeFeatureItem("sentenceBuild", "🧩", "پازل جمله‌سازی", "بلوک‌های جمله"),
+                PracticeFeatureItem("cloze", "⬜", "خالی‌جای‌پرکن", "کلوز بسامدی"),
+                PracticeFeatureItem("collocations", "🤝", "هم‌آیندها", "ترکیب‌های رایج"),
+            ),
+        ),
+        PracticeFeatureGroup(
+            title = "بازی‌ها و سرعت",
+            colorIndex = 4,
+            items = listOf(
+                PracticeFeatureItem("match", "🔗", "بازی تطبیق", "وصل کردن جفت‌ها"),
+                PracticeFeatureItem("memory", "🃏", "بازی حافظه", "پیدا کردن کارت‌ها"),
+                PracticeFeatureItem("speed", "⚡", "حالت سریع ۶۰ ثانیه", "رکورد بزن"),
+                PracticeFeatureItem("imageMatch", "🖼️", "تطبیق تصویر-واژه", "بدون ترجمه"),
+                PracticeFeatureItem("numbers", "🔢", "اعداد و ساعت", "شنیدن و تشخیص"),
+                PracticeFeatureItem("dictation", "🎧", "دیکته صوتی", "بشنو و بنویس"),
+            ),
+        ),
+        PracticeFeatureGroup(
+            title = "گفتار، تلفظ و شادوئینگ",
+            colorIndex = 1,
+            items = listOf(
+                PracticeFeatureItem("shadow", "🔁", "شادوئینگ", "تکرار با صدای بومی"),
+                PracticeFeatureItem("pronun", "🎙️", "تمرین تلفظ", "موج صوتی و A/B"),
+                PracticeFeatureItem("listenArrange", "🔊", "گوش کن و بچین", "ترتیب کلمات شنیداری"),
+                PracticeFeatureItem("audioOnly", "👂", "فقط‌شنیداری", "هندزفری صوتی"),
+            ),
+        ),
+        PracticeFeatureGroup(
+            title = "بافت، مهاجرت و روزانه",
+            colorIndex = 2,
+            items = listOf(
+                PracticeFeatureItem("situations", "🎒", "بسته‌های مهاجرت", "اداره، دکتر، خرید، کار"),
+                PracticeFeatureItem("wordday", "📅", "واژه و جمله‌ی روز", "هر روز یکی"),
+            ),
+        ),
+    )
+
+    val wordFamilies = listOf(
+        WordFamily("Arbeit", "کار", listOf(
+            Triple("arbeiten", "کار کردن (فعل)", null),
+            Triple("Arbeit", "کار (اسم)", "die"),
+            Triple("Arbeiter", "کارگر", "der"),
+            Triple("Arbeitsplatz", "محل کار", "der"),
+            Triple("arbeitslos", "بیکار", null),
+        )),
+        WordFamily("Freund", "دوست", listOf(
+            Triple("Freund", "دوست", "der"),
+            Triple("Freundin", "دوست (مؤنث)", "die"),
+            Triple("freundlich", "مهربان", null),
+            Triple("Freundschaft", "دوستی", "die"),
+        )),
+        WordFamily("Sprechen", "صحبت", listOf(
+            Triple("sprechen", "صحبت کردن", null),
+            Triple("Gespräch", "گفتگو", "das"),
+            Triple("Sprecher", "گوینده", "der"),
+            Triple("Sprache", "زبان", "die"),
+        )),
+        WordFamily("Wohnen", "سکونت", listOf(
+            Triple("wohnen", "زندگی کردن", null),
+            Triple("Wohnung", "آپارتمان", "die"),
+            Triple("Wohnzimmer", "اتاق نشیمن", "das"),
+            Triple("Mitbewohner", "هم‌خانه", "der"),
+        )),
+    )
+
+    val situationPacks = listOf(
+        SituationPack("sp_auslaender", "اداره‌ی مهاجرت (Ausländerbehörde)", "📋", listOf(
+            Triple("Antrag", "درخواست اداری", "der"),
+            Triple("Termin", "وقت ملاقات", "der"),
+            Triple("Anmeldung", "ثبت آدرس", "die"),
+            Triple("Aufenthaltstitel", "اجازه‌ی اقامت", "der"),
+            Triple("Reisepass", "گذرنامه", "der"),
+            Triple("Unterschrift", "امضا", "die"),
+        )),
+        SituationPack("sp_doctor", "پزشک و داروخانه", "🩺", listOf(
+            Triple("Arzt", "پزشک", "der"),
+            Triple("Schmerzen", "درد", "die"),
+            Triple("Rezept", "نسخه", "das"),
+            Triple("Apotheke", "داروخانه", "die"),
+            Triple("Krankenkasse", "بیمه‌ی درمانی", "die"),
+            Triple("Fieber", "تب", "das"),
+        )),
+        SituationPack("sp_housing", "اجاره خانه (Wohnungssuche)", "🏠", listOf(
+            Triple("Miete", "اجاره‌بها", "die"),
+            Triple("Kaution", "ودیعه", "die"),
+            Triple("Nebenkosten", "هزینه‌های جانبی", "die"),
+            Triple("Vermieter", "صاحب‌خانه", "der"),
+            Triple("Mietvertrag", "قرارداد اجاره", "der"),
+        )),
+        SituationPack("sp_shop", "خرید و فروشگاه", "🛒", listOf(
+            Triple("Preis", "قیمت", "der"),
+            Triple("Kasse", "صندوق", "die"),
+            Triple("Angebot", "تخفیف/پیشنهاد", "das"),
+            Triple("Quittung", "رسید", "die"),
+            Triple("bezahlen", "پرداخت کردن", null),
+        )),
+        SituationPack("sp_job", "مصاحبه‌ی کاری (Bewerbung)", "💼", listOf(
+            Triple("Lebenslauf", "رزومه", "der"),
+            Triple("Erfahrung", "تجربه", "die"),
+            Triple("Gehalt", "حقوق", "das"),
+            Triple("Vorstellungsgespräch", "مصاحبه کاری", "das"),
+            Triple("Stärken", "نقاط قوت", "die"),
+        )),
+        SituationPack("sp_cafe", "رستوران و کافه", "🍽️", listOf(
+            Triple("Speisekarte", "منو", "die"),
+            Triple("Rechnung", "صورتحساب", "die"),
+            Triple("Trinkgeld", "انعام", "das"),
+            Triple("bestellen", "سفارش دادن", null),
+            Triple("lecker", "خوشمزه", null),
+        )),
+    )
+
+    val shadowingSentences = listOf(
+        "Guten Tag, ich hätte gern einen Termin zur Anmeldung." to "روز بخیر، یک وقت برای ثبت آدرس می‌خواهم.",
+        "Entschuldigung, wie komme ich zum Hauptbahnhof?" to "ببخشید، چطور به ایستگاه مرکزی قطار بروم؟",
+        "Ich lerne seit sechs Monaten Deutsch und es macht mir Spaß." to "شش ماه است آلمانی یاد می‌گیرم و برایم لذت‌بخش است.",
+        "Könnten Sie das bitte etwas langsamer wiederholen?" to "لطفاً می‌توانید کمی آهسته‌تر تکرار کنید؟",
+    )
+}

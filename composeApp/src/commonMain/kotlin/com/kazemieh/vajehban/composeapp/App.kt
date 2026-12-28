@@ -61,6 +61,9 @@ import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
+import com.kazemieh.vajehban.feature.practice.di.practicePresentationModule
+import com.kazemieh.vajehban.feature.practice.ui.PracticeDrillScreen
+import com.kazemieh.vajehban.feature.practice.ui.PracticeHubScreen
 import com.kazemieh.vajehban.feature.review.di.reviewPresentationModule
 import com.kazemieh.vajehban.feature.review.ui.ReviewScreen
 import com.kazemieh.vajehban.feature.wordbag.di.wordBagPresentationModule
@@ -108,6 +111,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             wordBagPresentationModule,
             examPresentationModule,
             dictionaryPresentationModule,
+            practicePresentationModule,
         )
     }
 }
@@ -251,6 +255,17 @@ fun App() {
                     is Screen.BagExam -> BagExamScreen(
                         onNavigateBack = { activeOverlay = Screen.WordBag },
                         onPlayTts = { text -> tts.speak(text) },
+                    )
+                    is Screen.PracticeHub -> PracticeHubScreen(
+                        onClose = { activeOverlay = null },
+                        onOpenDrill = { id -> activeOverlay = Screen.Drill(id) },
+                        onStartReviewMode = { mode -> activeOverlay = Screen.ReviewSession(mode) },
+                    )
+                    is Screen.Drill -> PracticeDrillScreen(
+                        drillType = overlay.type,
+                        onNavigateBack = { activeOverlay = Screen.PracticeHub },
+                        onPlayTts = { text -> tts.speak(text) },
+                        onShowToast = { toastMessage = it },
                     )
                     else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
                         Column(modifier = Modifier.fillMaxSize()) {

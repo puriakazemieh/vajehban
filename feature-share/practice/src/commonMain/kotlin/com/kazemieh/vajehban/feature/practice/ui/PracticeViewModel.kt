@@ -1,0 +1,470 @@
+package com.kazemieh.vajehban.feature.practice.ui
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kazemieh.vajehban.audio.RecordedClip
+import com.kazemieh.vajehban.audio.VoiceRecorder
+import com.kazemieh.vajehban.common.model.Mistake
+import com.kazemieh.vajehban.common.model.MistakeCategory
+import com.kazemieh.vajehban.common.model.Word
+import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.domain.repository.MistakeRepository
+import com.kazemieh.vajehban.domain.repository.StatsRepository
+import com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup
+import com.kazemieh.vajehban.drill.DrillEngine
+import com.kazemieh.vajehban.drill.GermanDrillPools
+import com.kazemieh.vajehban.drill.MultipleChoiceDrillItem
+import com.kazemieh.vajehban.drill.SentenceArrangeItem
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlin.time.Clock
+
+data class MatchCard(val id: String, val text: String, val pairKey: String, val matched: Boolean = false)
+data class MemoryCard(val id: Int, val text: String, val pairKey: String, val flipped: Boolean = false, val matched: Boolean = false)
+
+data class PracticeDrillState(
+    val drillType: String = "gender",
+    val title: String = "تمرین",
+    val mcItems: List<MultipleChoiceDrillItem> = emptyList(),
+    val arrangeItems: List<SentenceArrangeItem> = emptyList(),
+    val currentIndex: Int = 0,
+    val selectedOpt: Int? = null,
+    val isAnswered: Boolean = false,
+    val isCorrect: Boolean = false,
+    val score: Int = 0,
+    val isDone: Boolean = false,
+    // Arrange
+    val arrangeSelected: List<String> = emptyList(),
+    val arrangeBank: List<String> = emptyList(),
+    // Dictation
+    val dictationInput: String = "",
+    // Speed 60s
+    val secondsLeft: Int = 60,
+    val speedBestScore: Int = 0,
+    // Match game
+    val matchLeft: List<MatchCard> = emptyList(),
+    val matchRight: List<MatchCard> = emptyList(),
+    val selectedLeftKey: String? = null,
+    // Memory game
+    val memoryCards: List<MemoryCard> = emptyList(),
+    val openMemoryIds: List<Int> = emptyList(),
+    // Mistakes clinic
+    val activeMistakes: List<Mistake> = emptyList(),
+    // Shadowing & Pronunciation
+    val isRecording: Boolean = false,
+    val recorderSupported: Boolean = true,
+    val lastClip: RecordedClip? = null,
+    // Word of Day sentence builder
+    val userSentence: String = "",
+    val sentenceFeedback: String? = null,
+)
+
+sealed interface PracticeIntent {
+    data class StartDrill(val type: String) : PracticeIntent
+    data class SelectOption(val index: Int) : PracticeIntent
+    data class PickArrangeToken(val index: Int) : PracticeIntent
+    data class RemoveArrangeToken(val index: Int) : PracticeIntent
+    data object CheckArrange : PracticeIntent
+    data class DictationChanged(val value: String) : PracticeIntent
+    data object CheckDictation : PracticeIntent
+    data class SelectMatchLeft(val key: String) : PracticeIntent
+    data class SelectMatchRight(val key: String) : PracticeIntent
+    data class FlipMemoryCard(val id: Int) : PracticeIntent
+    data object Next : PracticeIntent
+    data object ToggleRecording : PracticeIntent
+    data object PlayRecordedClip : PracticeIntent
+    data class AddPackToBag(val pack: SituationPack) : PracticeIntent
+    data class AddFamilyToLeitner(val family: WordFamily) : PracticeIntent
+    data class UserSentenceChanged(val value: String) : PracticeIntent
+    data object CheckUserSentence : PracticeIntent
+    data class Speak(val text: String) : PracticeIntent
+    data object Close : PracticeIntent
+}
+
+sealed interface PracticeEffect {
+    data class PlayTts(val text: String) : PracticeEffect
+    data class ShowToast(val message: String) : PracticeEffect
+    data object NavigateBack : PracticeEffect
+}
+
+class PracticeViewModel(
+    private val mistakeRepository: MistakeRepository,
+    private val statsRepository: StatsRepository,
+    private val leitnerUseCases: LeitnerUseCaseGroup,
+    private val voiceRecorder: VoiceRecorder,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(PracticeDrillState(recorderSupported = voiceRecorder.isSupported))
+    val state: StateFlow<PracticeDrillState> = _state.asStateFlow()
+
+    private val _effect = Channel<PracticeEffect>(Channel.BUFFERED)
+    val effect = _effect.receiveAsFlow()
+
+    private var timerJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            mistakeRepository.observeActiveMistakes().collect { list ->
+                _state.update { it.copy(activeMistakes = list) }
+            }
+        }
+    }
+
+    fun onIntent(intent: PracticeIntent) {
+        when (intent) {
+            is PracticeIntent.StartDrill -> startDrill(intent.type)
+            is PracticeIntent.SelectOption -> handleOption(intent.index)
+            is PracticeIntent.PickArrangeToken -> pickToken(intent.index)
+            is PracticeIntent.RemoveArrangeToken -> removeToken(intent.index)
+            PracticeIntent.CheckArrange -> checkArrange()
+            is PracticeIntent.DictationChanged -> _state.update { it.copy(dictationInput = intent.value) }
+            PracticeIntent.CheckDictation -> checkDictation()
+            is PracticeIntent.SelectMatchLeft -> _state.update { it.copy(selectedLeftKey = intent.key) }
+            is PracticeIntent.SelectMatchRight -> handleMatchRight(intent.key)
+            is PracticeIntent.FlipMemoryCard -> handleMemoryFlip(intent.id)
+            PracticeIntent.Next -> handleNext()
+            PracticeIntent.ToggleRecording -> handleRecording()
+            PracticeIntent.PlayRecordedClip -> _state.value.lastClip?.let { voiceRecorder.playClip(it) }
+            is PracticeIntent.AddPackToBag -> addPack(intent.pack)
+            is PracticeIntent.AddFamilyToLeitner -> addFamily(intent.family)
+            is PracticeIntent.UserSentenceChanged -> _state.update { it.copy(userSentence = intent.value) }
+            PracticeIntent.CheckUserSentence -> evaluateSentence()
+            is PracticeIntent.Speak -> viewModelScope.launch { _effect.send(PracticeEffect.PlayTts(intent.text)) }
+            PracticeIntent.Close -> {
+                timerJob?.cancel()
+                viewModelScope.launch { _effect.send(PracticeEffect.NavigateBack) }
+            }
+        }
+    }
+
+    private fun startDrill(type: String) {
+        timerJob?.cancel()
+        val base = PracticeDrillState(
+            drillType = type,
+            recorderSupported = voiceRecorder.isSupported,
+            activeMistakes = _state.value.activeMistakes,
+            speedBestScore = _state.value.speedBestScore,
+        )
+        when (type) {
+            "gender" -> _state.value = base.copy(title = "مربی جنسیت (der / die / das)", mcItems = DrillEngine.buildGenderDrill(8))
+            "prep" -> _state.value = base.copy(title = "تمرین حروف اضافه", mcItems = GermanDrillPools.prepositionPool.shuffled())
+            "cases" -> _state.value = base.copy(title = "حالت‌های چهارگانه (Kasus)", mcItems = GermanDrillPools.casePool.shuffled())
+            "cloze" -> _state.value = base.copy(title = "خالی‌جای‌پرکن (Cloze)", mcItems = GermanDrillPools.clozePool.shuffled())
+            "collocations" -> _state.value = base.copy(title = "هم‌آیندها (Collocations)", mcItems = GermanDrillPools.collocationPool.shuffled())
+            "numbers" -> _state.value = base.copy(title = "اعداد و ساعت آلمانی", mcItems = GermanDrillPools.numbersPool.shuffled())
+            "imageMatch" -> _state.value = base.copy(title = "تطبیق تصویر-واژه", mcItems = DrillEngine.buildImageMatchDrill(6))
+            "speed" -> {
+                val items = (DrillEngine.buildGenderDrill(10) + GermanDrillPools.clozePool + GermanDrillPools.prepositionPool).shuffled()
+                _state.value = base.copy(title = "حالت سرعتی ۶۰ ثانیه ⚡", mcItems = items, secondsLeft = 60)
+                startSpeedTimer()
+            }
+            "sentenceBuild", "listenArrange" -> {
+                val items = GermanDrillPools.sentencePool.shuffled()
+                val first = items.first()
+                _state.value = base.copy(
+                    title = if (type == "listenArrange") "گوش کن و بچین 🔊" else "پازل جمله‌سازی 🧩",
+                    arrangeItems = items,
+                    arrangeBank = first.tokens.shuffled(),
+                )
+            }
+            "dictation" -> {
+                val items = GermanDrillPools.practicePool.shuffled().take(6).map {
+                    MultipleChoiceDrillItem(
+                        prompt = "به تلفظ گوش بده و بنویس",
+                        subtitle = it.fa,
+                        options = emptyList(),
+                        correctIndex = -1,
+                        explanationFa = "املای درست: ${it.de}",
+                        germanKey = it.de,
+                        persianHint = it.fa,
+                        audioText = it.de,
+                    )
+                }
+                _state.value = base.copy(title = "دیکته صوتی 🎧", mcItems = items)
+            }
+            "match" -> {
+                val pick = GermanDrillPools.practicePool.shuffled().take(5)
+                _state.value = base.copy(
+                    title = "بازی تطبیق 🔗",
+                    matchLeft = pick.map { MatchCard("l_${it.de}", it.de, it.de) }.shuffled(),
+                    matchRight = pick.map { MatchCard("r_${it.de}", it.fa, it.de) }.shuffled(),
+                )
+            }
+            "memory" -> {
+                val pick = GermanDrillPools.practicePool.shuffled().take(4)
+                val cards = buildList {
+                    var id = 1
+                    pick.forEach {
+                        add(MemoryCard(id++, it.de, it.de))
+                        add(MemoryCard(id++, it.fa, it.de))
+                    }
+                }.shuffled()
+                _state.value = base.copy(title = "بازی حافظه 🃏", memoryCards = cards)
+            }
+            "mistakes" -> {
+                val mistakes = _state.value.activeMistakes
+                val items = mistakes.map { m ->
+                    val distractors = GermanDrillPools.practicePool.filter { it.fa != m.fa }.shuffled().take(3).map { it.fa }
+                    val opts = (listOf(m.fa) + distractors).shuffled()
+                    MultipleChoiceDrillItem(
+                        prompt = m.de,
+                        subtitle = "معنی درست را انتخاب کن (نیاز به ۲ پاسخ درست پی‌درپی برای رفع خطا)",
+                        options = opts,
+                        correctIndex = opts.indexOf(m.fa),
+                        explanationFa = "«${m.de}» به معنی «${m.fa}» است.",
+                        germanKey = m.de,
+                        persianHint = m.fa,
+                    )
+                }
+                _state.value = base.copy(title = "کلینیک نقاط ضعف ↩", mcItems = items, isDone = items.isEmpty())
+            }
+            "shadow", "pronun" -> _state.value = base.copy(
+                title = if (type == "shadow") "شادوئینگ با صدای بومی 🔁" else "تمرین تلفظ و مقایسه A/B 🎙️",
+            )
+            "families" -> _state.value = base.copy(title = "کارت‌های هم‌خانواده 🌳")
+            "situations" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
+            "wordday" -> _state.value = base.copy(title = "واژه و جمله‌ی روز 📅")
+            else -> _state.value = base.copy(title = "تمرین سریع", mcItems = DrillEngine.buildGenderDrill(6))
+        }
+    }
+
+    private fun startSpeedTimer() {
+        timerJob = viewModelScope.launch {
+            while (_state.value.secondsLeft > 0 && !_state.value.isDone) {
+                delay(1000)
+                val next = _state.value.secondsLeft - 1
+                _state.update { s ->
+                    s.copy(
+                        secondsLeft = next,
+                        isDone = next <= 0,
+                        speedBestScore = maxOf(s.speedBestScore, s.score),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun handleOption(index: Int) {
+        val s = _state.value
+        if (s.isAnswered || s.isDone) return
+        val item = s.mcItems.getOrNull(s.currentIndex) ?: return
+        val ok = index == item.correctIndex
+        _state.update {
+            it.copy(
+                selectedOpt = index,
+                isAnswered = true,
+                isCorrect = ok,
+                score = it.score + if (ok) 1 else 0,
+                speedBestScore = if (it.drillType == "speed") maxOf(it.speedBestScore, it.score + if (ok) 1 else 0) else it.speedBestScore,
+            )
+        }
+        viewModelScope.launch {
+            val now = Clock.System.now().toEpochMilliseconds()
+            if (ok) {
+                mistakeRepository.recordCorrectAttempt(item.germanKey, now)
+            } else {
+                mistakeRepository.recordMistake(
+                    Mistake(
+                        de = item.germanKey,
+                        fa = item.persianHint.ifBlank { item.options.getOrNull(item.correctIndex).orEmpty() },
+                        category = if (s.drillType == "gender") MistakeCategory.GENDER else MistakeCategory.MEANING,
+                        lastMistakeAt = now,
+                    )
+                )
+            }
+            if (s.drillType == "speed") {
+                delay(300)
+                handleNext()
+            }
+        }
+    }
+
+    private fun pickToken(index: Int) {
+        _state.update { s ->
+            if (s.isAnswered || index !in s.arrangeBank.indices) return@update s
+            val tok = s.arrangeBank[index]
+            val nextBank = s.arrangeBank.toMutableList().apply { removeAt(index) }
+            s.copy(arrangeSelected = s.arrangeSelected + tok, arrangeBank = nextBank)
+        }
+    }
+
+    private fun removeToken(index: Int) {
+        _state.update { s ->
+            if (s.isAnswered || index !in s.arrangeSelected.indices) return@update s
+            val tok = s.arrangeSelected[index]
+            val nextSel = s.arrangeSelected.toMutableList().apply { removeAt(index) }
+            s.copy(arrangeSelected = nextSel, arrangeBank = s.arrangeBank + tok)
+        }
+    }
+
+    private fun checkArrange() {
+        val s = _state.value
+        val target = s.arrangeItems.getOrNull(s.currentIndex) ?: return
+        val ok = s.arrangeSelected == target.tokens
+        _state.update { it.copy(isAnswered = true, isCorrect = ok, score = it.score + if (ok) 1 else 0) }
+    }
+
+    private fun checkDictation() {
+        val s = _state.value
+        val item = s.mcItems.getOrNull(s.currentIndex) ?: return
+        val ok = DrillEngine.isSpellingCorrect(s.dictationInput, item.germanKey)
+        _state.update { it.copy(isAnswered = true, isCorrect = ok, score = it.score + if (ok) 1 else 0) }
+    }
+
+    private fun handleMatchRight(rightKey: String) {
+        val s = _state.value
+        val leftKey = s.selectedLeftKey ?: return
+        if (leftKey == rightKey) {
+            val nextLeft = s.matchLeft.map { if (it.pairKey == leftKey) it.copy(matched = true) else it }
+            val nextRight = s.matchRight.map { if (it.pairKey == rightKey) it.copy(matched = true) else it }
+            val allDone = nextLeft.all { it.matched }
+            _state.update {
+                it.copy(
+                    matchLeft = nextLeft,
+                    matchRight = nextRight,
+                    selectedLeftKey = null,
+                    score = it.score + 1,
+                    isDone = allDone,
+                )
+            }
+            if (allDone) awardXp(25)
+        } else {
+            _state.update { it.copy(selectedLeftKey = null) }
+            viewModelScope.launch { _effect.send(PracticeEffect.ShowToast("این جفت مطابقت نداشت! دوباره تلاش کن")) }
+        }
+    }
+
+    private fun handleMemoryFlip(cardId: Int) {
+        val s = _state.value
+        val card = s.memoryCards.firstOrNull { it.id == cardId } ?: return
+        if (card.flipped || card.matched || s.openMemoryIds.size >= 2) return
+        val opened = s.openMemoryIds + cardId
+        val updatedCards = s.memoryCards.map { if (it.id == cardId) it.copy(flipped = true) else it }
+        _state.update { it.copy(memoryCards = updatedCards, openMemoryIds = opened) }
+
+        if (opened.size == 2) {
+            val first = updatedCards.first { it.id == opened[0] }
+            val second = updatedCards.first { it.id == opened[1] }
+            if (first.pairKey == second.pairKey) {
+                val matchedCards = updatedCards.map {
+                    if (it.id == first.id || it.id == second.id) it.copy(matched = true) else it
+                }
+                val done = matchedCards.all { it.matched }
+                _state.update { it.copy(memoryCards = matchedCards, openMemoryIds = emptyList(), score = it.score + 1, isDone = done) }
+                if (done) awardXp(25)
+            } else {
+                viewModelScope.launch {
+                    delay(650)
+                    _state.update { cur ->
+                        cur.copy(
+                            memoryCards = cur.memoryCards.map {
+                                if (it.id == first.id || it.id == second.id) it.copy(flipped = false) else it
+                            },
+                            openMemoryIds = emptyList(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handleNext() {
+        val s = _state.value
+        val total = when (s.drillType) {
+            "sentenceBuild", "listenArrange" -> s.arrangeItems.size
+            "shadow", "pronun" -> PracticeCatalog.shadowingSentences.size
+            else -> s.mcItems.size
+        }
+        val next = s.currentIndex + 1
+        if (next >= total) {
+            timerJob?.cancel()
+            _state.update { it.copy(isDone = true) }
+            awardXp(s.score * 4 + 10)
+        } else {
+            val nextBank = if (s.drillType == "sentenceBuild" || s.drillType == "listenArrange") {
+                s.arrangeItems[next].tokens.shuffled()
+            } else emptyList()
+            _state.update {
+                it.copy(
+                    currentIndex = next,
+                    selectedOpt = null,
+                    isAnswered = false,
+                    isCorrect = false,
+                    dictationInput = "",
+                    arrangeSelected = emptyList(),
+                    arrangeBank = nextBank,
+                    lastClip = null,
+                )
+            }
+        }
+    }
+
+    private fun handleRecording() {
+        val s = _state.value
+        if (!voiceRecorder.isSupported) {
+            viewModelScope.launch { _effect.send(PracticeEffect.ShowToast("ضبط صدا روی دسکتاپ/وب محدود است — روی اندروید و iOS فعال است")) }
+            return
+        }
+        if (s.isRecording) {
+            val clip = voiceRecorder.stopRecording()
+            _state.update { it.copy(isRecording = false, lastClip = clip) }
+        } else {
+            voiceRecorder.startRecording()
+            _state.update { it.copy(isRecording = true, lastClip = null) }
+        }
+    }
+
+    private fun addPack(pack: SituationPack) {
+        viewModelScope.launch {
+            val now = Clock.System.now().toEpochMilliseconds()
+            pack.words.forEach { (de, fa, art) ->
+                leitnerUseCases.addWord(Word(de = de, fa = fa, article = art, tags = listOf(pack.title)), toBag = true, nowMillis = now)
+            }
+            _effect.send(PracticeEffect.ShowToast("${pack.words.size.toFa()} لغت از «${pack.title}» به کیف لغت اضافه شد"))
+        }
+    }
+
+    private fun addFamily(family: WordFamily) {
+        viewModelScope.launch {
+            val now = Clock.System.now().toEpochMilliseconds()
+            family.members.forEach { (de, fa, art) ->
+                leitnerUseCases.addWord(Word(de = de, fa = fa, article = art, tags = listOf("هم‌خانواده", family.root)), toBag = false, nowMillis = now)
+            }
+            _effect.send(PracticeEffect.ShowToast("خانواده‌ی «${family.root}» به جعبه ۱ لایتنر اضافه شد"))
+        }
+    }
+
+    private fun evaluateSentence() {
+        val sentence = _state.value.userSentence.trim()
+        if (sentence.isEmpty()) return
+        val issues = com.kazemieh.vajehban.linguistics.GermanLinguistics.checkGermanTextOffline(sentence)
+        val feedback = if (issues.isEmpty()) {
+            "✅ آفرین! ساختار اولیه‌ی جمله‌ات درست و طبیعی است (+۱۰ XP)"
+        } else {
+            issues.joinToString("\n") { "⚠️ ${it.messageFa}" }
+        }
+        _state.update { it.copy(sentenceFeedback = feedback) }
+        if (issues.isEmpty()) awardXp(10)
+    }
+
+    private fun awardXp(xp: Int) {
+        viewModelScope.launch {
+            statsRepository.recordDailyProgress("2026-12-28", xp, 1, 1, xp / 3)
+            val gam = statsRepository.observeGamification().first()
+            statsRepository.saveGamification(gam.copy(dailyXp = gam.dailyXp + xp, weeklyXp = gam.weeklyXp + xp, coins = gam.coins + xp / 3))
+        }
+    }
+
+    override fun onCleared() {
+        timerJob?.cancel()
+        super.onCleared()
+    }
+}
