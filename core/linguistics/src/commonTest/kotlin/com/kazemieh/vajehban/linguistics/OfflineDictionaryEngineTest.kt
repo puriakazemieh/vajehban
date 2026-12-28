@@ -31,4 +31,21 @@ class OfflineDictionaryEngineTest {
         val examples = OfflineDictionaryEngine.searchParallelExamples("Entscheidung")
         assertTrue(examples.isNotEmpty())
     }
+
+    @Test
+    fun allInitialSeededLeitnerAndBagWordsExistOffline() {
+        val seededWords = listOf(
+            "Haus", "Wasser", "Freund", "Zeit", "gehen",
+            "Buch", "Tag", "lernen", "Arbeit", "kommen",
+            "sagen", "schön", "groß", "klein", "gut",
+            "Bibliothek", "Reise", "wichtig", "sprechen",
+        )
+        for (word in seededWords) {
+            assertNotNull(
+                OfflineDictionaryEngine.lookupExactOrInflected(word),
+                "Seeded word '$word' must be available in OfflineDictionaryEngine",
+            )
+        }
+        assertTrue(OfflineDictionaryEngine.entries.size >= 65)
+    }
 }

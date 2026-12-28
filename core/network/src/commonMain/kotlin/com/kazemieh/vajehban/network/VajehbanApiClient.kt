@@ -3,6 +3,7 @@ package com.kazemieh.vajehban.network
 import co.touchlab.kermit.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -57,6 +58,11 @@ class VajehbanApiClient(
     private val baseUrl: String = "http://127.0.0.1:8080",
 ) {
     private val client = HttpClient {
+        install(HttpTimeout) {
+            connectTimeoutMillis = 2_500L
+            socketTimeoutMillis = 4_000L
+            requestTimeoutMillis = 4_500L
+        }
         install(ContentNegotiation) {
             json(Json { ignoreUnknownKeys = true })
         }
