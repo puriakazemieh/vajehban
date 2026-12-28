@@ -98,6 +98,8 @@ kotlin {
             implementation(project(":feature-share:library"))
             implementation(project(":feature-share:notes"))
             implementation(project(":feature-share:ai-chat"))
+            implementation(project(":feature-share:stats"))
+            implementation(project(":feature-share:settings"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)

@@ -74,6 +74,10 @@ import com.kazemieh.vajehban.feature.practice.ui.PracticeDrillScreen
 import com.kazemieh.vajehban.feature.practice.ui.PracticeHubScreen
 import com.kazemieh.vajehban.feature.review.di.reviewPresentationModule
 import com.kazemieh.vajehban.feature.review.ui.ReviewScreen
+import com.kazemieh.vajehban.feature.settings.di.settingsPresentationModule
+import com.kazemieh.vajehban.feature.settings.ui.SettingsScreen
+import com.kazemieh.vajehban.feature.stats.di.statsPresentationModule
+import com.kazemieh.vajehban.feature.stats.ui.StatsDashboardScreen
 import com.kazemieh.vajehban.feature.wordbag.di.wordBagPresentationModule
 import com.kazemieh.vajehban.feature.wordbag.ui.WordBagScreen
 import com.kazemieh.vajehban.leitner.AdaptiveLeitnerScheduler
@@ -126,6 +130,8 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             libraryPresentationModule,
             notesPresentationModule,
             aiPresentationModule,
+            statsPresentationModule,
+            settingsPresentationModule,
         )
     }
 }
@@ -300,6 +306,15 @@ fun App() {
                     is Screen.AiStudio -> AiStudioScreen(
                         onNavigateBack = { activeOverlay = null },
                         onPlayTts = { tts.speak(it) },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.StatsDashboard -> StatsDashboardScreen(
+                        onNavigateBack = { activeOverlay = null },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.Settings -> SettingsScreen(
+                        onNavigateBack = { activeOverlay = null },
+                        onOpenOnboarding = { activeOverlay = Screen.Welcome },
                         onShowToast = { toastMessage = it },
                     )
                     else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
