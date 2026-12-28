@@ -1,4 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">واژه‌بان</string>
+    <string name="app_tagline">آلمانی یاد بگیر با واژگان، دستور زبان، متن و شنیدن — به‌همراه جعبه لایتنر و دیکشنری کامل</string>
+
+    <!-- Bottom Navigation Tabs -->
+    <string name="tab_home">پروفایل</string>
+    <string name="tab_lessons">آموزش</string>
+    <string name="tab_library">کتابخانه</string>
+    <string name="tab_courses">دوره‌ها</string>
+    <string name="tab_dictionary">دیکشنری</string>
+
+    <!-- Home -->
+    <string name="home_daily_goal">هدف امروز</string>
+    <string name="home_continue_learning">ادامه یادگیری</string>
+    <string name="home_continue_lesson">ادامه درس</string>
+    <string name="home_review_leitner">مرور لایتنر</string>
+    <string name="home_leitner_title">جعبه لایتنر</string>
+    <string name="home_wordbag_title">کیف لغت</string>
+    <string name="home_quick_practice">تمرین سریع</string>
+    <string name="home_all_practices">همه تمرین‌ها ›</string>
+    <string name="home_weekly_progress">پیشرفت هفتگی</string>
+    <string name="home_my_courses">دوره‌های من</string>
+    <string name="home_weekly_league">لیگ این هفته</string>
+    <string name="home_badges">نشان‌ها</string>
+    <string name="home_settings_account">تنظیمات و حساب کاربری</string>
+    <string name="home_logout">خروج از حساب</string>
+    <string name="stat_streak">روز پیاپی</string>
+    <string name="stat_words">لغت آموخته‌شده</string>
+    <string name="stat_coins">سکه</string>
+    <string name="stat_accuracy">دقت پاسخ‌ها</string>
+
+    <!-- Leitner & WordBag -->
+    <string name="leitner_subtitle">لغت‌ها را مرور کن تا از جعبه ۱ به سمت جعبه ۵ بروند</string>
+    <string name="leitner_review_today">مرور امروز</string>
+    <string name="leitner_start">شروع</string>
+    <string name="leitner_box5_count">در جعبه ۵ (تثبیت‌شده)</string>
+    <string name="leitner_total_words">مجموع لغت‌ها</string>
+    <string name="leitner_how_it_works">چطور کار می‌کند؟</string>
+    <string name="wordbag_subtitle">آزمون بده، مرور کن، بیشتر مطالعه کن</string>
+    <string name="wordbag_move_all">انتقال همه لغت‌ها به جعبه لایتنر ⟶</string>
+    <string name="add_word_title">افزودن لغت</string>
+    <string name="save">ذخیره</string>
+    <string name="cancel">انصراف</string>
+    <string name="next">بعدی</string>
+    <string name="check">بررسی</string>
+    <string name="close">بستن</string>
+    <string name="retry">آزمون دوباره</string>
 </resources>
