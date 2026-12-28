@@ -155,6 +155,52 @@ object PracticeCatalog {
             Triple("bestellen", "سفارش دادن", null),
             Triple("lecker", "خوشمزه", null),
         )),
+        SituationPack("sp_bank", "بانک و حساب بانکی (Bank)", "🏦", listOf(
+            Triple("Girokonto", "حساب جاری", "das"),
+            Triple("Überweisung", "انتقال وجه", "die"),
+            Triple("Kreditkarte", "کارت اعتباری", "die"),
+            Triple("Kontonummer", "شماره حساب", "die"),
+            Triple("abheben", "برداشت پول", null),
+            Triple("Zinsen", "بهره بانکی", "die"),
+        )),
+        SituationPack("sp_transit", "حمل‌ونقل و قطار (ÖPNV)", "🚆", listOf(
+            Triple("Fahrkarte", "بلیط", "die"),
+            Triple("Bahnsteig", "سکوی قطار", "der"),
+            Triple("Verspätung", "تأخیر", "die"),
+            Triple("umsteigen", "تعویض خط/قطار", null),
+            Triple("Anschluss", "قطار/اتوبوس اتصالی", "der"),
+            Triple("Abfahrt", "حرکت / عزیمت", "die"),
+        )),
+        SituationPack("sp_uni", "دانشگاه و تحصیل (Studium)", "🎓", listOf(
+            Triple("Vorlesung", "سخنرانی/کلاس دانشگاه", "die"),
+            Triple("Immatrikulation", "ثبت‌نام دانشجویی", "die"),
+            Triple("Klausur", "امتحان کتبی", "die"),
+            Triple("Stipendium", "بورسیه", "das"),
+            Triple("Semester", "ترم تحصیلی", "das"),
+            Triple("Mensa", "سلف دانشگاه", "die"),
+        )),
+        SituationPack("sp_family", "مدرسه و خانواده (Schule)", "🏫", listOf(
+            Triple("Kindergarten", "مهدکودک", "der"),
+            Triple("Elternabend", "جلسه اولیا", "der"),
+            Triple("Zeugnis", "کارنامه", "das"),
+            Triple("Hausaufgaben", "تکالیف خانه", "die"),
+            Triple("Ferien", "تعطیلات مدرسه", "die"),
+        )),
+        SituationPack("sp_telecom", "اینترنت و موبایل (Telekom)", "📱", listOf(
+            Triple("Datenvolumen", "حجم اینترنت", "das"),
+            Triple("Mindestlaufzeit", "مدت حداقل قرارداد", "die"),
+            Triple("Kündigungsfrist", "مهلت فسخ قرارداد", "die"),
+            Triple("Rechnung", "قبض / صورتحساب", "die"),
+            Triple("Anschluss", "خط / اتصال اینترنت", "der"),
+        )),
+        SituationPack("sp_emergency", "اورژانس و پلیس (Notfall)", "🚨", listOf(
+            Triple("Notruf", "شماره اضطراری (112)", "der"),
+            Triple("Krankenwagen", "آمبولانس", "der"),
+            Triple("Polizei", "پلیس (110)", "die"),
+            Triple("Unfall", "تصادف / حادثه", "der"),
+            Triple("Ausweis", "کارت شناسایی", "der"),
+            Triple("sofort", "فوراً", null),
+        )),
     )
 
     val shadowingSentences = listOf(
