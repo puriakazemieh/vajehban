@@ -28,4 +28,5 @@ expect fun Scope.createVoiceRecorder(): VoiceRecorder
 val audioModule = module {
     single<GermanTts> { createGermanTts() }
     single<VoiceRecorder> { createVoiceRecorder() }
+    single<TinyAsrEngine> { FallbackTinyAsrEngine() }
 }
