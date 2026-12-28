@@ -1,0 +1,37 @@
+# Gradle & Build
+.gradle/
+build/
+*/build/
+*/*/build/
+captures/
+.cxx/
+
+# Local config & secrets
+local.properties
+*.jks
+*.keystore
+google-services.json
+.env
+.env.*
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+
+# Kotlin/JS & Native
+kotlin-js-store/
+.kotlin/
+
+# Python ETL
+tools/dict-builder/.venv/
+tools/dict-builder/__pycache__/
+tools/dict-builder/raw_downloads/
+*.pyc
+
+# Logs & temp
+*.log
+*.hprof
