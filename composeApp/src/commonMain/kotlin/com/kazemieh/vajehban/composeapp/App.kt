@@ -54,6 +54,8 @@ import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
 import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
 import com.kazemieh.vajehban.feature.aichat.di.aiPresentationModule
 import com.kazemieh.vajehban.feature.aichat.ui.AiStudioScreen
+import com.kazemieh.vajehban.feature.courses.ui.CoursesScreen
+import com.kazemieh.vajehban.feature.courses.ui.coursesPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.di.dictionaryPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryScreen
 import com.kazemieh.vajehban.feature.dictionary.ui.WordPopupSheet
@@ -61,6 +63,8 @@ import com.kazemieh.vajehban.feature.exam.di.examPresentationModule
 import com.kazemieh.vajehban.feature.exam.ui.BagExamScreen
 import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
+import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingScreen
+import com.kazemieh.vajehban.feature.onboarding.ui.onboardingPresentationModule
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
 import com.kazemieh.vajehban.feature.lessons.di.lessonsPresentationModule
@@ -119,6 +123,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             audioModule,
             appWiringModule,
             homePresentationModule,
+            onboardingPresentationModule,
             leitnerPresentationModule,
             addWordPresentationModule,
             reviewPresentationModule,
@@ -132,6 +137,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             aiPresentationModule,
             statsPresentationModule,
             settingsPresentationModule,
+            coursesPresentationModule,
         )
     }
 }
@@ -231,7 +237,9 @@ fun App() {
                             onNavigateToAiChat = { activeOverlay = Screen.AiStudio() },
                             onShowToast = { toastMessage = it },
                         )
-                        MainTab.COURSES -> TabPlaceholder("دوره‌های آموزشی", "در فاز ۴۵ تکمیل می‌شود")
+                        MainTab.COURSES -> CoursesScreen(
+                            onShowToast = { toastMessage = it },
+                        )
                         MainTab.DICTIONARY -> DictionaryScreen(
                             onPlayTts = { tts.speak(it) },
                             onShowToast = { toastMessage = it },
@@ -315,6 +323,10 @@ fun App() {
                     is Screen.Settings -> SettingsScreen(
                         onNavigateBack = { activeOverlay = null },
                         onOpenOnboarding = { activeOverlay = Screen.Welcome },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.Welcome, is Screen.Login, is Screen.Register -> OnboardingScreen(
+                        onFinished = { activeOverlay = null },
                         onShowToast = { toastMessage = it },
                     )
                     else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {

@@ -62,6 +62,7 @@ include(":server")
 
 // Feature containers
 include(":feature-container:home")
+include(":feature-container:onboarding")
 
 // Feature share
 include(":feature-share:leitner")
@@ -77,3 +78,4 @@ include(":feature-share:notes")
 include(":feature-share:ai-chat")
 include(":feature-share:stats")
 include(":feature-share:settings")
+include(":feature-share:courses")

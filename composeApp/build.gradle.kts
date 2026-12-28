@@ -87,6 +87,7 @@ kotlin {
             implementation(project(":core:linguistics"))
             implementation(project(":core:audio"))
             implementation(project(":feature-container:home"))
+            implementation(project(":feature-container:onboarding"))
             implementation(project(":feature-share:leitner"))
             implementation(project(":feature-share:addword"))
             implementation(project(":feature-share:review"))
@@ -100,6 +101,7 @@ kotlin {
             implementation(project(":feature-share:ai-chat"))
             implementation(project(":feature-share:stats"))
             implementation(project(":feature-share:settings"))
+            implementation(project(":feature-share:courses"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
