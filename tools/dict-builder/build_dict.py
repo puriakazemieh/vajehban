@@ -18,11 +18,15 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import re
+import shutil
 import sqlite3
+import subprocess
+import time
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 
 SCHEMA_SQL = """
@@ -142,6 +146,54 @@ def load_tatoeba_pairs(sentences_tsv: Optional[Path], links_tsv: Optional[Path])
     return pairs
 
 
+def load_openthesaurus(openthesaurus_txt: Optional[Path]) -> Dict[str, List[str]]:
+    synonyms_map: Dict[str, Set[str]] = {}
+    if not openthesaurus_txt or not openthesaurus_txt.exists():
+        return {}
+    with openthesaurus_txt.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            terms = [re.sub(r"\s*\([^)]*\)\s*", "", t).strip() for t in line.split(";")]
+            terms = [t for t in terms if t]
+            if len(terms) < 2:
+                continue
+            for term in terms:
+                key = term.lower()
+                bucket = synonyms_map.setdefault(key, set())
+                for other in terms:
+                    if other.lower() != key and len(bucket) < 10:
+                        bucket.add(other)
+    return {k: sorted(v)[:8] for k, v in synonyms_map.items()}
+
+
+def benchmark_fts5(db_path: Path, queries: Iterable[str] = ("gehen", "schoen", "haus", "arbeit")) -> None:
+    conn = sqlite3.connect(db_path)
+    for q in queries:
+        folded = fold_german_umlauts(q)
+        start = time.perf_counter()
+        rows = conn.execute(
+            "SELECT lemma FROM dict_entry_fts WHERE dict_entry_fts MATCH ? LIMIT 20",
+            (f"{folded}*",),
+        ).fetchall()
+        elapsed_ms = (time.perf_counter() - start) * 1000.0
+        print(f"[benchmark] FTS5 query '{q}' -> {len(rows)} hits in {elapsed_ms:.2f} ms")
+    conn.close()
+
+
+def compress_database(db_path: Path) -> Path:
+    zstd_bin = shutil.which("zstd")
+    if zstd_bin:
+        out_path = db_path.with_suffix(db_path.suffix + ".zst")
+        subprocess.run([zstd_bin, "-f", "-19", str(db_path), "-o", str(out_path)], check=True)
+        return out_path
+    out_path = db_path.with_suffix(db_path.suffix + ".gz")
+    with db_path.open("rb") as src, gzip.open(out_path, "wb", compresslevel=9) as dst:
+        shutil.copyfileobj(src, dst)
+    return out_path
+
+
 def extract_persian_translations(entry: dict) -> List[str]:
     results: List[str] = []
     for tr in entry.get("translations", []):
@@ -160,6 +212,7 @@ def build_database(
     cefr_csv: Optional[Path] = None,
     tatoeba_sentences: Optional[Path] = None,
     tatoeba_links: Optional[Path] = None,
+    openthesaurus_txt: Optional[Path] = None,
     max_entries: Optional[int] = None,
 ) -> int:
     if output_db.exists():
@@ -168,6 +221,7 @@ def build_database(
     conn.executescript(SCHEMA_SQL)
     cefr_map = load_cefr_map(cefr_csv)
     tatoeba_pairs = load_tatoeba_pairs(tatoeba_sentences, tatoeba_links)
+    thesaurus_map = load_openthesaurus(openthesaurus_txt)
 
     inserted = 0
     with kaikki_jsonl.open("r", encoding="utf-8") as fh:
@@ -197,7 +251,11 @@ def build_database(
             elif "neuter" in tags:
                 article = "das"
             cefr, rank = cefr_map.get(lemma.lower(), (None, 999999))
-            synonyms = [s.get("word") for s in (entry.get("synonyms") or []) if s.get("word")][:8]
+            synonyms = [s.get("word") for s in (entry.get("synonyms") or []) if s.get("word")]
+            for extra in thesaurus_map.get(lemma.lower(), []):
+                if extra not in synonyms:
+                    synonyms.append(extra)
+            synonyms = synonyms[:10]
             antonyms = [a.get("word") for a in (entry.get("antonyms") or []) if a.get("word")][:8]
 
             cur = conn.execute(
@@ -264,7 +322,10 @@ def main() -> None:
     parser.add_argument("--cefr", type=Path, default=None, help="Optional CEFR/Frequency CSV")
     parser.add_argument("--tatoeba-sentences", type=Path, default=None, help="Optional Tatoeba sentences.csv")
     parser.add_argument("--tatoeba-links", type=Path, default=None, help="Optional Tatoeba links.csv")
+    parser.add_argument("--openthesaurus", type=Path, default=None, help="Optional OpenThesaurus German synonyms txt")
     parser.add_argument("--max-entries", type=int, default=None, help="Optional cap for core bundle")
+    parser.add_argument("--compress", action="store_true", help="Compress output DB (.zst via zstd or .gz fallback)")
+    parser.add_argument("--benchmark", action="store_true", help="Run sample FTS5 query latency benchmark")
     args = parser.parse_args()
 
     count = build_database(
@@ -273,9 +334,15 @@ def main() -> None:
         cefr_csv=args.cefr,
         tatoeba_sentences=args.tatoeba_sentences,
         tatoeba_links=args.tatoeba_links,
+        openthesaurus_txt=args.openthesaurus,
         max_entries=args.max_entries,
     )
     print(f"Built {args.out} with {count} German-Persian entries.")
+    if args.benchmark:
+        benchmark_fts5(args.out)
+    if args.compress:
+        compressed = compress_database(args.out)
+        print(f"Compressed archive created: {compressed}")
 
 
 if __name__ == "__main__":

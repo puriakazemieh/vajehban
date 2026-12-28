@@ -1,0 +1,103 @@
+CREATE TABLE IF NOT EXISTS dict_entry (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    lemma TEXT NOT NULL,
+    lemma_no_umlaut TEXT NOT NULL,
+    pos TEXT NOT NULL,
+    article TEXT,
+    plural TEXT,
+    ipa TEXT,
+    cefr_level TEXT,
+    freq_rank INTEGER NOT NULL DEFAULT 999999,
+    meanings_fa_json TEXT NOT NULL,
+    definitions_de_json TEXT NOT NULL DEFAULT '[]',
+    etymology_fa TEXT,
+    synonyms_json TEXT NOT NULL DEFAULT '[]',
+    antonyms_json TEXT NOT NULL DEFAULT '[]',
+    collocations_json TEXT NOT NULL DEFAULT '[]',
+    conjugation_json TEXT,
+    declension_json TEXT,
+    audio_ref TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_dict_lemma ON dict_entry(lemma);
+CREATE INDEX IF NOT EXISTS idx_dict_lemma_no_umlaut ON dict_entry(lemma_no_umlaut);
+CREATE INDEX IF NOT EXISTS idx_dict_cefr_freq ON dict_entry(cefr_level, freq_rank);
+
+CREATE TABLE IF NOT EXISTS dict_inflection (
+    inflected_form TEXT NOT NULL,
+    inflected_no_umlaut TEXT NOT NULL,
+    entry_id INTEGER NOT NULL,
+    form_tag TEXT NOT NULL,
+    FOREIGN KEY(entry_id) REFERENCES dict_entry(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_inflection_form ON dict_inflection(inflected_form);
+CREATE INDEX IF NOT EXISTS idx_inflection_no_umlaut ON dict_inflection(inflected_no_umlaut);
+
+CREATE TABLE IF NOT EXISTS dict_example (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    entry_id INTEGER NOT NULL,
+    de TEXT NOT NULL,
+    fa TEXT NOT NULL,
+    level TEXT NOT NULL DEFAULT 'A2',
+    audio_ref TEXT,
+    FOREIGN KEY(entry_id) REFERENCES dict_entry(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_example_entry ON dict_example(entry_id);
+
+insertEntry:
+INSERT INTO dict_entry(
+    lemma, lemma_no_umlaut, pos, article, plural, ipa, cefr_level, freq_rank,
+    meanings_fa_json, definitions_de_json, etymology_fa, synonyms_json, antonyms_json,
+    collocations_json, conjugation_json, declension_json, audio_ref
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+lastInsertedEntryId:
+SELECT last_insert_rowid();
+
+searchEntries:
+SELECT *
+FROM dict_entry
+WHERE lemma_no_umlaut LIKE '%' || :query || '%'
+   OR lemma LIKE '%' || :query || '%'
+   OR meanings_fa_json LIKE '%' || :query || '%'
+ORDER BY freq_rank ASC
+LIMIT :limit;
+
+searchEntriesByCefr:
+SELECT *
+FROM dict_entry
+WHERE cefr_level = :cefr
+  AND (
+      lemma_no_umlaut LIKE '%' || :query || '%'
+      OR lemma LIKE '%' || :query || '%'
+      OR meanings_fa_json LIKE '%' || :query || '%'
+  )
+ORDER BY freq_rank ASC
+LIMIT :limit;
+
+insertInflection:
+INSERT INTO dict_inflection(inflected_form, inflected_no_umlaut, entry_id, form_tag)
+VALUES (?, ?, ?, ?);
+
+lookupByInflection:
+SELECT e.*, i.inflected_form, i.form_tag
+FROM dict_inflection i
+INNER JOIN dict_entry e ON e.id = i.entry_id
+WHERE i.inflected_no_umlaut = :query
+ORDER BY e.freq_rank ASC
+LIMIT :limit;
+
+insertExample:
+INSERT INTO dict_example(entry_id, de, fa, level, audio_ref)
+VALUES (?, ?, ?, ?, ?);
+
+selectExamplesForEntry:
+SELECT *
+FROM dict_example
+WHERE entry_id = ?
+ORDER BY level ASC, id ASC;
+
+countEntries:
+SELECT COUNT(*) FROM dict_entry;

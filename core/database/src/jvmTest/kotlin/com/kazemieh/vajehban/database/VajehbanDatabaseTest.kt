@@ -78,4 +78,46 @@ class VajehbanDatabaseTest {
         noteDs.softDeleteNote(id, 2L)
         assertTrue(noteDs.observeNotes().first().isEmpty())
     }
+
+    @Test
+    fun dictionarySchemaSupportsUmlautInflectionAndExamples() = runTest {
+        val db = createInMemoryDb()
+        db.dictQueries.insertEntry(
+            lemma = "gehen",
+            lemma_no_umlaut = "gehen",
+            pos = "verb",
+            article = null,
+            plural = null,
+            ipa = "ˈɡeːən",
+            cefr_level = "A1",
+            freq_rank = 18L,
+            meanings_fa_json = "[\"رفتن\"]",
+            definitions_de_json = "[]",
+            etymology_fa = null,
+            synonyms_json = "[\"laufen\"]",
+            antonyms_json = "[\"kommen\"]",
+            collocations_json = "[]",
+            conjugation_json = null,
+            declension_json = null,
+            audio_ref = null,
+        )
+        val gehenId = db.dictQueries.lastInsertedEntryId().executeAsOne()
+        db.dictQueries.insertInflection("ging", "ging", gehenId, "Präteritum")
+        db.dictQueries.insertExample(gehenId, "Ich gehe nach Hause.", "من به خانه می‌روم.", "A1", null)
+
+        assertEquals(1L, db.dictQueries.countEntries().executeAsOne())
+        val searchHits = db.dictQueries.searchEntries("رفتن", 10L).executeAsList()
+        assertEquals("gehen", searchHits.first().lemma)
+
+        val cefrHits = db.dictQueries.searchEntriesByCefr("A1", "geh", 10L).executeAsList()
+        assertEquals("gehen", cefrHits.first().lemma)
+
+        val inflectionHits = db.dictQueries.lookupByInflection("ging", 5L).executeAsList()
+        assertEquals("gehen", inflectionHits.first().lemma)
+        assertEquals("Präteritum", inflectionHits.first().form_tag)
+
+        val examples = db.dictQueries.selectExamplesForEntry(gehenId).executeAsList()
+        assertEquals(1, examples.size)
+        assertEquals("A1", examples.first().level)
+    }
 }
