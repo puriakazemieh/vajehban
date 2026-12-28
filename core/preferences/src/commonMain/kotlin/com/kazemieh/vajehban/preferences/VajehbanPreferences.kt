@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.koin.dsl.module
 
 data class UserSettingsSnapshot(
-    val userName: String = "علی",
-    val userEmail: String = "ali@example.com",
+    val userName: String = "زبان‌آموز",
+    val userEmail: String = "",
     val userLevel: String = "A2",
     val dailyGoal: Int = 50,
     val srsAlgorithm: SrsAlgorithm = SrsAlgorithm.LEITNER_5_BOX,
@@ -29,8 +29,8 @@ class VajehbanPreferences(
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
 
     private fun readSnapshot() = UserSettingsSnapshot(
-        userName = settings.getString("user_name", "علی"),
-        userEmail = settings.getString("user_email", "ali@example.com"),
+        userName = settings.getString("user_name", "زبان‌آموز"),
+        userEmail = settings.getString("user_email", ""),
         userLevel = settings.getString("user_level", "A2"),
         dailyGoal = settings.getInt("daily_goal", 50),
         srsAlgorithm = runCatching {

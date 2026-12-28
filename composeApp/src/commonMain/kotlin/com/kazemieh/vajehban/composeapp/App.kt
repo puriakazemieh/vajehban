@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +45,7 @@ import com.kazemieh.vajehban.database.DatabaseSeeder
 import com.kazemieh.vajehban.database.databaseModule
 import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.VajehbanToast
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
 import com.kazemieh.vajehban.designsystem.generated.resources.tab_courses
@@ -409,43 +412,52 @@ fun VajehbanNavigationBar(
 ) {
     val colors = VajehbanTheme.colors
     val tabs = listOf(
-        MainTab.HOME to stringResource(Res.string.tab_home),
-        MainTab.LESSONS to stringResource(Res.string.tab_lessons),
-        MainTab.LIBRARY to stringResource(Res.string.tab_library),
-        MainTab.COURSES to stringResource(Res.string.tab_courses),
-        MainTab.DICTIONARY to stringResource(Res.string.tab_dictionary),
+        Triple(MainTab.HOME, stringResource(Res.string.tab_home), VajehbanIcons.TabHome),
+        Triple(MainTab.LESSONS, stringResource(Res.string.tab_lessons), VajehbanIcons.TabLessons),
+        Triple(MainTab.LIBRARY, stringResource(Res.string.tab_library), VajehbanIcons.TabLibrary),
+        Triple(MainTab.COURSES, stringResource(Res.string.tab_courses), VajehbanIcons.TabCourses),
+        Triple(MainTab.DICTIONARY, stringResource(Res.string.tab_dictionary), VajehbanIcons.TabDictionary),
     )
     Column(modifier = Modifier.fillMaxWidth().background(colors.card)) {
         HorizontalDivider(color = colors.border)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 10.dp, horizontal = 6.dp),
+                .padding(vertical = 8.dp, horizontal = 6.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            tabs.forEach { (tab, label) ->
+            tabs.forEach { (tab, label, icon) ->
                 val selected = tab == currentTab
-                val tint = if (selected) colors.brand else colors.textFaint
+                val tint = if (selected) colors.brand else colors.textMuted
                 Column(
                     modifier = Modifier
                         .weight(1f)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable { onSelectTab(tab) }
-                        .padding(vertical = 2.dp),
+                        .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(tint),
-                    )
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (selected) colors.brandTint else androidx.compose.ui.graphics.Color.Transparent)
+                            .padding(horizontal = 12.dp, vertical = 3.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = label,
+                            tint = tint,
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
                     Text(
                         text = label,
                         color = tint,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                     )
                 }
             }

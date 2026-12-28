@@ -92,8 +92,8 @@ class OnboardingViewModel(
             is OnboardingIntent.PasswordChanged -> _state.update { it.copy(password = intent.value) }
             OnboardingIntent.SubmitAuth -> {
                 val s = _state.value
-                val finalName = s.name.trim().ifBlank { s.email.substringBefore("@").ifBlank { "علی" } }
-                val finalEmail = s.email.trim().ifBlank { "user@vajehban.ir" }
+                val finalName = s.name.trim().ifBlank { s.email.substringBefore("@").ifBlank { "زبان‌آموز" } }
+                val finalEmail = s.email.trim()
                 preferences.update { it.copy(userName = finalName, userEmail = finalEmail, onboardingCompleted = true) }
                 viewModelScope.launch {
                     _effect.send(OnboardingEffect.ShowToast("خوش آمدی $finalName! 👋"))

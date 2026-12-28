@@ -23,7 +23,7 @@ data class QuickPracticeChipUi(val id: String, val title: String, val sub: Strin
 
 data class HomeState(
     val isLoading: Boolean = true,
-    val userName: String = "علی",
+    val userName: String = "زبان‌آموز",
     val userLevel: String = "A2",
     val streak: Int = 12,
     val streakFreezeCount: Int = 1,
@@ -39,7 +39,7 @@ data class HomeState(
     val currentLessonTitle: String = "واحد ۱ · سلام و معرفی",
     val weeklyBars: List<WeeklyBarUi> = defaultWeeklyBars(),
     val quickPractices: List<QuickPracticeChipUi> = defaultQuickPractices(),
-    val leaderboard: List<LeagueRowUi> = defaultLeaderboard(),
+    val leaderboard: List<LeagueRowUi> = defaultLeaderboard("زبان‌آموز", 210),
     val badges: List<BadgeUi> = defaultBadges(),
 ) {
     val dailyProgress: Float
@@ -87,31 +87,34 @@ class HomeViewModel(
 
     init {
         viewModelScope.launch {
-            combine(
+            val coreFlow = combine(
                 leitnerRepository.observeAllCards(),
                 wordBagRepository.observeBagWords(),
                 statsRepository.observeStreak(),
                 statsRepository.observeGamification(),
                 leitnerRepository.observeAccuracyPercent(),
             ) { cards, bag, streak, gam, accuracy ->
+                HomeDbSnapshot(cards, bag.size, streak, gam, accuracy)
+            }
+            combine(coreFlow, preferences.snapshot) { dbSnap, prefs ->
                 val now = Clock.System.now().toEpochMilliseconds()
-                val dueCount = cards.count { it.card.dueAtMillis <= now }
-                val prefs = preferences.snapshot.value
+                val dueCount = dbSnap.cards.count { it.card.dueAtMillis <= now }
                 _state.value.copy(
                     isLoading = false,
                     userName = prefs.userName,
                     userLevel = prefs.userLevel,
-                    streak = streak.current,
-                    streakFreezeCount = streak.freezeCount,
-                    hearts = gam.hearts,
-                    coins = gam.coins,
-                    dailyXp = gam.dailyXp,
+                    streak = dbSnap.streak.current,
+                    streakFreezeCount = dbSnap.streak.freezeCount,
+                    hearts = dbSnap.gam.hearts,
+                    coins = dbSnap.gam.coins,
+                    dailyXp = dbSnap.gam.dailyXp,
                     dailyGoal = prefs.dailyGoal,
-                    weeklyXp = gam.weeklyXp,
+                    weeklyXp = dbSnap.gam.weeklyXp,
                     dueToday = dueCount,
-                    totalWords = cards.size,
-                    bagWordCount = bag.size,
-                    accuracyPercent = accuracy,
+                    totalWords = dbSnap.cards.size,
+                    bagWordCount = dbSnap.bagCount,
+                    accuracyPercent = dbSnap.accuracy,
+                    leaderboard = defaultLeaderboard(prefs.userName, dbSnap.gam.weeklyXp),
                 )
             }.collect { updated ->
                 _state.value = updated
@@ -154,13 +157,21 @@ private fun defaultQuickPractices() = listOf(
     QuickPracticeChipUi("mistakes", "نقاط ضعف", "مرور خطاها", 4),
 )
 
-private fun defaultLeaderboard() = listOf(
+private data class HomeDbSnapshot(
+    val cards: List<com.kazemieh.vajehban.common.model.WordWithCard>,
+    val bagCount: Int,
+    val streak: com.kazemieh.vajehban.common.model.StreakInfo,
+    val gam: com.kazemieh.vajehban.common.model.GamificationProfile,
+    val accuracy: Int,
+)
+
+private fun defaultLeaderboard(userName: String, myWeeklyXp: Int) = listOf(
     LeagueRowUi(1, "سارا", 420),
     LeagueRowUi(2, "مهدی", 365),
-    LeagueRowUi(3, "علی (شما)", 210, isMe = true),
+    LeagueRowUi(3, "$userName (شما)", myWeeklyXp, isMe = true),
     LeagueRowUi(4, "نگار", 180),
     LeagueRowUi(5, "رضا", 145),
-)
+).sortedByDescending { it.xp }.mapIndexed { idx, row -> row.copy(rank = idx + 1) }
 
 private fun defaultBadges() = listOf(
     BadgeUi("شروع قدرتمند", "۷ روز پیاپی مطالعه", true),

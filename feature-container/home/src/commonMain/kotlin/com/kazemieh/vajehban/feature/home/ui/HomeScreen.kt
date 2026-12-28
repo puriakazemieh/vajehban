@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,6 +40,7 @@ import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.ConicProgressRing
 import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
@@ -147,7 +149,12 @@ fun HomeScreen(
                         .clickable { viewModel.onIntent(HomeIntent.OpenSettings) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(text = "⚙", color = colors.textSecondary, fontSize = 18.sp)
+                    Icon(
+                        imageVector = VajehbanIcons.Settings,
+                        contentDescription = "تنظیمات",
+                        tint = colors.textSecondary,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
 

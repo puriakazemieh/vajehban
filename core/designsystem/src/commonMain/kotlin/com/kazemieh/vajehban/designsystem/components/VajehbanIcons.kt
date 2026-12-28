@@ -1,0 +1,221 @@
+package com.kazemieh.vajehban.designsystem.components
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+/**
+ * Crisp, zero-dependency Material-style rounded vector icons for Vajehban's
+ * 5-tab navigation bar and header actions.
+ */
+object VajehbanIcons {
+
+    val TabHome: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "TabHome",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(3f, 10.5f)
+                lineTo(12f, 3f)
+                lineTo(21f, 10.5f)
+                moveTo(5f, 9.5f)
+                verticalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, false, 7f, 21f)
+                horizontalLineTo(17f)
+                arcTo(2f, 2f, 0f, false, false, 19f, 19f)
+                verticalLineTo(9.5f)
+                moveTo(9.5f, 21f)
+                verticalLineTo(14.5f)
+                horizontalLineTo(14.5f)
+                verticalLineTo(21f)
+            }
+        }.build()
+    }
+
+    val TabLessons: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "TabLessons",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                // Graduation cap
+                moveTo(12f, 3f)
+                lineTo(2f, 8.5f)
+                lineTo(12f, 14f)
+                lineTo(22f, 8.5f)
+                close()
+                moveTo(6f, 11f)
+                verticalLineTo(16.2f)
+                curveTo(6f, 18f, 9f, 19.5f, 12f, 19.5f)
+                curveTo(15f, 19.5f, 18f, 18f, 18f, 16.2f)
+                verticalLineTo(11f)
+                moveTo(22f, 8.5f)
+                verticalLineTo(14.5f)
+            }
+        }.build()
+    }
+
+    val TabLibrary: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "TabLibrary",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                // Open book
+                moveTo(2f, 5f)
+                horizontalLineTo(8f)
+                arcTo(4f, 4f, 0f, false, true, 12f, 9f)
+                verticalLineTo(20f)
+                arcTo(3f, 3f, 0f, false, false, 9f, 17f)
+                horizontalLineTo(2f)
+                close()
+                moveTo(22f, 5f)
+                horizontalLineTo(16f)
+                arcTo(4f, 4f, 0f, false, false, 12f, 9f)
+                verticalLineTo(20f)
+                arcTo(3f, 3f, 0f, false, true, 15f, 17f)
+                horizontalLineTo(22f)
+                close()
+            }
+        }.build()
+    }
+
+    val TabCourses: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "TabCourses",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                // Rounded video card
+                moveTo(5f, 5f)
+                horizontalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, true, 21f, 7f)
+                verticalLineTo(17f)
+                arcTo(2f, 2f, 0f, false, true, 19f, 19f)
+                horizontalLineTo(5f)
+                arcTo(2f, 2f, 0f, false, true, 3f, 17f)
+                verticalLineTo(7f)
+                arcTo(2f, 2f, 0f, false, true, 5f, 5f)
+                close()
+                // Play triangle
+                moveTo(10f, 9.2f)
+                lineTo(15.5f, 12f)
+                lineTo(10f, 14.8f)
+                close()
+            }
+        }.build()
+    }
+
+    val TabDictionary: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "TabDictionary",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                // Magnifying glass circle
+                moveTo(11f, 4f)
+                arcTo(7f, 7f, 0f, true, true, 10.99f, 4f)
+                close()
+                moveTo(20f, 20f)
+                lineTo(16.1f, 16.1f)
+            }
+        }.build()
+    }
+
+    val Settings: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Settings",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = null,
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(12f, 9f)
+                arcTo(3f, 3f, 0f, true, true, 11.99f, 9f)
+                close()
+                moveTo(19.4f, 15f)
+                lineTo(20.9f, 16.2f)
+                lineTo(19.1f, 19.3f)
+                lineTo(17.2f, 18.6f)
+                lineTo(15.6f, 19.5f)
+                lineTo(15.2f, 21.5f)
+                horizontalLineTo(11.6f)
+                lineTo(11.2f, 19.5f)
+                lineTo(9.6f, 18.6f)
+                lineTo(7.7f, 19.3f)
+                lineTo(5.9f, 16.2f)
+                lineTo(7.4f, 15f)
+                verticalLineTo(13f)
+                lineTo(5.9f, 11.8f)
+                lineTo(7.7f, 8.7f)
+                lineTo(9.6f, 9.4f)
+                lineTo(11.2f, 8.5f)
+                lineTo(11.6f, 6.5f)
+                horizontalLineTo(15.2f)
+                lineTo(15.6f, 8.5f)
+                lineTo(17.2f, 9.4f)
+                lineTo(19.1f, 8.7f)
+                lineTo(20.9f, 11.8f)
+                lineTo(19.4f, 13f)
+                close()
+            }
+        }.build()
+    }
+}
