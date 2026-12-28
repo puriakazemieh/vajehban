@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.designsystem.theme
 
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -58,8 +59,11 @@ fun vajehbanTypography(fontScale: Float = 1f): Typography {
     fun s(base: Int) = (base * fontScale).sp
     return Typography(
         displayLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(28), lineHeight = s(38)),
+        displayMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(26), lineHeight = s(36)),
+        displaySmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = s(22), lineHeight = s(32)),
         headlineLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(24), lineHeight = s(34)),
         headlineMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(20), lineHeight = s(28)),
+        headlineSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = s(18), lineHeight = s(26)),
         titleLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(19), lineHeight = s(26)),
         titleMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(16), lineHeight = s(24)),
         titleSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = s(14), lineHeight = s(22)),
@@ -111,14 +115,17 @@ fun VajehbanTheme(
         )
     }
 
+    val typography = vajehbanTypography(fontScale)
+
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalVajehbanColors provides palette,
         LocalSpacing provides VajehbanSpacing(),
+        LocalTextStyle provides typography.bodyMedium,
     ) {
         MaterialTheme(
             colorScheme = m3Scheme,
-            typography = vajehbanTypography(fontScale),
+            typography = typography,
             content = content,
         )
     }
