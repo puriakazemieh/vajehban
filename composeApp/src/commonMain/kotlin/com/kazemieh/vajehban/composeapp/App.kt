@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -35,6 +36,8 @@ import com.kazemieh.vajehban.audio.audioModule
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.Screen
+import com.kazemieh.vajehban.composeapp.notifications.DefaultSmartReminderScheduler
+import com.kazemieh.vajehban.composeapp.notifications.SmartReminderScheduler
 import com.kazemieh.vajehban.data.dataModule
 import com.kazemieh.vajehban.database.DatabaseSeeder
 import com.kazemieh.vajehban.database.databaseModule
@@ -106,6 +109,7 @@ private val appWiringModule = module {
         val prefs = get<VajehbanPreferences>()
         AdaptiveLeitnerScheduler(algorithmProvider = { prefs.snapshot.value.srsAlgorithm })
     }
+    single<SmartReminderScheduler> { DefaultSmartReminderScheduler() }
 }
 
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
@@ -143,10 +147,11 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 }
 
 @Composable
-fun App() {
+fun App(initialSharedText: String? = null) {
     val preferences = koinInject<VajehbanPreferences>()
     val seeder = koinInject<DatabaseSeeder>()
     val statsRepo = koinInject<StatsRepository>()
+    val reminderScheduler = koinInject<SmartReminderScheduler>()
     val tts = koinInject<GermanTts>()
     val userSettings by preferences.snapshot.collectAsStateWithLifecycle()
     val streak by statsRepo.observeStreak().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.StreakInfo(current = 12))
@@ -154,12 +159,15 @@ fun App() {
 
     LaunchedEffect(Unit) {
         seeder.seedIfNeeded(Clock.System.now().toEpochMilliseconds())
+        if (userSettings.notificationsEnabled) {
+            reminderScheduler.scheduleDailyReviewReminder(preferredHour = 20, dueWordCount = 9)
+        }
     }
 
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
     var activeOverlay by remember { mutableStateOf<Screen?>(null) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
-    var popupWordToken by remember { mutableStateOf<String?>(null) }
+    var popupWordToken by remember(initialSharedText) { mutableStateOf(initialSharedText) }
     val leitnerUseCases = koinInject<com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup>()
     val appScope = androidx.compose.runtime.rememberCoroutineScope()
 
@@ -178,10 +186,17 @@ fun App() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.background)
-                .statusBarsPadding()
-                .navigationBarsPadding(),
+                .background(colors.outerBackground),
+            contentAlignment = Alignment.TopCenter,
         ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = 520.dp)
+                    .background(colors.background)
+                    .statusBarsPadding()
+                    .navigationBarsPadding(),
+            ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Gamification Top Strip (hidden when overlay is open)
                 if (activeOverlay == null) {
@@ -382,19 +397,8 @@ fun App() {
                     .align(Alignment.BottomCenter)
                     .padding(bottom = if (activeOverlay == null) 78.dp else 24.dp),
             )
+            }
         }
-    }
-}
-
-@Composable
-private fun TabPlaceholder(title: String, subtitle: String) {
-    val colors = VajehbanTheme.colors
-    Column(
-        modifier = Modifier.fillMaxSize().padding(18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(title, color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-        EmptyStateDashed(message = subtitle)
     }
 }
 

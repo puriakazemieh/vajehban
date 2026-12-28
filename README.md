@@ -1,19 +1,35 @@
 # واژه‌بان (Vajehban)
 
-A modern **multiplatform German-learning app** — Leitner-box spaced repetition, word bag, 4-skill exams, a 36-mode practice engine, lessons, a resource library, courses, and a full dictionary.
+A modern **multiplatform German-learning super-app** for Persian speakers — 5-Box Leitner + FSRS v5 spaced repetition, Word Bag, 4-skill exams, 36+ practice drills & games, CEFR A1–B2 lessons, Goethe/Telc/Einbürgerungstest simulators, 4-color interactive reader, offline German↔Persian dictionary with conjugation/compound splitting, 14 AI learning tools, and courses.
 
-اپلیکیشن چندپلتفرمی یادگیری زبان آلمانی: جعبه‌ی لایتنر ۵ خانه‌ای، کیف لغت، آزمون چهارمهارته، موتور تمرین با ۳۶ نوع تمرین، مسیر آموزش، کتابخانه‌ی منابع، دوره‌ها و دیکشنری کامل.
+اپلیکیشن چندپلتفرمی یادگیری زبان آلمانی: جعبه‌ی لایتنر ۵ خانه‌ای + الگوریتم هوشمند FSRS، کیف لغت، آزمون چهارمهارته، موتور تمرین با ۳۶+ نوع تمرین و بازی، مسیر آموزش A1–B2 و کتاب‌های مرجع، شبیه‌ساز آزمون‌های رسمی، کتابخانه‌ی غوطه‌وری ۴ رنگ، دیکشنری آفلاین جامع آلمانی↔فارسی، استودیوی هوش مصنوعی (۱۴ قابلیت) و دوره‌ها.
 
 ## Platforms
 
-- Android · iOS · Desktop (JVM) · Web (JS)
+- Android (`:app`) · iOS (`VajehbanKit` XCFramework) · Desktop (`:composeApp` JVM) · Web (`:composeApp` JS) · Backend (`:server` Ktor)
 
 ## Tech Stack
 
-- **Kotlin Multiplatform** + **Compose Multiplatform** (Material 3)
-- **Clean Architecture (modular)** + **MVI**
-- **Koin** · **SQLDelight** · **Ktor** · **Coroutines/Flow** · **kotlinx-datetime**
-- Gradle KTS + Version Catalog
+- **Kotlin Multiplatform (2.4.x)** + **Compose Multiplatform (1.10.x / Material 3)**
+- **Modular Clean Architecture** + **MVI** (`State` / `Intent` / `Effect`)
+- **Koin 4** · **SQLDelight 2** · **Ktor 3 Client & Server** · **Coroutines/Flow** · **kotlinx-datetime** · **multiplatform-settings**
+- Gradle KTS + Version Catalog (`gradle/libs.versions.toml`)
+
+## Build & Test
+
+```bash
+# Run all core, feature, and server unit tests
+./gradlew jvmTest :server:test
+
+# Build Android Debug APK
+./gradlew :app:assembleDebug
+
+# Run Desktop app
+./gradlew :composeApp:run
+
+# Run Ktor backend server
+./gradlew :server:run
+```
 
 ## Docs
 
@@ -21,7 +37,9 @@ A modern **multiplatform German-learning app** — Leitner-box spaced repetition
 - 📊 [گزارش بنچمارک جامع ۱۱۴ اپلیکیشن آموزش زبان + منابع رایگان دیکشنری + معماری AI](docs/BENCHMARK_REPORT.md)
 - 🎨 [دیزاین کامل (hifi handoff)](docs/design/design_handoff_vazheban/README.md)
 - 🤖 [قراردادهای توسعه (AGENTS.md)](AGENTS.md)
+- 📜 [منابع رایگان و مجوزهای آزاد (Attribution)](docs/ATTRIBUTION.md)
+- 📋 [تصمیم‌های خودکار و چک‌لیست تست دستی](docs/MANUAL_TEST_AND_DECISIONS.md)
 
 ## Status
 
-🚧 Planning phase — implementation follows the 51-phase roadmap in the architecture plan (Phase 0: project skeleton).
+✅ **v1.0 Implemented — Phases 00–50 Complete** (all modules built and unit/integration tested; see `docs/MANUAL_TEST_AND_DECISIONS.md` for optional production keys and device testing checklist).
