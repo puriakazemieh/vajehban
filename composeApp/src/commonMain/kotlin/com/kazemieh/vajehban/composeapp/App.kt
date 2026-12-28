@@ -52,6 +52,9 @@ import com.kazemieh.vajehban.domain.repository.StatsRepository
 import com.kazemieh.vajehban.domain.usecase.domainModule
 import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
 import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
+import com.kazemieh.vajehban.feature.dictionary.di.dictionaryPresentationModule
+import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryScreen
+import com.kazemieh.vajehban.feature.dictionary.ui.WordPopupSheet
 import com.kazemieh.vajehban.feature.exam.di.examPresentationModule
 import com.kazemieh.vajehban.feature.exam.ui.BagExamScreen
 import com.kazemieh.vajehban.feature.home.di.homePresentationModule
@@ -68,6 +71,7 @@ import com.kazemieh.vajehban.preferences.VajehbanPreferences
 import com.kazemieh.vajehban.preferences.preferencesModule
 import com.kazemieh.vajehban.storage.storageModule
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.core.context.startKoin
@@ -103,6 +107,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             reviewPresentationModule,
             wordBagPresentationModule,
             examPresentationModule,
+            dictionaryPresentationModule,
         )
     }
 }
@@ -124,6 +129,9 @@ fun App() {
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
     var activeOverlay by remember { mutableStateOf<Screen?>(null) }
     var toastMessage by remember { mutableStateOf<String?>(null) }
+    var popupWordToken by remember { mutableStateOf<String?>(null) }
+    val leitnerUseCases = koinInject<com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup>()
+    val appScope = androidx.compose.runtime.rememberCoroutineScope()
 
     LaunchedEffect(toastMessage) {
         if (toastMessage != null) {
@@ -188,7 +196,10 @@ fun App() {
                         MainTab.LESSONS -> TabPlaceholder("مسیر آموزش آلمانی (A1–C1)", "در فاز ۲۱ تا ۲۵ تکمیل می‌شود")
                         MainTab.LIBRARY -> TabPlaceholder("کتابخانه‌ی منابع (۸ دسته)", "در فاز ۲۶ تا ۳۱ تکمیل می‌شود")
                         MainTab.COURSES -> TabPlaceholder("دوره‌های آموزشی", "در فاز ۴۵ تکمیل می‌شود")
-                        MainTab.DICTIONARY -> TabPlaceholder("دیکشنری آفلاین آلمانی↔فارسی", "در فاز ۱۰ تا ۱۴ تکمیل می‌شود")
+                        MainTab.DICTIONARY -> DictionaryScreen(
+                            onPlayTts = { tts.speak(it) },
+                            onShowToast = { toastMessage = it },
+                        )
                     }
                 }
 
@@ -257,6 +268,35 @@ fun App() {
                         }
                     }
                 }
+            }
+
+            val popup = popupWordToken
+            if (popup != null) {
+                WordPopupSheet(
+                    token = popup,
+                    onDismiss = { popupWordToken = null },
+                    onSpeak = { tts.speak(it) },
+                    onAddToLeitner = { de, fa, art ->
+                        appScope.launch {
+                            leitnerUseCases.addWord(
+                                com.kazemieh.vajehban.common.model.Word(de = de, fa = fa, article = art, tags = listOf("پاپ‌آپ")),
+                                toBag = false,
+                                nowMillis = Clock.System.now().toEpochMilliseconds(),
+                            )
+                            toastMessage = "«$de» به جعبه ۱ لایتنر اضافه شد"
+                        }
+                    },
+                    onAddToBag = { de, fa, art ->
+                        appScope.launch {
+                            leitnerUseCases.addWord(
+                                com.kazemieh.vajehban.common.model.Word(de = de, fa = fa, article = art, tags = listOf("پاپ‌آپ")),
+                                toBag = true,
+                                nowMillis = Clock.System.now().toEpochMilliseconds(),
+                            )
+                            toastMessage = "«$de» به کیف لغت اضافه شد"
+                        }
+                    },
+                )
             }
 
             VajehbanToast(

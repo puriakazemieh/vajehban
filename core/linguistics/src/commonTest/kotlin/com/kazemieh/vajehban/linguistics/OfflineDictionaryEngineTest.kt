@@ -1,0 +1,34 @@
+package com.kazemieh.vajehban.linguistics
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class OfflineDictionaryEngineTest {
+
+    @Test
+    fun bidirectionalUmlautAndReverseInflectionSearchWork() {
+        // German without umlaut: schoen -> schön
+        val umlautHits = OfflineDictionaryEngine.search("schoen")
+        assertTrue(umlautHits.any { it.entry.lemma == "schön" })
+
+        // Reverse inflection: ging -> gehen, gegessen -> essen, aepfel -> Apfel
+        val gingHit = OfflineDictionaryEngine.search("ging").firstOrNull()
+        assertNotNull(gingHit)
+        assertEquals("gehen", gingHit.entry.lemma)
+        assertNotNull(gingHit.matchedInflectionTag)
+
+        val gegessenHit = OfflineDictionaryEngine.lookupExactOrInflected("gegessen?")
+        assertNotNull(gegessenHit)
+        assertEquals("essen", gegessenHit.entry.lemma)
+
+        // Persian normalized search (Arabic Kaf/Yeh -> Persian)
+        val persianHits = OfflineDictionaryEngine.search("كتابخانه")
+        assertTrue(persianHits.any { it.entry.lemma == "Bibliothek" })
+
+        // Parallel sentences search
+        val examples = OfflineDictionaryEngine.searchParallelExamples("Entscheidung")
+        assertTrue(examples.isNotEmpty())
+    }
+}

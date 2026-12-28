@@ -1,0 +1,521 @@
+package com.kazemieh.vajehban.feature.dictionary.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.designsystem.components.BidiText
+import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
+import com.kazemieh.vajehban.designsystem.components.GenderBadge
+import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
+import com.kazemieh.vajehban.designsystem.components.VajehbanCard
+import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
+import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
+import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
+import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+import com.kazemieh.vajehban.linguistics.DictEntryModel
+import com.kazemieh.vajehban.linguistics.GermanLinguistics
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun DictionaryScreen(
+    onPlayTts: (String) -> Unit,
+    onShowToast: (String) -> Unit,
+    viewModel: DictionaryViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = VajehbanTheme.colors
+
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collect { effect ->
+            when (effect) {
+                is DictionaryEffect.PlayTts -> onPlayTts(effect.text)
+                is DictionaryEffect.ShowToast -> onShowToast(effect.message)
+            }
+        }
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+        val selected = state.selectedEntry
+        if (selected != null) {
+            WordDetailView(
+                entry = selected,
+                isBookmarked = selected.id in state.bookmarkedIds,
+                selectedExampleLevel = state.selectedExampleLevel,
+                selectedTenseIndex = state.selectedTenseIndex,
+                onIntent = viewModel::onIntent,
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text("دیکشنری آلمانی ↔ فارسی", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+
+                VajehbanTextField(
+                    value = state.query,
+                    onValueChange = { viewModel.onIntent(DictionaryIntent.QueryChanged(it)) },
+                    placeholder = "جستجو به آلمانی یا فارسی (حتی بدون اوملائوت یا صرف‌شده)...",
+                )
+
+                // Mode Tabs (Words / Parallel Examples / Bookmarks)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(colors.surfaceNeutral)
+                        .padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    DictionaryMode.entries.forEach { m ->
+                        val active = state.mode == m
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (active) colors.textPrimary else Color.Transparent)
+                                .clickable { viewModel.onIntent(DictionaryIntent.ModeSelected(m)) }
+                                .padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(m.labelFa, color = if (active) colors.card else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+
+                // Compound Word Splitter Card (Phase 13)
+                state.compoundResult?.let { compound ->
+                    VajehbanCard(backgroundColor = colors.brandTint, borderColor = colors.brand.copy(alpha = 0.3f)) {
+                        Text("🧩 تجزیه‌ی کلمه‌ی مرکب (Kompositum)", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            compound.inferredArticle?.let { GenderBadge(it) }
+                            BidiText(
+                                text = compound.parts.joinToString(" + ") { it.text },
+                                color = colors.textPrimary,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 15.sp,
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = compound.parts.joinToString(" + ") { "${it.text} (${it.meaningFa})" },
+                            color = colors.textSecondary,
+                            fontSize = 12.sp,
+                        )
+                    }
+                }
+
+                when (state.mode) {
+                    DictionaryMode.WORDS -> {
+                        // CEFR Filter Chips
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            listOf("همه", "A1", "A2", "B1", "B2").forEach { lvl ->
+                                val active = state.selectedCefr == lvl
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (active) colors.brand else colors.card)
+                                        .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(10.dp))
+                                        .clickable { viewModel.onIntent(DictionaryIntent.CefrSelected(lvl)) }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                ) {
+                                    Text(lvl, color = if (active) Color.White else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+
+                        if (state.hits.isEmpty()) {
+                            EmptyStateDashed(message = "نتیجه‌ای برای «${state.query}» پیدا نشد")
+                        } else {
+                            state.hits.forEach { hit ->
+                                val entry = hit.entry
+                                VajehbanCard(
+                                    contentPadding = PaddingValues(14.dp),
+                                    onClick = { viewModel.onIntent(DictionaryIntent.OpenEntry(entry)) },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        entry.article?.let { GenderBadge(it) }
+                                        BidiText(entry.lemma, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(6.dp))
+                                                .background(colors.surfaceNeutral)
+                                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                                        ) {
+                                            Text(entry.cefrLevel, color = colors.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                        Spacer(Modifier.weight(1f))
+                                        Text(
+                                            text = "🔊",
+                                            fontSize = 16.sp,
+                                            modifier = Modifier.clickable { viewModel.onIntent(DictionaryIntent.Speak(entry.lemma)) }.padding(4.dp),
+                                        )
+                                    }
+                                    hit.matchedInflectionTag?.let { tag ->
+                                        Text("↩ فرم صرف‌شده: $tag", color = colors.brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(entry.meaningsFa.joinToString("، "), color = colors.textSecondary, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+
+                    DictionaryMode.EXAMPLES -> {
+                        if (state.parallelExamples.isEmpty()) {
+                            EmptyStateDashed(message = "جمله‌ی موازی برای این عبارت یافت نشد")
+                        } else {
+                            state.parallelExamples.forEach { ex ->
+                                VajehbanCard(contentPadding = PaddingValues(14.dp)) {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(ex.level, color = colors.brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("🔊", modifier = Modifier.clickable { viewModel.onIntent(DictionaryIntent.Speak(ex.de)) })
+                                    }
+                                    Spacer(Modifier.height(4.dp))
+                                    BidiText(ex.de, color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(ex.fa, color = colors.textSecondary, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+
+                    DictionaryMode.BOOKMARKS -> {
+                        val bookmarked = state.hits.filter { it.entry.id in state.bookmarkedIds }
+                        if (bookmarked.isEmpty()) {
+                            EmptyStateDashed(message = "هنوز واژه‌ای را نشان نکرده‌ای")
+                        } else {
+                            bookmarked.forEach { hit ->
+                                VajehbanCard(
+                                    contentPadding = PaddingValues(14.dp),
+                                    onClick = { viewModel.onIntent(DictionaryIntent.OpenEntry(hit.entry)) },
+                                ) {
+                                    BidiText(hit.entry.lemma, color = colors.textPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+                                    Text(hit.entry.meaningsFa.joinToString("، "), color = colors.textSecondary, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordDetailView(
+    entry: DictEntryModel,
+    isBookmarked: Boolean,
+    selectedExampleLevel: String,
+    selectedTenseIndex: Int,
+    onIntent: (DictionaryIntent) -> Unit,
+) {
+    val colors = VajehbanTheme.colors
+    Column(modifier = Modifier.fillMaxSize()) {
+        OverlayTopBar(
+            title = entry.lemma,
+            onClose = { onIntent(DictionaryIntent.CloseDetail) },
+            trailingText = if (isBookmarked) "★ نشان‌شده" else "☆ نشان",
+            closeIcon = "›",
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 18.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            // Header Card (Phase 12)
+            VajehbanCard(radius = 20.dp) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            entry.article?.let { GenderBadge(it) }
+                            BidiText(entry.lemma, color = colors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            BidiText("/${entry.ipa}/", color = colors.textSecondary, fontSize = 13.sp)
+                            entry.syllables?.let { BidiText("· $it", color = colors.textMuted, fontSize = 12.sp) }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            TagChip(entry.cefrLevel, colors.brandTint, colors.brand)
+                            TagChip(entry.pos, colors.surfaceNeutral, colors.textSecondary)
+                            TagChip("بسامد #${entry.freqRank.toFa()}", colors.successTint, colors.successText)
+                        }
+                        entry.plural?.let { pl ->
+                            Text("جمع: $pl", color = colors.textSecondary, fontSize = 12.sp)
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(50.dp)
+                                .clip(CircleShape)
+                                .background(colors.brandTint)
+                                .clickable { onIntent(DictionaryIntent.Speak(entry.lemma)) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("🔊", fontSize = 22.sp)
+                        }
+                        Text(entry.accentTag, color = colors.textMuted, fontSize = 9.sp)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VajehbanPrimaryButton(
+                        text = "＋ افزودن به لایتنر",
+                        onClick = { onIntent(DictionaryIntent.AddToLeitner(entry)) },
+                        height = 44.dp,
+                        radius = 12.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    VajehbanSecondaryButton(
+                        text = "🎒 کیف لغت",
+                        onClick = { onIntent(DictionaryIntent.AddToBag(entry)) },
+                        height = 44.dp,
+                        radius = 12.dp,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            // Meanings
+            VajehbanCard {
+                Text("معانی فارسی", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.height(8.dp))
+                entry.meaningsFa.forEachIndexed { idx, m ->
+                    Text("${(idx + 1).toFa()}. $m", color = colors.textPrimary, fontSize = 14.sp, modifier = Modifier.padding(vertical = 2.dp))
+                }
+                GermanLinguistics.inferGenderRule(entry.lemma)?.let { rule ->
+                    Spacer(Modifier.height(8.dp))
+                    Text("💡 ${rule.explanationFa}", color = colors.brand, fontSize = 12.sp)
+                }
+            }
+
+            // Etymology
+            entry.etymologyFa?.let { ety ->
+                VajehbanCard {
+                    Text("ریشه‌شناسی", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(ety, color = colors.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
+                }
+            }
+
+            // Synonyms & Antonyms (Phase 13)
+            if (entry.synonyms.isNotEmpty() || entry.antonyms.isNotEmpty()) {
+                VajehbanCard {
+                    if (entry.synonyms.isNotEmpty()) {
+                        Text("مترادف‌ها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(6.dp))
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            entry.synonyms.forEach { syn ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(colors.brandTint)
+                                        .clickable { onIntent(DictionaryIntent.OpenByLemma(syn)) }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                ) {
+                                    BidiText(syn, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                    if (entry.antonyms.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text("متضادها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(6.dp))
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            entry.antonyms.forEach { ant ->
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(colors.errorTint)
+                                        .clickable { onIntent(DictionaryIntent.OpenByLemma(ant)) }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                ) {
+                                    BidiText(ant, color = colors.error, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Collocations (Phase 13)
+            if (entry.collocations.isNotEmpty()) {
+                VajehbanCard {
+                    Text("هم‌آیندها و ترکیب‌های رایج", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(6.dp))
+                    entry.collocations.forEach { (de, fa) ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            BidiText(de, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(fa, color = colors.textSecondary, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+
+            // Verb Conjugation Table (Phase 13 — Verbformen style)
+            entry.conjugation?.let { conj ->
+                val tenses = listOf(
+                    "Präsens" to conj.praesens,
+                    "Präteritum" to conj.praeteritum,
+                    "Perfekt" to conj.perfekt,
+                    "Konjunktiv II" to conj.konjunktiv2,
+                )
+                val activeRows = tenses.getOrElse(selectedTenseIndex) { tenses.first() }.second
+                VajehbanCard {
+                    Text("جدول صرف فعل", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(8.dp))
+                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        tenses.forEachIndexed { idx, (label, _) ->
+                            val active = idx == selectedTenseIndex
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (active) colors.textPrimary else colors.surfaceNeutral)
+                                    .clickable { onIntent(DictionaryIntent.TenseSelected(idx)) }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                            ) {
+                                BidiText(label, color = if (active) colors.card else colors.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    activeRows.forEachIndexed { idx, (pron, form) ->
+                        if (idx > 0) HorizontalDivider(color = colors.divider)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            BidiText(pron, color = colors.textSecondary, fontSize = 13.sp)
+                            BidiText(form, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
+                    }
+                }
+            }
+
+            // Noun 4-Case Declension Table (Phase 13)
+            entry.declension?.let { decl ->
+                VajehbanCard {
+                    Text("جدول صرف اسم در ۴ حالت (Kasus)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(8.dp))
+                    listOf(
+                        "Nominativ" to decl.nominativ,
+                        "Akkusativ" to decl.akkusativ,
+                        "Dativ" to decl.dativ,
+                        "Genitiv" to decl.genitiv,
+                    ).forEachIndexed { idx, (caseName, pair) ->
+                        if (idx > 0) HorizontalDivider(color = colors.divider)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            BidiText(caseName, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            BidiText(pair.first, color = colors.textPrimary, fontSize = 13.sp)
+                            BidiText(pair.second, color = colors.textSecondary, fontSize = 13.sp)
+                        }
+                    }
+                }
+            }
+
+            // Leveled Example Sentences (Phase 12)
+            if (entry.examples.isNotEmpty()) {
+                VajehbanCard {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("جمله‌های نمونه", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            listOf("همه", "A1", "A2", "B1").forEach { lvl ->
+                                val active = selectedExampleLevel == lvl
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(if (active) colors.brand else colors.surfaceNeutral)
+                                        .clickable { onIntent(DictionaryIntent.ExampleLevelSelected(lvl)) }
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                                ) {
+                                    Text(lvl, color = if (active) Color.White else colors.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    val shown = if (selectedExampleLevel == "همه") entry.examples else entry.examples.filter { it.level == selectedExampleLevel }
+                    shown.forEachIndexed { idx, ex ->
+                        if (idx > 0) HorizontalDivider(color = colors.divider, modifier = Modifier.padding(vertical = 8.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                BidiText(ex.de, color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                Text(ex.fa, color = colors.textSecondary, fontSize = 13.sp)
+                            }
+                            Text("🔊", modifier = Modifier.clickable { onIntent(DictionaryIntent.Speak(ex.de)) }.padding(6.dp))
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+        }
+    }
+}
+
+@Composable
+private fun TagChip(text: String, bg: Color, fg: Color) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(bg)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+    ) {
+        Text(text, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
+}
