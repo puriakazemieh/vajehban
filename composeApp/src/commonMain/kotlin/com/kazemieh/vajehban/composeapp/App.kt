@@ -56,6 +56,8 @@ import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
 import com.kazemieh.vajehban.feature.review.di.reviewPresentationModule
 import com.kazemieh.vajehban.feature.review.ui.ReviewScreen
+import com.kazemieh.vajehban.feature.wordbag.di.wordBagPresentationModule
+import com.kazemieh.vajehban.feature.wordbag.ui.WordBagScreen
 import com.kazemieh.vajehban.leitner.AdaptiveLeitnerScheduler
 import com.kazemieh.vajehban.leitner.LeitnerScheduler
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
@@ -94,6 +96,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             leitnerPresentationModule,
             addWordPresentationModule,
             reviewPresentationModule,
+            wordBagPresentationModule,
         )
     }
 }
@@ -202,6 +205,14 @@ fun App() {
                         onNavigateBack = { activeOverlay = null },
                         onStartReview = { mode, boxNum -> activeOverlay = Screen.ReviewSession(mode, boxNum) },
                         onOpenAddWord = { activeOverlay = Screen.AddWord("leitner") },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.WordBag -> WordBagScreen(
+                        onNavigateBack = { activeOverlay = null },
+                        onOpenAddWord = { activeOverlay = Screen.AddWord("bag") },
+                        onStartExam = { activeOverlay = Screen.BagExam },
+                        onStartReview = { activeOverlay = Screen.ReviewSession("bag") },
+                        onOpenPracticeHub = { activeOverlay = Screen.PracticeHub },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.AddWord -> AddWordScreen(
