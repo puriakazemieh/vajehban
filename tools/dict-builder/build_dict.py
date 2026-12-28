@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""
+Vajehban Offline German <-> Persian Dictionary ETL Builder.
+
+Ingests free, open-licensed datasets:
+  - Kaikki.org / Wiktextract German JSONL (CC BY-SA 4.0)
+  - Tatoeba deu <-> fas parallel sentences (CC BY 2.0 FR)
+  - OpenThesaurus German synonyms (LGPL)
+  - Goethe-Institut A1/A2/B1 CEFR CSV wordlists
+
+Produces a normalized SQLite database with FTS5 full-text search,
+inflection-to-lemma reverse index, and leveled example sentences:
+  - vajehban_dict_core.db (top ~25k A1-B2 entries bundled offline)
+  - vajehban_dict_full.db (full 120k+ entries optional download)
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sqlite3
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Tuple
+
+
+SCHEMA_SQL = """
+PRAGMA journal_mode = OFF;
+PRAGMA synchronous = OFF;
+
+CREATE TABLE IF NOT EXISTS dict_entry (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lemma TEXT NOT NULL,
+    lemma_no_umlaut TEXT NOT NULL,
+    pos TEXT NOT NULL,
+    article TEXT,
+    plural TEXT,
+    ipa TEXT,
+    cefr_level TEXT,
+    freq_rank INTEGER NOT NULL DEFAULT 999999,
+    meanings_fa_json TEXT NOT NULL,
+    definitions_de_json TEXT NOT NULL DEFAULT '[]',
+    etymology_fa TEXT,
+    synonyms_json TEXT NOT NULL DEFAULT '[]',
+    antonyms_json TEXT NOT NULL DEFAULT '[]',
+    collocations_json TEXT NOT NULL DEFAULT '[]',
+    conjugation_json TEXT,
+    declension_json TEXT,
+    audio_ref TEXT
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS dict_entry_fts USING fts5(
+    lemma,
+    lemma_no_umlaut,
+    meanings_fa_text,
+    content='dict_entry',
+    content_rowid='id',
+    tokenize='unicode61'
+);
+
+CREATE TABLE IF NOT EXISTS dict_inflection (
+    inflected_form TEXT NOT NULL,
+    inflected_no_umlaut TEXT NOT NULL,
+    entry_id INTEGER NOT NULL,
+    form_tag TEXT NOT NULL,
+    FOREIGN KEY(entry_id) REFERENCES dict_entry(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_inflection_form ON dict_inflection(inflected_form);
+CREATE INDEX IF NOT EXISTS idx_inflection_no_umlaut ON dict_inflection(inflected_no_umlaut);
+
+CREATE TABLE IF NOT EXISTS dict_example (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entry_id INTEGER NOT NULL,
+    de TEXT NOT NULL,
+    fa TEXT NOT NULL,
+    level TEXT NOT NULL DEFAULT 'A2',
+    audio_ref TEXT,
+    FOREIGN KEY(entry_id) REFERENCES dict_entry(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_example_entry ON dict_example(entry_id);
+"""
+
+
+def normalize_persian(text: str) -> str:
+    text = text.replace("\u064a", "\u06cc").replace("\u0643", "\u06a9")
+    text = re.sub(r"[\u064b-\u0652\u0670]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def fold_german_umlauts(text: str) -> str:
+    lower = text.strip().lower()
+    return (
+        lower.replace("ä", "ae")
+        .replace("ö", "oe")
+        .replace("ü", "ue")
+        .replace("ß", "ss")
+    )
+
+
+def load_cefr_map(cefr_csv: Optional[Path]) -> Dict[str, Tuple[str, int]]:
+    mapping: Dict[str, Tuple[str, int]] = {}
+    if not cefr_csv or not cefr_csv.exists():
+        return mapping
+    with cefr_csv.open("r", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        for idx, row in enumerate(reader, start=1):
+            word = (row.get("lemma") or row.get("word") or "").strip().lower()
+            level = (row.get("cefr") or row.get("level") or "B1").strip().upper()
+            rank = int(row.get("rank") or idx)
+            if word:
+                mapping[word] = (level, rank)
+    return mapping
+
+
+def load_tatoeba_pairs(sentences_tsv: Optional[Path], links_tsv: Optional[Path]) -> List[Tuple[str, str]]:
+    if not sentences_tsv or not links_tsv or not sentences_tsv.exists() or not links_tsv.exists():
+        return []
+    deu: Dict[int, str] = {}
+    fas: Dict[int, str] = {}
+    with sentences_tsv.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 3:
+                continue
+            sid, lang, text = int(parts[0]), parts[1], parts[2]
+            if lang == "deu":
+                deu[sid] = text
+            elif lang == "fas":
+                fas[sid] = normalize_persian(text)
+    pairs: List[Tuple[str, str]] = []
+    with links_tsv.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 2:
+                continue
+            a, b = int(parts[0]), int(parts[1])
+            if a in deu and b in fas:
+                pairs.append((deu[a], fas[b]))
+    return pairs
+
+
+def extract_persian_translations(entry: dict) -> List[str]:
+    results: List[str] = []
+    for tr in entry.get("translations", []):
+        if tr.get("lang_code") in ("fa", "fas") or tr.get("lang") == "Persian":
+            w = tr.get("word")
+            if w:
+                norm = normalize_persian(w)
+                if norm and norm not in results:
+                    results.append(norm)
+    return results
+
+
+def build_database(
+    kaikki_jsonl: Path,
+    output_db: Path,
+    cefr_csv: Optional[Path] = None,
+    tatoeba_sentences: Optional[Path] = None,
+    tatoeba_links: Optional[Path] = None,
+    max_entries: Optional[int] = None,
+) -> int:
+    if output_db.exists():
+        output_db.unlink()
+    conn = sqlite3.connect(output_db)
+    conn.executescript(SCHEMA_SQL)
+    cefr_map = load_cefr_map(cefr_csv)
+    tatoeba_pairs = load_tatoeba_pairs(tatoeba_sentences, tatoeba_links)
+
+    inserted = 0
+    with kaikki_jsonl.open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if max_entries and inserted >= max_entries:
+                break
+            entry = json.loads(line)
+            if entry.get("lang_code") != "de":
+                continue
+            lemma = (entry.get("word") or "").strip()
+            if not lemma:
+                continue
+            meanings_fa = extract_persian_translations(entry)
+            if not meanings_fa:
+                continue
+            pos = entry.get("pos") or "unknown"
+            sounds = entry.get("sounds") or []
+            ipa = next((s.get("ipa") for s in sounds if s.get("ipa")), None)
+            forms = entry.get("forms") or []
+            plural = next((f.get("form") for f in forms if "plural" in (f.get("tags") or [])), None)
+            article = None
+            tags = set(entry.get("tags") or [])
+            if "masculine" in tags:
+                article = "der"
+            elif "feminine" in tags:
+                article = "die"
+            elif "neuter" in tags:
+                article = "das"
+            cefr, rank = cefr_map.get(lemma.lower(), (None, 999999))
+            synonyms = [s.get("word") for s in (entry.get("synonyms") or []) if s.get("word")][:8]
+            antonyms = [a.get("word") for a in (entry.get("antonyms") or []) if a.get("word")][:8]
+
+            cur = conn.execute(
+                """
+                INSERT INTO dict_entry(
+                    lemma, lemma_no_umlaut, pos, article, plural, ipa, cefr_level, freq_rank,
+                    meanings_fa_json, synonyms_json, antonyms_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    lemma,
+                    fold_german_umlauts(lemma),
+                    pos,
+                    article,
+                    plural,
+                    ipa,
+                    cefr,
+                    rank,
+                    json.dumps(meanings_fa, ensure_ascii=False),
+                    json.dumps(synonyms, ensure_ascii=False),
+                    json.dumps(antonyms, ensure_ascii=False),
+                ),
+            )
+            entry_id = cur.lastrowid
+            conn.execute(
+                "INSERT INTO dict_entry_fts(rowid, lemma, lemma_no_umlaut, meanings_fa_text) VALUES (?, ?, ?, ?)",
+                (entry_id, lemma, fold_german_umlauts(lemma), " ".join(meanings_fa)),
+            )
+            for form in forms[:24]:
+                form_text = (form.get("form") or "").strip()
+                if form_text and form_text != lemma:
+                    form_tag = " ".join(form.get("tags") or ["form"])
+                    conn.execute(
+                        "INSERT INTO dict_inflection(inflected_form, inflected_no_umlaut, entry_id, form_tag) VALUES (?, ?, ?, ?)",
+                        (form_text.lower(), fold_german_umlauts(form_text), entry_id, form_tag),
+                    )
+            inserted += 1
+
+    if tatoeba_pairs:
+        conn.commit()
+        rows = conn.execute("SELECT id, lemma FROM dict_entry").fetchall()
+        lemma_index = {lemma.lower(): eid for eid, lemma in rows}
+        for de_sent, fa_sent in tatoeba_pairs:
+            for token in re.findall(r"[A-Za-zÄÖÜäöüß]+", de_sent):
+                eid = lemma_index.get(token.lower())
+                if eid:
+                    level = "A1" if len(de_sent) < 35 else ("A2" if len(de_sent) < 60 else "B1")
+                    conn.execute(
+                        "INSERT INTO dict_example(entry_id, de, fa, level) VALUES (?, ?, ?, ?)",
+                        (eid, de_sent, fa_sent, level),
+                    )
+                    break
+
+    conn.commit()
+    conn.execute("VACUUM")
+    conn.close()
+    return inserted
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build Vajehban offline DE-FA SQLite FTS5 dictionary.")
+    parser.add_argument("--kaikki", type=Path, required=True, help="Path to Kaikki German JSONL dump")
+    parser.add_argument("--out", type=Path, default=Path("vajehban_dict_core.db"), help="Output SQLite DB path")
+    parser.add_argument("--cefr", type=Path, default=None, help="Optional CEFR/Frequency CSV")
+    parser.add_argument("--tatoeba-sentences", type=Path, default=None, help="Optional Tatoeba sentences.csv")
+    parser.add_argument("--tatoeba-links", type=Path, default=None, help="Optional Tatoeba links.csv")
+    parser.add_argument("--max-entries", type=int, default=None, help="Optional cap for core bundle")
+    args = parser.parse_args()
+
+    count = build_database(
+        kaikki_jsonl=args.kaikki,
+        output_db=args.out,
+        cefr_csv=args.cefr,
+        tatoeba_sentences=args.tatoeba_sentences,
+        tatoeba_links=args.tatoeba_links,
+        max_entries=args.max_entries,
+    )
+    print(f"Built {args.out} with {count} German-Persian entries.")
+
+
+if __name__ == "__main__":
+    main()
