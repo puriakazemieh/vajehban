@@ -61,6 +61,8 @@ import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
+import com.kazemieh.vajehban.feature.lessons.di.lessonsPresentationModule
+import com.kazemieh.vajehban.feature.lessons.ui.LessonsScreen
 import com.kazemieh.vajehban.feature.practice.di.practicePresentationModule
 import com.kazemieh.vajehban.feature.practice.ui.PracticeDrillScreen
 import com.kazemieh.vajehban.feature.practice.ui.PracticeHubScreen
@@ -112,6 +114,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             examPresentationModule,
             dictionaryPresentationModule,
             practicePresentationModule,
+            lessonsPresentationModule,
         )
     }
 }
@@ -197,7 +200,10 @@ fun App() {
                             onOpenStats = { activeOverlay = Screen.StatsDashboard },
                             onShowToast = { toastMessage = it },
                         )
-                        MainTab.LESSONS -> TabPlaceholder("مسیر آموزش آلمانی (A1–C1)", "در فاز ۲۱ تا ۲۵ تکمیل می‌شود")
+                        MainTab.LESSONS -> LessonsScreen(
+                            onPlayTts = { tts.speak(it) },
+                            onShowToast = { toastMessage = it },
+                        )
                         MainTab.LIBRARY -> TabPlaceholder("کتابخانه‌ی منابع (۸ دسته)", "در فاز ۲۶ تا ۳۱ تکمیل می‌شود")
                         MainTab.COURSES -> TabPlaceholder("دوره‌های آموزشی", "در فاز ۴۵ تکمیل می‌شود")
                         MainTab.DICTIONARY -> DictionaryScreen(
