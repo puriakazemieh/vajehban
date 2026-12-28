@@ -89,6 +89,7 @@ kotlin {
             implementation(project(":feature-container:home"))
             implementation(project(":feature-share:leitner"))
             implementation(project(":feature-share:addword"))
+            implementation(project(":feature-share:review"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)

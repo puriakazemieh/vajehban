@@ -66,3 +66,4 @@ include(":feature-container:home")
 // Feature share
 include(":feature-share:leitner")
 include(":feature-share:addword")
+include(":feature-share:review")

@@ -54,6 +54,8 @@ import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
+import com.kazemieh.vajehban.feature.review.di.reviewPresentationModule
+import com.kazemieh.vajehban.feature.review.ui.ReviewScreen
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
 import com.kazemieh.vajehban.preferences.preferencesModule
 import com.kazemieh.vajehban.storage.storageModule
@@ -80,6 +82,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             homePresentationModule,
             leitnerPresentationModule,
             addWordPresentationModule,
+            reviewPresentationModule,
         )
     }
 }
@@ -196,6 +199,14 @@ fun App() {
                             activeOverlay = if (overlay.dest == "bag") Screen.WordBag else Screen.LeitnerHome
                         },
                         onShowToast = { toastMessage = it },
+                    )
+                    is Screen.ReviewSession -> ReviewScreen(
+                        mode = overlay.mode,
+                        boxNum = overlay.boxNum,
+                        onNavigateBack = {
+                            activeOverlay = if (overlay.mode == "bag") Screen.WordBag else Screen.LeitnerHome
+                        },
+                        onSpeakGerman = { text -> toastMessage = "🔊 $text" },
                     )
                     else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
                         Column(modifier = Modifier.fillMaxSize()) {
