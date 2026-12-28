@@ -329,15 +329,67 @@ fun App(initialSharedText: String? = null) {
                         onNavigateBack = { activeOverlay = null },
                         onShowToast = { toastMessage = it },
                     )
-                    is Screen.AiStudio -> AiStudioScreen(
+                    is Screen.AiStudio, is Screen.AiWritingCoach, is Screen.AiScanner -> AiStudioScreen(
                         onNavigateBack = { activeOverlay = null },
                         onPlayTts = { tts.speak(it) },
                         onShowToast = { toastMessage = it },
                     )
-                    is Screen.StatsDashboard -> StatsDashboardScreen(
+                    is Screen.StatsDashboard, is Screen.CommunityHub, is Screen.SkillMap -> StatsDashboardScreen(
                         onNavigateBack = { activeOverlay = null },
                         onShowToast = { toastMessage = it },
                     )
+                    is Screen.WordOfDay -> PracticeDrillScreen(
+                        drillType = "wordday",
+                        onNavigateBack = { activeOverlay = null },
+                        onPlayTts = { text -> tts.speak(text) },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.Families -> PracticeDrillScreen(
+                        drillType = "families",
+                        onNavigateBack = { activeOverlay = null },
+                        onPlayTts = { text -> tts.speak(text) },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.Situations -> PracticeDrillScreen(
+                        drillType = "situations",
+                        onNavigateBack = { activeOverlay = null },
+                        onPlayTts = { text -> tts.speak(text) },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.MistakesClinic -> PracticeDrillScreen(
+                        drillType = "mistakes",
+                        onNavigateBack = { activeOverlay = null },
+                        onPlayTts = { text -> tts.speak(text) },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.PlacementTest,
+                    is Screen.AlphabetFoundations,
+                    is Screen.OfficialExamSimulator,
+                    is Screen.LessonExercise,
+                    -> {
+                        LaunchedEffect(overlay) {
+                            currentTab = MainTab.LESSONS
+                            activeOverlay = null
+                        }
+                    }
+                    is Screen.GrammarDetail,
+                    is Screen.ReadingDetail,
+                    is Screen.PodcastDetail,
+                    is Screen.SongDetail,
+                    is Screen.BookDetail,
+                    is Screen.VideoPlayer,
+                    -> {
+                        LaunchedEffect(overlay) {
+                            currentTab = MainTab.LIBRARY
+                            activeOverlay = null
+                        }
+                    }
+                    is Screen.CourseDetail, is Screen.Checkout -> {
+                        LaunchedEffect(overlay) {
+                            currentTab = MainTab.COURSES
+                            activeOverlay = null
+                        }
+                    }
                     is Screen.Settings -> SettingsScreen(
                         onNavigateBack = { activeOverlay = null },
                         onOpenOnboarding = { activeOverlay = Screen.Welcome },
@@ -347,19 +399,15 @@ fun App(initialSharedText: String? = null) {
                         onFinished = { activeOverlay = null },
                         onShowToast = { toastMessage = it },
                     )
-                    else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            OverlayTopBar(
-                                title = overlay::class.simpleName ?: "واژه‌بان",
-                                onClose = { activeOverlay = null },
-                            )
-                            Box(modifier = Modifier.fillMaxSize().padding(18.dp)) {
-                                EmptyStateDashed(
-                                    message = "صفحه‌ی ${overlay::class.simpleName} آماده اتصال به ماژول اختصاصی است",
-                                    actionLabel = "بازگشت",
-                                    onAction = { activeOverlay = null },
-                                )
-                            }
+                    is Screen.Home,
+                    is Screen.Lessons,
+                    is Screen.Library,
+                    is Screen.Courses,
+                    is Screen.Dictionary,
+                    -> {
+                        LaunchedEffect(overlay) {
+                            MainTab.entries.firstOrNull { it.route == overlay }?.let { currentTab = it }
+                            activeOverlay = null
                         }
                     }
                 }

@@ -131,6 +131,11 @@ class GradeLeitnerCardUseCase(
                 weeklyXp = currentGam.weeklyXp + xpGain,
             )
         )
+        val currentStreak = statsRepository.observeStreak().first()
+        val updatedStreak = StreakCalculator.recordActivity(currentStreak, todayDate)
+        if (updatedStreak != currentStreak) {
+            statsRepository.saveStreak(updatedStreak)
+        }
         return updated
     }
 }
