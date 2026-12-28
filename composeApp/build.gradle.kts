@@ -86,6 +86,7 @@ kotlin {
             implementation(project(":core:drill"))
             implementation(project(":core:linguistics"))
             implementation(project(":core:audio"))
+            implementation(project(":feature-container:home"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)

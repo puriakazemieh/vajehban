@@ -1,32 +1,63 @@
 package com.kazemieh.vajehban.composeapp
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kazemieh.vajehban.designsystem.components.BidiText
-import com.kazemieh.vajehban.designsystem.components.GenderBadge
-import com.kazemieh.vajehban.designsystem.components.VajehbanCard
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.composeapp.navigation.MainTab
+import com.kazemieh.vajehban.composeapp.navigation.Screen
+import com.kazemieh.vajehban.data.dataModule
+import com.kazemieh.vajehban.database.DatabaseSeeder
+import com.kazemieh.vajehban.database.databaseModule
+import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
+import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
+import com.kazemieh.vajehban.designsystem.components.VajehbanToast
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
-import com.kazemieh.vajehban.designsystem.generated.resources.app_name
-import com.kazemieh.vajehban.designsystem.generated.resources.app_tagline
+import com.kazemieh.vajehban.designsystem.generated.resources.tab_courses
+import com.kazemieh.vajehban.designsystem.generated.resources.tab_dictionary
+import com.kazemieh.vajehban.designsystem.generated.resources.tab_home
+import com.kazemieh.vajehban.designsystem.generated.resources.tab_lessons
+import com.kazemieh.vajehban.designsystem.generated.resources.tab_library
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+import com.kazemieh.vajehban.domain.repository.StatsRepository
+import com.kazemieh.vajehban.feature.home.di.homePresentationModule
+import com.kazemieh.vajehban.feature.home.ui.HomeScreen
+import com.kazemieh.vajehban.preferences.VajehbanPreferences
+import com.kazemieh.vajehban.preferences.preferencesModule
+import com.kazemieh.vajehban.storage.storageModule
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
+import kotlin.time.Clock
 
 private var koinStarted = false
 
@@ -35,57 +66,199 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
     koinStarted = true
     startKoin {
         appDeclaration()
+        modules(
+            databaseModule,
+            dataModule,
+            preferencesModule,
+            storageModule,
+            homePresentationModule,
+        )
     }
 }
 
 @Composable
 fun App() {
-    VajehbanTheme {
+    val preferences = koinInject<VajehbanPreferences>()
+    val seeder = koinInject<DatabaseSeeder>()
+    val statsRepo = koinInject<StatsRepository>()
+    val userSettings by preferences.snapshot.collectAsStateWithLifecycle()
+    val streak by statsRepo.observeStreak().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.StreakInfo(current = 12))
+    val gamification by statsRepo.observeGamification().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.GamificationProfile())
+
+    LaunchedEffect(Unit) {
+        seeder.seedIfNeeded(Clock.System.now().toEpochMilliseconds())
+    }
+
+    var currentTab by remember { mutableStateOf(MainTab.HOME) }
+    var activeOverlay by remember { mutableStateOf<Screen?>(null) }
+    var toastMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(toastMessage) {
+        if (toastMessage != null) {
+            delay(2200)
+            toastMessage = null
+        }
+    }
+
+    VajehbanTheme(
+        darkTheme = userSettings.darkTheme,
+        fontScale = userSettings.fontScale,
+    ) {
         val colors = VajehbanTheme.colors
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.background),
-            contentAlignment = Alignment.Center,
+                .background(colors.background)
+                .statusBarsPadding()
+                .navigationBarsPadding(),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                modifier = Modifier.padding(24.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(84.dp)
-                        .background(colors.brand, RoundedCornerShape(24.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "و",
-                        color = Color.White,
-                        fontSize = 36.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                }
-                Text(
-                    text = stringResource(Res.string.app_name),
-                    color = colors.textPrimary,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Text(
-                    text = stringResource(Res.string.app_tagline),
-                    color = colors.textSecondary,
-                    fontSize = 14.sp,
-                )
-                VajehbanCard {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Gamification Top Strip (hidden when overlay is open)
+                if (activeOverlay == null) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        GenderBadge("der")
-                        BidiText(text = "Schmetterling", fontWeight = FontWeight.Bold, color = colors.textPrimary)
-                        Text(text = "— پروانه", color = colors.textSecondary, fontSize = 13.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text("🔥", fontSize = 13.sp)
+                            Text(streak.current.toFa(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
+                        if (userSettings.heartsEnabled) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("♥", color = colors.error, fontSize = 14.sp)
+                                Text(gamification.hearts.toFa(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(9.dp).clip(CircleShape).background(colors.coinGold))
+                            Text(gamification.coins.toFa(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
                     }
+                }
+
+                // Main Content Area
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    when (currentTab) {
+                        MainTab.HOME -> HomeScreen(
+                            onOpenLeitner = { activeOverlay = Screen.LeitnerHome },
+                            onOpenWordBag = { activeOverlay = Screen.WordBag },
+                            onStartReview = { activeOverlay = Screen.ReviewSession() },
+                            onOpenLessons = { currentTab = MainTab.LESSONS },
+                            onOpenPracticeHub = { activeOverlay = Screen.PracticeHub },
+                            onOpenDrill = { id -> activeOverlay = Screen.Drill(id) },
+                            onOpenSettings = { activeOverlay = Screen.Settings },
+                            onOpenStats = { activeOverlay = Screen.StatsDashboard },
+                            onShowToast = { toastMessage = it },
+                        )
+                        MainTab.LESSONS -> TabPlaceholder("مسیر آموزش آلمانی (A1–C1)", "در فاز ۲۱ تا ۲۵ تکمیل می‌شود")
+                        MainTab.LIBRARY -> TabPlaceholder("کتابخانه‌ی منابع (۸ دسته)", "در فاز ۲۶ تا ۳۱ تکمیل می‌شود")
+                        MainTab.COURSES -> TabPlaceholder("دوره‌های آموزشی", "در فاز ۴۵ تکمیل می‌شود")
+                        MainTab.DICTIONARY -> TabPlaceholder("دیکشنری آفلاین آلمانی↔فارسی", "در فاز ۱۰ تا ۱۴ تکمیل می‌شود")
+                    }
+                }
+
+                // 5-Tab Bottom Bar (hidden when any overlay is open)
+                if (activeOverlay == null) {
+                    VajehbanNavigationBar(
+                        currentTab = currentTab,
+                        onSelectTab = { tab ->
+                            currentTab = tab
+                            activeOverlay = null
+                        },
+                    )
+                }
+            }
+
+            // Full-Screen Overlay Layer
+            val overlay = activeOverlay
+            if (overlay != null) {
+                Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        OverlayTopBar(
+                            title = overlay::class.simpleName ?: "واژه‌بان",
+                            onClose = { activeOverlay = null },
+                        )
+                        Box(modifier = Modifier.fillMaxSize().padding(18.dp)) {
+                            EmptyStateDashed(
+                                message = "صفحه‌ی ${overlay::class.simpleName} آماده اتصال به ماژول اختصاصی است",
+                                actionLabel = "بازگشت",
+                                onAction = { activeOverlay = null },
+                            )
+                        }
+                    }
+                }
+            }
+
+            VajehbanToast(
+                message = toastMessage,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = if (activeOverlay == null) 78.dp else 24.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabPlaceholder(title: String, subtitle: String) {
+    val colors = VajehbanTheme.colors
+    Column(
+        modifier = Modifier.fillMaxSize().padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(title, color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+        EmptyStateDashed(message = subtitle)
+    }
+}
+
+@Composable
+fun VajehbanNavigationBar(
+    currentTab: MainTab,
+    onSelectTab: (MainTab) -> Unit,
+) {
+    val colors = VajehbanTheme.colors
+    val tabs = listOf(
+        MainTab.HOME to stringResource(Res.string.tab_home),
+        MainTab.LESSONS to stringResource(Res.string.tab_lessons),
+        MainTab.LIBRARY to stringResource(Res.string.tab_library),
+        MainTab.COURSES to stringResource(Res.string.tab_courses),
+        MainTab.DICTIONARY to stringResource(Res.string.tab_dictionary),
+    )
+    Column(modifier = Modifier.fillMaxWidth().background(colors.card)) {
+        HorizontalDivider(color = colors.border)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 10.dp, horizontal = 6.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEach { (tab, label) ->
+                val selected = tab == currentTab
+                val tint = if (selected) colors.brand else colors.textFaint
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelectTab(tab) }
+                        .padding(vertical = 2.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(tint),
+                    )
+                    Text(
+                        text = label,
+                        color = tint,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                 }
             }
         }

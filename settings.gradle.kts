@@ -59,3 +59,6 @@ include(":core:audio")
 
 // Server
 include(":server")
+
+// Feature containers
+include(":feature-container:home")
