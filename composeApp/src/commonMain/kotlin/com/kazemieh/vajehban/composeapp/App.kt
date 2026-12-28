@@ -56,6 +56,8 @@ import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
 import com.kazemieh.vajehban.feature.review.di.reviewPresentationModule
 import com.kazemieh.vajehban.feature.review.ui.ReviewScreen
+import com.kazemieh.vajehban.leitner.AdaptiveLeitnerScheduler
+import com.kazemieh.vajehban.leitner.LeitnerScheduler
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
 import com.kazemieh.vajehban.preferences.preferencesModule
 import com.kazemieh.vajehban.storage.storageModule
@@ -64,9 +66,17 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
+import org.koin.dsl.module
 import kotlin.time.Clock
 
 private var koinStarted = false
+
+private val appWiringModule = module {
+    single<LeitnerScheduler> {
+        val prefs = get<VajehbanPreferences>()
+        AdaptiveLeitnerScheduler(algorithmProvider = { prefs.snapshot.value.srsAlgorithm })
+    }
+}
 
 fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
     if (koinStarted) return
@@ -79,6 +89,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             domainModule,
             preferencesModule,
             storageModule,
+            appWiringModule,
             homePresentationModule,
             leitnerPresentationModule,
             addWordPresentationModule,
