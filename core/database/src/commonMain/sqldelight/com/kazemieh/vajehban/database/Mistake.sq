@@ -1,0 +1,41 @@
+CREATE TABLE mistake (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    word_id INTEGER,
+    de TEXT NOT NULL,
+    fa TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'MEANING',
+    wrong_answer TEXT,
+    correct_answer TEXT,
+    context_sentence TEXT,
+    mistake_count INTEGER NOT NULL DEFAULT 1,
+    consecutive_correct INTEGER NOT NULL DEFAULT 0,
+    resolved_at INTEGER,
+    last_mistake_at INTEGER NOT NULL
+);
+
+selectActiveMistakes:
+SELECT * FROM mistake WHERE resolved_at IS NULL ORDER BY last_mistake_at DESC;
+
+selectByGerman:
+SELECT * FROM mistake WHERE LOWER(de) = LOWER(?) LIMIT 1;
+
+insertMistake:
+INSERT INTO mistake(
+    word_id, de, fa, category, wrong_answer, correct_answer, context_sentence,
+    mistake_count, consecutive_correct, resolved_at, last_mistake_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+incrementMistake:
+UPDATE mistake SET
+    mistake_count = mistake_count + 1,
+    consecutive_correct = 0,
+    resolved_at = NULL,
+    wrong_answer = ?,
+    last_mistake_at = ?
+WHERE id = ?;
+
+updateCorrectAttempt:
+UPDATE mistake SET
+    consecutive_correct = ?,
+    resolved_at = ?
+WHERE id = ?;

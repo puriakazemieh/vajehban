@@ -1,0 +1,28 @@
+CREATE TABLE bag_word (
+    word_id INTEGER NOT NULL PRIMARY KEY,
+    added_at INTEGER NOT NULL,
+    mastered_in_bag INTEGER NOT NULL DEFAULT 0,
+    FOREIGN KEY(word_id) REFERENCES word(id) ON DELETE CASCADE
+);
+
+selectAllBagWords:
+SELECT
+    w.id, w.de, w.fa, w.article, w.plural, w.ipa, w.example_de, w.example_fa,
+    w.mnemonic, w.audio_uri, w.tags_json, w.source_ref, w.created_at, w.updated_at, w.deleted_at,
+    b.added_at, b.mastered_in_bag
+FROM bag_word b
+INNER JOIN word w ON w.id = b.word_id
+WHERE w.deleted_at IS NULL
+ORDER BY b.added_at DESC;
+
+upsertBagWord:
+INSERT OR REPLACE INTO bag_word(word_id, added_at, mastered_in_bag) VALUES (?, ?, ?);
+
+updateMastered:
+UPDATE bag_word SET mastered_in_bag = ? WHERE word_id = ?;
+
+deleteBagWord:
+DELETE FROM bag_word WHERE word_id = ?;
+
+clearBag:
+DELETE FROM bag_word;

@@ -1,0 +1,23 @@
+CREATE TABLE review_log (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    word_id INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    direction TEXT NOT NULL DEFAULT 'DE_TO_FA',
+    rating TEXT NOT NULL DEFAULT 'GOOD',
+    is_correct INTEGER NOT NULL,
+    elapsed_ms INTEGER NOT NULL DEFAULT 0,
+    reviewed_at INTEGER NOT NULL,
+    from_box INTEGER NOT NULL DEFAULT 1,
+    to_box INTEGER NOT NULL DEFAULT 1
+);
+
+insertReviewLog:
+INSERT INTO review_log(
+    word_id, source, direction, rating, is_correct, elapsed_ms, reviewed_at, from_box, to_box
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectRecentLogs:
+SELECT * FROM review_log ORDER BY reviewed_at DESC LIMIT ?;
+
+selectAccuracyStats:
+SELECT COUNT(*) AS total_count, COALESCE(SUM(is_correct), 0) AS correct_count FROM review_log;

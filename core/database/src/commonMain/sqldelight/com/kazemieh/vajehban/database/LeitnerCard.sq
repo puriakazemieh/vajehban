@@ -1,0 +1,30 @@
+CREATE TABLE leitner_card (
+    word_id INTEGER NOT NULL PRIMARY KEY,
+    box INTEGER NOT NULL DEFAULT 1,
+    due_at INTEGER NOT NULL DEFAULT 0,
+    last_review_at INTEGER,
+    lapses INTEGER NOT NULL DEFAULT 0,
+    reps INTEGER NOT NULL DEFAULT 0,
+    fsrs_stability REAL NOT NULL DEFAULT 0.0,
+    fsrs_difficulty REAL NOT NULL DEFAULT 5.0,
+    fsrs_state TEXT NOT NULL DEFAULT 'NEW',
+    FOREIGN KEY(word_id) REFERENCES word(id) ON DELETE CASCADE
+);
+
+selectAllCardsWithWords:
+SELECT
+    w.id, w.de, w.fa, w.article, w.plural, w.ipa, w.example_de, w.example_fa,
+    w.mnemonic, w.audio_uri, w.tags_json, w.source_ref, w.created_at, w.updated_at, w.deleted_at,
+    c.box, c.due_at, c.last_review_at, c.lapses, c.reps, c.fsrs_stability, c.fsrs_difficulty, c.fsrs_state
+FROM leitner_card c
+INNER JOIN word w ON w.id = c.word_id
+WHERE w.deleted_at IS NULL
+ORDER BY c.due_at ASC;
+
+selectCardByWordId:
+SELECT * FROM leitner_card WHERE word_id = ?;
+
+upsertCard:
+INSERT OR REPLACE INTO leitner_card(
+    word_id, box, due_at, last_review_at, lapses, reps, fsrs_stability, fsrs_difficulty, fsrs_state
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);

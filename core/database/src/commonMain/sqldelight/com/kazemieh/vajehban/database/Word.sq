@@ -1,0 +1,47 @@
+CREATE TABLE word (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    de TEXT NOT NULL,
+    fa TEXT NOT NULL,
+    article TEXT,
+    plural TEXT,
+    ipa TEXT,
+    example_de TEXT,
+    example_fa TEXT,
+    mnemonic TEXT,
+    audio_uri TEXT,
+    tags_json TEXT NOT NULL DEFAULT '[]',
+    source_ref TEXT,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+CREATE INDEX idx_word_de ON word(de);
+
+selectAllActive:
+SELECT * FROM word WHERE deleted_at IS NULL ORDER BY created_at DESC;
+
+selectById:
+SELECT * FROM word WHERE id = ?;
+
+selectByGerman:
+SELECT * FROM word WHERE LOWER(de) = LOWER(?) AND deleted_at IS NULL LIMIT 1;
+
+insertWord:
+INSERT INTO word(
+    de, fa, article, plural, ipa, example_de, example_fa, mnemonic, audio_uri,
+    tags_json, source_ref, created_at, updated_at, deleted_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateWord:
+UPDATE word SET
+    de = ?, fa = ?, article = ?, plural = ?, ipa = ?,
+    example_de = ?, example_fa = ?, mnemonic = ?, audio_uri = ?,
+    tags_json = ?, source_ref = ?, updated_at = ?
+WHERE id = ?;
+
+softDeleteWord:
+UPDATE word SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+lastInsertedRowId:
+SELECT last_insert_rowid();

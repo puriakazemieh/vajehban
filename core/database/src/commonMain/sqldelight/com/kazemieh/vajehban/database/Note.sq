@@ -1,0 +1,27 @@
+CREATE TABLE user_note (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    linked_word_ids_json TEXT NOT NULL DEFAULT '[]',
+    tags_json TEXT NOT NULL DEFAULT '[]',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER
+);
+
+selectActiveNotes:
+SELECT * FROM user_note WHERE deleted_at IS NULL ORDER BY created_at DESC;
+
+insertNote:
+INSERT INTO user_note(title, body, linked_word_ids_json, tags_json, created_at, updated_at, deleted_at)
+VALUES (?, ?, ?, ?, ?, ?, NULL);
+
+updateNote:
+UPDATE user_note SET title = ?, body = ?, linked_word_ids_json = ?, tags_json = ?, updated_at = ?
+WHERE id = ?;
+
+softDeleteNote:
+UPDATE user_note SET deleted_at = ?, updated_at = ? WHERE id = ?;
+
+lastInsertedNoteId:
+SELECT last_insert_rowid();

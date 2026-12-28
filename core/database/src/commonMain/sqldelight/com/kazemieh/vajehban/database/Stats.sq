@@ -1,0 +1,82 @@
+CREATE TABLE daily_stats (
+    date TEXT NOT NULL PRIMARY KEY,
+    xp INTEGER NOT NULL DEFAULT 0,
+    review_count INTEGER NOT NULL DEFAULT 0,
+    correct_count INTEGER NOT NULL DEFAULT 0,
+    listening_sec INTEGER NOT NULL DEFAULT 0,
+    reading_words INTEGER NOT NULL DEFAULT 0,
+    coins_earned INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE streak_state (
+    id INTEGER NOT NULL PRIMARY KEY,
+    current_streak INTEGER NOT NULL DEFAULT 12,
+    longest_streak INTEGER NOT NULL DEFAULT 12,
+    freeze_count INTEGER NOT NULL DEFAULT 1,
+    last_active_date TEXT
+);
+
+CREATE TABLE gamification_state (
+    id INTEGER NOT NULL PRIMARY KEY,
+    coins INTEGER NOT NULL DEFAULT 340,
+    hearts INTEGER NOT NULL DEFAULT 5,
+    max_hearts INTEGER NOT NULL DEFAULT 5,
+    daily_xp INTEGER NOT NULL DEFAULT 25,
+    daily_goal INTEGER NOT NULL DEFAULT 50,
+    league_tier TEXT NOT NULL DEFAULT 'برنزی',
+    weekly_xp INTEGER NOT NULL DEFAULT 210
+);
+
+CREATE TABLE skill_profile (
+    id INTEGER NOT NULL PRIMARY KEY,
+    listening INTEGER NOT NULL DEFAULT 60,
+    speaking INTEGER NOT NULL DEFAULT 45,
+    reading INTEGER NOT NULL DEFAULT 72,
+    writing INTEGER NOT NULL DEFAULT 50,
+    grammar INTEGER NOT NULL DEFAULT 65,
+    vocab INTEGER NOT NULL DEFAULT 78,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE known_lexeme (
+    lemma TEXT NOT NULL PRIMARY KEY,
+    status INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+);
+
+selectRecentDailyStats:
+SELECT * FROM daily_stats ORDER BY date DESC LIMIT ?;
+
+selectDailyStatsByDate:
+SELECT * FROM daily_stats WHERE date = ?;
+
+upsertDailyStats:
+INSERT OR REPLACE INTO daily_stats(date, xp, review_count, correct_count, listening_sec, reading_words, coins_earned)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+selectStreak:
+SELECT * FROM streak_state WHERE id = 1;
+
+upsertStreak:
+INSERT OR REPLACE INTO streak_state(id, current_streak, longest_streak, freeze_count, last_active_date)
+VALUES (1, ?, ?, ?, ?);
+
+selectGamification:
+SELECT * FROM gamification_state WHERE id = 1;
+
+upsertGamification:
+INSERT OR REPLACE INTO gamification_state(id, coins, hearts, max_hearts, daily_xp, daily_goal, league_tier, weekly_xp)
+VALUES (1, ?, ?, ?, ?, ?, ?, ?);
+
+selectSkillProfile:
+SELECT * FROM skill_profile WHERE id = 1;
+
+upsertSkillProfile:
+INSERT OR REPLACE INTO skill_profile(id, listening, speaking, reading, writing, grammar, vocab, updated_at)
+VALUES (1, ?, ?, ?, ?, ?, ?, ?);
+
+selectAllKnownLexemes:
+SELECT * FROM known_lexeme;
+
+upsertKnownLexeme:
+INSERT OR REPLACE INTO known_lexeme(lemma, status, updated_at) VALUES (?, ?, ?);

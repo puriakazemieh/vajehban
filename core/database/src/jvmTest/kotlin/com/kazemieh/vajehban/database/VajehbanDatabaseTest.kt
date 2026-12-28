@@ -1,0 +1,81 @@
+package com.kazemieh.vajehban.database
+
+import app.cash.sqldelight.async.coroutines.synchronous
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.kazemieh.vajehban.common.model.LeitnerCardSnapshot
+import com.kazemieh.vajehban.common.model.Mistake
+import com.kazemieh.vajehban.common.model.MistakeCategory
+import com.kazemieh.vajehban.common.model.ReviewLog
+import com.kazemieh.vajehban.common.model.UserNote
+import com.kazemieh.vajehban.common.model.Word
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class VajehbanDatabaseTest {
+
+    private fun createInMemoryDb(): VajehbanDatabase {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        VajehbanDatabase.Schema.synchronous().create(driver)
+        return VajehbanDatabase(driver)
+    }
+
+    @Test
+    fun seederPopulatesInitialWordsBagNotesAndMistakes() = runTest {
+        val db = createInMemoryDb()
+        val wordDs = WordLocalDataSourceImpl(db)
+        val leitnerDs = LeitnerLocalDataSourceImpl(db)
+        val bagDs = BagLocalDataSourceImpl(db)
+        val mistakeDs = MistakeLocalDataSourceImpl(db)
+        val noteDs = NoteLocalDataSourceImpl(db)
+        val statsDs = StatsLocalDataSourceImpl(db)
+        val seeder = DatabaseSeeder(db, wordDs, leitnerDs, bagDs, mistakeDs, noteDs, statsDs)
+
+        seeder.seedIfNeeded(1_700_000_000_000L)
+        seeder.seedIfNeeded(1_700_000_000_000L) // idempotent
+
+        assertEquals(15, leitnerDs.observeAllCards().first().size)
+        assertEquals(3, bagDs.observeBagWords().first().size)
+        assertEquals(2, noteDs.observeNotes().first().size)
+        assertEquals(2, mistakeDs.observeActiveMistakes().first().size)
+    }
+
+    @Test
+    fun wordCrudSoftDeleteAndMistakeAutoResolveWork() = runTest {
+        val db = createInMemoryDb()
+        val wordDs = WordLocalDataSourceImpl(db)
+        val leitnerDs = LeitnerLocalDataSourceImpl(db)
+        val mistakeDs = MistakeLocalDataSourceImpl(db)
+
+        val id = wordDs.upsertWord(
+            Word(de = "Apfel", fa = "سیب", article = "der", createdAt = 100L, updatedAt = 100L)
+        )
+        assertNotNull(wordDs.findByGerman("apfel"))
+        leitnerDs.upsertCard(LeitnerCardSnapshot(wordId = id, box = 2, dueAtMillis = 200L))
+        leitnerDs.insertReviewLog(ReviewLog(wordId = id, source = "leitner", isCorrect = true, reviewedAt = 200L, fromBox = 1, toBox = 2))
+        assertEquals(100, leitnerDs.observeAccuracyPercent().first())
+
+        wordDs.softDeleteWord(id, 300L)
+        assertTrue(wordDs.observeActiveWords().first().isEmpty())
+
+        mistakeDs.recordMistake(Mistake(de = "Apfel", fa = "سیب", category = MistakeCategory.GENDER, lastMistakeAt = 400L))
+        assertEquals(1, mistakeDs.observeActiveMistakes().first().size)
+        mistakeDs.recordCorrectAttempt("Apfel", 500L)
+        assertEquals(1, mistakeDs.observeActiveMistakes().first().size) // needs 2 consecutive
+        mistakeDs.recordCorrectAttempt("Apfel", 600L)
+        assertTrue(mistakeDs.observeActiveMistakes().first().isEmpty())
+    }
+
+    @Test
+    fun noteCrudAndSoftDeleteWork() = runTest {
+        val db = createInMemoryDb()
+        val noteDs = NoteLocalDataSourceImpl(db)
+        val id = noteDs.upsertNote(UserNote(title = "Dativ", body = "mit, nach, aus", createdAt = 1L, updatedAt = 1L))
+        assertEquals(1, noteDs.observeNotes().first().size)
+        noteDs.softDeleteNote(id, 2L)
+        assertTrue(noteDs.observeNotes().first().isEmpty())
+    }
+}
