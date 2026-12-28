@@ -52,6 +52,8 @@ import com.kazemieh.vajehban.domain.repository.StatsRepository
 import com.kazemieh.vajehban.domain.usecase.domainModule
 import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
 import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
+import com.kazemieh.vajehban.feature.aichat.di.aiPresentationModule
+import com.kazemieh.vajehban.feature.aichat.ui.AiStudioScreen
 import com.kazemieh.vajehban.feature.dictionary.di.dictionaryPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryScreen
 import com.kazemieh.vajehban.feature.dictionary.ui.WordPopupSheet
@@ -76,6 +78,7 @@ import com.kazemieh.vajehban.feature.wordbag.di.wordBagPresentationModule
 import com.kazemieh.vajehban.feature.wordbag.ui.WordBagScreen
 import com.kazemieh.vajehban.leitner.AdaptiveLeitnerScheduler
 import com.kazemieh.vajehban.leitner.LeitnerScheduler
+import com.kazemieh.vajehban.network.networkModule
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
 import com.kazemieh.vajehban.preferences.preferencesModule
 import com.kazemieh.vajehban.storage.storageModule
@@ -108,6 +111,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             domainModule,
             preferencesModule,
             storageModule,
+            networkModule,
             audioModule,
             appWiringModule,
             homePresentationModule,
@@ -121,6 +125,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             lessonsPresentationModule,
             libraryPresentationModule,
             notesPresentationModule,
+            aiPresentationModule,
         )
     }
 }
@@ -290,6 +295,11 @@ fun App() {
                     )
                     is Screen.Notes -> NotesScreen(
                         onNavigateBack = { activeOverlay = null },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.AiStudio -> AiStudioScreen(
+                        onNavigateBack = { activeOverlay = null },
+                        onPlayTts = { tts.speak(it) },
                         onShowToast = { toastMessage = it },
                     )
                     else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {

@@ -97,6 +97,7 @@ kotlin {
             implementation(project(":feature-share:lessons"))
             implementation(project(":feature-share:library"))
             implementation(project(":feature-share:notes"))
+            implementation(project(":feature-share:ai-chat"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
