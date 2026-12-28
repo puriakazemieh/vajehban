@@ -1,0 +1,60 @@
+package com.kazemieh.vajehban.drill
+
+import com.kazemieh.vajehban.common.model.Word
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class DrillEngineTest {
+
+    @Test
+    fun buildBagExamCreatesEightFourSkillQuestionsEvenWhenBagEmpty() {
+        val exam = DrillEngine.buildBagExam(emptyList(), Random(42))
+        assertEquals(8, exam.size)
+        assertEquals(2, exam.count { it.skill == ExamSkill.TRANSLATION })
+        assertEquals(2, exam.count { it.skill == ExamSkill.SPELLING })
+        assertEquals(2, exam.count { it.skill == ExamSkill.LISTENING })
+        assertEquals(2, exam.count { it.skill == ExamSkill.GENDER })
+
+        exam.filter { it.skill != ExamSkill.SPELLING }.forEach { q ->
+            assertTrue(q.correctIndex in q.options.indices)
+        }
+        exam.filter { it.skill == ExamSkill.SPELLING }.forEach { q ->
+            assertTrue(!q.expectedInput.isNullOrBlank())
+        }
+        exam.filter { it.skill == ExamSkill.LISTENING }.forEach { q ->
+            assertTrue(!q.audioText.isNullOrBlank())
+        }
+    }
+
+    @Test
+    fun buildBagExamIncludesUserBagWords() {
+        val custom = listOf(
+            Word(id = 1, de = "Schmetterling", fa = "پروانه", article = "der"),
+            Word(id = 2, de = "Krankenhaus", fa = "بیمارستان", article = "das"),
+        )
+        val exam = DrillEngine.buildBagExam(custom, Random(7))
+        assertEquals(8, exam.size)
+    }
+
+    @Test
+    fun spellingCheckSupportsCaseAndUmlautTransliteration() {
+        assertTrue(DrillEngine.isSpellingCorrect("Schön", "schön"))
+        assertTrue(DrillEngine.isSpellingCorrect("schoen", "schön"))
+        assertTrue(DrillEngine.isSpellingCorrect("strasse", "Straße"))
+        assertFalse(DrillEngine.isSpellingCorrect("haus", "Buch"))
+    }
+
+    @Test
+    fun genderAndImageDrillsGenerateValidItems() {
+        val gender = DrillEngine.buildGenderDrill(6, Random(1))
+        assertEquals(6, gender.size)
+        assertTrue(gender.all { it.options == listOf("der", "die", "das") })
+
+        val images = DrillEngine.buildImageMatchDrill(5, Random(2))
+        assertEquals(5, images.size)
+        assertTrue(images.all { it.correctIndex in it.options.indices })
+    }
+}

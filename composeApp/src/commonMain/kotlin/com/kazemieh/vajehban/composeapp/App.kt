@@ -30,6 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kazemieh.vajehban.audio.GermanTts
+import com.kazemieh.vajehban.audio.audioModule
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.Screen
@@ -50,6 +52,8 @@ import com.kazemieh.vajehban.domain.repository.StatsRepository
 import com.kazemieh.vajehban.domain.usecase.domainModule
 import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
 import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
+import com.kazemieh.vajehban.feature.exam.di.examPresentationModule
+import com.kazemieh.vajehban.feature.exam.ui.BagExamScreen
 import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
@@ -91,12 +95,14 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             domainModule,
             preferencesModule,
             storageModule,
+            audioModule,
             appWiringModule,
             homePresentationModule,
             leitnerPresentationModule,
             addWordPresentationModule,
             reviewPresentationModule,
             wordBagPresentationModule,
+            examPresentationModule,
         )
     }
 }
@@ -106,6 +112,7 @@ fun App() {
     val preferences = koinInject<VajehbanPreferences>()
     val seeder = koinInject<DatabaseSeeder>()
     val statsRepo = koinInject<StatsRepository>()
+    val tts = koinInject<GermanTts>()
     val userSettings by preferences.snapshot.collectAsStateWithLifecycle()
     val streak by statsRepo.observeStreak().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.StreakInfo(current = 12))
     val gamification by statsRepo.observeGamification().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.GamificationProfile())
@@ -228,7 +235,11 @@ fun App() {
                         onNavigateBack = {
                             activeOverlay = if (overlay.mode == "bag") Screen.WordBag else Screen.LeitnerHome
                         },
-                        onSpeakGerman = { text -> toastMessage = "🔊 $text" },
+                        onSpeakGerman = { text -> tts.speak(text) },
+                    )
+                    is Screen.BagExam -> BagExamScreen(
+                        onNavigateBack = { activeOverlay = Screen.WordBag },
+                        onPlayTts = { text -> tts.speak(text) },
                     )
                     else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
                         Column(modifier = Modifier.fillMaxSize()) {

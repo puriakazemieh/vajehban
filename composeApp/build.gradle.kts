@@ -91,6 +91,7 @@ kotlin {
             implementation(project(":feature-share:addword"))
             implementation(project(":feature-share:review"))
             implementation(project(":feature-share:wordbag"))
+            implementation(project(":feature-share:exam"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)

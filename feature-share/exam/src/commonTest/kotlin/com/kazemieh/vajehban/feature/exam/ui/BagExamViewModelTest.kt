@@ -1,0 +1,93 @@
+package com.kazemieh.vajehban.feature.exam.ui
+
+import com.kazemieh.vajehban.common.model.BagWordItem
+import com.kazemieh.vajehban.common.model.DailyStats
+import com.kazemieh.vajehban.common.model.GamificationProfile
+import com.kazemieh.vajehban.common.model.KnownLexeme
+import com.kazemieh.vajehban.common.model.LexemeStatus
+import com.kazemieh.vajehban.common.model.Mistake
+import com.kazemieh.vajehban.common.model.SkillProfile
+import com.kazemieh.vajehban.common.model.StreakInfo
+import com.kazemieh.vajehban.domain.repository.MistakeRepository
+import com.kazemieh.vajehban.domain.repository.StatsRepository
+import com.kazemieh.vajehban.domain.repository.WordBagRepository
+import com.kazemieh.vajehban.drill.ExamSkill
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BagExamViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+
+    @BeforeTest
+    fun setUp() { Dispatchers.setMain(dispatcher) }
+
+    @AfterTest
+    fun tearDown() { Dispatchers.resetMain() }
+
+    @Test
+    fun examFlowsThroughAllEightQuestionsAndSetsIsDoneGateOnlyAtEnd() = runTest {
+        val mistakes = mutableListOf<Mistake>()
+        val bagRepo = object : WordBagRepository {
+            override fun observeBagWords() = MutableStateFlow<List<BagWordItem>>(emptyList())
+            override suspend fun addToBag(wordId: Long, addedAt: Long) {}
+            override suspend fun removeFromBag(wordId: Long) {}
+            override suspend fun setMastered(wordId: Long, mastered: Boolean) {}
+            override suspend fun moveAllToLeitner(nowMillis: Long) = 0
+        }
+        val mistakeRepo = object : MistakeRepository {
+            override fun observeActiveMistakes() = MutableStateFlow(mistakes.toList())
+            override suspend fun recordMistake(mistake: Mistake) { mistakes += mistake }
+            override suspend fun recordCorrectAttempt(de: String, nowMillis: Long) {}
+        }
+        val statsRepo = object : StatsRepository {
+            val gam = MutableStateFlow(GamificationProfile())
+            override fun observeRecentDailyStats(limit: Int) = MutableStateFlow<List<DailyStats>>(emptyList())
+            override suspend fun recordDailyProgress(date: String, xpDelta: Int, reviewDelta: Int, correctDelta: Int, coinsDelta: Int) {}
+            override fun observeStreak() = MutableStateFlow(StreakInfo())
+            override suspend fun saveStreak(streak: StreakInfo) {}
+            override fun observeGamification() = gam
+            override suspend fun saveGamification(profile: GamificationProfile) { gam.value = profile }
+            override fun observeSkillProfile() = MutableStateFlow(SkillProfile())
+            override suspend fun saveSkillProfile(profile: SkillProfile) {}
+            override fun observeKnownLexemes() = MutableStateFlow<Map<String, LexemeStatus>>(emptyMap())
+            override suspend fun setLexemeStatus(lexeme: KnownLexeme) {}
+        }
+
+        val vm = BagExamViewModel(bagRepo, mistakeRepo, statsRepo)
+        vm.onIntent(BagExamIntent.Init)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.isDone)
+        assertEquals(8, vm.state.value.questions.size)
+
+        repeat(8) { idx ->
+            assertFalse(vm.state.value.isDone, "isDone must be false during question $idx")
+            val q = vm.state.value.currentQuestion!!
+            if (q.skill == ExamSkill.SPELLING) {
+                vm.onIntent(BagExamIntent.SpellingChanged(q.expectedInput!!))
+                vm.onIntent(BagExamIntent.CheckSpelling)
+            } else {
+                vm.onIntent(BagExamIntent.SelectOption(q.correctIndex))
+            }
+            vm.onIntent(BagExamIntent.Next)
+            advanceUntilIdle()
+        }
+
+        assertTrue(vm.state.value.isDone)
+        assertEquals(8, vm.state.value.score)
+        assertEquals(100, vm.state.value.scorePercent)
+    }
+}
