@@ -1,6 +1,8 @@
 package com.kazemieh.vajehban.designsystem.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -25,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -165,12 +168,21 @@ fun VajehbanFab(
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            color = colors.card,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-        )
+        if (label == "+") {
+            Icon(
+                imageVector = VajehbanIcons.Add,
+                contentDescription = "افزودن واژه",
+                tint = colors.card,
+                modifier = Modifier.size(26.dp),
+            )
+        } else {
+            Text(
+                text = label,
+                color = colors.card,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
 
@@ -180,7 +192,11 @@ fun ExamProgressBar(
     modifier: Modifier = Modifier,
 ) {
     val colors = VajehbanTheme.colors
-    val clamped = progress.coerceIn(0f, 1f)
+    val animatedProgress = animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 280),
+        label = "exam_progress",
+    ).value
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -190,7 +206,7 @@ fun ExamProgressBar(
     ) {
         Box(
             modifier = Modifier
-                .fillMaxWidth(clamped)
+                .fillMaxWidth(animatedProgress)
                 .height(6.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(colors.brand),
@@ -208,7 +224,11 @@ fun ConicProgressRing(
     progressColor: Color = Color.White,
     centerContent: @Composable BoxScope.() -> Unit,
 ) {
-    val clamped = progress.coerceIn(0f, 1f)
+    val animatedProgress = animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 420),
+        label = "ring_progress",
+    ).value
     Box(
         modifier = modifier.size(size),
         contentAlignment = Alignment.Center,
@@ -229,7 +249,7 @@ fun ConicProgressRing(
             drawArc(
                 color = progressColor,
                 startAngle = -90f,
-                sweepAngle = 360f * clamped,
+                sweepAngle = 360f * animatedProgress,
                 useCenter = false,
                 topLeft = Offset(inset, inset),
                 size = arcSize,
@@ -323,18 +343,26 @@ fun OverlayTopBar(
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(colors.surfaceNeutral)
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = closeIcon,
-                color = colors.textPrimary,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(colors.surfaceNeutral),
+                contentAlignment = Alignment.Center,
+            ) {
+                val isBack = closeIcon == "›" || closeIcon == "<" || closeIcon == ">"
+                Icon(
+                    imageVector = if (isBack) VajehbanIcons.ChevronBack else VajehbanIcons.Close,
+                    contentDescription = if (isBack) "بازگشت" else "بستن",
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
         Spacer(Modifier.width(12.dp))
         Text(

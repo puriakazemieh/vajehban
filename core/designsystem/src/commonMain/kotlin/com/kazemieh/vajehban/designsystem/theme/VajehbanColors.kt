@@ -60,22 +60,32 @@ data class VajehbanColorPalette(
     }
 
     val leitnerBoxStyles: List<LeitnerBoxStyle>
-        get() = listOf(
-            LeitnerBoxStyle(Color(0xFFEEF0FC), Color(0xFF4F46E5), "هر روز"),
-            LeitnerBoxStyle(Color(0xFFDCE0F8), Color(0xFF4338CA), "هر ۲ روز"),
-            LeitnerBoxStyle(Color(0xFFC3CAF3), Color(0xFF3730A3), "هفتگی"),
-            LeitnerBoxStyle(Color(0xFF9AA5EA), Color(0xFFFFFFFF), "دو هفته‌ای"),
-            LeitnerBoxStyle(Color(0xFF4F46E5), Color(0xFFFFFFFF), "ماهانه"),
-        )
+        get() = if (isDark) {
+            listOf(
+                LeitnerBoxStyle(Color(0xFF1F2240), Color(0xFFA5B4FC), "هر روز"),
+                LeitnerBoxStyle(Color(0xFF282C54), Color(0xFFC7D2FE), "هر ۲ روز"),
+                LeitnerBoxStyle(Color(0xFF343A73), Color(0xFFE0E7FF), "هفتگی"),
+                LeitnerBoxStyle(Color(0xFF454CA3), Color(0xFFFFFFFF), "دو هفته‌ای"),
+                LeitnerBoxStyle(Color(0xFF6366F1), Color(0xFFFFFFFF), "ماهانه"),
+            )
+        } else {
+            listOf(
+                LeitnerBoxStyle(Color(0xFFEEF0FC), Color(0xFF4F46E5), "هر روز"),
+                LeitnerBoxStyle(Color(0xFFDCE0F8), Color(0xFF4338CA), "هر ۲ روز"),
+                LeitnerBoxStyle(Color(0xFFC3CAF3), Color(0xFF3730A3), "هفتگی"),
+                LeitnerBoxStyle(Color(0xFF9AA5EA), Color(0xFFFFFFFF), "دو هفته‌ای"),
+                LeitnerBoxStyle(Color(0xFF4F46E5), Color(0xFFFFFFFF), "ماهانه"),
+            )
+        }
 }
 
 val LightVajehbanColors = VajehbanColorPalette(
     brand = Color(0xFF4F46E5),
     brandTint = Color(0xFFEEF0FC),
     textPrimary = Color(0xFF18181B),
-    textSecondary = Color(0xFF8A8894),
-    textMuted = Color(0xFFABAAB4),
-    textFaint = Color(0xFFC7C5CE),
+    textSecondary = Color(0xFF6B6977),
+    textMuted = Color(0xFF787683),
+    textFaint = Color(0xFFB4B2BE),
     background = Color(0xFFFAFAFA),
     outerBackground = Color(0xFFF4F4F6),
     card = Color(0xFFFFFFFF),
