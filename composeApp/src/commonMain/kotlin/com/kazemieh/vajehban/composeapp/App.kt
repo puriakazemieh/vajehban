@@ -63,6 +63,10 @@ import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
 import com.kazemieh.vajehban.feature.lessons.di.lessonsPresentationModule
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsScreen
+import com.kazemieh.vajehban.feature.library.di.libraryPresentationModule
+import com.kazemieh.vajehban.feature.library.ui.LibraryScreen
+import com.kazemieh.vajehban.feature.notes.di.notesPresentationModule
+import com.kazemieh.vajehban.feature.notes.ui.NotesScreen
 import com.kazemieh.vajehban.feature.practice.di.practicePresentationModule
 import com.kazemieh.vajehban.feature.practice.ui.PracticeDrillScreen
 import com.kazemieh.vajehban.feature.practice.ui.PracticeHubScreen
@@ -115,6 +119,8 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             dictionaryPresentationModule,
             practicePresentationModule,
             lessonsPresentationModule,
+            libraryPresentationModule,
+            notesPresentationModule,
         )
     }
 }
@@ -204,7 +210,16 @@ fun App() {
                             onPlayTts = { tts.speak(it) },
                             onShowToast = { toastMessage = it },
                         )
-                        MainTab.LIBRARY -> TabPlaceholder("کتابخانه‌ی منابع (۸ دسته)", "در فاز ۲۶ تا ۳۱ تکمیل می‌شود")
+                        MainTab.LIBRARY -> LibraryScreen(
+                            onOpenWordPopup = { token -> popupWordToken = token },
+                            onPlayTts = { text, speed -> tts.speak(text, speed) },
+                            onOpenDrill = { id -> activeOverlay = Screen.Drill(id) },
+                            onNavigateToBooks = { currentTab = MainTab.LESSONS },
+                            onNavigateToNotes = { activeOverlay = Screen.Notes },
+                            onNavigateToPracticeHub = { activeOverlay = Screen.PracticeHub },
+                            onNavigateToAiChat = { activeOverlay = Screen.AiStudio() },
+                            onShowToast = { toastMessage = it },
+                        )
                         MainTab.COURSES -> TabPlaceholder("دوره‌های آموزشی", "در فاز ۴۵ تکمیل می‌شود")
                         MainTab.DICTIONARY -> DictionaryScreen(
                             onPlayTts = { tts.speak(it) },
@@ -271,6 +286,10 @@ fun App() {
                         drillType = overlay.type,
                         onNavigateBack = { activeOverlay = Screen.PracticeHub },
                         onPlayTts = { text -> tts.speak(text) },
+                        onShowToast = { toastMessage = it },
+                    )
+                    is Screen.Notes -> NotesScreen(
+                        onNavigateBack = { activeOverlay = null },
                         onShowToast = { toastMessage = it },
                     )
                     else -> Box(modifier = Modifier.fillMaxSize().background(colors.background)) {

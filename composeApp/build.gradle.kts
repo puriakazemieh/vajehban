@@ -95,6 +95,8 @@ kotlin {
             implementation(project(":feature-share:dictionary"))
             implementation(project(":feature-share:practice"))
             implementation(project(":feature-share:lessons"))
+            implementation(project(":feature-share:library"))
+            implementation(project(":feature-share:notes"))
         }
         jvmMain.dependencies {
             implementation(compose.desktop.currentOs)
