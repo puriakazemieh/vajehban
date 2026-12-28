@@ -1,0 +1,175 @@
+package com.kazemieh.vajehban.domain.usecase
+
+import com.kazemieh.vajehban.common.model.LeitnerCardSnapshot
+import com.kazemieh.vajehban.common.model.Mistake
+import com.kazemieh.vajehban.common.model.MistakeCategory
+import com.kazemieh.vajehban.common.model.ReviewDirection
+import com.kazemieh.vajehban.common.model.ReviewLog
+import com.kazemieh.vajehban.common.model.ReviewRating
+import com.kazemieh.vajehban.common.model.Word
+import com.kazemieh.vajehban.common.model.WordWithCard
+import com.kazemieh.vajehban.domain.repository.LeitnerRepository
+import com.kazemieh.vajehban.domain.repository.MistakeRepository
+import com.kazemieh.vajehban.domain.repository.StatsRepository
+import com.kazemieh.vajehban.domain.repository.WordBagRepository
+import com.kazemieh.vajehban.domain.repository.WordRepository
+import com.kazemieh.vajehban.leitner.FiveBoxLeitnerScheduler
+import com.kazemieh.vajehban.leitner.LeitnerScheduler
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import org.koin.dsl.module
+
+data class LeitnerBoxSummary(
+    val boxCounts: Map<Int, Int>,
+    val dueCounts: Map<Int, Int>,
+    val totalWords: Int,
+    val totalDue: Int,
+    val box5Count: Int,
+)
+
+class ObserveLeitnerBoxesUseCase(
+    private val leitnerRepository: LeitnerRepository,
+) {
+    operator fun invoke(nowMillisProvider: () -> Long): Flow<LeitnerBoxSummary> =
+        leitnerRepository.observeAllCards().map { all ->
+            val now = nowMillisProvider()
+            val counts = (1..5).associateWith { box -> all.count { it.card.box == box } }
+            val dues = (1..5).associateWith { box -> all.count { it.card.box == box && it.card.dueAtMillis <= now } }
+            LeitnerBoxSummary(
+                boxCounts = counts,
+                dueCounts = dues,
+                totalWords = all.size,
+                totalDue = dues.values.sum(),
+                box5Count = counts[5] ?: 0,
+            )
+        }
+}
+
+class BuildTodayReviewQueueUseCase(
+    private val leitnerRepository: LeitnerRepository,
+) {
+    suspend operator fun invoke(
+        nowMillis: Long,
+        boxNum: Int? = null,
+        nightModeLimit: Int? = null,
+        tagFilter: String? = null,
+    ): List<WordWithCard> {
+        val all = leitnerRepository.observeAllCards().first()
+        val tagFiltered = if (tagFilter.isNullOrBlank()) all else all.filter { tagFilter in it.word.tags }
+        val filtered = when {
+            boxNum != null -> tagFiltered.filter { it.card.box == boxNum }
+            nightModeLimit != null -> tagFiltered
+                .sortedWith(compareByDescending<WordWithCard> { it.card.lapses }.thenBy { it.card.box }.thenBy { it.card.dueAtMillis })
+                .take(nightModeLimit)
+            else -> {
+                val due = tagFiltered.filter { it.card.dueAtMillis <= nowMillis }
+                if (due.isNotEmpty()) due else tagFiltered.sortedBy { it.card.box }.take(10)
+            }
+        }
+        return filtered
+    }
+}
+
+class GradeLeitnerCardUseCase(
+    private val leitnerRepository: LeitnerRepository,
+    private val mistakeRepository: MistakeRepository,
+    private val statsRepository: StatsRepository,
+    private val schedulerProvider: () -> LeitnerScheduler,
+) {
+    suspend operator fun invoke(
+        item: WordWithCard,
+        rating: ReviewRating,
+        direction: ReviewDirection,
+        nowMillis: Long,
+        todayDate: String,
+    ): LeitnerCardSnapshot {
+        val scheduler = schedulerProvider()
+        val updated = scheduler.onAnswer(item.card, rating, nowMillis)
+        val isCorrect = rating != ReviewRating.AGAIN
+        leitnerRepository.saveCard(updated)
+        leitnerRepository.logReview(
+            ReviewLog(
+                wordId = item.word.id,
+                source = "leitner",
+                direction = direction,
+                rating = rating,
+                isCorrect = isCorrect,
+                reviewedAt = nowMillis,
+                fromBox = item.card.box,
+                toBox = updated.box,
+            )
+        )
+        if (!isCorrect) {
+            mistakeRepository.recordMistake(
+                Mistake(
+                    wordId = item.word.id,
+                    de = item.word.de,
+                    fa = item.word.fa,
+                    category = MistakeCategory.MEANING,
+                    correctAnswer = item.word.fa,
+                    lastMistakeAt = nowMillis,
+                )
+            )
+        } else {
+            mistakeRepository.recordCorrectAttempt(item.word.de, nowMillis)
+        }
+        val xpGain = if (isCorrect) 5 else 1
+        val coinGain = if (isCorrect) 2 else 0
+        statsRepository.recordDailyProgress(
+            date = todayDate,
+            xpDelta = xpGain,
+            reviewDelta = 1,
+            correctDelta = if (isCorrect) 1 else 0,
+            coinsDelta = coinGain,
+        )
+        val currentGam = statsRepository.observeGamification().first()
+        statsRepository.saveGamification(
+            currentGam.copy(
+                coins = currentGam.coins + coinGain,
+                dailyXp = currentGam.dailyXp + xpGain,
+                weeklyXp = currentGam.weeklyXp + xpGain,
+            )
+        )
+        return updated
+    }
+}
+
+class AddWordToDestinationUseCase(
+    private val wordRepository: WordRepository,
+    private val leitnerRepository: LeitnerRepository,
+    private val wordBagRepository: WordBagRepository,
+) {
+    suspend operator fun invoke(
+        word: Word,
+        toBag: Boolean,
+        nowMillis: Long,
+    ): Long {
+        val existing = wordRepository.findByGerman(word.de)
+        val wordId = existing?.id ?: wordRepository.saveWord(
+            word.copy(createdAt = nowMillis, updatedAt = nowMillis)
+        )
+        if (toBag) {
+            wordBagRepository.addToBag(wordId, nowMillis)
+        } else if (leitnerRepository.getCard(wordId) == null) {
+            leitnerRepository.saveCard(LeitnerCardSnapshot(wordId = wordId, box = 1, dueAtMillis = nowMillis))
+        }
+        return wordId
+    }
+}
+
+class LeitnerUseCaseGroup(
+    val observeBoxes: ObserveLeitnerBoxesUseCase,
+    val buildTodayQueue: BuildTodayReviewQueueUseCase,
+    val gradeCard: GradeLeitnerCardUseCase,
+    val addWord: AddWordToDestinationUseCase,
+)
+
+val domainModule = module {
+    single<LeitnerScheduler> { FiveBoxLeitnerScheduler() }
+    single { ObserveLeitnerBoxesUseCase(get()) }
+    single { BuildTodayReviewQueueUseCase(get()) }
+    single { GradeLeitnerCardUseCase(get(), get(), get(), { get<LeitnerScheduler>() }) }
+    single { AddWordToDestinationUseCase(get(), get(), get()) }
+    single { LeitnerUseCaseGroup(get(), get(), get(), get()) }
+}
