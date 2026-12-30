@@ -7,7 +7,7 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۱۱۹**. وضعیت دور جاری در یادداشت‌های مرحله و جدول ثبت شده است.
+**ادامه از ردیف ۱۱۹ و ۱۲۰، سپس ۱۲۵**. وضعیت دور جاری در یادداشت‌های مرحله و جدول ثبت شده است.
 
 در دور سوم ۷۳ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۵۵، ۵۸ تا ۶۱، ۶۳ تا ۶۵، ۶۷ تا ۷۰، ۷۲ تا ۸۱ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰، ۵۴، ۵۶، ۵۷، ۶۲ و ۷۱ تغییر و دوباره بررسی شد. برای ۳۳ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
@@ -268,6 +268,11 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [تصاویر ثبت‌شده روی Android](evidence/mediaStage.jpg). [متن‌خوان و کارت پیشنهادی](evidence/readStage.jpg). فایل آزمایشی UTF-8 از انتخاب‌گر سیستم Android در حالت موقت باز شد. پس از رفع تکرار عنوان، مسیر دوباره اجرا شد. یادداشت آزمایشی با یک جفت واژه به یک پیشنهاد رسید.
 - ۵۷ ثانیه و پس از اصلاح متن‌خوان ۵۰ ثانیه. ۸۵ تست موفق. بیلد آفلاین Android، کامپایل JS و iOS Simulator و تست JVM و سرور. بررسی اجرایی این مرحله محدود به Android است.
 
+### ادامهٔ دور سوم، تقویم، مأموریت و گزارش هفتگی
+
+- [تصاویر ثبت‌شده روی Android](evidence/statsStage.jpg). [دریافت و تغییر ماه](evidence/weeks121.jpg). در شبیه‌ساز مستقل موجودی از ۴۳۱ به ۴۵۱ رسید و دریافت دوباره غیرفعال شد. از ۹ دی ۱۴۰۵ به آذر رفتیم، روز ۹ را انتخاب کردیم و به دی برگشتیم. تاریخ کلید ذخیره‌سازی میلادی ماند. [مبنای چرخهٔ تقویم](https://www.astro.uni.torun.pl/~kb/Papers/EMP/PersianC-EMP.htm). گزارش بر اساس دقت و تعداد مرور، شنیداری یا جمله‌سازی پیشنهاد می‌دهد.
+- ۴۰ ثانیه و ۸۶ تست موفق شامل سال کبیسه و نوروز. بیلد آفلاین Android، کامپایل JS و iOS Simulator و تست JVM و سرور. بررسی اجرایی این مرحله محدود به Android است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -394,10 +399,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |118|ورود کارت‌های آنکی|`zNWcH` / `KfWAq`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|خانه ← کاوش ← ورود کارت‌های آنکی|مشاهده|مشاهده|راهنمای ستون‌ها در دو تم|پیش‌نمایش TSV، بستهٔ apkg، رسانه و آزمون ثبت نهایی باز است|
 |119|اشتراک حرفه‌ای|`Qi7VZ` / `Q1RRy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← اشتراک حرفه‌ای|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |120|کلاس زنده|`u7mNs` / `OiEMy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← کلاس زنده|مسدود|مسدود|عدم دسترسی در دو تم و Back|زمان‌بندی، مجوز ورود و اتصال کلاس زنده|
-|121|مأموریت‌های روزانه|`q3j9N` / `E5sXbi`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← مأموریت‌ها|مشاهده|مشاهده|دو تم و Back|دو مأموریت روزانه با دریافت یک‌باره. آزمون دریافت در رابط و گذر از نیمه‌شب باز است|
-|122|فروشگاه سکه|`lWgiX` / `VDj8v`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← فروشگاه سکه|مشاهده|مشاهده|دو تم و Back|خرید اتمی و قلب پر غیرفعال. کنتراست بازبینی شد. آزمون خرید و تغییر موجودی در رابط باقی است|
-|123|تقویم یادگیری|`S1V51L` / `qG86A`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← تقویم|مشاهده|مشاهده|دو تم و Back|انتخاب روز و ۲۸ روز اخیر. تبدیل ماه خورشیدی و پیمایش ماه‌ها باز است|
-|124|گزارش هفتگی|`hLZmd` / `ghBd5`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← گزارش هفتگی|مشاهده|مشاهده|دو تم و Back|خلاصه ۷ روز و مقایسه با بازه قبل، پیشنهاد تمرین و گزارش خودکار باز است|
+|121|مأموریت‌های روزانه|`q3j9N` / `E5sXbi`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← مأموریت‌ها|مشاهده|مشاهده|دریافت یک‌بارهٔ ۲۰ سکه در شبیه‌ساز|عبور از نیمه‌شب و مأموریت سوم باز است|
+|122|فروشگاه سکه|`lWgiX` / `VDj8v`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← فروشگاه سکه|مشاهده|مشاهده|نمایش ۴۵۱ سکه و غیرفعال بودن شارژ قلب پر|خرید از رابط و تصویر اختصاصی اقلام باز است|
+|123|تقویم یادگیری|`S1V51L` / `qG86A`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← تقویم|مشاهده|مشاهده|آذر و دی، انتخاب روز و تغییر تم|تقویم بر اساس پنجرهٔ ۳۶۶ روز، ماه‌های مرزی ناقص‌اند. آزمون فونت درشت باز است|
+|124|گزارش هفتگی|`hLZmd` / `ghBd5`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← گزارش هفتگی|مشاهده|مشاهده|گزارش و پیشنهاد شنیداری در دو تم|ارسال خودکار و آزمون ورود به تمرین باز است|
 |125|چالش دوستانه|`u7nxTM` / `rIo6W`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
 |126|ساخت چالش|`yjRld` / `Yi8rf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
 |127|تالار رفع اشکال|`iQu1y` / `paxXf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|پیش‌نویس محلی در دو تم|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|

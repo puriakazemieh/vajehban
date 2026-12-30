@@ -179,31 +179,57 @@ fun StatsDashboardScreen(
                         VajehbanSecondaryButton(stringResource(Res.string.stats_quests), { onOpen(StatsTab.QUESTS) }, Modifier.fillMaxWidth())
                     }
                     StatsTab.CALENDAR -> {
-                        val selected = state.history.takeLast(28).find { it.date == state.selectedDay } ?: state.history.lastOrNull()
-                        VajehbanCard {
-                            Text(stringResource(Res.string.stats_recent), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(10.dp))
-                            state.history.takeLast(28).chunked(7).forEach { week ->
-                                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    week.forEach { day ->
-                                        val lvl = when { day.xp >= 50 -> 3; day.xp >= 20 -> 2; day.xp > 0 -> 1; else -> 0 }
-                                        val bg = when (lvl) {
-                                            0 -> colors.surfaceNeutral
-                                            1 -> colors.brandTint
-                                            2 -> colors.brand.copy(alpha = 0.55f)
-                                            else -> colors.brand
-                                        }
-                                        Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(10.dp)).background(bg)
-                                            .border(if (day == selected) 2.dp else 0.dp, if (day == selected) colors.brand else Color.Transparent, RoundedCornerShape(10.dp))
-                                            .clickable { viewModel.onIntent(StatsIntent.Day(day.date)) }, contentAlignment = Alignment.Center) {
-                                            Text(day.date.takeLast(2).toFa(), color = if (lvl == 3) colors.surface else colors.ink, fontSize = 11.sp)
+                        val months = androidx.compose.runtime.remember(state.history) {
+                            state.history.map { it to calendarCell(kotlinx.datetime.LocalDate.parse(it.date)) }
+                                .groupBy { (_, cell) -> cell.year to cell.month }.values.toList()
+                        }
+                        if (months.isNotEmpty()) {
+                            val current = months.indexOfFirst { month -> month.any { it.first.date == state.selectedDay } }
+                                .takeIf { it >= 0 } ?: months.lastIndex
+                            val month = months[current]
+                            val (day, cell) = month.firstOrNull { it.first.date == state.selectedDay } ?: month.last()
+                            val name = if (cell.year in 1210..1634) {
+                                stringResource(Res.string.z121_months).split(" ")[cell.month - 1]
+                            } else cell.month.toFa()
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.TextButton({
+                                    viewModel.onIntent(StatsIntent.Day(months[current - 1].last().first.date))
+                                }, enabled = current > 0) { Text(stringResource(Res.string.rv_previous)) }
+                                Text("$name ${cell.year.toFa()}", Modifier.weight(1f), color = colors.ink,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center, fontWeight = FontWeight.Bold)
+                                androidx.compose.material3.TextButton({
+                                    viewModel.onIntent(StatsIntent.Day(months[current + 1].first().first.date))
+                                }, enabled = current < months.lastIndex) { Text(stringResource(Res.string.rv_next)) }
+                            }
+                            Row(Modifier.fillMaxWidth()) {
+                                stringResource(Res.string.z121_days).split(" ").forEach { label ->
+                                    Text(label, Modifier.weight(1f), color = colors.muted,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                }
+                            }
+                            val start = month.first().second.offset
+                            repeat((start + month.size + 6) / 7) { row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    repeat(7) { col ->
+                                        val pair = month.getOrNull(row * 7 + col - start)
+                                        if (pair == null) Spacer(Modifier.weight(1f))
+                                        else {
+                                            val record = pair.first
+                                            val active = record.xp > 0 || record.reviewCount > 0 || record.readingWords > 0 || record.listeningSec > 0
+                                            val shape = RoundedCornerShape(12.dp)
+                                            Box(Modifier.weight(1f).height(44.dp).clip(shape)
+                                                .background(if (active) colors.primary else colors.lavender)
+                                                .then(if (record == day) Modifier.border(2.dp, colors.ink, shape) else Modifier)
+                                                .clickable { viewModel.onIntent(StatsIntent.Day(record.date)) },
+                                                contentAlignment = Alignment.Center) {
+                                                Text(pair.second.day.toFa(), color = if (active) colors.inverse else colors.ink)
+                                            }
                                         }
                                     }
                                 }
                             }
-                            Spacer(Modifier.height(8.dp))
-                            selected?.let { day ->
-                                Text(stringResource(Res.string.stats_day_info, day.date.toFa(), day.xp.toFa(), day.reviewCount.toFa()), color = colors.ink)
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Text(stringResource(Res.string.stats_day_info, "${cell.day.toFa()} $name", day.xp.toFa(), day.reviewCount.toFa()), color = colors.ink)
                             }
                         }
                         VajehbanSecondaryButton(stringResource(Res.string.stats_report), { onOpen(StatsTab.WEEK) }, Modifier.fillMaxWidth())
@@ -231,6 +257,12 @@ fun StatsDashboardScreen(
                                 }
                             }
                         }
+                        val needsReview = reviews == 0 || correct.toLong() * 5 < reviews.toLong() * 4
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                            Text(stringResource(if (needsReview) Res.string.z121_repeat else Res.string.z121_sentence), color = colors.ink)
+                        }
+                        VajehbanPrimaryButton(stringResource(Res.string.z121_start),
+                            { onPractice(if (needsReview) "listeningCard" else "sentenceBuild") }, Modifier.fillMaxWidth())
                     }
                     StatsTab.QUESTS -> {
                         SceneImage(Res.drawable.vb_scene_08, 158.dp)
@@ -243,7 +275,7 @@ fun StatsDashboardScreen(
                             VajehbanCard(Modifier.fillMaxWidth()) {
                                 Text(stringResource(if (xp) Res.string.stats_today_xp else Res.string.stats_today_reviews),
                                     color = colors.ink, fontWeight = FontWeight.Bold)
-                                Text(stringResource(Res.string.stats_quest_progress, current.toFa(), offer.target.toFa()), color = colors.muted)
+                                Text(stringResource(Res.string.stats_quest_progress, current.toFa(), offer.target.toFa()), color = if (taken) colors.successText else colors.muted)
                                 ExamProgressBar((current.toFloat() / offer.target).coerceIn(0f, 1f))
                                 Spacer(Modifier.height(12.dp))
                                 VajehbanSecondaryButton(
@@ -257,8 +289,8 @@ fun StatsDashboardScreen(
                     StatsTab.SHOP -> {
                         val wallet = state.gamification
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.primary, borderColor = colors.primary) {
-                            Text(stringResource(Res.string.stats_balance, wallet.coins.toFa()), color = colors.inverse,
-                                fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 18.dp))
+                            Text(stringResource(Res.string.stats_balance, wallet.coins.toFa()), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = colors.inverse,
+                                fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp))
                         }
                         listOf(WalletItem.Freeze, WalletItem.Refill).forEach { item ->
                             val price = -WalletUseCase.offer(item, "").coins
@@ -279,12 +311,13 @@ fun StatsDashboardScreen(
                     StatsTab.COMMUNITY -> {
                         Text(stringResource(Res.string.stats_local), color = colors.muted)
                         VajehbanCard {
-                            Text("🤝 تالار رفع اشکال و تصحیح همتا (الهام از Busuu / زبان‌شناس)", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.stats_community), color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(8.dp))
                             VajehbanTextField(
                                 value = state.newPostInput,
                                 onValueChange = { viewModel.onIntent(StatsIntent.NewPostChanged(it)) },
-                                placeholder = "جمله‌ی آلمانی‌ات را بنویس تا همتایان بررسی کنند...",
+                                placeholder = stringResource(Res.string.z121_local),
+                                singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                             )
                             Spacer(Modifier.height(8.dp))
                             VajehbanPrimaryButton(stringResource(Res.string.stats_draft), { viewModel.onIntent(StatsIntent.SubmitCommunityPost) }, enabled = state.newPostInput.isNotBlank(), modifier = Modifier.fillMaxWidth())
@@ -296,8 +329,8 @@ fun StatsDashboardScreen(
                                     Text("👍 ${post.likes.toFa()}", color = colors.textSecondary, fontSize = 12.sp, modifier = Modifier.clickable { viewModel.onIntent(StatsIntent.LikePost(post.id)) })
                                 }
                                 Spacer(Modifier.height(6.dp))
-                                Text(post.originalDe, color = colors.error, fontSize = 13.sp, textDecoration = TextDecoration.LineThrough)
-                                BidiText(post.correctedDe, color = colors.successText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                BidiText(post.originalDe, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 16.sp)
+                                if (post.correctedDe != post.originalDe) BidiText(post.correctedDe, color = colors.successText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Spacer(Modifier.height(4.dp))
                                 Text("💡 ${post.noteFa}", color = colors.textSecondary, fontSize = 12.sp)
                             }
