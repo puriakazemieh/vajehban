@@ -331,4 +331,21 @@
     <string name="coach_make">ساخت داستان</string>
     <string name="coach_wait">در حال ساخت…</string>
     <string name="coach_limit">تحلیل آفلاین فقط معنی واژه‌های شناخته‌شده و برخی خطاها را نشان می‌دهد.</string>
+    <string name="course_live">کلاس زنده</string>
+    <string name="course_live_offline">برنامهٔ کلاس‌ها از سرور دریافت نشده است. رزرو و ورود به کلاس فعلاً در دسترس نیست.</string>
+    <string name="course_pro">اشتراک حرفه‌ای</string>
+    <string name="course_related">تمرین مرتبط رایگان</string>
+    <string name="course_catalog_note">فهرست محلی دوره‌ها · قیمت نهایی به تأیید فروشگاه نیاز دارد.</string>
+    <string name="course_all">همهٔ دوره‌ها</string>
+    <string name="course_bundle">دوره‌ها و تمرین‌های پیشرفته</string>
+    <string name="course_pro_note">برای دیدن طرح‌ها، قیمت و امکانات اشتراک باید به فروشگاه متصل شوی.</string>
+    <string name="course_preview">تمرین مرتبط</string>
+    <string name="course_locked">قفل</string>
+    <string name="course_price">%1$s هزار تومان</string>
+    <string name="course_pay">بررسی خرید</string>
+    <string name="course_outline">سرفصل‌های دوره</string>
+    <string name="course_gate">انتخاب درگاه پرداخت</string>
+    <string name="course_mine">دوره‌های من</string>
+    <string name="course_owned">خریداری‌شده</string>
+    <string name="course_end">بازگشت به دوره‌ها</string>
 </resources>

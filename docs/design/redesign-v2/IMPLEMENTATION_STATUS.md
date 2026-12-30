@@ -2,12 +2,12 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 51 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 26 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 52 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 25 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
 - 29 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۴۹**. جزئیات دوره، بازگشت از پرداخت و حالت عدم دسترسی کلاس و اشتراک.
+**ادامه از ردیف ۵۲**. تفکیک آمار و نقشه و بررسی پرداخت سکه و دریافت پاداش.
 
 ## تغییرات و اختلاف‌های هفت مرحله
 
@@ -69,6 +69,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 بیلد تجمیعی در ۴۳ ثانیه و ۴۸ تست موفق. در تست سرور دو درخواست با سطح و متن یکسان و واژه‌های متفاوت اجرا شد. پاسخ شخصی دیگر در حافظهٔ مشترک قرار نمی‌گیرد. [ورودی مربی و قصه‌ساز](evidence/coach.jpg)، [تغییر سطح و وضعیت رضایت](evidence/consent-change.jpg) و [نگارش و ابزارها](evidence/coach-tools.jpg) در شبیه‌ساز بررسی شدند. ارسال واقعی، تشخیص تصویر و امتیازدهی انجام نشد. تب‌های افقی و محل دکمه‌های ارسال به تطبیق نیاز دارند.
 
+### دور دوم، مرحلهٔ دوره‌ها
+
+بیلد تجمیعی در ۲۴ ثانیه، ۴۸ تست موفق. [فهرست، اشتراک و کلاس](evidence/store.jpg) و [جزئیات، پرداخت و تمرین مرتبط](evidence/checkout.jpg) با داده‌های محلی آزمایش شدند. بازگشت سیستمی از پرداخت و تمرین هر دو به همان دوره رسید. پرداخت، تأیید رسید و رزرو غیرفعال‌اند. صفحهٔ موفقیت بررسی نشد. قیمت‌ها و انتخاب درگاه فعلی صرفاً محلی‌اند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -78,7 +82,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|باز کردن در دو تم|کنترل تلفظ اضافه شد. اختلاف تراز سربرگ و فاصله‌ها، آزمون متن طولانی و کیفیت صدا باز است|
 |2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|باز کردن در دو تم|مسیر فهرستی و قفل‌های کاتالوگ، نیازمند ماندگاری پیشرفت|
 |3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|باز کردن در دو تم|جست‌وجو و دسته‌ها، آیکون‌ها و چینش با مرجع متفاوت‌اند|
-|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|باز کردن در دو تم|کاور مشترک، اتصال مالکیت و بخش‌های جزئیات باز است|
+|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و رفت‌وبرگشت|فهرست محلی و مسیر کلاس و اشتراک. دادهٔ مالکیت و پیشرفت دوره موجود نیست|
 |5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|باز کردن در دو تم|مقایسه جست‌وجو، تب‌ها و جزئیات زبانی با داده واقعی|
 |6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|دو تم و Back|عرض نامتوازن کارت‌های جزئیات، آزمون افزودن و واژهٔ طولانی|
 |7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|مرور و بازگشت|توزیع و فواصل از زمان‌بند فعلی، بازطراحی جزئیات جعبه‌ها باقی است|
@@ -123,8 +127,8 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|ثبت و فهرست در دو تم|متن شخصی با انتخاب کاربر در یادداشت‌ها ذخیره می‌شود. کارت‌ها هم‌عرض نیستند|
 |47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|متن واردشده در دو تم|ذخیرهٔ موقعیت پیاده شد. آزمون متن طولانی و بازیابی موقعیت در تغییر اندازه باز است|
 |48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|اولیه|اولیه|اجرا نشده|کاور مشترک، اتصال مالکیت و بخش‌های جزئیات باز است|
-|50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
+|49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و بازگشت از تمرین|تمرین مرتبط به سرفصل آزاد متصل است. منبع دوره و محتوای سفر مرجع در کاتالوگ موجود نیست|
+|50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |51|خرید موفق|`NuLB3` / `ahkf8`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|باز|باز|اجرا نشده|پنجره فعالیت واقعی، آزمون نمایش روزهای خالی و مرز تاریخ|
 |53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|اولیه|اولیه|اجرا نشده|پنجره فعالیت واقعی، آزمون نمایش روزهای خالی و مرز تاریخ|
@@ -193,8 +197,8 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |116|دانلودها|`ReISK` / `qf0Uj`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|خانه ← تنظیمات|باز|باز|اجرا نشده|اتصال دانلود واقعی، لغو، بررسی فایل و مصرف فضا|
 |117|همراه کتاب درسی|`gK17r` / `D6s8Tm`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← کتاب‌های مرجع|اولیه|اولیه|اجرا نشده|مسیر فصل و کارت مشترک فعال، جزئیات اختصاصی همراه کتاب باز است|
 |118|ورود کارت‌های آنکی|`zNWcH` / `KfWAq`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|باز|باز|اجرا نشده|پیش‌نمایش TSV سه‌ستونه از متن فعال، انتخاب فایل و بستهٔ آنکی باز است|
-|119|اشتراک حرفه‌ای|`Qi7VZ` / `Q1RRy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
-|120|کلاس زنده|`u7mNs` / `OiEMy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|زمان‌بندی، مجوز ورود و اتصال کلاس زنده|
+|119|اشتراک حرفه‌ای|`Qi7VZ` / `Q1RRy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← اشتراک حرفه‌ای|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
+|120|کلاس زنده|`u7mNs` / `OiEMy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← کلاس زنده|مسدود|مسدود|عدم دسترسی در دو تم و Back|زمان‌بندی، مجوز ورود و اتصال کلاس زنده|
 |121|مأموریت‌های روزانه|`q3j9N` / `E5sXbi`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|اولیه|اولیه|اجرا نشده|ثبت اتمی پاداش یک‌باره، موجودی و آزمون خرید تکراری|
 |122|فروشگاه سکه|`lWgiX` / `VDj8v`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|باز|باز|اجرا نشده|ثبت اتمی پاداش یک‌باره، موجودی و آزمون خرید تکراری|
 |123|تقویم یادگیری|`S1V51L` / `qG86A`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|اولیه|اولیه|اجرا نشده|پنجره فعالیت واقعی، آزمون نمایش روزهای خالی و مرز تاریخ|

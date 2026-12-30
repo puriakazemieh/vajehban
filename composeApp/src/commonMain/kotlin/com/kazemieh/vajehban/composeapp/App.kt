@@ -66,6 +66,8 @@ import com.kazemieh.vajehban.feature.aichat.ui.AiStudioScreen
 import com.kazemieh.vajehban.feature.aichat.ui.CoachScreen
 import com.kazemieh.vajehban.feature.aichat.ui.AiStudioTab
 import com.kazemieh.vajehban.feature.courses.ui.CoursesScreen
+import com.kazemieh.vajehban.feature.courses.ui.CoursesIntent
+import com.kazemieh.vajehban.feature.courses.ui.CoursesViewModel
 import com.kazemieh.vajehban.feature.courses.ui.coursesPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.di.dictionaryPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryScreen
@@ -211,6 +213,10 @@ fun App(
     val lessonState by lessons.state.collectAsStateWithLifecycle()
     val library = org.koin.compose.viewmodel.koinViewModel<com.kazemieh.vajehban.feature.library.ui.LibraryViewModel>()
     val libraryState by library.state.collectAsStateWithLifecycle()
+    val courses = org.koin.compose.viewmodel.koinViewModel<CoursesViewModel>()
+    val course by courses.state.collectAsStateWithLifecycle()
+    val inCourse = currentTab == MainTab.COURSES && (course.selectedCourse != null ||
+        course.checkoutCourse != null || course.info != null)
     val inLibrary = currentTab == MainTab.LIBRARY && libraryState.activeCategory != null
     val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeLesson != null ||
         lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
@@ -221,6 +227,7 @@ fun App(
         when {
             popupWordToken != null -> popupWordToken = null
             overlayStack.isNotEmpty() -> popOverlay()
+            inCourse -> courses.onIntent(CoursesIntent.Back)
             inLibrary -> {
                 val detail = libraryState.selectedGrammar != null || libraryState.selectedStory != null ||
                     libraryState.selectedVideo != null || libraryState.selectedAudio != null
@@ -275,7 +282,7 @@ fun App(
             ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Gamification Top Strip (hidden when overlay is open)
-                if (activeOverlay == null && currentTab != MainTab.HOME && !inWord && !inLibrary && !inLesson) {
+                if (activeOverlay == null && currentTab != MainTab.HOME && !inWord && !inLibrary && !inLesson && !inCourse) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -344,6 +351,8 @@ fun App(
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.COURSES -> CoursesScreen(
+                            viewModel = courses,
+                            onPractice = { pushOverlay(Screen.Drill(it)) },
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.DICTIONARY -> DictionaryScreen(
@@ -355,7 +364,7 @@ fun App(
                 }
 
                 // 5-Tab Bottom Bar (hidden when any overlay is open)
-                if (activeOverlay == null && !inWord && !inLibrary && !inLesson) {
+                if (activeOverlay == null && !inWord && !inLibrary && !inLesson && !inCourse) {
                     VajehbanNavigationBar(
                         currentTab = currentTab,
                         onSelectTab = { tab ->
@@ -485,6 +494,11 @@ fun App(
                     }
                     is Screen.CourseDetail, is Screen.Checkout -> {
                         LaunchedEffect(overlay) {
+                            val id = if (overlay is Screen.CourseDetail) overlay.courseId else (overlay as Screen.Checkout).courseId
+                            courses.state.value.courses.find { it.id == "c$id" }?.let {
+                                courses.onIntent(CoursesIntent.OpenCourse(it))
+                                if (overlay is Screen.Checkout) courses.onIntent(CoursesIntent.StartCheckout(it))
+                            }
                             currentTab = MainTab.COURSES
                             clearOverlays()
                         }
