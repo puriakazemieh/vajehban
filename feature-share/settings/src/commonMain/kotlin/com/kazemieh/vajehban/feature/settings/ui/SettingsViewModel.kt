@@ -10,7 +10,6 @@ import com.kazemieh.vajehban.network.VajehbanApiClient
 import com.kazemieh.vajehban.preferences.ThemeMode
 import com.kazemieh.vajehban.preferences.UserSettingsSnapshot
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
-import com.kazemieh.vajehban.storage.PlatformFileStorage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,9 +29,17 @@ data class SettingsState(
     val scale: Float = settings.fontScale,
     val highContrast: Boolean = settings.highContrast,
     val reducedMotion: Boolean = settings.reducedMotion,
-    val showAttribution: Boolean = false,
-    val lastSyncStatus: String = "آفلاین آماده (همگام‌سازی نشده)",
-    val lastOtaVersion: String = "نسخه‌ی پایه ۱.۰",
+    val nameDraft: String = settings.userName,
+    val alarm: Boolean = settings.notificationsEnabled && settings.reminderConfigured,
+    val minute: Int = settings.reminderMinute,
+    val days: Int = settings.reminderDays,
+    val wordCount: Int? = null,
+    val consent: Boolean = false,
+    val exporting: Boolean = false,
+    val exportFailed: Boolean = false,
+    val syncing: Boolean = false,
+    val lastSyncStatus: String? = null,
+    val lastOtaVersion: String? = null,
 )
 
 sealed interface SettingsIntent {
@@ -56,7 +63,13 @@ sealed interface SettingsIntent {
     data object ExportAnkiTsv : SettingsIntent
     data object SyncNow : SettingsIntent
     data object CheckOtaUpdates : SettingsIntent
-    data object ToggleAttribution : SettingsIntent
+    data class OpenSection(val key: String) : SettingsIntent
+    data object SaveName : SettingsIntent
+    data object SaveAlarm : SettingsIntent
+    data object Consent : SettingsIntent
+    data object Stats : SettingsIntent
+    data class ToggleDay(val index: Int) : SettingsIntent
+    data class AdjustTime(val delta: Int) : SettingsIntent
     data object OpenOnboarding : SettingsIntent
     data object Close : SettingsIntent
 }
@@ -68,12 +81,15 @@ sealed interface SettingsEffect {
     data object NavigateToAccessibility : SettingsEffect
     data object NavigateToGoal : SettingsEffect
     data object NavigateBack : SettingsEffect
+    data object Stats : SettingsEffect
+    data class Section(val key: String) : SettingsEffect
+    data class Schedule(val active: Boolean, val minute: Int, val days: Int) : SettingsEffect
+    data class Export(val name: String, val body: String) : SettingsEffect
 }
 
 class SettingsViewModel(
     private val preferences: VajehbanPreferences,
     private val wordRepository: WordRepository,
-    private val fileStorage: PlatformFileStorage,
     private val apiClient: VajehbanApiClient,
 ) : ViewModel() {
 
@@ -85,6 +101,9 @@ class SettingsViewModel(
 
     init {
         viewModelScope.launch {
+            wordRepository.observeActiveWords().collect { words -> _state.update { it.copy(wordCount = words.size) } }
+        }
+        viewModelScope.launch {
             preferences.snapshot.collect { snap ->
                 _state.update { it.copy(settings = snap) }
             }
@@ -93,7 +112,39 @@ class SettingsViewModel(
 
     fun onIntent(intent: SettingsIntent) {
         when (intent) {
-            is SettingsIntent.UpdateName -> preferences.update { it.copy(userName = intent.name.ifBlank { "کاربر" }) }
+            is SettingsIntent.UpdateName -> _state.update { it.copy(nameDraft = intent.name.take(64)) }
+            SettingsIntent.SaveName -> {
+                val name = state.value.nameDraft.trim()
+                if (name.isNotEmpty()) {
+                    preferences.update { it.copy(userName = name) }
+                    _effect.trySend(SettingsEffect.NavigateBack)
+                }
+            }
+            SettingsIntent.Stats -> _effect.trySend(SettingsEffect.Stats)
+            is SettingsIntent.OpenSection -> {
+                val saved = preferences.snapshot.value
+                _state.update { it.copy(
+                    nameDraft = saved.userName, alarm = saved.notificationsEnabled && saved.reminderConfigured,
+                    minute = saved.reminderMinute, days = saved.reminderDays, consent = false, exportFailed = false,
+                ) }
+                _effect.trySend(SettingsEffect.Section(intent.key))
+            }
+            is SettingsIntent.AdjustTime -> _state.update { it.copy(minute = (it.minute + intent.delta).mod(1440)) }
+            is SettingsIntent.ToggleDay -> if (intent.index in 0..6) {
+                _state.update { it.copy(days = it.days xor (1 shl intent.index)) }
+            }
+            SettingsIntent.SaveAlarm -> {
+                val draft = state.value
+                if (draft.days == 0 && draft.alarm) return
+                val days = draft.days.takeIf { it != 0 } ?: draft.settings.reminderDays
+                preferences.update { it.copy(
+                    notificationsEnabled = draft.alarm, reminderMinute = draft.minute,
+                    reminderDays = days, reminderConfigured = true,
+                ) }
+                _effect.trySend(SettingsEffect.Schedule(draft.alarm, draft.minute, days))
+                _effect.trySend(SettingsEffect.NavigateBack)
+            }
+            SettingsIntent.Consent -> _state.update { it.copy(consent = !it.consent) }
             is SettingsIntent.SetDailyGoal -> _state.update { it.copy(goal = intent.goal) }
             SettingsIntent.OpenDailyGoal -> {
                 _state.update { it.copy(goal = preferences.snapshot.value.dailyGoal) }
@@ -129,53 +180,72 @@ class SettingsViewModel(
             }
             is SettingsIntent.SetFontScale -> _state.update { it.copy(scale = intent.scale) }
             SettingsIntent.ToggleSound -> preferences.update { it.copy(soundEnabled = !it.soundEnabled) }
-            SettingsIntent.ToggleNotifications -> preferences.update { it.copy(notificationsEnabled = !it.notificationsEnabled) }
+            SettingsIntent.ToggleNotifications -> _state.update { it.copy(alarm = !it.alarm) }
             SettingsIntent.ToggleHearts -> preferences.update { it.copy(heartsEnabled = !it.heartsEnabled) }
             SettingsIntent.ExportBackupJson -> exportBackup(asAnki = false)
             SettingsIntent.ExportAnkiTsv -> exportBackup(asAnki = true)
             SettingsIntent.SyncNow -> syncNow()
             SettingsIntent.CheckOtaUpdates -> checkOta()
-            SettingsIntent.ToggleAttribution -> _state.update { it.copy(showAttribution = !it.showAttribution) }
             SettingsIntent.OpenOnboarding -> viewModelScope.launch { _effect.send(SettingsEffect.NavigateToOnboarding) }
             SettingsIntent.Close -> viewModelScope.launch { _effect.send(SettingsEffect.NavigateBack) }
         }
     }
 
     private fun exportBackup(asAnki: Boolean) {
+        if (state.value.exporting) return
+        _state.update { it.copy(exporting = true, exportFailed = false) }
         viewModelScope.launch {
-            val words = wordRepository.observeActiveWords().first()
-            val (fileName, content) = if (asAnki) {
-                "vajehban_anki_export.tsv" to words.joinToString("\n") { w ->
-                    val front = listOfNotNull(w.article, w.de).joinToString(" ")
-                    "$front\t${w.fa}\t${w.exampleDe.orEmpty()}"
+            try {
+                val words = wordRepository.observeActiveWords().first()
+                val (fileName, content) = if (asAnki) {
+                    "vajehban_anki_export.tsv" to words.joinToString("\n") { w ->
+                        val front = listOfNotNull(w.article, w.de).joinToString(" ")
+                        "$front\t${w.fa}\t${w.exampleDe.orEmpty()}"
+                    }
+                } else {
+                    "vajehban_backup.json" to Json.encodeToString(words)
                 }
-            } else {
-                "vajehban_backup.json" to Json.encodeToString(words)
+                _effect.send(SettingsEffect.Export(fileName, content))
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(exportFailed = true) }
+            } finally {
+                _state.update { it.copy(exporting = false) }
             }
-            fileStorage.writeText(fileName, content)
-            _effect.send(SettingsEffect.ShowToast("پشتیبان ${words.size.toFa()} واژه در $fileName ذخیره شد"))
         }
     }
 
     private fun syncNow() {
+        val snapshot = state.value
+        if (!snapshot.consent || snapshot.syncing || snapshot.settings.userEmail.isBlank()) return
+        _state.update { it.copy(consent = false, syncing = true) }
         viewModelScope.launch {
-            val words = wordRepository.observeActiveWords().first()
-            val payload = Json.encodeToString(words)
-            val res = apiClient.pushSync(
-                SyncSnapshotRequest(
-                    userId = preferences.snapshot.value.userEmail,
-                    clientTimestamp = Clock.System.now().toEpochMilliseconds(),
-                    wordCount = words.size,
-                    payloadJson = payload,
+            try {
+                val words = wordRepository.observeActiveWords().first()
+                val payload = Json.encodeToString(words)
+                val res = apiClient.pushSync(
+                    SyncSnapshotRequest(
+                        userId = snapshot.settings.userEmail,
+                        clientTimestamp = Clock.System.now().toEpochMilliseconds(),
+                        wordCount = words.size,
+                        payloadJson = payload,
+                    )
                 )
-            )
-            if (res.isSuccess) {
-                val ack = res.getOrThrow()
-                _state.update { it.copy(lastSyncStatus = "همگام شد (${ack.syncedWordCount.toFa()} واژه)") }
-                _effect.send(SettingsEffect.ShowToast("همگام‌سازی با سرور انجام شد ✓"))
-            } else {
-                _state.update { it.copy(lastSyncStatus = "سرور در دسترس نیست — داده‌ها به‌صورت محلی امن هستند") }
-                _effect.send(SettingsEffect.ShowToast("حالت آفلاین فعال است؛ داده‌ها محلی ذخیره شدند"))
+                if (res.isSuccess) {
+                    val ack = res.getOrThrow()
+                    _state.update { it.copy(lastSyncStatus = "همگام شد (${ack.syncedWordCount.toFa()} واژه)") }
+                    _effect.send(SettingsEffect.ShowToast("همگام‌سازی با سرور انجام شد ✓"))
+                } else {
+                    _state.update { it.copy(lastSyncStatus = "سرور در دسترس نیست — داده‌ها به‌صورت محلی امن هستند") }
+                    _effect.send(SettingsEffect.ShowToast("حالت آفلاین فعال است؛ داده‌ها محلی ذخیره شدند"))
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(lastSyncStatus = null) }
+            } finally {
+                _state.update { it.copy(syncing = false) }
             }
         }
     }

@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">واژه‌بان</string>
+    <string name="alarm_title">مرور واژه‌ها</string>
+    <string name="alarm_text">وقت مرور واژه‌های آلمانی است.</string>
+    <string name="alarm_blocked">مجوز اعلان غیرفعال است. از تنظیمات دستگاه آن را فعال کنید.</string>
+    <string name="file_success">فایل ذخیره شد.</string>
+    <string name="file_failure">ذخیرهٔ فایل انجام نشد.</string>
 </resources>

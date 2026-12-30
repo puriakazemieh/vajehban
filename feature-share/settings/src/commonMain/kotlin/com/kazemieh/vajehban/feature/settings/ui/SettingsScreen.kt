@@ -1,7 +1,13 @@
 package com.kazemieh.vajehban.feature.settings.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.kazemieh.vajehban.designsystem.components.*
+import com.kazemieh.vajehban.preferences.ThemeMode
+import androidx.compose.runtime.key
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +49,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SettingsScreen(
+    section: String?,
+    onOpenSection: (String) -> Unit,
+    onSchedule: ((Boolean, Int, Int) -> Unit)?,
+    onExport: ((String, String) -> Unit)?,
+    onStats: () -> Unit,
     onNavigateBack: () -> Unit,
     onOpenDailyGoal: () -> Unit,
     onOpenAccessibility: () -> Unit,
@@ -63,121 +74,180 @@ fun SettingsScreen(
                 SettingsEffect.NavigateToAccessibility -> onOpenAccessibility()
                 SettingsEffect.NavigateToGoal -> onOpenDailyGoal()
                 SettingsEffect.NavigateToAppearance -> onOpenAppearance()
+                is SettingsEffect.Section -> onOpenSection(eff.key)
+                is SettingsEffect.Export -> onExport?.invoke(eff.name, eff.body)
+                is SettingsEffect.Schedule -> onSchedule?.invoke(eff.active, eff.minute, eff.days)
+                SettingsEffect.Stats -> onStats()
                 SettingsEffect.NavigateBack -> onNavigateBack()
             }
         }
     }
 
+    val send = viewModel::onIntent
+    val titles = mapOf(
+        "profile" to Res.string.profile_section, "alarm" to Res.string.settings_alarm,
+        "review" to Res.string.settings_review, "sync" to Res.string.settings_sync,
+        "files" to Res.string.settings_files, "privacy" to Res.string.settings_privacy,
+        "about" to Res.string.settings_about,
+    )
+    val unsupported = stringResource(Res.string.settings_unsupported)
+    val save = stringResource(Res.string.appearance_save)
+    val time = stringResource(Res.string.settings_time,
+        (s.reminderMinute / 60).toString().padStart(2, '0').toFa(),
+        (s.reminderMinute % 60).toString().padStart(2, '0').toFa())
+    key(section) {
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(title = stringResource(Res.string.settings_title), onClose = { viewModel.onIntent(SettingsIntent.Close) })
+            OverlayTopBar(title = stringResource(titles[section] ?: Res.string.settings_title), closeIcon = "›", onClose = { viewModel.onIntent(SettingsIntent.Close) })
 
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                // Appearance & Accessibility (Phase 48)
-                VajehbanCard {
-                    Text("🎨 ظاهر و دسترس‌پذیری", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(8.dp))
-                    VajehbanSecondaryButton(
-                        text = stringResource(Res.string.appearance_title),
-                        onClick = { viewModel.onIntent(SettingsIntent.OpenAppearance) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    VajehbanSecondaryButton(
-                        text = stringResource(Res.string.access_title),
-                        onClick = { viewModel.onIntent(SettingsIntent.OpenAccessibility) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-
-                VajehbanCard {
-                    VajehbanSecondaryButton(
-                        text = stringResource(Res.string.goal_title) + " · " + s.dailyGoal.toFa(),
-                        onClick = { viewModel.onIntent(SettingsIntent.OpenDailyGoal) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text("موتور تکرار فاصله‌دار:", color = colors.textSecondary, fontSize = 12.sp)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(SrsAlgorithm.LEITNER_5_BOX to "لایتنر ۵ خانه", SrsAlgorithm.FSRS_V5 to "هوشمند FSRS").forEach { (algo, lbl) ->
-                            val active = s.srsAlgorithm == algo
-                            Box(
-                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                    .background(if (active) colors.brandTint else colors.card)
-                                    .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(10.dp))
-                                    .clickable { viewModel.onIntent(SettingsIntent.SetSrsAlgorithm(algo)) }
-                                    .padding(vertical = 9.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(lbl, color = if (active) colors.brand else colors.textSecondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                when (section) {
+                    "profile" -> {
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                            Text(s.userName, color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            if (s.userEmail.isNotBlank()) BidiText(s.userEmail, color = colors.muted)
+                            BidiText(s.userLevel, color = colors.brand)
+                        }
+                        VajehbanTextField(state.nameDraft, { send(SettingsIntent.UpdateName(it)) },
+                            stringResource(Res.string.profile_edit), Modifier.fillMaxWidth())
+                        VajehbanPrimaryButton(save, { send(SettingsIntent.SaveName) }, Modifier.fillMaxWidth(),
+                            enabled = state.nameDraft.isNotBlank())
+                        MenuItem(stringResource(Res.string.settings_report), VajehbanIcons.Bolt, 1) { send(SettingsIntent.Stats) }
+                        MenuItem(stringResource(Res.string.profile_signin), VajehbanIcons.Pencil, 2) { send(SettingsIntent.OpenOnboarding) }
+                    }
+                    "alarm" -> {
+                        SceneImage(Res.drawable.vb_scene_06, 188.dp)
+                        ToggleRow(stringResource(Res.string.settings_reminder), state.alarm) { send(SettingsIntent.ToggleNotifications) }
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                TextButton({ send(SettingsIntent.AdjustTime(15)) }) { Text("+") }
+                                BidiText(stringResource(Res.string.settings_time,
+                                    (state.minute / 60).toString().padStart(2, '0').toFa(),
+                                    (state.minute % 60).toString().padStart(2, '0').toFa()),
+                                    color = colors.brand, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
+                                TextButton({ send(SettingsIntent.AdjustTime(-15)) }) { Text("−") }
                             }
                         }
+                        stringResource(Res.string.settings_week).split('،').chunked(3).forEachIndexed { row, labels ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                labels.forEachIndexed { col, label ->
+                                    val day = row * 3 + col
+                                    val active = state.days and (1 shl day) != 0
+                                    VajehbanCard(Modifier.weight(1f), contentPadding = PaddingValues(10.dp),
+                                        backgroundColor = if (active) colors.primary else colors.surface,
+                                        onClick = { send(SettingsIntent.ToggleDay(day)) }) {
+                                        Text(label, color = if (active) Color.White else colors.muted, fontSize = 13.sp)
+                                    }
+                                }
+                            }
+                        }
+                        Text(if (onSchedule == null) unsupported else stringResource(Res.string.settings_permission), color = colors.muted)
+                        if (state.alarm && state.days == 0) Text(stringResource(Res.string.settings_choose_day), color = colors.error)
+                        VajehbanPrimaryButton(save, { send(SettingsIntent.SaveAlarm) }, Modifier.fillMaxWidth(),
+                            enabled = onSchedule != null && (!state.alarm || state.days != 0))
                     }
-                    Spacer(Modifier.height(8.dp))
-                    ToggleRow("یادآور هوشمند روزانه", s.notificationsEnabled) { viewModel.onIntent(SettingsIntent.ToggleNotifications) }
-                    ToggleRow("پخش صدا و افکت‌ها", s.soundEnabled) { viewModel.onIntent(SettingsIntent.ToggleSound) }
-                    ToggleRow("نمایش سیستم قلب (جان)", s.heartsEnabled) { viewModel.onIntent(SettingsIntent.ToggleHearts) }
+                    "review" -> {
+                        Text(stringResource(Res.string.settings_engine), color = colors.muted)
+                        listOf(SrsAlgorithm.LEITNER_5_BOX to Res.string.settings_boxes, SrsAlgorithm.FSRS_V5 to Res.string.settings_fsrs).forEach { (algo, label) ->
+                            MenuItem(stringResource(label), if (algo == s.srsAlgorithm) VajehbanIcons.Check else VajehbanIcons.Cards, 0) {
+                                send(SettingsIntent.SetSrsAlgorithm(algo))
+                            }
+                        }
+                        ToggleRow(stringResource(Res.string.settings_audio), s.soundEnabled) { send(SettingsIntent.ToggleSound) }
+                        ToggleRow(stringResource(Res.string.settings_heart), s.heartsEnabled) { send(SettingsIntent.ToggleHearts) }
+                    }
+                    "files" -> {
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                            state.wordCount?.let { Text(stringResource(Res.string.settings_word_total, it.toFa()), color = colors.brand, fontWeight = FontWeight.Bold) }
+                            Text(stringResource(Res.string.settings_backup_description), color = colors.ink)
+                        }
+                        if (onExport == null) Text(unsupported, color = colors.muted)
+                        else if (!state.exporting) {
+                            MenuItem(stringResource(Res.string.settings_json), VajehbanIcons.Cards, 0) { send(SettingsIntent.ExportBackupJson) }
+                            MenuItem(stringResource(Res.string.settings_tsv), VajehbanIcons.TabLibrary, 1) { send(SettingsIntent.ExportAnkiTsv) }
+                        } else androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if (state.exportFailed) Text(stringResource(Res.string.settings_export_error), color = colors.error)
+                    }
+                    "sync" -> {
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                            Text(state.lastSyncStatus ?: stringResource(Res.string.settings_no_sync), color = colors.ink, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.settings_sync_note), color = colors.muted)
+                        }
+                        if (s.userEmail.isBlank()) Text(stringResource(Res.string.settings_contact), color = colors.muted)
+                        ToggleRow(stringResource(Res.string.settings_sync_permission), state.consent) { send(SettingsIntent.Consent) }
+                        VajehbanPrimaryButton(stringResource(Res.string.settings_sync_send), { send(SettingsIntent.SyncNow) },
+                            Modifier.fillMaxWidth(), enabled = state.consent && s.userEmail.isNotBlank() && !state.syncing)
+                    }
+                    "privacy" -> {
+                        SceneImage(Res.drawable.vb_scene_03, 156.dp)
+                        Text(stringResource(Res.string.settings_privacy_note), color = colors.ink)
+                        MenuItem(stringResource(Res.string.settings_files), VajehbanIcons.Cards, 1) { send(SettingsIntent.OpenSection("files")) }
+                        MenuItem(stringResource(Res.string.settings_sync), VajehbanIcons.Compass, 0) { send(SettingsIntent.OpenSection("sync")) }
+                    }
+                    "about" -> {
+                        MenuItem(stringResource(Res.string.settings_ota), VajehbanIcons.Compass, 0, state.lastOtaVersion) { send(SettingsIntent.CheckOtaUpdates) }
+                        Text(stringResource(Res.string.settings_credit), color = colors.ink, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.settings_sources), color = colors.muted, fontSize = 13.sp)
+                    }
+                    else -> {
+                        MenuItem(stringResource(Res.string.goal_title), VajehbanIcons.Compass, 0,
+                            stringResource(Res.string.goal_option, s.dailyGoal.toFa())) { send(SettingsIntent.OpenDailyGoal) }
+                        MenuItem(stringResource(Res.string.settings_alarm), VajehbanIcons.Bolt, 1,
+                            if (s.notificationsEnabled && s.reminderConfigured) time else stringResource(Res.string.settings_off)) {
+                            send(SettingsIntent.OpenSection("alarm"))
+                        }
+                        MenuItem(stringResource(Res.string.settings_review), VajehbanIcons.Speaker, 2) { send(SettingsIntent.OpenSection("review")) }
+                        MenuItem(stringResource(Res.string.appearance_title), VajehbanIcons.Settings, 3,
+                            stringResource(when (s.themeMode) {
+                                ThemeMode.Light -> Res.string.appearance_light
+                                ThemeMode.Dark -> Res.string.appearance_dark
+                                ThemeMode.System -> Res.string.appearance_system
+                            })) { send(SettingsIntent.OpenAppearance) }
+                        MenuItem(stringResource(Res.string.settings_sync), VajehbanIcons.Compass, 0, state.lastSyncStatus) { send(SettingsIntent.OpenSection("sync")) }
+                        MenuItem(stringResource(Res.string.settings_files), VajehbanIcons.Cards, 1) { send(SettingsIntent.OpenSection("files")) }
+                        MenuItem(stringResource(Res.string.settings_about), VajehbanIcons.TabLibrary, 2) { send(SettingsIntent.OpenSection("about")) }
+                        MenuItem(stringResource(Res.string.access_title), VajehbanIcons.TabDictionary, 0) { send(SettingsIntent.OpenAccessibility) }
+                        MenuItem(stringResource(Res.string.profile_section), VajehbanIcons.Pencil, 1, s.userName) { send(SettingsIntent.OpenSection("profile")) }
+                        MenuItem(stringResource(Res.string.settings_privacy), VajehbanIcons.Lock, 3) { send(SettingsIntent.OpenSection("privacy")) }
+                    }
                 }
-
-                // Sync, Backup & OTA (Phases 44 & 46)
-                VajehbanCard {
-                    Text("☁️ همگام‌سازی، پشتیبان‌گیری و محتوا", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(4.dp))
-                    Text("${state.lastSyncStatus} · ${state.lastOtaVersion}", color = colors.textSecondary, fontSize = 11.sp)
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        VajehbanPrimaryButton("همگام‌سازی", { viewModel.onIntent(SettingsIntent.SyncNow) }, height = 42.dp, radius = 12.dp, modifier = Modifier.weight(1f))
-                        VajehbanSecondaryButton("بروزرسانی OTA", { viewModel.onIntent(SettingsIntent.CheckOtaUpdates) }, height = 42.dp, modifier = Modifier.weight(1f))
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        VajehbanSecondaryButton("خروجی JSON", { viewModel.onIntent(SettingsIntent.ExportBackupJson) }, height = 40.dp, modifier = Modifier.weight(1f))
-                        VajehbanSecondaryButton("خروجی Anki TSV", { viewModel.onIntent(SettingsIntent.ExportAnkiTsv) }, height = 40.dp, modifier = Modifier.weight(1f))
-                    }
-                }
-
-                // Account & Open-Source Attribution
-                VajehbanCard {
-                    VajehbanSecondaryButton(
-                        text = "ورود / ثبت‌نام / تغییر حساب کاربری",
-                        onClick = { viewModel.onIntent(SettingsIntent.OpenOnboarding) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    VajehbanSecondaryButton(
-                        text = if (state.showAttribution) "بستن منابع و مجوزهای آزاد" else "📜 منابع رایگان دیکشنری و مجوزها (Attribution)",
-                        onClick = { viewModel.onIntent(SettingsIntent.ToggleAttribution) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    if (state.showAttribution) {
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = "• Kaikki.org / Wiktionary (CC BY-SA 4.0)\n• Wikidata Lexemes (CC0 Public Domain)\n• FreeDict & WikDict (GPL / CC BY-SA)\n• Tatoeba Parallel Sentences (CC BY 2.0 FR)\n• OpenThesaurus & OdeNet (LGPL / CC BY-SA)\n• Lingua Libre Audio (CC BY-SA / CC0)\n• LanguageTool German (LGPL 2.1)\n• فونت وزیرمتن و Outfit (SIL OFL 1.1)",
-                            color = colors.textSecondary,
-                            fontSize = 11.sp,
-                            lineHeight = 19.sp,
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(16.dp))
             }
+        }
+    }
+    }
+}
+
+@Composable
+private fun MenuItem(title: String, icon: ImageVector, tone: Int, subtitle: String? = null, onClick: () -> Unit) {
+    val c = VajehbanTheme.colors
+    val (bg, fg) = when (tone) {
+        1 -> c.mint to c.success
+        2 -> c.amber to c.onAmber
+        3 -> c.rose to c.pink
+        else -> c.lavender to c.brand
+    }
+    VajehbanCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp), borderColor = c.surface, onClick = onClick) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(bg), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = fg)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                subtitle?.let { Text(it, color = c.muted, fontSize = 12.sp) }
+            }
+            Icon(VajehbanIcons.ChevronBack, null, tint = c.muted, modifier = Modifier.size(16.dp))
         }
     }
 }
 
 @Composable
 internal fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(label, modifier = Modifier.weight(1f), color = VajehbanTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        Switch(checked = checked, onCheckedChange = { onToggle() })
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), color = VajehbanTheme.colors.ink)
+        Switch(checked, onCheckedChange = { onToggle() })
     }
 }

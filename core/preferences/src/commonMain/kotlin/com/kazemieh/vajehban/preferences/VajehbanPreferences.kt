@@ -29,6 +29,9 @@ data class UserSettingsSnapshot(
     val reducedMotion: Boolean = false,
     val soundEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
+    val reminderMinute: Int = 20 * 60,
+    val reminderDays: Int = 127,
+    val reminderConfigured: Boolean = false,
     val heartsEnabled: Boolean = true,
     val onboardingCompleted: Boolean = true,
     val isProSubscriber: Boolean = false,
@@ -62,6 +65,9 @@ class VajehbanPreferences(
         reducedMotion = settings.getBoolean("reduced_motion", false),
         fontScale = settings.getFloat("font_scale", 1.0f),
         soundEnabled = settings.getBoolean("sound_enabled", true),
+        reminderMinute = settings.getInt("reminder_minute", 1200).coerceIn(0, 1439),
+        reminderDays = settings.getInt("reminder_days", 127).coerceIn(1, 127),
+        reminderConfigured = settings.getBoolean("reminder_configured", false),
         notificationsEnabled = settings.getBoolean("notif_enabled", true),
         heartsEnabled = settings.getBoolean("hearts_enabled", true),
         onboardingCompleted = settings.getBoolean("onboarding_done", true),
@@ -80,6 +86,9 @@ class VajehbanPreferences(
         settings.putBoolean("high_contrast", next.highContrast)
         settings.putBoolean("reduced_motion", next.reducedMotion)
         settings.putBoolean("sound_enabled", next.soundEnabled)
+        settings.putInt("reminder_minute", next.reminderMinute)
+        settings.putInt("reminder_days", next.reminderDays)
+        settings.putBoolean("reminder_configured", next.reminderConfigured)
         settings.putBoolean("notif_enabled", next.notificationsEnabled)
         settings.putBoolean("hearts_enabled", next.heartsEnabled)
         settings.putBoolean("onboarding_done", next.onboardingCompleted)

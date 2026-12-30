@@ -71,6 +71,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun HomeScreen(
     lessonTitle: String?,
+    onSpeak: (String) -> Unit,
     onOpenExplore: () -> Unit,
     onOpenLeitner: () -> Unit,
     onOpenWordBag: () -> Unit,
@@ -96,6 +97,7 @@ fun HomeScreen(
                 HomeEffect.NavigateToReview -> onStartReview()
                 HomeEffect.NavigateToLessons -> onOpenLessons()
                 HomeEffect.NavigateToPracticeHub -> onOpenPracticeHub()
+                is HomeEffect.Speak -> onSpeak(effect.text)
                 is HomeEffect.NavigateToDrill -> onOpenDrill(effect.id)
                 HomeEffect.NavigateToSettings -> onOpenSettings()
                 HomeEffect.NavigateToStats -> onOpenStats()
@@ -282,7 +284,7 @@ fun HomeScreen(
                         Triple("mistakes", Res.string.quick_mistakes, VajehbanIcons.Check),
                     ).forEach { (id, label, icon) ->
                         Row(
-                            Modifier.width(110.dp).clip(RoundedCornerShape(16.dp))
+                            Modifier.width(112.dp).clip(RoundedCornerShape(16.dp))
                                 .background(colors.surface)
                                 .clickable { viewModel.onIntent(HomeIntent.OpenQuickPractice(id)) }
                                 .padding(vertical = 14.dp),
@@ -298,7 +300,7 @@ fun HomeScreen(
 
             state.dailyWord?.let { word ->
                 VajehbanCard(
-                    contentPadding = PaddingValues(12.dp),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     onClick = { viewModel.onIntent(HomeIntent.OpenQuickPractice("wordday")) },
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -306,8 +308,10 @@ fun HomeScreen(
                         Text(stringResource(Res.string.daily_word), color = colors.muted, fontSize = 12.sp)
                         Text(word.fa, Modifier.weight(1f), color = colors.ink, fontSize = 14.sp)
                         BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1.2f),
-                            color = colors.ink, fontWeight = FontWeight.Bold)
-                        Icon(VajehbanIcons.ChevronBack, null, Modifier.size(18.dp), tint = colors.brand)
+                            color = colors.ink, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+                        androidx.compose.material3.IconButton(onClick = { viewModel.onIntent(HomeIntent.SpeakWord) }) {
+                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = colors.brand)
+                        }
                     }
                 }
             }

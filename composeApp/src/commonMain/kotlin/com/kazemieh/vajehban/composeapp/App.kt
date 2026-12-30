@@ -157,11 +157,15 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 }
 
 @Composable
-fun App(initialSharedText: String? = null, onThemeChanged: (Boolean) -> Unit = {}) {
+fun App(
+    initialSharedText: String? = null,
+    onExport: ((String, String) -> Unit)? = null,
+    onSchedule: ((Boolean, Int, Int) -> Unit)? = null,
+    onThemeChanged: (Boolean) -> Unit = {},
+) {
     val preferences = koinInject<VajehbanPreferences>()
     val seeder = koinInject<DatabaseSeeder>()
     val statsRepo = koinInject<StatsRepository>()
-    val reminderScheduler = koinInject<SmartReminderScheduler>()
     val tts = koinInject<GermanTts>()
     val userSettings by preferences.snapshot.collectAsStateWithLifecycle()
     val streak by statsRepo.observeStreak().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.StreakInfo(current = 12))
@@ -169,9 +173,6 @@ fun App(initialSharedText: String? = null, onThemeChanged: (Boolean) -> Unit = {
 
     LaunchedEffect(Unit) {
         seeder.seedIfNeeded(Clock.System.now().toEpochMilliseconds())
-        if (userSettings.notificationsEnabled) {
-            reminderScheduler.scheduleDailyReviewReminder(preferredHour = 20, dueWordCount = 9)
-        }
     }
 
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
@@ -274,6 +275,7 @@ fun App(initialSharedText: String? = null, onThemeChanged: (Boolean) -> Unit = {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when (currentTab) {
                         MainTab.HOME -> HomeScreen(
+                            onSpeak = { tts.speak(it) },
                             lessonTitle = lessonState.currentLesson?.title,
                             onOpenExplore = { pushOverlay(Screen.Explore) },
                             onOpenLeitner = { pushOverlay(Screen.LeitnerHome) },
@@ -468,7 +470,12 @@ fun App(initialSharedText: String? = null, onThemeChanged: (Boolean) -> Unit = {
                     is Screen.Appearance -> com.kazemieh.vajehban.feature.settings.ui.AppearanceScreen(
                         onBack = { popOverlay() },
                     )
-                    is Screen.Settings -> SettingsScreen(
+                    is Screen.Settings, is Screen.SettingsDetail -> SettingsScreen(
+                        section = (overlay as? Screen.SettingsDetail)?.key,
+                        onOpenSection = { pushOverlay(Screen.SettingsDetail(it)) },
+                        onExport = onExport,
+                        onSchedule = onSchedule,
+                        onStats = { pushOverlay(Screen.StatsDashboard) },
                         onOpenAppearance = { pushOverlay(Screen.Appearance) },
                         onOpenAccessibility = { pushOverlay(Screen.Accessibility) },
                         onOpenDailyGoal = { pushOverlay(Screen.DailyGoal) },

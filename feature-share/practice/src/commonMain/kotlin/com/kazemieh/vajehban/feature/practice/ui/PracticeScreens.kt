@@ -223,7 +223,7 @@ fun PracticeDrillScreen(
 
                     "wordday" -> {
                         SceneImage(Res.drawable.vb_scene_01, 192.dp)
-                        VajehbanCard(radius = 20.dp) {
+                        VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp) {
                             val word = state.dailyWord
                             if (word == null) {
                                 Text(stringResource(Res.string.daily_word_empty), color = colors.muted)

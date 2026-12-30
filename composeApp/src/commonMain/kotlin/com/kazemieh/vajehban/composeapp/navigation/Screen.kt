@@ -41,6 +41,7 @@ sealed class Screen {
     @Serializable data object AiScanner : Screen()
     @Serializable data object Notes : Screen()
     @Serializable data object Settings : Screen()
+    @Serializable data class SettingsDetail(val key: String) : Screen()
     @Serializable data object Explore : Screen()
     @Serializable data object Accessibility : Screen()
     @Serializable data object DailyGoal : Screen()

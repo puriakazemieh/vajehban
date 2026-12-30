@@ -48,6 +48,7 @@ data class HomeState(
 }
 
 sealed interface HomeIntent {
+    data object SpeakWord : HomeIntent
     data object OpenExplore : HomeIntent
     data object OpenLeitner : HomeIntent
     data object OpenWordBag : HomeIntent
@@ -61,6 +62,7 @@ sealed interface HomeIntent {
 }
 
 sealed interface HomeEffect {
+    data class Speak(val text: String) : HomeEffect
     data object NavigateToExplore : HomeEffect
     data object NavigateToLeitner : HomeEffect
     data object NavigateToWordBag : HomeEffect
@@ -135,6 +137,9 @@ class HomeViewModel(
     fun onIntent(intent: HomeIntent) {
         viewModelScope.launch {
             when (intent) {
+                HomeIntent.SpeakWord -> state.value.dailyWord?.let {
+                    _effect.send(HomeEffect.Speak(listOfNotNull(it.article, it.de).joinToString(" ")))
+                }
                 HomeIntent.OpenExplore -> _effect.send(HomeEffect.NavigateToExplore)
                 HomeIntent.OpenLeitner -> _effect.send(HomeEffect.NavigateToLeitner)
                 HomeIntent.OpenWordBag -> _effect.send(HomeEffect.NavigateToWordBag)
