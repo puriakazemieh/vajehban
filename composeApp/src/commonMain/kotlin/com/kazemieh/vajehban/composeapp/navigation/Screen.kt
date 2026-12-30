@@ -56,7 +56,7 @@ sealed class Screen {
     @Serializable data object DailyGoal : Screen()
     @Serializable data object Appearance : Screen()
     @Serializable data object CommunityHub : Screen()
-    @Serializable data class StatsDetail(val section: String) : Screen()
+    @Serializable data class StatsDetail(val section: String, val draftId: Long? = null) : Screen()
     @Serializable data object StatsDashboard : Screen()
     @Serializable data object WordOfDay : Screen()
     @Serializable data object Families : Screen()

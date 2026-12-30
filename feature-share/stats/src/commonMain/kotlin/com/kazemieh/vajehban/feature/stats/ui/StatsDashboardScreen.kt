@@ -75,6 +75,8 @@ private fun StatsTab.title() = when (this) {
 fun StatsDashboardScreen(
     section: StatsTab,
     onOpen: (StatsTab) -> Unit,
+    draftId: Long?,
+    onReadDraft: (Long) -> Unit,
     onPractice: (String) -> Unit,
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
@@ -93,6 +95,40 @@ fun StatsDashboardScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+        if (section == StatsTab.COMMUNITY && draftId != null) {
+            val post = state.communityPosts.firstOrNull { it.id == draftId }
+            Column(Modifier.fillMaxSize()) {
+                DetailHeading(stringResource(Res.string.peer_title), onBack = { viewModel.onIntent(StatsIntent.Close) })
+                Column(
+                    Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    if (post == null) {
+                        Text(stringResource(Res.string.peer_expired), color = colors.muted)
+                    } else {
+                        Text(stringResource(Res.string.peer_original), color = colors.ink, fontWeight = FontWeight.Bold)
+                        VajehbanCard(Modifier.fillMaxWidth()) {
+                            BidiText(post.originalDe, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 18.sp)
+                        }
+                        if (post.correctedDe != post.originalDe) {
+                            Text(stringResource(Res.string.peer_proposal), color = colors.ink, fontWeight = FontWeight.Bold)
+                            VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.mint) {
+                                BidiText(post.correctedDe, Modifier.fillMaxWidth(), color = colors.successText,
+                                    fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        if (post.noteFa.isNotBlank()) {
+                            Text(stringResource(Res.string.peer_reason), color = colors.ink, fontWeight = FontWeight.Bold)
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Text(post.noteFa, color = colors.ink, fontSize = 15.sp, lineHeight = 25.sp)
+                            }
+                        }
+                        Text(stringResource(Res.string.stats_local), color = colors.muted)
+                    }
+                }
+            }
+            return@Box
+        }
         Column(modifier = Modifier.fillMaxSize()) {
             DetailHeading(title = stringResource(section.title()), onBack = { viewModel.onIntent(StatsIntent.Close) })
             LaunchedEffect(section) { viewModel.onIntent(StatsIntent.SelectTab(section)) }
@@ -391,7 +427,7 @@ fun StatsDashboardScreen(
                         state.communityPosts.filter {
                             it.originalDe.contains(state.postQuery, true) || it.correctedDe.contains(state.postQuery, true) || it.noteFa.contains(state.postQuery)
                         }.forEach { post ->
-                            VajehbanCard {
+                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { onReadDraft(post.id) }) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(post.author, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     Text("👍 ${post.likes.toFa()}", color = colors.textSecondary, fontSize = 12.sp, modifier = Modifier.clickable { viewModel.onIntent(StatsIntent.LikePost(post.id)) })

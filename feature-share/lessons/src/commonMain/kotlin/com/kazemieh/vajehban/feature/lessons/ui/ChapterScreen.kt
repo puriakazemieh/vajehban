@@ -38,7 +38,7 @@ internal fun TextbooksScreen(state: LessonsState, send: ChapterSend, close: () -
     val books = LessonsCatalog.textbooks.groupBy { it.bookTitle }
     Box(Modifier.fillMaxSize().background(c.canvas)) {
         Column(Modifier.fillMaxSize()) {
-            DetailHeading(stringResource(Res.string.b43_title), close)
+            DetailHeading(stringResource(if (state.companionMode) Res.string.companion_title else Res.string.b43_title), close)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 VajehbanTextField(state.bookQuery, { send(LessonsIntent.FindBook(it)) },

@@ -137,6 +137,11 @@
     <string name="stats_overview">آمار یادگیری</string>
     <string name="stats_week">هفت روز گذشته</string>
     <string name="stats_summary">%1$s امتیاز · %2$s مرور · %3$s پاسخ درست</string>
+    <string name="peer_title">تصحیح همتا</string>
+    <string name="peer_original">نوشتهٔ اصلی</string>
+    <string name="peer_proposal">پیشنهاد اصلاح</string>
+    <string name="peer_reason">توضیح</string>
+    <string name="peer_expired">این پیش‌نویس در جلسهٔ فعلی در دسترس نیست.</string>
     <string name="stats_local">تالار آنلاین متصل نیست. نوشته‌ها فقط در این جلسه روی دستگاه می‌مانند.</string>
     <string name="stats_draft">ذخیره در این جلسه</string>
     <string name="stats_quest_progress">%1$s از %2$s</string>

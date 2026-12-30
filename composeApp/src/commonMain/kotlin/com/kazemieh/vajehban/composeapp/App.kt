@@ -97,6 +97,8 @@ import com.kazemieh.vajehban.feature.home.ui.ExploreScreen
 import com.kazemieh.vajehban.feature.home.ui.ExploreTarget
 import com.kazemieh.vajehban.feature.home.ui.WidgetOptionsScreen
 import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingScreen
+import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingViewModel
+import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingIntent
 import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingStep
 import com.kazemieh.vajehban.feature.onboarding.ui.onboardingPresentationModule
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
@@ -263,6 +265,8 @@ fun App(
     val examState by exam.state.collectAsStateWithLifecycle()
     val bag = org.koin.compose.viewmodel.koinViewModel<WordBagViewModel>()
     val bagState by bag.state.collectAsStateWithLifecycle()
+    val onboarding = org.koin.compose.viewmodel.koinViewModel<OnboardingViewModel>()
+    val onboardingState by onboarding.state.collectAsStateWithLifecycle()
     val notes = org.koin.compose.viewmodel.koinViewModel<NotesViewModel>()
     val noteState by notes.state.collectAsStateWithLifecycle()
     val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
@@ -275,6 +279,8 @@ fun App(
             overlayStack.lastOrNull() == Screen.BagExam && examState.reviewing -> exam.onIntent(BagExamIntent.ToggleReview)
             overlayStack.lastOrNull() == Screen.WordBag && bagState.isStudying -> bag.onIntent(WordBagIntent.ExitFreeStudy)
             overlayStack.lastOrNull() == Screen.WordBag && bagState.editing -> bag.onIntent(WordBagIntent.ToggleEdit)
+            (activeOverlay == Screen.Login || activeOverlay == Screen.Register || activeOverlay == Screen.Welcome) &&
+                onboardingState.step == OnboardingStep.RECOVERY -> onboarding.onIntent(OnboardingIntent.GoTo(OnboardingStep.LOGIN))
             overlayStack.isNotEmpty() -> popOverlay()
             inCourse || (currentTab == MainTab.COURSES && (course.savedOnly || course.filterVisible || course.level != null)) ->
                 courses.onIntent(CoursesIntent.Back)
@@ -572,6 +578,8 @@ fun App(
                             else -> StatsTab.OVERVIEW
                         },
                         onOpen = { pushOverlay(Screen.StatsDetail(it.name)) },
+                        draftId = (overlay as? Screen.StatsDetail)?.draftId,
+                        onReadDraft = { pushOverlay(Screen.StatsDetail(StatsTab.COMMUNITY.name, it)) },
                         onPractice = { pushOverlay(Screen.Drill(it)) },
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
@@ -734,6 +742,7 @@ fun App(
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Welcome, is Screen.Login, is Screen.Register -> OnboardingScreen(
+                        viewModel = onboarding,
                         initialStep = when (overlay) {
                             Screen.Login -> OnboardingStep.LOGIN
                             Screen.Register -> OnboardingStep.SIGNUP
