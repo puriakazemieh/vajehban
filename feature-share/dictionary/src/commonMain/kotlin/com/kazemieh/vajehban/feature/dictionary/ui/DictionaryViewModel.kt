@@ -40,6 +40,7 @@ data class DictionaryState(
     val parallelExamples: List<DictExampleSentence> = OfflineDictionaryEngine.searchParallelExamples(""),
     val compoundResult: CompoundSplitResult? = null,
     val selectedEntry: DictEntryModel? = null,
+    val entryTrail: List<Long> = emptyList(),
     val selectedExampleLevel: String = "همه",
     val selectedTenseIndex: Int = 0,
     val bookmarkedIds: Set<Long> = emptySet(),
@@ -109,12 +110,15 @@ class DictionaryViewModel(
             is DictionaryIntent.Panel -> _state.update { it.copy(panel = intent.panel) }
             is DictionaryIntent.OpenEntry -> {
                 val recent = preferences.recordEntry(intent.entry.id).mapNotNull(entriesById::get)
-                val related = (intent.entry.synonyms + intent.entry.antonyms)
-                    .mapNotNull { OfflineDictionaryEngine.lookupExactOrInflected(it)?.entry }
-                    .filter { it.id != intent.entry.id }.distinctBy { it.id }.take(3)
-                _state.update { it.copy(selectedEntry = intent.entry, expandedDetails = false, related = related,
-                    savedToBag = null, saveFailed = false, selectedExampleLevel = "همه",
-                    panel = EntryPanel.Meaning, selectedTenseIndex = 0, recentEntries = recent) }
+                _state.update {
+                    val previous = it.selectedEntry?.id?.takeUnless { id -> id == intent.entry.id }
+                    it.copy(selectedEntry = intent.entry, expandedDetails = false,
+                        entryTrail = if (previous == null) it.entryTrail else (it.entryTrail + previous).takeLast(32),
+                        related = OfflineDictionaryEngine.relatedTo(intent.entry),
+                        savedToBag = null, saveFailed = false, selectedExampleLevel = "همه",
+                        panel = EntryPanel.Meaning, selectedTenseIndex = 0, recentEntries = recent,
+                    )
+                }
             }
             is DictionaryIntent.OpenByLemma -> {
                 val hit = OfflineDictionaryEngine.lookupExactOrInflected(intent.lemma)
@@ -122,12 +126,18 @@ class DictionaryViewModel(
                     onIntent(DictionaryIntent.OpenEntry(hit.entry))
                 } else {
                     updateQuery(intent.lemma)
-                    _state.update { it.copy(selectedEntry = null) }
+                    _state.update { it.copy(selectedEntry = null, entryTrail = emptyList(), related = emptyList()) }
                 }
             }
             DictionaryIntent.CloseDetail -> _state.update {
-                if (it.panel == EntryPanel.Meaning) it.copy(selectedEntry = null)
-                else it.copy(panel = EntryPanel.Meaning)
+                if (it.panel != EntryPanel.Meaning) return@update it.copy(panel = EntryPanel.Meaning)
+                val previous = it.entryTrail.lastOrNull()?.let(entriesById::get)
+                it.copy(
+                    selectedEntry = previous, entryTrail = it.entryTrail.dropLast(1),
+                    related = previous?.let(OfflineDictionaryEngine::relatedTo).orEmpty(),
+                    expandedDetails = false, savedToBag = null, saveFailed = false,
+                    selectedExampleLevel = "همه", selectedTenseIndex = 0,
+                )
             }
             is DictionaryIntent.ExampleLevelSelected -> _state.update { it.copy(selectedExampleLevel = intent.level) }
             is DictionaryIntent.TenseSelected -> _state.update { it.copy(selectedTenseIndex = intent.index) }

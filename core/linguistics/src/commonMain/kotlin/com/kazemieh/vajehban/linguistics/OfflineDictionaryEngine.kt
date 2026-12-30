@@ -35,7 +35,7 @@ data class DictEntryModel(
     val syllables: String? = null,
     val ipa: String,
     val cefrLevel: String,
-    val freqRank: Int,
+    val freqRank: Int?,
     val accentTag: String = "DE · Lingua Libre",
     val meaningsFa: List<String>,
     val etymologyFa: String? = null,
@@ -46,6 +46,7 @@ data class DictEntryModel(
     val inflections: Map<String, String> = emptyMap(),
     val conjugation: VerbConjugationTable? = null,
     val declension: NounDeclensionTable? = null,
+    val relatedLemmas: List<String> = emptyList(),
 )
 
 data class DictionarySearchHit(
@@ -546,7 +547,11 @@ object OfflineDictionaryEngine {
             id = 42, lemma = "Bahnhof", pos = "اسم", article = "der", plural = "die Bahnhöfe", syllables = "Bahn·hof",
             ipa = "ˈbaːnˌhoːf", cefrLevel = "A1", freqRank = 420,
             meaningsFa = listOf("ایستگاه قطار"),
-            examples = listOf(DictExampleSentence("Wo ist der Hauptbahnhof?", "ایستگاه مرکزی قطار کجاست؟", "A1")),
+            relatedLemmas = listOf("Zug", "Gleis"),
+            examples = listOf(
+                DictExampleSentence("Wo ist der Bahnhof?", "ایستگاه قطار کجاست؟", "A1"),
+                DictExampleSentence("Wo ist der Hauptbahnhof?", "ایستگاه مرکزی قطار کجاست؟", "A1"),
+            ),
             inflections = mapOf("bahnhöfe" to "Plural"),
         ),
         DictEntryModel(
@@ -720,7 +725,14 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("امروز"),
             examples = listOf(DictExampleSentence("Heute lerne ich zwanzig neue Wörter.", "امروز بیست واژه‌ی جدید یاد می‌گیرم.", "A1")),
         ),
-    )
+    ) + transportEntries
+
+    fun relatedTo(entry: DictEntryModel): List<DictEntryModel> =
+        (entry.relatedLemmas + entry.synonyms + entry.antonyms)
+            .mapNotNull { lookupExactOrInflected(it)?.entry }
+            .filterNot { it.id == entry.id }
+            .distinctBy { it.id }
+            .take(3)
 
     fun search(
         query: String,
@@ -732,7 +744,7 @@ object OfflineDictionaryEngine {
         } else {
             entries.filter { it.cefrLevel.equals(cefrFilter, ignoreCase = true) }
         }
-        if (trimmed.isEmpty()) return base.sortedBy { it.freqRank }.map { DictionarySearchHit(it) }
+        if (trimmed.isEmpty()) return base.sortedBy { it.freqRank ?: Int.MAX_VALUE }.map { DictionarySearchHit(it) }
 
         val normQuery = GermanLinguistics.normalizeSearchQuery(trimmed)
         val normPersian = GermanLinguistics.normalizePersian(trimmed)
@@ -762,7 +774,7 @@ object OfflineDictionaryEngine {
                     it.matchedInflectionTag != null -> 2
                     else -> 3
                 }
-            }.thenBy { it.entry.freqRank }
+            }.thenBy { it.entry.freqRank ?: Int.MAX_VALUE }
         )
     }
 

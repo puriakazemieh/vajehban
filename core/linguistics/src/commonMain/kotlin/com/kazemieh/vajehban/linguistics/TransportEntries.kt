@@ -1,0 +1,77 @@
+package com.kazemieh.vajehban.linguistics
+
+// Stable IDs are stored in bookmarks and history. Levels are editorial estimates.
+internal val transportEntries = listOf(
+    DictEntryModel(
+        id = 66, lemma = "Zug", pos = "اسم", article = "der", plural = "die Züge",
+        ipa = "t͡suːk", cefrLevel = "A1", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("قطار"),
+        examples = listOf(DictExampleSentence("Der Zug fährt um acht Uhr ab.", "قطار ساعت هشت حرکت می‌کند.", "A1")),
+        inflections = mapOf("züge" to "Plural"),
+        relatedLemmas = listOf("Bahnhof", "Gleis"),
+    ),
+    DictEntryModel(
+        id = 67, lemma = "Gleis", pos = "اسم", article = "das", plural = "die Gleise",
+        ipa = "ɡlaɪ̯s", cefrLevel = "A2", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("خط راه‌آهن"),
+        examples = listOf(DictExampleSentence("Unser Zug fährt von Gleis drei ab.", "قطار ما از خط سه حرکت می‌کند.", "A2")),
+        inflections = mapOf("gleise" to "Plural"),
+        relatedLemmas = listOf("Zug", "Bahnsteig"),
+    ),
+    DictEntryModel(
+        id = 68, lemma = "Bahn", pos = "اسم", article = "die", plural = "die Bahnen",
+        ipa = "baːn", cefrLevel = "A1", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("راه‌آهن"),
+        examples = listOf(DictExampleSentence("Ich fahre mit der Bahn nach Köln.", "با قطار به کلن می‌روم.", "A1")),
+        inflections = mapOf("bahnen" to "Plural"),
+        relatedLemmas = listOf("Bahnhof", "Zug"),
+    ),
+    DictEntryModel(
+        id = 69, lemma = "Bahnsteig", pos = "اسم", article = "der", plural = "die Bahnsteige",
+        ipa = "ˈbaːnˌʃtaɪ̯k", cefrLevel = "A2", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("سکوی قطار"),
+        examples = listOf(DictExampleSentence("Wir warten auf dem Bahnsteig.", "روی سکوی قطار منتظریم.", "A2")),
+        inflections = mapOf("bahnsteige" to "Plural"),
+        relatedLemmas = listOf("Bahnhof", "Gleis"),
+    ),
+    DictEntryModel(
+        id = 70, lemma = "Fahrkarte", pos = "اسم", article = "die", plural = "die Fahrkarten",
+        ipa = "ˈfaːɐ̯ˌkaʁtə", cefrLevel = "A1", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("بلیت"),
+        examples = listOf(DictExampleSentence("Wo kann ich eine Fahrkarte kaufen?", "از کجا می‌توانم بلیت بخرم؟", "A1")),
+        inflections = mapOf("fahrkarten" to "Plural"),
+        relatedLemmas = listOf("Zug", "Fahrplan"),
+    ),
+    DictEntryModel(
+        id = 71, lemma = "Fahrplan", pos = "اسم", article = "der", plural = "die Fahrpläne",
+        ipa = "ˈfaːɐ̯ˌplaːn", cefrLevel = "A2", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("برنامهٔ حرکت"),
+        examples = listOf(DictExampleSentence("Der neue Fahrplan gilt ab Montag.", "برنامهٔ جدید حرکت از دوشنبه اجرا می‌شود.", "A2")),
+        inflections = mapOf("fahrpläne" to "Plural"),
+        relatedLemmas = listOf("Haltestelle", "Zug"),
+    ),
+    DictEntryModel(
+        id = 72, lemma = "Haltestelle", pos = "اسم", article = "die", plural = "die Haltestellen",
+        ipa = "ˈhaltəˌʃtɛlə", cefrLevel = "A1", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("ایستگاه اتوبوس یا تراموا"),
+        examples = listOf(DictExampleSentence("An der nächsten Haltestelle steigen wir aus.", "ایستگاه بعدی پیاده می‌شویم.", "A1")),
+        inflections = mapOf("haltestellen" to "Plural"),
+        relatedLemmas = listOf("Fahrplan", "Bahnhof"),
+    ),
+    DictEntryModel(
+        id = 73, lemma = "Umstieg", pos = "اسم", article = "der", plural = "die Umstiege",
+        ipa = "ˈʊmˌʃtiːk", cefrLevel = "B1", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("تعویض وسیلهٔ نقلیه"),
+        examples = listOf(DictExampleSentence("Für den Umstieg haben wir zehn Minuten Zeit.", "برای عوض کردن قطار ده دقیقه وقت داریم.", "B1")),
+        inflections = mapOf("umstiege" to "Plural"),
+        relatedLemmas = listOf("Bahnsteig", "Fahrplan"),
+    ),
+    DictEntryModel(
+        id = 74, lemma = "Hauptbahnhof", pos = "اسم", article = "der", plural = "die Hauptbahnhöfe",
+        ipa = "ˈhaʊ̯ptbaːnˌhoːf", cefrLevel = "A2", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("ایستگاه مرکزی قطار"),
+        examples = listOf(DictExampleSentence("Wir treffen uns vor dem Hauptbahnhof.", "جلوی ایستگاه مرکزی قطار همدیگر را می‌بینیم.", "A2")),
+        inflections = mapOf("hauptbahnhöfe" to "Plural"),
+        relatedLemmas = listOf("Bahnhof", "Bahnsteig"),
+    ),
+)

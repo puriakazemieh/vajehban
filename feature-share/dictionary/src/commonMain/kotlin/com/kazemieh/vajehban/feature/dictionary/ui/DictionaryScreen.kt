@@ -312,7 +312,7 @@ private fun WordDetailView(
             modifier = Modifier.weight(1f).fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp),
         ) {
             if (panel != EntryPanel.Meaning) {
                 BidiText(entry.lemma, color = colors.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
@@ -322,7 +322,7 @@ private fun WordDetailView(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BidiText(listOfNotNull(entry.article, entry.lemma).joinToString(" "), Modifier.weight(1f),
-                        color = colors.ink, fontSize = 31.sp, fontWeight = FontWeight.Bold,
+                        color = colors.ink, fontSize = 30.sp, fontWeight = FontWeight.Medium,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Left)
                     androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(entry.lemma)) }) {
                         Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_speech), Modifier.size(30.dp), colors.brand)
@@ -365,7 +365,7 @@ private fun WordDetailView(
                         entry.article?.let { GenderBadge(it) }
                         BidiText("/${entry.ipa}/", color = colors.ink, fontSize = 16.sp)
                         entry.syllables?.let { BidiText(it, color = colors.muted, fontSize = 14.sp) }
-                        Text(stringResource(Res.string.dict_rank, entry.freqRank.toFa()), color = colors.muted)
+                        entry.freqRank?.let { Text(stringResource(Res.string.dict_rank, it.toFa()), color = colors.muted) }
                     }
                     // Meanings
                     VajehbanCard(Modifier.fillMaxWidth()) {

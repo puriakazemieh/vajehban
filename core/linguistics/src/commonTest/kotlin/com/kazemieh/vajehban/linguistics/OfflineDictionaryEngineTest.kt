@@ -6,6 +6,21 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class OfflineDictionaryEngineTest {
+    @Test
+    fun transportEntriesHaveUniqueIdsAndResolvableLinks() {
+        val engine = OfflineDictionaryEngine
+        assertEquals(engine.entries.size, engine.entries.distinctBy { it.id }.size)
+        for (entry in transportEntries) {
+            assertEquals(entry.relatedLemmas, engine.relatedTo(entry).map { it.lemma })
+            val plural = entry.plural!!.substringAfter(' ')
+            assertEquals(entry.id, engine.lookupExactOrInflected(plural)?.entry?.id)
+        }
+        val station = engine.lookupExactOrInflected("Bahnhof")!!.entry
+        assertEquals(listOf("Zug", "Gleis"), engine.relatedTo(station).map { it.lemma })
+        assertEquals("Bahn", engine.search("Bahn").first().entry.lemma)
+        assertEquals("Zug", engine.lookupExactOrInflected("Zuege")?.entry?.lemma)
+    }
+
 
     @Test
     fun bidirectionalUmlautAndReverseInflectionSearchWork() {

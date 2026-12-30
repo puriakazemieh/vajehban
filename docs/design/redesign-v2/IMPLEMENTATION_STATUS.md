@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۶**. جزئیات واژه و مسیر مرور و ورود واژه. موارد باز ردیف‌های قبلی در جدول حفظ شده‌اند.
+**ادامه از ردیف ۷**. کنترل‌های مرور، کیف و ورود واژه.
 
 دور سوم از انتهای جدول عبور کرد. ۱۰۶ ردیف غیرمسدود در این دور بازبینی شده‌اند. از ۲۶ ردیف مسدود، بخش محلی ۲۴ ردیف بررسی شد. دو حالت تراکنش ۵۱ و ۶۶ با رسید معتبر اجرا نشده‌اند. وضعیت «مشاهده» فقط ثبت اجرای بصری است. هیچ ردیفی هنوز تأیید نهایی طراحی و دسترس‌پذیری روی تمام هدف‌ها ندارد.
 
@@ -302,6 +302,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 پس از گرفتن فوکوس با Tab، کلیدهای Alt همراه با ۲ تا ۵ به ترتیب آموزش، کتابخانه، دوره و دیکشنری را باز کردند و Escape به خانه برگشت. میان‌برها برای ردیف اعداد ۱ تا ۵ هستند. فرمان تجمیعی آفلاین قبلی در ۳۸ ثانیه موفق شد. ۸۸ تست بدون شکست یا پرش، شامل نگاشت پنج میان‌بر. Android Debug نصب و اجرا شد. JS و iOS Simulator فقط کامپایل شدند.
 
+### دور چهارم، داده و نمایش دیکشنری
+
+[جست‌وجوی Bahn](evidence/bahn42.jpg)، [قبل از اصلاح](evidence/detail41.jpg)، [پس از اصلاح](evidence/bahnhofDetail42.jpg)، [فعل gehen](evidence/detail42.jpg) و [رفت‌وبرگشت میان مدخل‌ها](evidence/trail42.jpg). شناسه‌های قبلی دست‌نخورده‌اند. واژه‌های موضوعی از مترادف و متضاد جدا هستند. ۹ اسم با جمع، آوانویسی، مثال و ترجمهٔ تألیفی اضافه شد. سطح‌ها تخمینی‌اند. برای موارد تازه رتبهٔ بسامد ثبت نشده است. منبع کنترل صورت واژه و جمع در ویکی‌واژهٔ آلمانی برای [Zug](https://de.wiktionary.org/wiki/Zug)، [Gleis](https://de.wiktionary.org/wiki/Gleis)، [Bahn](https://de.wiktionary.org/wiki/Bahn)، [Bahnsteig](https://de.wiktionary.org/wiki/Bahnsteig)، [Fahrkarte](https://de.wiktionary.org/wiki/Fahrkarte)، [Fahrplan](https://de.wiktionary.org/wiki/Fahrplan)، [Haltestelle](https://de.wiktionary.org/wiki/Haltestelle)، [Umstieg](https://de.wiktionary.org/wiki/Umstieg)، [Hauptbahnhof](https://de.wiktionary.org/wiki/Hauptbahnhof) است.
+
+بیلد تجمیعی آفلاین در ۲۹ ثانیه و پس از اصلاح پاک‌سازی سابقهٔ بازگشت در ۱۱ ثانیه موفق شد. ۸۹ تست، شامل یکتایی شناسه، جمع، تطبیق و روابط. اجرای Android روی نسخهٔ اول و کامپایل JS و iOS Simulator. مسیر مدخل مرتبط ناموجود در نسخهٔ دوم فقط کامپایل شد.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -312,8 +318,8 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، نشان، Back، Alt+2|پیشرفت در درخت Android تأیید شد. پایان واحد، قفل و خوانش واقعی باز است|
 |3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، متن شخصی و Back، Alt+3|کادر جست‌وجو و عنوان اصلاح شد. مقایسهٔ حالت فیلتر و خوانش واقعی باز است|
 |4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، فیلتر B1، نشان و Back، Alt+4|فهرست محلی، پیشرفت مالکیت وابسته به سرویس. خوانش واقعی باز است|
-|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، تایپ Bahn، جزئیات، تاریخچه، پاک کردن عبارت، Alt+5|نقش و انتخاب حالت‌های جست‌وجو افزوده شد. فیلترها، خوانش و متن بلند باز است|
-|6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|دو تم، جست‌وجو، ذخیره، Back|مدخل Bahnhof، عنوان، تصویر، مثال و دکمهٔ ثابت. تصویر برای همه مدخل‌ها و روابط واژگان موجود نیست. آزمون متن طولانی و خطای ذخیره باز است|
+|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|جست‌وجوی Bahn در دو تم، ۴ نتیجه، کلید و تاریخچه|فیلتر و خوانش متن بلند، فاصلهٔ نتیجه‌ها و کادر فوکوس باقی است|
+|6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|باز کردن Bahnhof، رفتن به Zug و بازگشت در دو تم، حفظ صفحه با Alt+1|روابط موضوعی و مثال مستقیم اضافه شد. اختلاف نشان بالای صفحه و کنترل‌های اضافی، بررسی ورودی بلند و خطای ذخیره باز است|
 |7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|دو تم، شمارش، شروع و بازگشت|زمان با فرض ۱۵ ثانیه برای هر کارت. فواصل طبق موتور موجود. کنترل منو و FSRS در ابعاد دیگر باز است|
 |8|مرور لایتنر|`guSEK` / `VCQIH`|موجود و نیازمند بازطراحی|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|دو تم، نمای جلو و تغییر تم|تصویر وابسته به واژه در صورت وجود. آزمون جهت معکوس، صدا، بارگذاری ناموفق و عرض‌های دیگر باز است|
 |9|پشت کارت|`cMt3x` / `FeaCc`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|دو تم، حفظ وضعیت، ثبت دو نوع پاسخ|معنی، مثال و ترجمه از دادهٔ واژه. بررسی متن بلند، صفحه‌خوان، ذخیره ناموفق و درجات اضافی باز است|
