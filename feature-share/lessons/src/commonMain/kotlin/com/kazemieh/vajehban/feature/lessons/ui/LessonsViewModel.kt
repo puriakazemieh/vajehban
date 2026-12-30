@@ -328,10 +328,15 @@ class LessonsViewModel(
                     placementScore = 0, placementResultLevel = null, placementPool = pool,
                     placementChoice = null, placementResults = emptyList()) }
             }
-            is LessonsIntent.SelectPlacement -> _state.update {
-                val q = it.placementPool.getOrNull(it.placementIdx)
-                if (it.placementRunning && !it.placementIntro && it.placementResultLevel == null &&
-                    q != null && intent.index in q.options.indices) it.copy(placementChoice = intent.index) else it
+            is LessonsIntent.SelectPlacement -> {
+                val current = state.value
+                if (!current.placementRunning || current.placementIntro || current.placementResultLevel != null) return
+                val question = current.placementPool.getOrNull(current.placementIdx) ?: return
+                val option = question.options.getOrNull(intent.index) ?: return
+                if (_state.compareAndSet(current, current.copy(placementChoice = intent.index)) &&
+                    preferences.snapshot.value.speakPlacementOptions) {
+                    _effect.trySend(LessonsEffect.PlayTts(option))
+                }
             }
             LessonsIntent.CheckPlacement -> state.value.placementChoice?.let { handlePlacement(it) } ?: Unit
             LessonsIntent.ClosePlacement -> _state.update { it.copy(placementRunning = false) }

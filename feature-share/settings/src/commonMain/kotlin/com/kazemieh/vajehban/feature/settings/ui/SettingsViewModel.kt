@@ -32,6 +32,7 @@ data class SettingsState(
     val highContrast: Boolean = settings.highContrast,
     val reducedMotion: Boolean = settings.reducedMotion,
     val videoTranslation: Boolean = settings.videoTranslation,
+    val speakPlacementOptions: Boolean = settings.speakPlacementOptions,
     val nameDraft: String = settings.userName,
     val alarm: Boolean = settings.notificationsEnabled && settings.reminderConfigured,
     val minute: Int = settings.reminderMinute,
@@ -61,6 +62,7 @@ sealed interface SettingsIntent {
     data object SaveGoal : SettingsIntent
     data object SaveAccessibility : SettingsIntent
     data object ToggleVideoTranslation : SettingsIntent
+    data object TogglePlacementSpeech : SettingsIntent
     data object ResetAccessDraft : SettingsIntent
     data object ToggleMotion : SettingsIntent
     data object ToggleContrast : SettingsIntent
@@ -184,9 +186,11 @@ class SettingsViewModel(
             }
             SettingsIntent.OpenAccessibility, SettingsIntent.ResetAccessDraft -> {
                 val prefs = preferences.snapshot.value
-                _state.update { it.copy(scale = prefs.fontScale, highContrast = prefs.highContrast, reducedMotion = prefs.reducedMotion, videoTranslation = prefs.videoTranslation) }
+                _state.update { it.copy(scale = prefs.fontScale, highContrast = prefs.highContrast, reducedMotion = prefs.reducedMotion, videoTranslation = prefs.videoTranslation,
+                    speakPlacementOptions = prefs.speakPlacementOptions) }
                 if (intent == SettingsIntent.OpenAccessibility) _effect.trySend(SettingsEffect.NavigateToAccessibility)
             }
+            SettingsIntent.TogglePlacementSpeech -> _state.update { it.copy(speakPlacementOptions = !it.speakPlacementOptions) }
             SettingsIntent.ToggleVideoTranslation -> _state.update { it.copy(videoTranslation = !it.videoTranslation) }
             SettingsIntent.ToggleMotion -> _state.update { it.copy(reducedMotion = !it.reducedMotion) }
             SettingsIntent.ToggleContrast -> _state.update { it.copy(highContrast = !it.highContrast) }
@@ -199,7 +203,8 @@ class SettingsViewModel(
             SettingsIntent.SaveAccessibility -> {
                 val draft = _state.value
                 preferences.update {
-                    it.copy(fontScale = draft.scale, highContrast = draft.highContrast, reducedMotion = draft.reducedMotion, videoTranslation = draft.videoTranslation)
+                    it.copy(fontScale = draft.scale, highContrast = draft.highContrast, reducedMotion = draft.reducedMotion, videoTranslation = draft.videoTranslation,
+                        speakPlacementOptions = draft.speakPlacementOptions)
                 }
                 _effect.trySend(SettingsEffect.NavigateBack)
             }

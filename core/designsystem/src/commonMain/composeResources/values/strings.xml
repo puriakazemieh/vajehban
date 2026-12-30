@@ -1090,4 +1090,5 @@
     <string name="custom_goal">هدف دلخواه به امتیاز</string>
     <string name="goal_invalid">تعداد امتیاز را با یک عدد صحیح مثبت وارد کن.</string>
     <string name="appearance_system_hint">با تغییر تم دستگاه، ظاهر برنامه هم تغییر می‌کند.</string>
+    <string name="access_speak_options">خواندن گزینه‌های تعیین سطح با صدا</string>
 </resources>

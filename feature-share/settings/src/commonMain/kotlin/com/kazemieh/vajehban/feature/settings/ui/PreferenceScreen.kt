@@ -89,7 +89,7 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                 } else {
                     Text(stringResource(Res.string.access_sample), color = colors.ink)
                     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                        val size = (18 * state.scale / state.settings.fontScale.coerceAtLeast(0.5f)).sp
+                        val size = (19 * state.scale / state.settings.fontScale.coerceAtLeast(0.5f)).sp
                         BidiText(stringResource(Res.string.access_german), Modifier.fillMaxWidth(), fontSize = size, color = colors.ink)
                         Spacer(Modifier.height(10.dp))
                         Text(stringResource(Res.string.access_persian), fontSize = size, color = if (state.highContrast) colors.ink else colors.muted)
@@ -118,6 +118,9 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                     }
                     ToggleRow(stringResource(Res.string.e67_sub), state.videoTranslation) {
                         viewModel.onIntent(SettingsIntent.ToggleVideoTranslation)
+                    }
+                    ToggleRow(stringResource(Res.string.access_speak_options), state.speakPlacementOptions) {
+                        viewModel.onIntent(SettingsIntent.TogglePlacementSpeech)
                     }
                 }
             }

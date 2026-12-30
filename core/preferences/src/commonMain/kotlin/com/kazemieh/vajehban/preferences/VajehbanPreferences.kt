@@ -28,6 +28,7 @@ data class UserSettingsSnapshot(
     val highContrast: Boolean = false,
     val reducedMotion: Boolean = false,
     val videoTranslation: Boolean = true,
+    val speakPlacementOptions: Boolean = false,
     val soundEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val reminderMinute: Int = 20 * 60,
@@ -172,6 +173,7 @@ class VajehbanPreferences(
         highContrast = settings.getBoolean("high_contrast", false),
         reducedMotion = settings.getBoolean("reduced_motion", false),
         videoTranslation = settings.getBoolean("video_translation", true),
+        speakPlacementOptions = settings.getBoolean("speak_placement_options", false),
         fontScale = settings.getFloat("font_scale", 1.0f),
         soundEnabled = settings.getBoolean("sound_enabled", true),
         reminderMinute = settings.getInt("reminder_minute", 1200).coerceIn(0, 1439),
@@ -195,6 +197,7 @@ class VajehbanPreferences(
         settings.putBoolean("high_contrast", next.highContrast)
         settings.putBoolean("reduced_motion", next.reducedMotion)
         settings.putBoolean("video_translation", next.videoTranslation)
+        settings.putBoolean("speak_placement_options", next.speakPlacementOptions)
         settings.putBoolean("sound_enabled", next.soundEnabled)
         settings.putInt("reminder_minute", next.reminderMinute)
         settings.putInt("reminder_days", next.reminderDays)

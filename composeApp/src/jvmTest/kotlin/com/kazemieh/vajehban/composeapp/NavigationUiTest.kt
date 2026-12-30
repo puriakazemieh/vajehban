@@ -834,7 +834,7 @@ class NavigationUiTest {
             onNodeWithText("تمرین حرف تعریف").assertDoesNotExist()
             escape()
             tab(MainTab.LIBRARY).assertIsSelected()
-            verifyResourcesAndSettings(screens, ::captureThemes)
+            verifyResourcesAndSettings(screens, ::captureThemes, spoken)
             DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
                 db.createStatement().use { sql ->
                     sql.executeQuery("SELECT fa,article,example_de FROM word WHERE de='Museum'").use {
@@ -965,7 +965,7 @@ class NavigationUiTest {
         page(Screen.ReviewSession("reverse", reverse = true), "یادآوری معکوس", "reverse")
     }
 
-    private fun ComposeUiTest.verifyResourcesAndSettings(screens: Channel<Screen>, capture: (String) -> Unit) {
+    private fun ComposeUiTest.verifyResourcesAndSettings(screens: Channel<Screen>, capture: (String) -> Unit, spoken: List<String>) {
         fun waitFor(text: String) {
             waitUntil(text, timeoutMillis = 6000) {
                 onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -1266,7 +1266,15 @@ class NavigationUiTest {
         open(Screen.Appearance, "ظاهر برنامه")
         onNodeWithText("تیره").assertIsSelected()
         back()
-        page(Screen.Accessibility, "دسترس‌پذیری", "access")
+        open(Screen.Accessibility, "اعمال تنظیمات")
+        capture("access")
+        val speakOptions = onNodeWithText("خواندن گزینه‌های تعیین سطح با صدا")
+        speakOptions.performScrollTo().assertIsOff().performClick().assertIsOn()
+        onNodeWithText("اعمال تنظیمات").performClick()
+        waitUntil(timeoutMillis = 5000) { onAllNodesWithText("اعمال تنظیمات").fetchSemanticsNodes().isEmpty() }
+        open(Screen.Accessibility, "اعمال تنظیمات")
+        speakOptions.performScrollTo().assertIsOn()
+        back()
         open(Screen.PlacementTest, "شروع تعیین سطح")
         capture("placement")
         onNodeWithText("الفبا و آواها").performScrollTo().performClick()
@@ -1279,7 +1287,11 @@ class NavigationUiTest {
         )
         repeat(10) { index ->
             onNodeWithText("بررسی پاسخ").assertIsNotEnabled()
-            onAllNodes(options).onFirst().performScrollTo().performClick()
+            val beforeSpeech = spoken.size
+            val choice = onAllNodes(options).onFirst().performScrollTo()
+            choice.performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > beforeSpeech }
+            choice.assertIsSelected().assertTextEquals("\u2066${spoken.last()}\u2069")
             if (index == 0) capture("adaptive")
             onNodeWithText("بررسی پاسخ").performClick()
         }
