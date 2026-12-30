@@ -25,6 +25,7 @@ kotlin {
             implementation(project(":core:domain"))
             implementation(project(":core:designsystem"))
             implementation(project(":core:audio"))
+            implementation(project(":core:linguistics"))
 
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

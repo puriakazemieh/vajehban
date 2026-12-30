@@ -600,6 +600,12 @@
     <string name="rv_home">برگشت به خانه</string>
     <string name="dict_plural">جمع ⁦%1$s⁩</string>
     <string name="dict_rank">بسامد %1$s</string>
+    <string name="dict_actions">گزینه‌های واژه</string>
+    <string name="dict_etymology">ریشه‌شناسی</string>
+    <string name="dict_synonyms">مترادف‌ها</string>
+    <string name="dict_antonyms">متضادها</string>
+    <string name="dict_collocations">هم‌آیندها و ترکیب‌های رایج</string>
+    <string name="dict_cases">جدول صرف اسم در ۴ حالت (Kasus)</string>
     <string name="dict_related">واژه‌های مرتبط</string>
     <string name="dict_failed">ذخیرهٔ واژه انجام نشد. دوباره تلاش کن.</string>
     <string name="dict_added">واژه در لایتنر است</string>

@@ -47,6 +47,21 @@ data class ReviewState(
     val reverseChecked: Boolean = false,
 ) {
     val currentItem: WordWithCard? get() = queue.getOrNull(currentIndex)
+    // Display-only fallback. Never mix half of a learner's example with a dictionary sentence.
+    val currentExample: Pair<String?, String?>?
+        get() {
+            if (!isFlipped) return null
+            val word = currentItem?.word ?: return null
+            if (!word.exampleDe.isNullOrBlank() || !word.exampleFa.isNullOrBlank()) {
+                return word.exampleDe to word.exampleFa
+            }
+            val match = com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine.entries.firstOrNull { entry ->
+                entry.lemma == word.de && entry.article == word.article &&
+                    entry.meaningsFa.any { meaning -> meaning.split('،').any { it.trim() == word.fa.trim() } }
+            }
+            return match?.examples?.firstOrNull()?.let { it.de to it.fa }
+        }
+
     val progress: Float
         get() = if (queue.isEmpty()) 1f else currentIndex.toFloat() / queue.size.toFloat()
 }

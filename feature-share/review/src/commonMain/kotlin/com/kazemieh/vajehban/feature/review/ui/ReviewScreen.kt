@@ -289,10 +289,11 @@ fun ReviewScreen(
                                                             Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), tint = colors.brand)
                                                         }
                                                     }
-                                                    item.word.exampleDe?.let { ex ->
+                                                    val sentence = androidx.compose.runtime.remember(item.word, state.isFlipped) { state.currentExample }
+                                                    sentence?.first?.let { ex ->
                                                         BidiText(ex, color = colors.ink, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, textAlign = TextAlign.Center)
                                                     }
-                                                    item.word.exampleFa?.let { example ->
+                                                    sentence?.second?.let { example ->
                                                         Text(example, color = colors.muted, fontSize = 15.sp, textAlign = TextAlign.Center)
                                                     }
                                                     item.word.mnemonic?.let { mn ->

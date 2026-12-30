@@ -107,7 +107,11 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
         }
-        jvmTest.dependencies { implementation(libs.compose.uiTest) }
+        jvmTest.dependencies {
+            implementation(libs.compose.uiTest)
+            implementation(libs.russhwolf.settings)
+            implementation(libs.russhwolf.settings.test)
+        }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }

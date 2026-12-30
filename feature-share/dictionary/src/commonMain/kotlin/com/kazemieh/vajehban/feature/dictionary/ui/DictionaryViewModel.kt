@@ -41,7 +41,7 @@ data class DictionaryState(
     val compoundResult: CompoundSplitResult? = null,
     val selectedEntry: DictEntryModel? = null,
     val entryTrail: List<Long> = emptyList(),
-    val selectedExampleLevel: String = "همه",
+    val selectedExampleLevel: String? = null,
     val selectedTenseIndex: Int = 0,
     val bookmarkedIds: Set<Long> = emptySet(),
     val recentEntries: List<DictEntryModel> = emptyList(),
@@ -62,7 +62,7 @@ sealed interface DictionaryIntent {
     data class OpenEntry(val entry: DictEntryModel) : DictionaryIntent
     data class OpenByLemma(val lemma: String) : DictionaryIntent
     data object CloseDetail : DictionaryIntent
-    data class ExampleLevelSelected(val level: String) : DictionaryIntent
+    data class ExampleLevelSelected(val level: String?) : DictionaryIntent
     data class TenseSelected(val index: Int) : DictionaryIntent
     data class ToggleBookmark(val entryId: Long) : DictionaryIntent
     data class Speak(val text: String) : DictionaryIntent
@@ -115,7 +115,7 @@ class DictionaryViewModel(
                     it.copy(selectedEntry = intent.entry, expandedDetails = false,
                         entryTrail = if (previous == null) it.entryTrail else (it.entryTrail + previous).takeLast(32),
                         related = OfflineDictionaryEngine.relatedTo(intent.entry),
-                        savedToBag = null, saveFailed = false, selectedExampleLevel = "همه",
+                        savedToBag = null, saveFailed = false, selectedExampleLevel = null,
                         panel = EntryPanel.Meaning, selectedTenseIndex = 0, recentEntries = recent,
                     )
                 }
@@ -136,7 +136,7 @@ class DictionaryViewModel(
                     selectedEntry = previous, entryTrail = it.entryTrail.dropLast(1),
                     related = previous?.let(OfflineDictionaryEngine::relatedTo).orEmpty(),
                     expandedDetails = false, savedToBag = null, saveFailed = false,
-                    selectedExampleLevel = "همه", selectedTenseIndex = 0,
+                    selectedExampleLevel = null, selectedTenseIndex = 0,
                 )
             }
             is DictionaryIntent.ExampleLevelSelected -> _state.update { it.copy(selectedExampleLevel = intent.level) }

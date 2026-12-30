@@ -35,6 +35,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalFocusManager
@@ -326,6 +327,12 @@ fun App(
     ) {
         val colors = VajehbanTheme.colors
         val focusManager = LocalFocusManager.current
+        // Removed controls can leave the window without a key event target.
+        val shellFocus = remember { FocusRequester() }
+        var hasFocus by remember { mutableStateOf(false) }
+        LaunchedEffect(hasFocus) {
+            if (!hasFocus) shellFocus.requestFocus()
+        }
         val tabFocus = remember { MainTab.entries.associateWith { FocusRequester() } }
         val tabTitle = stringResource(currentTab.label())
         Box(
@@ -345,7 +352,10 @@ fun App(
                     tabFocus.getValue(target).requestFocus()
                     selectTab(target)
                     true
-                },
+                }
+                .focusRequester(shellFocus)
+                .onFocusChanged { hasFocus = it.hasFocus }
+                .focusTarget(),
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(

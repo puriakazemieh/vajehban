@@ -31,6 +31,11 @@ import com.kazemieh.vajehban.designsystem.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -293,29 +298,58 @@ private fun WordDetailView(
     entry: DictEntryModel,
     panel: EntryPanel,
     isBookmarked: Boolean,
-    selectedExampleLevel: String,
+    selectedExampleLevel: String?,
     selectedTenseIndex: Int,
     onIntent: (DictionaryIntent) -> Unit,
 ) {
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
-        com.kazemieh.vajehban.designsystem.components.DetailHeading(
-            title = stringResource(when (panel) {
-                EntryPanel.Meaning -> Res.string.dict_details
-                EntryPanel.Conjugation -> Res.string.dict_conjugate
-                EntryPanel.Context -> Res.string.dict_examples
-            }),
-            onBack = { onIntent(DictionaryIntent.CloseDetail) },
-            action = stringResource(if (isBookmarked) Res.string.dict_unmark else Res.string.dict_bookmark),
-            icon = if (isBookmarked) VajehbanIcons.Checked else VajehbanIcons.Bookmark,
-            onAction = { onIntent(DictionaryIntent.ToggleBookmark(entry.id)) },
-        )
+        var menuOpen by remember(entry.id, panel) { mutableStateOf(false) }
+        Box(Modifier.fillMaxWidth()) {
+            com.kazemieh.vajehban.designsystem.components.DetailHeading(
+                title = stringResource(when (panel) {
+                    EntryPanel.Meaning -> Res.string.dict_details
+                    EntryPanel.Conjugation -> Res.string.dict_conjugate
+                    EntryPanel.Context -> Res.string.dict_examples
+                }),
+                onBack = { onIntent(DictionaryIntent.CloseDetail) },
+                action = stringResource(Res.string.dict_actions),
+                onAction = { menuOpen = true },
+            )
+            Box(Modifier.align(Alignment.BottomEnd)) {
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    @Composable
+                    fun action(label: String, intent: DictionaryIntent, enabled: Boolean = true) {
+                        DropdownMenuItem(
+                            text = { Text(label) },
+                            enabled = enabled,
+                            onClick = {
+                                menuOpen = false
+                                onIntent(intent)
+                            },
+                        )
+                    }
+                    action(stringResource(if (isBookmarked) Res.string.dict_unmark else Res.string.dict_bookmark),
+                        DictionaryIntent.ToggleBookmark(entry.id))
+                    action(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.home_wordbag_title),
+                        DictionaryIntent.AddToBag(entry), !state.saving && state.savedToBag != true)
+                    if (panel == EntryPanel.Meaning) {
+                        if (entry.conjugation != null) action(stringResource(Res.string.dict_conjugate),
+                            DictionaryIntent.Panel(EntryPanel.Conjugation))
+                        if (entry.examples.isNotEmpty()) action(stringResource(Res.string.dict_examples),
+                            DictionaryIntent.Panel(EntryPanel.Context))
+                        action(stringResource(if (state.expandedDetails) Res.string.dict_less else Res.string.dict_more),
+                            DictionaryIntent.ToggleDetails)
+                    }
+                }
+            }
+        }
         androidx.compose.runtime.key(entry.id, panel) {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(11.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (panel != EntryPanel.Meaning) {
                 BidiText(entry.lemma, color = colors.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
@@ -351,18 +385,6 @@ private fun WordDetailView(
                     Text(stringResource(Res.string.dict_related), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     state.related.forEach { EntryRow(it, null, onIntent) }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (entry.conjugation != null) VajehbanSecondaryButton(stringResource(Res.string.dict_conjugate),
-                        { onIntent(DictionaryIntent.Panel(EntryPanel.Conjugation)) }, Modifier.weight(1f))
-                    if (entry.examples.isNotEmpty()) VajehbanSecondaryButton(stringResource(Res.string.dict_examples),
-                        { onIntent(DictionaryIntent.Panel(EntryPanel.Context)) }, Modifier.weight(1f))
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VajehbanSecondaryButton(stringResource(if (state.expandedDetails) Res.string.dict_less else Res.string.dict_more),
-                        { onIntent(DictionaryIntent.ToggleDetails) }, Modifier.weight(1f))
-                    VajehbanSecondaryButton(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.home_wordbag_title),
-                        { onIntent(DictionaryIntent.AddToBag(entry)) }, Modifier.weight(1f), enabled = !state.saving && state.savedToBag != true)
-                }
                 if (state.expandedDetails) {
                     VajehbanCard(Modifier.fillMaxWidth()) {
                         entry.article?.let { GenderBadge(it) }
@@ -386,7 +408,7 @@ private fun WordDetailView(
                     // Etymology
                     entry.etymologyFa?.let { ety ->
                         VajehbanCard(Modifier.fillMaxWidth()) {
-                            Text("ریشه‌شناسی", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.dict_etymology), color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(4.dp))
                             Text(ety, color = colors.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
                         }
@@ -396,7 +418,7 @@ private fun WordDetailView(
                     if (entry.synonyms.isNotEmpty() || entry.antonyms.isNotEmpty()) {
                         VajehbanCard(Modifier.fillMaxWidth()) {
                             if (entry.synonyms.isNotEmpty()) {
-                                Text("مترادف‌ها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(stringResource(Res.string.dict_synonyms), color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.height(6.dp))
                                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     entry.synonyms.forEach { syn ->
@@ -414,7 +436,7 @@ private fun WordDetailView(
                             }
                             if (entry.antonyms.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
-                                Text("متضادها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(stringResource(Res.string.dict_antonyms), color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.height(6.dp))
                                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     entry.antonyms.forEach { ant ->
@@ -436,7 +458,7 @@ private fun WordDetailView(
                     // Collocations (Phase 13)
                     if (entry.collocations.isNotEmpty()) {
                         VajehbanCard(Modifier.fillMaxWidth()) {
-                            Text("هم‌آیندها و ترکیب‌های رایج", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.dict_collocations), color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(6.dp))
                             entry.collocations.forEach { (de, fa) ->
                                 Row(
@@ -453,7 +475,7 @@ private fun WordDetailView(
                     // Noun 4-Case Declension Table (Phase 13)
                     entry.declension?.let { decl ->
                         VajehbanCard(Modifier.fillMaxWidth()) {
-                            Text("جدول صرف اسم در ۴ حالت (Kasus)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.dict_cases), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(8.dp))
                             listOf(
                                 "Nominativ" to decl.nominativ,
@@ -523,25 +545,30 @@ private fun WordDetailView(
             if (panel == EntryPanel.Context) {
             if (entry.examples.isNotEmpty()) {
                 VajehbanCard(Modifier.fillMaxWidth()) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(Res.string.dict_examples), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            listOf("همه", "A1", "A2", "B1").forEach { lvl ->
-                                val active = selectedExampleLevel == lvl
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (active) colors.primary else colors.surfaceNeutral)
-                                        .clickable { onIntent(DictionaryIntent.ExampleLevelSelected(lvl)) }
-                                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                                ) {
-                                    Text(lvl, color = if (active) Color.White else colors.textSecondary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                }
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        val levels = entry.examples.map { it.level }.distinct().sorted()
+                        (listOf(null) + levels).forEach { level ->
+                            val active = selectedExampleLevel == level
+                            Box(
+                                Modifier.clip(RoundedCornerShape(12.dp))
+                                    .background(if (active) colors.brand else colors.surfaceNeutral)
+                                    .selectable(active, role = Role.Tab) {
+                                        onIntent(DictionaryIntent.ExampleLevelSelected(level))
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(level ?: stringResource(Res.string.drill_filter_all),
+                                    color = if (active) colors.inverse else colors.ink,
+                                    fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    val shown = if (selectedExampleLevel == "همه") entry.examples else entry.examples.filter { it.level == selectedExampleLevel }
+                    val shown = if (selectedExampleLevel == null) entry.examples else entry.examples.filter { it.level == selectedExampleLevel }
                     if (shown.isEmpty()) Text(stringResource(Res.string.dict_missing_example), color = colors.muted)
                     shown.forEachIndexed { idx, ex ->
                         if (idx > 0) HorizontalDivider(color = colors.divider, modifier = Modifier.padding(vertical = 8.dp))
