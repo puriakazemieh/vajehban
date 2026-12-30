@@ -1109,4 +1109,7 @@
     <string name="arrange_replay">پخش دوباره</string>
     <string name="lib_beginner">مبتدی</string>
     <string name="lib_separable">فعل‌های جداشدنی</string>
+    <string name="nt_changed_edit">این یادداشت تغییر کرده یا حذف شده است. می‌توانید متن خود را جداگانه ذخیره کنید.</string>
+    <string name="nt_changed_delete">یادداشت تغییر کرده یا قبلاً حذف شده است. نسخهٔ فعلی را بررسی کنید.</string>
+    <string name="nt_copy">ذخیرهٔ کپی</string>
 </resources>

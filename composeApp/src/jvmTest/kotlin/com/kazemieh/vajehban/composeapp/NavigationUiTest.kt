@@ -1412,6 +1412,32 @@ class NavigationUiTest {
             onNodeWithText("ایستگاه قطار").assertExists()
             capture("noteDeleteError")
         }
+        val notesDb = File(System.getProperty("user.home"), ".vajehban/vajehban_user.db")
+        DriverManager.getConnection("jdbc:sqlite:${notesDb.absolutePath}").use { db ->
+            db.createStatement().use { sql ->
+                onNodeWithContentDescription("حذف یادداشت").performClick()
+                assertEquals(1, sql.executeUpdate("UPDATE user_note SET updated_at = updated_at + 1 WHERE title = 'ایستگاه قطار'"))
+                onNodeWithText("حذف").performClick()
+                waitFor("نسخهٔ فعلی را بررسی کنید")
+                capture("noteDeleteConflict")
+                onNodeWithText("ایستگاه قطار").performClick()
+                fields[0].performTextReplacement("کپی پیش‌نویس")
+                fields[1].performTextReplacement("Mein Entwurf")
+                assertEquals(1, sql.executeUpdate("UPDATE user_note SET body = body || char(10) || 'Nachtrag' WHERE title = 'ایستگاه قطار'"))
+                onNodeWithText("ذخیره").performClick()
+                waitFor("ذخیرهٔ کپی")
+                fields[1].assertTextContains("Mein Entwurf")
+                capture("noteEditConflict")
+                onNodeWithText("ذخیرهٔ کپی").performClick()
+                waitFor("کپی پیش‌نویس")
+                sql.executeQuery("SELECT title, body FROM user_note WHERE deleted_at IS NULL").use { result ->
+                    val notes = buildMap { while (result.next()) put(result.getString(1), result.getString(2)) }
+                    assertEquals("Mein Entwurf", notes["کپی پیش‌نویس"])
+                    assertTrue(notes.getValue("ایستگاه قطار").endsWith("Nachtrag"))
+                }
+            }
+        }
+        onNode(hasSetTextAction()).performTextReplacement("ایستگاه")
         onNodeWithText("پیش‌نمایش کارت‌ها").performScrollTo().performClick()
         waitFor("یادداشت هوشمند")
         repeat(2) { onNodeWithText("پیوند کارت به یادداشت").performScrollTo().performClick() }

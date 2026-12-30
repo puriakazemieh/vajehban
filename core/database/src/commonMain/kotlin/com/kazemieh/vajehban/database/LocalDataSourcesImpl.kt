@@ -399,6 +399,29 @@ class NoteLocalDataSourceImpl(
             }
         }
 
+    private suspend fun stillCurrent(original: UserNote): Boolean {
+        val row = db.noteQueries.selectForCard(original.id).awaitAsOneOrNull() ?: return false
+        return row.updated_at == original.updatedAt && row.created_at == original.createdAt &&
+            row.title == original.title && row.body == original.body &&
+            decodeLongList(row.linked_word_ids_json) == original.linkedWordIds &&
+            decodeStringList(row.tags_json) == original.tags
+    }
+
+    override suspend fun updateNoteIfUnchanged(original: UserNote, replacement: UserNote): Boolean =
+        db.transactionWithResult {
+            require(original.id > 0L && original.id == replacement.id)
+            if (!stillCurrent(original)) return@transactionWithResult false
+            upsertNote(replacement)
+            true
+        }
+
+    override suspend fun deleteNoteIfUnchanged(original: UserNote, nowMillis: Long): Boolean =
+        db.transactionWithResult {
+            if (!stillCurrent(original)) return@transactionWithResult false
+            softDeleteNote(original.id, nowMillis)
+            true
+        }
+
     override suspend fun upsertNote(note: UserNote): Long {
         val linkedJson = dbJson.encodeToString(note.linkedWordIds)
         val tagsJson = dbJson.encodeToString(note.tags)

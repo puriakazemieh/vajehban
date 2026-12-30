@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۴۳**. یادداشت و خواندن شخصی.
+**ادامه از ردیف ۴۵**. گفت‌وگو، متن شخصی و موقعیت‌ها.
 
 ### اجرای سراسری JVM در مرحلهٔ ۱۰۳
 
@@ -999,6 +999,14 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۵۳ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
 
+### دور دهم، مرحلهٔ ۱۱۲، ویرایش و حذف یادداشت
+
+[یادداشت‌ها](evidence/pass112notes.jpg)، [یادداشت جدید](evidence/pass112newNote.jpg)
+
+[تعارض حذف](evidence/pass112noteDeleteConflict.jpg) و [حفظ پیش‌نویس](evidence/pass112noteEditConflict.jpg) در دو تم. در مسیر ویرایش و حذف یادداشت، تاریخ، متن، عنوان، برچسب و پیوندها داخل تراکنش با نسخهٔ اولیه مقایسه می‌شوند. در تعارض، ذخیرهٔ جداگانه فقط با انتخاب کاربر انجام می‌شود. آزمون دو اتصال به پایگاه موقت، حفظ هر دو متن و تبدیل به کارت را پوشش داد. ابتدا علامت تعجب افزوده‌شده در آزمایش هم‌زمانی، معنی واژهٔ کارت را تغییر داد و آزمون قبلی شکست خورد. تغییر آزمایشی به خط جداگانه منتقل شد و کنترل معنی قبلی حفظ شد. برای دستگاه دوم همچنان به همگام‌سازی واقعی نیاز است.
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۵۳ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -1047,8 +1055,8 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 |40|آزمون فصل سوم|`x9mgN` / `Eq1RB`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← آزمون|مشاهده|مشاهده|۱۰ سؤال، تغییر انتخاب، تأیید، نتیجه و شروع مجدد در JVM · [مقایسه](evidence/pass111quiz.jpg) · [چهار نما](evidence/profiles103-040.jpg)|متن و گزینه‌ها تابع پرسش تصادفی هستند. پیمایش در متن بزرگ و تأیید صفحه‌خوان دستگاه باز است|
 |41|ویدیوها|`x7t6cn` / `aoKu7`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← ویدیوها|مشاهده|مشاهده|دو تم، فهرست و تست جست‌وجو در ترجمه و زیرنویس، دو تم JVM و بازگشت از ویدیو · [مقایسه](evidence/pass110videos.jpg) · [چهار نما](evidence/profiles103-040.jpg)|۶ درس با شمار بخش‌ها. منبع فایل و پخش ویدیو باز است|
 |42|سفارش در کافه|`TaOZ3` / `x58XLi`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← ویدیوها ← سفارش در کافه|مشاهده|مشاهده|خوانش بخش دوم زیرنویس، تب واژه‌ها، حفظ پیش‌نویس و تلاش مجدد ثبت یادداشت در SQLite · [مقایسه](evidence/pass110cafeVideo.jpg) · [چهار نما](evidence/profiles103-040.jpg)|واژهٔ انتخابی بدون علامت پیرامونی به دیکشنری می‌رود. فایل ویدیویی و هم‌زمانی واقعی باز است|
-|43|یادداشت‌ها|`Tq8G1` / `s0jha`|موجود و نیازمند بازطراحی|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها|مشاهده|مشاهده|دو تم، ذخیرهٔ یادداشت آزمایشی و تبدیل یک مورد U-Bahn، دو تم JVM و جست‌وجوی مورد ذخیره‌شده · [مقایسه](evidence/pass91notes.jpg) · [چهار نما](evidence/profiles103-043.jpg)|خطای حذف در SQLite و حفظ یادداشت برای پیش‌نمایش بعدی گذشت. حذف هم‌زمان روی دو دستگاه باز است|
-|44|یادداشت جدید|`n7HnV9` / `y5NcLZ`|حالت یک صفحه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها ← جدید|مشاهده|مشاهده|دو تم، ثبت عنوان و بدنه و حفظ ورودی در تعویض تم، دو تم JVM و حفظ پیش‌نویس و ثبت · [مقایسه](evidence/pass91newNote.jpg) · [چهار نما](evidence/profiles103-043.jpg)|خطای درج با حفظ هر دو فیلد و تلاش دوباره گذشت. ویرایش هم‌زمان باز است|
+|43|یادداشت‌ها|`Tq8G1` / `s0jha`|موجود و نیازمند بازطراحی|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها|مشاهده|مشاهده|خطای SQLite، تغییر نسخه از اتصال دوم بعد از تأیید اولیه و جلوگیری از حذف دادهٔ تغییرکرده · [مقایسه](evidence/pass112notes.jpg) · [چهار نما](evidence/profiles103-043.jpg)|بررسی تعارض حذف پیش از نوشتن روی SQLite محلی گذشت. ادغام تغییرات دو دستگاه با سرور بررسی نشده است|
+|44|یادداشت جدید|`n7HnV9` / `y5NcLZ`|حالت یک صفحه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها ← جدید|مشاهده|مشاهده|شکست درج و حفظ دو فیلد، تعارض ویرایش، ذخیرهٔ کپی با شناسهٔ تازه و بررسی هر دو متن در SQLite · [مقایسه](evidence/pass112newNote.jpg) · [چهار نما](evidence/profiles103-043.jpg)|نسخهٔ جدید و متن پیشنهادی کاربر در تعارض محلی حفظ می‌شوند. همگام‌سازی چند دستگاه باز است|
 |45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت ← کافه|مسدود|مسدود|گفت‌وگوی کافه با شروع محلی در دو تم JVM، مستقل از سناریوی شهرداری · [مقایسه](evidence/pass97chat.jpg) · [چهار نما](evidence/profiles103-043.jpg)|گفتگوها در حافظهٔ همان نشست جدا شدند. ارسال، سهمیه، صدا و شبکه آزمایش نشدند|
 |46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های من|مشاهده|مشاهده|دو تم، ذخیره و فیلتر A1، تست متن بدون سطح، دو تم JVM و ذخیرهٔ محلی متن · [مقایسه](evidence/pass91personal.jpg) · [چهار نما](evidence/profiles103-046.jpg)|تعداد واژه‌های فعال پیوندشده به متن از یادداشت و واژه‌های محلی خوانده می‌شود. دو پیوند واقعی در SQLite بررسی شد. آزمون کتابخانهٔ بزرگ باز است|
 |47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← متن‌های من ← انتخاب متن|مشاهده|مشاهده|دو تم، ورود به متن شخصی و کارت der Zug با جمع، دو تم JVM و خواندن متن ذخیره‌شده · [مقایسه](evidence/pass91reader.jpg) · [چهار نما](evidence/profiles103-046.jpg)|حرکت بین مدخل‌ها، ذخیرهٔ دو واژه در کیف و شمارندهٔ فهرست آزموده شد. پخش واقعی و متن بلند روی گوشی باز است|

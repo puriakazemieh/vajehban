@@ -27,7 +27,9 @@ data class NotesState(
     val converting: Boolean = false,
     val conversionFailed: Boolean = false,
     val deleteFailed: Boolean = false,
-    val deleteTarget: Long? = null,
+    val deleteTarget: UserNote? = null,
+    val editConflict: Boolean = false,
+    val deleteConflict: Boolean = false,
     val notes: List<UserNote> = emptyList(),
     val isEditing: Boolean = false,
     val titleInput: String = "",
@@ -54,6 +56,7 @@ sealed interface NotesIntent {
     data class BodyChanged(val value: String) : NotesIntent
     data class SearchChanged(val value: String) : NotesIntent
     data object SaveNote : NotesIntent
+    data object SaveCopy : NotesIntent
     data class DeleteNote(val id: Long) : NotesIntent
     data class ConvertNoteToFlashcards(val note: UserNote) : NotesIntent
     data object Close : NotesIntent
@@ -85,20 +88,26 @@ class NotesViewModel(
 
     fun onIntent(intent: NotesIntent) {
         when (intent) {
-            NotesIntent.StartNew -> _state.update { it.copy(isEditing = true, editingNote = null, saveFailed = false, titleInput = "", bodyInput = "") }
-            is NotesIntent.Edit -> _state.update { it.copy(isEditing = true, editingNote = intent.note,
+            NotesIntent.StartNew -> _state.update { it.copy(isEditing = true, editingNote = null, editConflict = false, saveFailed = false, titleInput = "", bodyInput = "") }
+            is NotesIntent.Edit -> _state.update { it.copy(isEditing = true, editingNote = intent.note, editConflict = false,
                 saveFailed = false, titleInput = intent.note.title, bodyInput = intent.note.body) }
             NotesIntent.CancelEdit -> _state.update { if (it.saving) it else it.copy(isEditing = false, editingNote = null) }
             is NotesIntent.TitleChanged -> _state.update { it.copy(titleInput = intent.value) }
             is NotesIntent.BodyChanged -> _state.update { it.copy(bodyInput = intent.value) }
             is NotesIntent.SearchChanged -> _state.update { it.copy(searchQuery = intent.value) }
             NotesIntent.SaveNote -> saveNote()
-            is NotesIntent.ConfirmDelete -> _state.update { it.copy(deleteTarget = intent.id, deleteFailed = false) }
+            NotesIntent.SaveCopy -> saveNote(asCopy = true)
+            is NotesIntent.ConfirmDelete -> _state.update { current ->
+                current.copy(deleteTarget = current.notes.firstOrNull { it.id == intent.id }, deleteFailed = false, deleteConflict = false)
+            }
             is NotesIntent.DeleteNote -> viewModelScope.launch {
-                if (state.value.deleteTarget != intent.id) return@launch
+                val original = state.value.deleteTarget?.takeIf { it.id == intent.id } ?: return@launch
                 _state.update { it.copy(deleteTarget = null) }
                 try {
-                    noteRepository.deleteNote(intent.id, Clock.System.now().toEpochMilliseconds())
+                    if (!noteRepository.deleteNoteIfUnchanged(original, Clock.System.now().toEpochMilliseconds())) {
+                        _state.update { it.copy(deleteConflict = true) }
+                        return@launch
+                    }
                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
@@ -124,19 +133,27 @@ class NotesViewModel(
         }
     }
 
-    private fun saveNote() {
+    private fun saveNote(asCopy: Boolean = false) {
         val s = _state.value
-        if (s.saving || !s.isEditing || s.titleInput.isBlank() || s.bodyInput.isBlank()) return
+        if (asCopy != s.editConflict || s.saving || !s.isEditing || s.titleInput.isBlank() || s.bodyInput.isBlank()) return
         _state.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
             try {
                 val now = Clock.System.now().toEpochMilliseconds()
-                val id = noteRepository.saveNote(s.noteForSave(now))
+                val original = if (asCopy) null else s.editingNote
+                val draft = s.copy(editingNote = original).noteForSave(now)
+                val id = if (original == null) noteRepository.saveNote(draft) else {
+                    if (!noteRepository.updateNoteIfUnchanged(original, draft)) {
+                        _state.update { it.copy(saving = false, editConflict = true) }
+                        return@launch
+                    }
+                    original.id
+                }
                 check(id > 0)
                 _state.update { current ->
                     if (current.titleInput != s.titleInput || current.bodyInput != s.bodyInput) {
-                        current.copy(saving = false, editingNote = s.noteForSave(now).copy(id = id))
-                    } else current.copy(isEditing = false, saving = false, editingNote = null,
+                        current.copy(saving = false, editConflict = false, editingNote = draft.copy(id = id))
+                    } else current.copy(isEditing = false, saving = false, editingNote = null, editConflict = false,
                         titleInput = "", bodyInput = "", searchQuery = "")
                 }
             } catch (cancel: kotlinx.coroutines.CancellationException) {

@@ -53,6 +53,8 @@ interface MistakeRepository {
 }
 
 interface NoteRepository {
+    suspend fun updateNoteIfUnchanged(original: UserNote, replacement: UserNote): Boolean
+    suspend fun deleteNoteIfUnchanged(original: UserNote, nowMillis: Long): Boolean
     suspend fun createNoteCard(noteId: Long, link: Boolean, nowMillis: Long, createWord: suspend () -> Long)
     fun observeNotes(): Flow<List<UserNote>>
     suspend fun saveNote(note: UserNote): Long

@@ -76,6 +76,11 @@ class MistakeRepositoryImpl(
 class NoteRepositoryImpl(
     private val local: NoteLocalDataSource,
 ) : NoteRepository {
+    override suspend fun updateNoteIfUnchanged(original: UserNote, replacement: UserNote) =
+        local.updateNoteIfUnchanged(original, replacement)
+    override suspend fun deleteNoteIfUnchanged(original: UserNote, nowMillis: Long) =
+        local.deleteNoteIfUnchanged(original, nowMillis)
+
     override suspend fun createNoteCard(noteId: Long, link: Boolean, nowMillis: Long, createWord: suspend () -> Long) =
         local.createNoteCard(noteId, link, nowMillis, createWord)
     override fun observeNotes(): Flow<List<UserNote>> = local.observeNotes()

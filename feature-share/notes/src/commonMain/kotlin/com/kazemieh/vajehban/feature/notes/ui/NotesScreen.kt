@@ -64,13 +64,13 @@ fun NotesScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-        state.deleteTarget?.let { id ->
+        state.deleteTarget?.let { original ->
             val dismiss = { viewModel.onIntent(NotesIntent.ConfirmDelete(null)) }
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = dismiss,
                 title = { Text(stringResource(Res.string.nt_ask)) },
                 confirmButton = {
-                    androidx.compose.material3.TextButton({ viewModel.onIntent(NotesIntent.DeleteNote(id)) }) {
+                    androidx.compose.material3.TextButton({ viewModel.onIntent(NotesIntent.DeleteNote(original.id)) }) {
                         Text(stringResource(Res.string.nt_delete_yes), color = colors.error)
                     }
                 },
@@ -159,6 +159,7 @@ fun NotesScreen(
                     } else {
                         VajehbanTextField(state.searchQuery, { viewModel.onIntent(NotesIntent.SearchChanged(it)) },
                             stringResource(Res.string.note_search), search = true, clearLabel = stringResource(Res.string.dict_clear))
+                        if (state.deleteConflict) Text(stringResource(Res.string.nt_changed_delete), color = colors.error)
                         if (state.deleteFailed) Text(stringResource(Res.string.nt_delete_error), color = colors.error)
                         val rows = state.filteredNotes
                         if (rows.isEmpty()) Text(stringResource(if (state.searchQuery.isBlank()) Res.string.v44_no_notes else Res.string.note_no_match),
@@ -195,8 +196,11 @@ fun NotesScreen(
                         enabled = !state.converting && state.chosen.isNotEmpty())
                 }
                 if (state.isEditing && state.preview == null) {
+                    if (state.editConflict) Text(stringResource(Res.string.nt_changed_edit),
+                        Modifier.padding(horizontal = 18.dp), color = colors.error)
                     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        VajehbanPrimaryButton(stringResource(Res.string.save), { viewModel.onIntent(NotesIntent.SaveNote) },
+                        VajehbanPrimaryButton(stringResource(if (state.editConflict) Res.string.nt_copy else Res.string.save),
+                            { viewModel.onIntent(if (state.editConflict) NotesIntent.SaveCopy else NotesIntent.SaveNote) },
                             Modifier.weight(1f), enabled = !state.saving && state.titleInput.isNotBlank() && state.bodyInput.isNotBlank())
                         VajehbanSecondaryButton(stringResource(Res.string.nt_cancel), { viewModel.onIntent(NotesIntent.CancelEdit) },
                             Modifier.weight(1f), height = 54.dp, enabled = !state.saving)
