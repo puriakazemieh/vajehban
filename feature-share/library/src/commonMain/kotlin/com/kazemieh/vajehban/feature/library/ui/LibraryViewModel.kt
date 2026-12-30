@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.combine
+import com.kazemieh.vajehban.common.model.Word
+import com.kazemieh.vajehban.linguistics.DictEntryModel
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -45,6 +48,10 @@ enum class LibraryCategory {
 }
 
 data class LibraryState(
+    val linkedCounts: Map<Long, Int> = emptyMap(),
+    val savingTerm: Pair<Long, String>? = null,
+    val savedTerms: Set<Pair<Long, String>> = emptySet(),
+    val failedTerm: Pair<Long, String>? = null,
     val videoSection: Int = 0,
     val videoDrafts: Map<Long, String> = emptyMap(),
     val videoSaving: Set<Long> = emptySet(),
@@ -112,6 +119,7 @@ sealed interface LibraryIntent {
     data class SavePosition(val id: Long, val offset: Int) : LibraryIntent
     data class OpenStory(val story: ReadingStoryUi) : ResourceDetail
     data object ToggleBilingual : LibraryIntent
+    data class SaveTerm(val entry: DictEntryModel) : LibraryIntent
     data object SavePersonalStory : LibraryIntent
     data object TogglePersonal : LibraryIntent
     data object ToggleImportBox : LibraryIntent
@@ -141,6 +149,8 @@ sealed interface LibraryEffect {
 }
 
 class LibraryViewModel(
+    private val noteCards: com.kazemieh.vajehban.domain.usecase.AddNoteCardUseCase,
+    private val words: com.kazemieh.vajehban.domain.repository.WordRepository,
     private val notes: com.kazemieh.vajehban.domain.repository.NoteRepository,
     private val statsRepository: StatsRepository,
     private val preferences: com.kazemieh.vajehban.preferences.VajehbanPreferences,
@@ -162,9 +172,13 @@ class LibraryViewModel(
             preferences.snapshot.collect { prefs -> _state.update { it.copy(videoTranslation = prefs.videoTranslation) } }
         }
         viewModelScope.launch {
-            notes.observeNotes().collect { rows ->
-                val personal = rows.filter { READER_TAG in it.tags && it.deletedAt == null }.map(::asReaderText)
-                _state.update { it.copy(personal = personal, noteCount = rows.count { row -> row.deletedAt == null && READER_TAG !in row.tags }) }
+            combine(notes.observeNotes(), words.observeActiveWords()) { rows, active ->
+                val readers = rows.filter { READER_TAG in it.tags && it.deletedAt == null }
+                val ids = active.mapTo(mutableSetOf()) { it.id }
+                val counts = readers.associate { -it.id to it.linkedWordIds.distinct().count(ids::contains) }
+                Triple(readers.map(::asReaderText), counts, rows.count { it.deletedAt == null && READER_TAG !in it.tags })
+            }.collect { (personal, counts, otherNotes) ->
+                _state.update { it.copy(personal = personal, linkedCounts = counts, noteCount = otherNotes) }
             }
         }
         viewModelScope.launch {
@@ -238,6 +252,7 @@ class LibraryViewModel(
             }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }
             LibraryIntent.TogglePersonal -> _state.update { it.copy(personalOnly = !it.personalOnly, level = null, listQuery = "") }
+            is LibraryIntent.SaveTerm -> saveTerm(intent.entry)
             LibraryIntent.SavePersonalStory -> {
                 val draft = state.value
                 if (draft.importing || draft.importBodyDe.isBlank()) return
@@ -328,6 +343,32 @@ class LibraryViewModel(
                     videoSaved = current.videoSaved - id, videoFailed = current.videoFailed - id)
             }
             LibraryIntent.SaveVideoNote -> saveVideoNote()
+        }
+    }
+
+    private fun saveTerm(entry: DictEntryModel) {
+        val snapshot = state.value
+        val story = snapshot.selectedStory ?: return
+        val key = story.id to entry.lemma
+        if (!snapshot.personalOnly || story.id >= 0 || snapshot.savingTerm != null || key in snapshot.savedTerms) return
+        val example = entry.examples.firstOrNull()
+        val word = Word(
+            de = entry.lemma, fa = entry.meaningsFa.firstOrNull() ?: return,
+            article = entry.article, plural = entry.plural, ipa = entry.ipa,
+            exampleDe = example?.de, exampleFa = example?.fa,
+        )
+        _state.update { it.copy(savingTerm = key, failedTerm = null) }
+        viewModelScope.launch {
+            try {
+                noteCards.saveReadingWord(-story.id, word, Clock.System.now().toEpochMilliseconds())
+                _state.update { it.copy(savedTerms = it.savedTerms + key) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(failedTerm = key) }
+            } finally {
+                _state.update { it.copy(savingTerm = null) }
+            }
         }
     }
 

@@ -472,14 +472,38 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
                     }
                 }
             }
-            words.firstOrNull()?.let { entry ->
+            var entryIndex by remember(story.id, page, words) { mutableIntStateOf(0) }
+            words.getOrNull(entryIndex)?.let { entry ->
                 Column(Modifier.fillMaxWidth().background(c.lavender, RoundedCornerShape(18.dp)).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (words.size > 1) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween) {
+                            IconButton({ entryIndex-- }, enabled = entryIndex > 0) {
+                                Icon(VajehbanIcons.ArrowRight, stringResource(Res.string.reader_prev))
+                            }
+                            Text(stringResource(Res.string.review_queue_position,
+                                (entryIndex + 1).toFa(), words.size.toFa()), color = c.ink)
+                            IconButton({ entryIndex++ }, enabled = entryIndex < words.lastIndex) {
+                                Icon(VajehbanIcons.ArrowLeft, stringResource(Res.string.book_next))
+                            }
+                        }
+                    }
                     StudyExample(listOfNotNull(entry.article, entry.lemma).joinToString(" "), entry.meaningsFa.first(), play)
                     entry.plural?.takeIf { it.isNotBlank() }?.let {
                         Text(stringResource(Res.string.dict_plural, it), color = c.ink)
                     }
-                    VajehbanPrimaryButton(stringResource(Res.string.r45_word), { word(entry.lemma) }, Modifier.fillMaxWidth())
+                    val key = story.id to entry.lemma
+                    if (s.personalOnly && story.id < 0) {
+                        if (s.failedTerm == key) Text(stringResource(Res.string.d41_save_error), color = c.error)
+                        VajehbanPrimaryButton(stringResource(when {
+                            s.savingTerm == key -> Res.string.d41_saving
+                            key in s.savedTerms -> Res.string.d41_saved
+                            else -> Res.string.dr9_add
+                        }), { send(LibraryIntent.SaveTerm(entry)) }, Modifier.fillMaxWidth(),
+                            enabled = s.savingTerm == null && key !in s.savedTerms)
+                        VajehbanSecondaryButton(stringResource(Res.string.reader_details), { word(entry.lemma) }, Modifier.fillMaxWidth())
+                    } else VajehbanPrimaryButton(stringResource(Res.string.r45_word), { word(entry.lemma) }, Modifier.fillMaxWidth())
                 }
                 s.wordIndex?.takeIf { it in words.indices }?.let { WordDialog(words, it, s.wordRevealed, send, play) }
             }

@@ -311,7 +311,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                 "situations", "everyday" -> {
                     val daily = state.drillType == "everyday"
                     if (daily || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
-                        stringResource(Res.string.dr9_find), Modifier.fillMaxWidth(), search = true)
+                        stringResource(Res.string.dr9_find), Modifier.fillMaxWidth(), search = true, clearLabel = stringResource(Res.string.dict_clear))
                     if (daily) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             (listOf<String?>(null) + dailyBands.values.distinct()).forEach { level ->
@@ -367,8 +367,13 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                         }
                                     }
                                 }
-                                VajehbanSecondaryButton(stringResource(Res.string.dr9_add),
-                                    { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) }, Modifier.fillMaxWidth())
+                                if (state.failedPack == pack.id) Text(stringResource(Res.string.pack_error), color = colors.error)
+                                VajehbanSecondaryButton(stringResource(when {
+                                    pack.id in state.savedPacks -> Res.string.pack_saved
+                                    state.savingPack == pack.id -> Res.string.d41_saving
+                                    else -> Res.string.dr9_add
+                                }), { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) }, Modifier.fillMaxWidth(),
+                                    enabled = state.savingPack == null && pack.id !in state.savedPacks, height = 54.dp)
                                 Spacer(Modifier.height(8.dp))
                                 VajehbanPrimaryButton(stringResource(Res.string.dr9_pack),
                                     { viewModel.onIntent(PracticeIntent.DrillWords(pack.words, prompt)) }, Modifier.fillMaxWidth())

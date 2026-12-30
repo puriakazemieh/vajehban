@@ -976,6 +976,16 @@ class NavigationUiTest {
             capture(name)
             back()
         }
+        fun failNoteWrite(condition: String, verify: () -> Unit) {
+            val file = File(System.getProperty("user.home"), ".vajehban/vajehban_user.db")
+            check(file.isFile)
+            DriverManager.getConnection("jdbc:sqlite:${file.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    sql.execute("CREATE TRIGGER note_write BEFORE $condition ON user_note BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try { verify() } finally { sql.execute("DROP TRIGGER note_write") }
+                }
+            }
+        }
         open(Screen.Notes, "یادداشت جدید")
         capture("notes")
         onNodeWithText("یادداشت جدید").performClick()
@@ -984,10 +994,25 @@ class NavigationUiTest {
         fields[0].performTextReplacement("ایستگاه قطار")
         fields[1].performTextReplacement("Wo ist der Bahnhof?\nFahrkarte :: بلیت قطار")
         capture("newNote")
+        failNoteWrite("INSERT") {
+            onNodeWithText("ذخیره").performClick()
+            waitFor("متن را نگه داشتیم")
+            fields[0].assertTextContains("ایستگاه قطار")
+            fields[1].assertTextContains("Fahrkarte", substring = true)
+            onNodeWithText("متن را نگه داشتیم", substring = true).performScrollTo()
+            capture("noteWriteError")
+        }
         onNodeWithText("ذخیره").performClick()
         waitFor("یادداشت جدید")
         onNode(hasSetTextAction()).performTextReplacement("ایستگاه")
         onNodeWithText("ایستگاه قطار").assertIsDisplayed()
+        failNoteWrite("UPDATE OF deleted_at") {
+            onNodeWithContentDescription("حذف یادداشت").performClick()
+            onNodeWithText("حذف").performClick()
+            waitFor("حذف یادداشت انجام نشد")
+            onNodeWithText("ایستگاه قطار").assertExists()
+            capture("noteDeleteError")
+        }
         onNodeWithText("پیش‌نمایش کارت‌ها").performScrollTo().performClick()
         waitFor("یادداشت هوشمند")
         repeat(2) { onNodeWithText("پیوند کارت به یادداشت").performScrollTo().performClick() }
@@ -1022,12 +1047,30 @@ class NavigationUiTest {
         onNodeWithText("ذخیره در یادداشت‌ها و مطالعه").performScrollTo().performClick()
         waitFor("متن‌خوان")
         capture("reader")
+        onNodeWithText("افزودن به کیف لغت").performScrollTo().performClick()
+        waitFor("به کیف لغت اضافه شد")
+        onNodeWithText("به کیف لغت اضافه شد").assertIsNotEnabled()
+        capture("readerSaved")
+        onNodeWithContentDescription("واژهٔ بعدی").performScrollTo().performClick()
+        onNodeWithText("افزودن به کیف لغت").performScrollTo().performClick()
+        waitFor("به کیف لغت اضافه شد")
+        onNodeWithContentDescription("واژهٔ قبلی").performScrollTo().performClick()
+        onNodeWithText("به کیف لغت اضافه شد").assertIsNotEnabled()
         back()
+        waitFor("۲ واژهٔ پیوندشده")
         waitFor("افزودن متن")
         onNodeWithText("Ein Tag in Berlin", substring = true).assertExists()
         capture("personal")
         back()
-        page(Screen.Drill("everyday"), "موقعیت‌های روزمره", "everyday")
+        open(Screen.Drill("everyday"), "موقعیت‌های روزمره")
+        capture("everyday")
+        onNodeWithText("در کافه").performScrollTo().performClick()
+        waitFor("افزودن به کیف لغت")
+        onNodeWithText("افزودن به کیف لغت").performScrollTo().performClick()
+        waitFor("واژه‌های این موقعیت به کیف اضافه شدند")
+        onNodeWithText("واژه‌های این موقعیت به کیف اضافه شدند").assertIsNotEnabled()
+        capture("packSaved")
+        back()
         onNodeWithTag("main-tab-COURSES").performClick()
         onNodeWithText("اشتراک حرفه‌ای").performScrollTo().performClick()
         waitFor("طرح‌های اشتراک")

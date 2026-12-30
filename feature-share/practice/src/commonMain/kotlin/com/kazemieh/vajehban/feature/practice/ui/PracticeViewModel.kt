@@ -86,6 +86,9 @@ data class PracticeDrillState(
     val dailySaved: Boolean = false,
     val dailySaveFailed: Boolean = false,
     val familyIndex: Int = 0,
+    val savingPack: String? = null,
+    val failedPack: String? = null,
+    val savedPacks: Set<String> = emptySet(),
     val savingFamily: Boolean = false,
     val familySaveFailed: Boolean = false,
     val savedFamilies: Set<Int> = emptySet(),
@@ -578,12 +581,24 @@ class PracticeViewModel(
     }
 
     private fun addPack(pack: SituationPack) {
+        val snapshot = state.value
+        if (snapshot.savingPack != null || pack.id in snapshot.savedPacks || snapshot.expanded != pack.id) return
+        val session = generation
+        _state.update { it.copy(savingPack = pack.id, failedPack = null) }
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            pack.words.forEach { (de, fa, art) ->
-                leitnerUseCases.addWord(Word(de = de, fa = fa, article = art, tags = listOf(pack.title)), toBag = true, nowMillis = now)
+            try {
+                val words = pack.words.map { (de, fa, article) ->
+                    Word(de = de, fa = fa, article = article, tags = listOf(pack.title))
+                }
+                leitnerUseCases.addWord.addAll(words, toBag = true, nowMillis = Clock.System.now().toEpochMilliseconds())
+                if (session == generation) _state.update { it.copy(savedPacks = it.savedPacks + pack.id) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (session == generation) _state.update { it.copy(failedPack = pack.id) }
+            } finally {
+                if (session == generation) _state.update { it.copy(savingPack = null) }
             }
-            _effect.send(PracticeEffect.ShowToast("${pack.words.size.toFa()} لغت از «${pack.title}» به کیف لغت اضافه شد"))
         }
     }
 

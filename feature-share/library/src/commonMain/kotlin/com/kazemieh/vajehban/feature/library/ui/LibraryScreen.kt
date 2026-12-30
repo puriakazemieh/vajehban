@@ -345,7 +345,8 @@ fun LibraryScreen(
                                 items.forEachIndexed { index, story ->
                                     StudyListRow(index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
                                         if (personal) listOfNotNull(story.level.takeIf { it.isNotBlank() },
-                                            stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa())).joinToString(" · ") else {
+                                            stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa()),
+                                            stringResource(Res.string.reader_count, (state.linkedCounts[story.id] ?: 0).toFa())).joinToString(" · ") else {
                                             val count = story.wordCount()
                                             stringResource(Res.string.lib_read_time, count.toFa(), ((count + 29) / 30).coerceAtLeast(1).toFa())
                                         }) {

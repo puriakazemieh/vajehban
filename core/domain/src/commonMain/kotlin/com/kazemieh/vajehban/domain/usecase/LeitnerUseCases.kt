@@ -196,6 +196,13 @@ class AddNoteCardUseCase(
     private val notes: com.kazemieh.vajehban.domain.repository.NoteRepository,
     private val addWord: AddWordToDestinationUseCase,
 ) {
+    suspend fun saveReadingWord(noteId: Long, word: Word, nowMillis: Long) {
+        require(noteId > 0)
+        notes.createNoteCard(noteId, link = true, nowMillis = nowMillis) {
+            addWord(word.copy(sourceRef = "note:$noteId"), toBag = true, nowMillis = nowMillis)
+        }
+    }
+
     suspend operator fun invoke(
         note: com.kazemieh.vajehban.common.model.UserNote,
         de: String, fa: String, toBag: Boolean, link: Boolean, nowMillis: Long,

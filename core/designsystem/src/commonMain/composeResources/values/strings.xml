@@ -1065,4 +1065,9 @@
     <string name="family_saved">همهٔ واژه‌ها در لایتنر هستند</string>
     <string name="family_failed">ذخیرهٔ گروه انجام نشد. دوباره تلاش کن.</string>
     <string name="chapter_save_failed">ذخیرهٔ واژه‌ها انجام نشد. دوباره تلاش کن.</string>
+    <string name="reader_count">%1$s واژهٔ پیوندشده</string>
+    <string name="reader_details">نمایش مدخل فرهنگ</string>
+    <string name="pack_saved">واژه‌های این موقعیت به کیف اضافه شدند</string>
+    <string name="pack_error">ذخیرهٔ گروه انجام نشد. دوباره تلاش کن.</string>
+    <string name="reader_prev">واژهٔ قبلی</string>
 </resources>

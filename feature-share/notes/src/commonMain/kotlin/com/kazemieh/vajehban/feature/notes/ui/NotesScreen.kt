@@ -158,7 +158,7 @@ fun NotesScreen(
                         if (state.saveFailed) Text(stringResource(Res.string.v44_failed), color = colors.error)
                     } else {
                         VajehbanTextField(state.searchQuery, { viewModel.onIntent(NotesIntent.SearchChanged(it)) },
-                            stringResource(Res.string.note_search), search = true)
+                            stringResource(Res.string.note_search), search = true, clearLabel = stringResource(Res.string.dict_clear))
                         if (state.deleteFailed) Text(stringResource(Res.string.nt_delete_error), color = colors.error)
                         val rows = state.filteredNotes
                         if (rows.isEmpty()) Text(stringResource(if (state.searchQuery.isBlank()) Res.string.v44_no_notes else Res.string.note_no_match),
