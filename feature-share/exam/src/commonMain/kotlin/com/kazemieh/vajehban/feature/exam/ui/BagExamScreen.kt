@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.exam.ui
 
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,264 +75,224 @@ fun BagExamScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(
-                title = "آزمون کیف لغت",
-                onClose = { viewModel.onIntent(BagExamIntent.Close) },
-                trailingText = if (!state.isDone && state.questions.isNotEmpty()) {
-                    "${(state.currentIndex + 1).toFa()} از ${state.questions.size.toFa()}"
-                } else null,
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
-            ) {
-                if (state.isDone) {
-                    // Result screen (when isDone)
-                    val pct = state.scorePercent
-                    val headline = when {
-                        pct >= 70 -> "عالی بود! 🎉"
-                        pct >= 50 -> "خوب پیش رفتی 👍"
-                        else -> "نیاز به مرور بیشتر داری 💪"
-                    }
-                    VajehbanCard(radius = 20.dp) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            SceneImage(Res.drawable.vb_scene_06, 184.dp)
-                            ConicProgressRing(
-                                progress = pct / 100f,
-                                size = 104.dp,
-                                strokeWidth = 10.dp,
-                                trackColor = colors.brandTint,
-                                progressColor = if (pct >= 70) colors.success else colors.brand,
-                            ) {
-                                BidiText(
-                                    text = "${state.score.toFa()}/${state.questions.size.toFa()}",
-                                    color = colors.textPrimary,
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                            }
-                            ExamSkill.entries.forEach { skill ->
-                                val indices = state.questions.indices.filter { state.questions[it].skill == skill }
-                                val correct = indices.count { it in state.correctIndices }
-                                if (indices.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(skill.labelFa, color = colors.ink)
-                                    BidiText("${correct.toFa()}/${indices.size.toFa()}", color = colors.brand)
-                                }
-                            }
-                            Text(headline, color = colors.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(
-                                text = "دقت آزمون: ${pct.toFa()}٪ · پاسخ‌های غلط در کلینیک نقاط ضعف ذخیره شدند",
-                                color = colors.textSecondary,
-                                fontSize = 13.sp,
-                                textAlign = TextAlign.Center,
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            VajehbanPrimaryButton(
-                                text = "آزمون دوباره",
-                                onClick = { viewModel.onIntent(BagExamIntent.Retry) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            VajehbanSecondaryButton(
-                                text = "بستن",
-                                onClick = { viewModel.onIntent(BagExamIntent.Close) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+    val send = viewModel::onIntent
+    Box(Modifier.fillMaxSize().background(colors.canvas)) {
+        Column(Modifier.fillMaxSize()) {
+            val title = when {
+                state.reviewing -> stringResource(Res.string.ex37_wrong)
+                state.isDone -> stringResource(if (state.correctionRound) Res.string.ex37_summary else Res.string.ex37_result)
+                else -> stringResource(Res.string.ex37_name, state.activeSkill.labelFa)
+            }
+            val explanation = state.currentQuestion?.explanationFa?.takeIf {
+                it.isNotBlank() && state.isAnswered && !state.isLastCorrect && !state.isDone
+            }
+            val toggle = { send(BagExamIntent.ToggleExplanation) }
+            com.kazemieh.vajehban.designsystem.components.DetailHeading(title, {
+                send(if (state.reviewing) BagExamIntent.ToggleReview else BagExamIntent.Close)
+            }, action = if (explanation != null) stringResource(Res.string.ex37_explain) else null, onAction = toggle)
+            if (state.showExplanation && explanation != null) {
+                androidx.compose.material3.AlertDialog(
+                    onDismissRequest = toggle,
+                    containerColor = colors.surface,
+                    title = { Text(stringResource(Res.string.ex37_explain), color = colors.ink) },
+                    text = { Text(explanation, Modifier.verticalScroll(rememberScrollState()), color = colors.ink) },
+                    confirmButton = {
+                        androidx.compose.material3.TextButton(onClick = toggle) {
+                            Text(stringResource(Res.string.ex37_hide), color = colors.brand)
                         }
-                    }
-                } else {
-                    // 4 Skill Tabs (active #18181B / white)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        ExamSkill.entries.forEach { skill ->
-                            val active = state.activeSkill == skill
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(11.dp))
-                                    .background(if (active) colors.primary else colors.secondary)
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = skill.labelFa,
-                                    color = if (active) colors.inverse else colors.muted,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                        }
-                    }
+                    },
+                )
+            }
+            if (state.saveFailed) Text(stringResource(Res.string.ex37_failed), Modifier.padding(horizontal = 18.dp), color = colors.error)
+            when {
+                state.isLoading -> androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                state.loadFailed -> Column(Modifier.padding(18.dp)) {
+                    Text(stringResource(Res.string.ex37_load), color = colors.error)
+                    VajehbanPrimaryButton(stringResource(Res.string.rv_retry), { send(BagExamIntent.Retry) })
+                }
+                state.isDone -> ResultPanel(state, send)
+                else -> androidx.compose.runtime.key(state.currentIndex) { QuestionPanel(state, send) }
+            }
+        }
+    }
+}
 
-                    ExamProgressBar(progress = state.progress)
-
-                    val q = state.currentQuestion
-                    if (q != null) {
-                        VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                if (q.skill == ExamSkill.LISTENING) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(76.dp)
-                                            .clip(CircleShape)
-                                            .background(colors.primary)
-                                            .clickable { viewModel.onIntent(BagExamIntent.PlayAudio) },
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.inverse)
-                                    }
-                                    Text(q.subtitle, color = colors.textSecondary, fontSize = 13.sp)
-                                } else {
-                                    if (q.skill == ExamSkill.SPELLING) {
-                                        Text(q.prompt, color = colors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                                    } else {
-                                        BidiText(q.prompt, color = colors.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                                    }
-                                    Text(q.subtitle, color = colors.textSecondary, fontSize = 13.sp)
-                                }
-                            }
-                        }
-
-                        // Answer Area
-                        if (q.skill == ExamSkill.SPELLING) {
-                            val borderColor = when {
-                                !state.isAnswered -> colors.border
-                                state.isLastCorrect -> colors.success
-                                else -> colors.error
-                            }
-                            val bgColor = when {
-                                !state.isAnswered -> colors.card
-                                state.isLastCorrect -> colors.successTint
-                                else -> colors.errorTint
-                            }
-                            OutlinedTextField(
-                                value = state.spellingInput,
-                                onValueChange = { if (!state.isAnswered) viewModel.onIntent(BagExamIntent.SpellingChanged(it)) },
-                                placeholder = { Text("املای آلمانی...", color = colors.textMuted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
-                                singleLine = true,
-                                readOnly = state.isAnswered,
-                                textStyle = TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr, textAlign = TextAlign.Center, fontSize = 18.sp, fontWeight = FontWeight.Bold),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = borderColor,
-                                    unfocusedBorderColor = borderColor,
-                                    focusedContainerColor = bgColor,
-                                    unfocusedContainerColor = bgColor,
-                                ),
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                            )
-                            if (state.isAnswered && !state.isLastCorrect) {
-                                Text(
-                                    text = "پاسخ درست: ${q.expectedInput ?: q.germanWord}",
-                                    color = colors.error,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                            if (!state.isAnswered) {
-                                VajehbanPrimaryButton(
-                                    text = "بررسی",
-                                    onClick = { viewModel.onIntent(BagExamIntent.CheckSpelling) },
-                                    enabled = state.spellingInput.isNotBlank(),
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                        } else {
-                            q.options.forEachIndexed { idx, opt ->
-                                val isCorrectOpt = idx == q.correctIndex
-                                val isSelected = idx == state.selectedOptionIndex
-                                val bg = when {
-                                    !state.isAnswered -> colors.card
-                                    isCorrectOpt -> colors.successTint
-                                    isSelected && !isCorrectOpt -> colors.errorTint
-                                    else -> colors.card
-                                }
-                                val border = when {
-                                    !state.isAnswered -> colors.border
-                                    isCorrectOpt -> colors.success
-                                    isSelected && !isCorrectOpt -> colors.error
-                                    else -> colors.border
-                                }
-                                val fg = when {
-                                    !state.isAnswered -> if (q.skill == ExamSkill.GENDER) colors.genderColor(opt) else colors.textPrimary
-                                    isCorrectOpt -> colors.successText
-                                    isSelected && !isCorrectOpt -> colors.error
-                                    else -> colors.textSecondary
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 56.dp)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(bg)
-                                        .border(2.dp, border, RoundedCornerShape(14.dp))
-                                        .clickable(enabled = !state.isAnswered) {
-                                            viewModel.onIntent(BagExamIntent.SelectOption(idx))
-                                        }
-                                        .padding(horizontal = 16.dp, vertical = 14.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (state.isAnswered && (isSelected || isCorrectOpt)) {
-                                        Icon(
-                                            if (isCorrectOpt) VajehbanIcons.Check else VajehbanIcons.Close,
-                                            stringResource(if (isCorrectOpt) Res.string.exam_hit else Res.string.exam_miss),
-                                            Modifier.align(Alignment.CenterEnd).size(20.dp), tint = fg,
-                                        )
-                                    }
-                                    if (q.skill == ExamSkill.TRANSLATION) {
-                                        Text(opt, Modifier.padding(horizontal = 24.dp), color = fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                                    } else {
-                                        BidiText(opt, Modifier.padding(horizontal = 24.dp), color = fg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                }
-                            }
-                        }
-
-                        if (state.isAnswered) {
-                            if (!state.isLastCorrect) {
-                                VajehbanSecondaryButton(
-                                    text = if (state.showExplanation) "بستن توضیح ✨" else "چرا غلط شد؟ ✨",
-                                    onClick = { viewModel.onIntent(BagExamIntent.ToggleExplanation) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                            if (state.showExplanation && !q.explanationFa.isNullOrBlank()) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(colors.aiVioletTint)
-                                        .padding(14.dp),
-                                ) {
-                                    Text("✨ ${q.explanationFa}", color = colors.aiViolet, fontSize = 13.sp, lineHeight = 20.sp)
-                                }
-                            }
-                            VajehbanPrimaryButton(
-                                text = "بعدی",
-                                onClick = { viewModel.onIntent(BagExamIntent.Next) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+@Composable
+private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
+    val q = state.currentQuestion ?: return
+    val c = VajehbanTheme.colors
+    val spelling = q.skill == ExamSkill.SPELLING
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val questionHeight = (maxHeight - (if (spelling) 292.dp else 121.dp + 68.dp * q.options.size)).coerceAtLeast(156.dp)
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    ExamSkill.entries.forEach { skill ->
+                        val active = skill == q.skill
+                        Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                            .background(if (active) c.primary else c.secondary).padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center) {
+                            Text(skill.labelFa, color = if (active) c.inverse else c.ink, fontSize = 13.sp,
+                                fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium)
                         }
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(when (q.skill) {
+                        ExamSkill.TRANSLATION -> Res.string.ex37_translate
+                        ExamSkill.SPELLING -> Res.string.ex37_spelling
+                        ExamSkill.LISTENING -> Res.string.ex37_listen
+                        ExamSkill.GENDER -> Res.string.ex37_gender
+                    }), Modifier.weight(1f), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.questions.size.toFa()),
+                        color = c.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+                ExamProgressBar((state.currentIndex + 1f) / state.questions.size)
+                Column(Modifier.fillMaxWidth().heightIn(min = questionHeight).background(c.lavender, RoundedCornerShape(20.dp))
+                    .padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
+                    when (q.skill) {
+                        ExamSkill.LISTENING -> {
+                            androidx.compose.material3.IconButton({ send(BagExamIntent.PlayAudio) },
+                                Modifier.size(76.dp).background(c.primary, CircleShape)) {
+                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), c.inverse)
+                            }
+                            Text(stringResource(Res.string.ex37_replay), color = c.muted, fontSize = 14.sp)
+                        }
+                        ExamSkill.SPELLING -> Text(q.prompt, color = c.ink, fontSize = 30.sp,
+                            lineHeight = 42.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                        else -> BidiText(q.prompt, color = c.ink, fontSize = 32.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                    }
+                }
+                if (spelling) {
+                    OutlinedTextField(value = state.spellingInput, onValueChange = { send(BagExamIntent.SpellingChanged(it)) },
+                        modifier = Modifier.fillMaxWidth(), readOnly = state.isAnswered, singleLine = true,
+                        shape = RoundedCornerShape(16.dp), placeholder = { Text(stringResource(Res.string.ex37_answer)) },
+                        textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                        colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = c.surface, unfocusedContainerColor = c.surface,
+                            focusedBorderColor = c.brand, unfocusedBorderColor = c.border, focusedTextColor = c.ink, unfocusedTextColor = c.ink))
+                    if (state.isAnswered) {
+                        val ok = state.isLastCorrect
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = if (ok) c.positive else c.danger, borderColor = Color.Transparent) {
+                            Text(stringResource(if (ok) Res.string.exam_hit else Res.string.exam_miss),
+                                color = if (ok) c.success else c.error, fontWeight = FontWeight.Bold)
+                            BidiText(q.expectedInput ?: q.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.success, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                } else q.options.forEachIndexed { index, option ->
+                    val selected = index == state.selectedOptionIndex
+                    val right = state.isAnswered && index == q.correctIndex
+                    val wrong = state.isAnswered && selected && !right
+                    val border = when {
+                        right -> c.success
+                        wrong -> c.error
+                        selected -> c.brand
+                        else -> c.border
+                    }
+                    val background = when {
+                        right -> c.positive
+                        wrong -> c.danger
+                        selected -> c.lavender
+                        else -> c.surface
+                    }
+                    val shape = RoundedCornerShape(16.dp)
+                    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(background)
+                        .border(if (selected || right) 2.dp else 1.dp, border, shape)
+                        .selectable(selected, enabled = !state.isAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                            send(BagExamIntent.SelectOption(index))
+                        }.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        if (right || wrong) {
+                            Icon(if (right) VajehbanIcons.Checked else VajehbanIcons.Close,
+                                stringResource(if (right) Res.string.exam_hit else Res.string.exam_miss),
+                                Modifier.align(Alignment.CenterEnd).size(20.dp), border)
+                        } else Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, if (selected) c.brand else c.muted, CircleShape)
+                            .padding(4.dp).background(if (selected) c.brand else Color.Transparent, CircleShape))
+                        if (q.skill == ExamSkill.TRANSLATION) Text(option, Modifier.padding(horizontal = 25.dp), color = c.ink,
+                            textAlign = TextAlign.Center, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        else BidiText(option, Modifier.padding(horizontal = 25.dp), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
 
-                Spacer(Modifier.height(16.dp))
             }
+        }
+        VajehbanPrimaryButton(stringResource(when {
+            !state.isAnswered -> Res.string.ex37_check
+            state.currentIndex == state.questions.lastIndex -> Res.string.ex37_end
+            else -> Res.string.ex37_next
+        }), {
+            focus.clearFocus()
+            send(when {
+                state.isAnswered -> BagExamIntent.Next
+                spelling -> BagExamIntent.CheckSpelling
+                else -> BagExamIntent.CheckOption
+            })
+        }, Modifier.fillMaxWidth(), enabled = state.isAnswered || if (spelling) state.spellingInput.isNotBlank() else state.selectedOptionIndex != null)
+    }
+}
+
+@Composable
+private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
+    val c = VajehbanTheme.colors
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        androidx.compose.runtime.key(state.reviewing) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (state.reviewing) {
+                    SceneImage(Res.drawable.vb_scene_05, 182.dp)
+                    Text(stringResource(Res.string.ex37_words, state.wrongAnswers.size.toFa()),
+                        Modifier.fillMaxWidth(), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    state.questions.forEachIndexed { index, question ->
+                        val answer = state.wrongAnswers[index] ?: return@forEachIndexed
+                        val correct = question.expectedInput ?: question.options.getOrNull(question.correctIndex).orEmpty()
+                        VajehbanCard(Modifier.fillMaxWidth(), borderColor = c.surface) {
+                            BidiText(question.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                            Spacer(Modifier.height(10.dp))
+                            Text(stringResource(Res.string.ex37_selected, answer), color = c.error)
+                            Spacer(Modifier.height(6.dp))
+                            Text(stringResource(Res.string.ex37_right, correct), color = c.success)
+                        }
+                    }
+                    Text(stringResource(Res.string.ex37_source), color = c.muted, fontSize = 13.sp)
+                } else {
+                    SceneImage(Res.drawable.vb_scene_06, 202.dp)
+                    Text(stringResource(Res.string.review_queue_position, state.score.toFa(), state.questions.size.toFa()),
+                        color = c.brand, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(when {
+                        state.scorePercent >= 70 -> Res.string.ex37_great
+                        state.scorePercent >= 50 -> Res.string.ex37_good
+                        else -> Res.string.ex37_more
+                    }), color = c.ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    ExamSkill.entries.forEach { skill ->
+                        val indices = state.questions.indices.filter { state.questions[it].skill == skill }
+                        if (indices.isNotEmpty()) {
+                            val correct = indices.count { it in state.correctIndices }
+                            val perfect = correct == indices.size
+                            val tint = if (perfect) c.success else c.brand
+                            Row(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(14.dp)).padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Icon(if (perfect) VajehbanIcons.Checked else VajehbanIcons.History, null, Modifier.size(23.dp), tint)
+                                Text(skill.labelFa, Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(Res.string.review_queue_position, correct.toFa(), indices.size.toFa()), color = tint)
+                            }
+                        }
+                    }
+                    Text(stringResource(Res.string.ex37_score, state.scorePercent.toFa()), color = c.muted)
+                }
+            }
+        }
+        if (state.pendingWrites > 0) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        if (state.reviewing) {
+            VajehbanPrimaryButton(stringResource(Res.string.ex37_again), { send(BagExamIntent.RepeatMistakes) },
+                Modifier.fillMaxWidth(), enabled = state.pendingWrites == 0)
+        } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val perfect = state.wrongAnswers.isEmpty()
+            VajehbanPrimaryButton(stringResource(if (perfect) Res.string.ex37_bag else Res.string.ex37_review),
+                { send(if (perfect) BagExamIntent.Close else BagExamIntent.ToggleReview) }, Modifier.weight(1f))
+            VajehbanSecondaryButton(stringResource(Res.string.ex37_retry), { send(BagExamIntent.Retry) },
+                Modifier.weight(1f), enabled = state.pendingWrites == 0, height = 54.dp, radius = 16.dp)
         }
     }
 }

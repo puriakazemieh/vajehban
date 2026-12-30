@@ -23,6 +23,12 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 data class BagExamState(
+    val reviewing: Boolean = false,
+    val correctionRound: Boolean = false,
+    val wrongAnswers: Map<Int, String> = emptyMap(),
+    val loadFailed: Boolean = false,
+    val saveFailed: Boolean = false,
+    val pendingWrites: Int = 0,
     val isLoading: Boolean = true,
     val questions: List<ExamQuestion> = emptyList(),
     val currentIndex: Int = 0,
@@ -44,6 +50,9 @@ data class BagExamState(
 }
 
 sealed interface BagExamIntent {
+    data object CheckOption : BagExamIntent
+    data object ToggleReview : BagExamIntent
+    data object RepeatMistakes : BagExamIntent
     data object Init : BagExamIntent
     data class SelectOption(val index: Int) : BagExamIntent
     data class SpellingChanged(val value: String) : BagExamIntent
@@ -75,7 +84,22 @@ class BagExamViewModel(
     fun onIntent(intent: BagExamIntent) {
         when (intent) {
             BagExamIntent.Init, BagExamIntent.Retry -> startExam()
-            is BagExamIntent.SelectOption -> handleOptionSelect(intent.index)
+            is BagExamIntent.SelectOption -> _state.update { current ->
+                if (current.isAnswered || current.isDone || intent.index !in current.currentQuestion?.options.orEmpty().indices)
+                    current else current.copy(selectedOptionIndex = intent.index)
+            }
+            BagExamIntent.CheckOption -> _state.value.selectedOptionIndex?.let(::handleOptionSelect)
+            BagExamIntent.ToggleReview -> _state.update {
+                if (it.isDone && it.wrongAnswers.isNotEmpty()) it.copy(reviewing = !it.reviewing) else it
+            }
+            BagExamIntent.RepeatMistakes -> {
+                val result = state.value
+                if (!result.reviewing || result.pendingWrites > 0) return
+                val missed = result.questions.filterIndexed { index, _ -> index in result.wrongAnswers }
+                if (missed.isEmpty()) return
+                _state.value = BagExamState(isLoading = false, questions = missed, correctionRound = true)
+                missed.first().audioText?.let { _effect.trySend(BagExamEffect.PlayTts(it)) }
+            }
             is BagExamIntent.SpellingChanged -> _state.update { if (it.isAnswered) it else it.copy(spellingInput = intent.value) }
             BagExamIntent.CheckSpelling -> handleCheckSpelling()
             BagExamIntent.PlayAudio -> {
@@ -88,17 +112,39 @@ class BagExamViewModel(
         }
     }
 
+    private var loading: kotlinx.coroutines.Job? = null
+    private var session = 0L
+
     private fun startExam() {
+        loading?.cancel()
+        session++
+        _state.value = BagExamState()
+        loading = viewModelScope.launch {
+            val questions = try {
+                DrillEngine.buildBagExam(wordBagRepository.observeBagWords().first().map { it.word })
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+            _state.value = BagExamState(isLoading = false, questions = questions, loadFailed = questions.isEmpty())
+            questions.firstOrNull()?.audioText?.let { _effect.send(BagExamEffect.PlayTts(it)) }
+        }
+    }
+
+    private fun persist(write: suspend () -> Unit) {
+        val expectedSession = session
+        _state.update { it.copy(pendingWrites = it.pendingWrites + 1) }
         viewModelScope.launch {
-            val words = wordBagRepository.observeBagWords().first().map { it.word }
-            val qs = DrillEngine.buildBagExam(words)
-            _state.value = BagExamState(
-                isLoading = false,
-                questions = qs,
-                currentIndex = 0,
-                isDone = false,
-            )
-            qs.firstOrNull()?.audioText?.let { _effect.send(BagExamEffect.PlayTts(it)) }
+            try {
+                write()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (session == expectedSession) _state.update { it.copy(saveFailed = true) }
+            } finally {
+                if (session == expectedSession) _state.update { it.copy(pendingWrites = it.pendingWrites - 1) }
+            }
         }
     }
 
@@ -111,6 +157,7 @@ class BagExamViewModel(
         _state.update {
             it.copy(
                 selectedOptionIndex = index,
+                wrongAnswers = if (correct) it.wrongAnswers else it.wrongAnswers + (it.currentIndex to q.options[index]),
                 isAnswered = true,
                 isLastCorrect = correct,
                 correctIndices = if (correct) it.correctIndices + it.currentIndex else it.correctIndices,
@@ -124,10 +171,12 @@ class BagExamViewModel(
         val s = _state.value
         if (s.isAnswered || s.isDone || s.spellingInput.isBlank()) return
         val q = s.currentQuestion ?: return
+        if (q.skill != ExamSkill.SPELLING) return
         val expected = q.expectedInput ?: q.germanWord
         val correct = DrillEngine.isSpellingCorrect(s.spellingInput, expected)
         _state.update {
             it.copy(
+                wrongAnswers = if (correct) it.wrongAnswers else it.wrongAnswers + (it.currentIndex to s.spellingInput),
                 isAnswered = true,
                 isLastCorrect = correct,
                 correctIndices = if (correct) it.correctIndices + it.currentIndex else it.correctIndices,
@@ -138,7 +187,7 @@ class BagExamViewModel(
     }
 
     private fun recordResult(q: ExamQuestion, correct: Boolean, userAnswer: String?) {
-        viewModelScope.launch {
+        persist {
             val now = Clock.System.now().toEpochMilliseconds()
             if (!correct) {
                 val cat = when (q.skill) {
@@ -168,7 +217,8 @@ class BagExamViewModel(
         val nextIdx = s.currentIndex + 1
         if (nextIdx >= s.questions.size) {
             _state.update { it.copy(isDone = true, showExplanation = false) }
-            viewModelScope.launch {
+            if (s.correctionRound) return
+            persist {
                 val xp = s.score * 5 + 10
                 val coins = s.score * 2
                 val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date

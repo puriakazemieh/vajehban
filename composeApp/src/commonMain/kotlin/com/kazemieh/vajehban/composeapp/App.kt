@@ -77,6 +77,8 @@ import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryIntent
 import com.kazemieh.vajehban.feature.dictionary.ui.WordPopupSheet
 import com.kazemieh.vajehban.feature.exam.di.examPresentationModule
 import com.kazemieh.vajehban.feature.exam.ui.BagExamScreen
+import com.kazemieh.vajehban.feature.exam.ui.BagExamViewModel
+import com.kazemieh.vajehban.feature.exam.ui.BagExamIntent
 import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
 import com.kazemieh.vajehban.feature.home.ui.ExploreScreen
@@ -230,6 +232,8 @@ fun App(
         lessonState.showSyllabus || lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
         lessonState.choosingGoal || lessonState.showingPlan)
     val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
+    val exam = org.koin.compose.viewmodel.koinViewModel<BagExamViewModel>()
+    val examState by exam.state.collectAsStateWithLifecycle()
     val bag = org.koin.compose.viewmodel.koinViewModel<WordBagViewModel>()
     val bagState by bag.state.collectAsStateWithLifecycle()
     val notes = org.koin.compose.viewmodel.koinViewModel<NotesViewModel>()
@@ -240,6 +244,7 @@ fun App(
             popupWordToken != null -> popupWordToken = null
             overlayStack.lastOrNull() == Screen.Notes && noteState.preview != null -> notes.onIntent(NotesIntent.CancelCards)
             overlayStack.lastOrNull() == Screen.Notes && noteState.isEditing -> notes.onIntent(NotesIntent.CancelEdit)
+            overlayStack.lastOrNull() == Screen.BagExam && examState.reviewing -> exam.onIntent(BagExamIntent.ToggleReview)
             overlayStack.lastOrNull() == Screen.WordBag && bagState.isStudying -> bag.onIntent(WordBagIntent.ExitFreeStudy)
             overlayStack.lastOrNull() == Screen.WordBag && bagState.editing -> bag.onIntent(WordBagIntent.ToggleEdit)
             overlayStack.isNotEmpty() -> popOverlay()
@@ -440,6 +445,7 @@ fun App(
                         onSpeakGerman = { text -> tts.speak(text) },
                     )
                     is Screen.BagExam -> BagExamScreen(
+                        viewModel = exam,
                         onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                     )

@@ -7,7 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۱۳**. بررسی تأیید پاسخ، چهار مهارت، امتیاز و تمرین مجدد خطاها.
+**ادامه از ردیف ۱۹**. تمرین سریع و سپس حالت‌های تمرین ۲۰ تا ۲۷. موارد باز ردیف‌های پیشین در ستون آخر ثبت شده‌اند.
+
+در دور سوم ۲۱ ردیف (۱ تا ۱۸، ۲۸، ۶۴ و ۶۵) تغییر و دوباره بررسی شد. برای ۸۵ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## تغییرات و اختلاف‌های هفت مرحله در دور اول
 
@@ -138,6 +140,13 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [ورود گروهی](evidence/import36.jpg)، [کیف بعد از ذخیره](evidence/bag36.jpg) و [کارت مطالعه](evidence/study36.jpg). فایل UTF-8 سه ستون از Downloads با Bahnhof، Zug و Gleis در دستگاه آزمایشی وارد شد. ۳ آماده، صفر تکراری و صفر نامعتبر. ذخیره به کیف انجام شد. Back در مطالعه به کیف برگشت. دور دوم بعد از ۳ کارت نیز به کیف برگشت. مدیریت حذف به سه‌نقطه رفت.
 - بیلد تجمیعی در ۴۶ ثانیه موفق بود. ۵۶ آزمون بدون خطا، شکست یا پرش. این مرحله آزمون واحد اضافه نکرد. شواهد بصری Android در عرض ۳۹۰ تهیه شده‌اند.
 
+### دور سوم، آزمون کیف و تمرین خطاهای همان جلسه
+
+- [ترجمه](evidence/trans37.jpg)، [املا](evidence/spell37.jpg)، [شنیداری](evidence/listen37.jpg)، [جنسیت](evidence/gender37.jpg)، [نتیجه](evidence/score37.jpg) و [خطاها](evidence/mistakes37.jpg). در هر فایل سمت چپ مرجع و سمت راست Android با عرض ۳۹۰ است. سطر بالا روشن و پایین تیره است.
+- در اجرای نخست ۰، ۱، ۱ و ۲ پاسخ درست به نتیجهٔ ۴ از ۸ رسید. با تمرین دوباره ۴ خطا وارد دور جدید شدند. در هر دو تم بخشی از کنترل توضیح زیر دکمهٔ ثابت می‌رفت. توضیح را به سه‌نقطهٔ بالای سؤال بعد از پاسخ نادرست منتقل کردیم. ارتفاع کارت و جهت نمایش واژه‌های آلمانی هم اصلاح شد.
+- در اجرای دوم [توضیح پاسخ](evidence/explanation37.jpg) برای Arbeit باز شد. حاصل چهار مهارت به ترتیب ۰، ۰، ۱ و ۲ و مجموع ۳ از ۸ بود. [دور اصلاح](evidence/repeat37.jpg) با همان پنج خطا شروع شد و با دو پاسخ درست از پنج سؤال پایان یافت. مهارت جنسیت که هر دو پاسخ آن صحیح بود از دور اصلاح کنار رفت.
+- بیلد تجمیعی آفلاین پیش از اصلاح در ۳۰ ثانیه و پس از آن در ۲۹ ثانیه موفق شد. ۵۶ تست JVM و سرور بدون شکست، خطا یا پرش. تست ViewModel انتخاب پیش از تأیید، جلوگیری از ثبت دوباره، قفل پاسخ، فیلتر تمرین و عدم اعطای امتیاز اضافه را بررسی می‌کند. بررسی دستی این مرحله فقط روی Android انجام شد. JS و iOS Simulator arm64 فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -156,12 +165,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |10|کیف لغت|`I8AMyN` / `h2ie8`|موجود و نیازمند بازطراحی|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|خانه ← کیف|مشاهده|مشاهده|دو تم، فهرست بعد از ذخیره، ورود به مطالعه|حذف در حالت مدیریت. کنترل انتقال ناموفق و خوانش صفحه باز است|
 |11|افزودن واژه|`Mrq5N` / `pnNef`|موجود و نیازمند بازطراحی|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|مشاهده|مشاهده|دو تم، پیش‌نویس با IME و تعویض تم|حرف تعریف، یادآور و برچسب در سه‌نقطه. آیکن‌های فیلدها، ذخیره دستی و سنجش ورودی بلند باز است|
 |12|ورود دسته‌ای|`N1ep3S` / `W0FUb`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|افزودن ← گروهی|مشاهده|مشاهده|دو تم، فایل TSV سه واژه، پیش‌نمایش و ذخیره|مقصد مستقل و پیش‌نمایش فعال است. نمایش تب‌ها در متن مختلط، CSV نقل‌قول‌دار و خطای نوشتن میانی باز است|
-|13|آزمون ترجمه|`o5KDy` / `SZscz`|موجود و نیازمند بازطراحی|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|جلسهٔ ۸ سؤال و تغییر تم|تطبیق محل دکمه، بازخورد و آزمون صدا و نمایش خطا در صورت شکست ذخیره|
-|14|آزمون املا|`xIQqx` / `g9mMnU`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|جلسهٔ ۸ سؤال و تغییر تم|تطبیق محل دکمه، بازخورد و آزمون صدا و نمایش خطا در صورت شکست ذخیره|
-|15|آزمون شنیداری|`fsJw8` / `pAmXg`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|جلسهٔ ۸ سؤال و تغییر تم|تطبیق محل دکمه، بازخورد و آزمون صدا و نمایش خطا در صورت شکست ذخیره|
-|16|آزمون جنسیت|`qL6jx` / `dO8c4`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|جلسهٔ ۸ سؤال و تغییر تم|تطبیق محل دکمه، بازخورد و آزمون صدا و نمایش خطا در صورت شکست ذخیره|
-|17|نتیجه آزمون|`HAdwp` / `IfscZ`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|جلسهٔ ۸ سؤال و تغییر تم|تطبیق محل دکمه، بازخورد و آزمون صدا و نمایش خطا در صورت شکست ذخیره|
-|18|تمرین اشتباهات|`WUL6n` / `xppsq`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|سؤال از خطاهای واقعی. آزمون حذف خطا بعد از تکرار باز است|
+|13|آزمون ترجمه|`o5KDy` / `SZscz`|موجود و نیازمند بازطراحی|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، انتخاب، بررسی، قفل پاسخ|مقایسهٔ تایپوگرافی و آزمون مقیاس ۱۵۰٪ باقی است. بانک سؤال فعلی واژه‌های پایه را با کیف ترکیب می‌کند|
+|14|آزمون املا|`xIQqx` / `g9mMnU`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، ورودی لاتین، تصحیح و ادامه|توضیح عمومی برای املا، تشخیص محل حرف جاافتاده در مرجع باز است|
+|15|آزمون شنیداری|`fsJw8` / `pAmXg`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، گزینه‌ها و ثبت پاسخ|پخش به TTS متصل است. کیفیت و وجود صدای آلمانی در دستگاه واقعی تأیید نشده|
+|16|آزمون جنسیت|`qL6jx` / `dO8c4`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، سه گزینه، تأیید و ادامه|نمایش واژهٔ مرکب بلند و صفحهٔ باریک باز است|
+|17|نتیجه آزمون|`HAdwp` / `IfscZ`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، چهار مهارت و امتیاز کل|نمایش خطای نوشتن اضافه شد. تزریق خطا و حالت امتیاز کامل در دستگاه باز است|
+|18|تمرین اشتباهات|`WUL6n` / `xppsq`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون ← نتیجه ← مرور اشتباهات|مشاهده|مشاهده|دو تم، فهرست خطاها و شروع تمرین مجدد|دامنه خطاهای همین جلسه است. تمرین تاریخچه از مسیر خانه همچنان جداست. آزمون بستن برنامه وسط دور اصلاح باز است|
 |19|تمرین سریع|`zRj1d` / `jCPKb`|موجود و نیازمند بازطراحی|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|گروه‌های فیلترشونده، تطبیق مجموعه کامل و خوانش صفحه باقی است|
 |20|جمله‌سازی|`dFeQz` / `gDmKe`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|بررسی چیدمان توکن‌ها در عرض کم و ترتیب جمله|
 |21|تلفظ|`spKUQ` / `ChYd6`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|ضبط Android نیازمند مجوز. پخش و مقایسه کلیپ واقعی و پلتفرم‌های دیگر آزموده نشده|

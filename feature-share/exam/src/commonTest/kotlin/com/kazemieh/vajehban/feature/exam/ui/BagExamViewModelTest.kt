@@ -87,6 +87,11 @@ class BagExamViewModelTest {
                 vm.onIntent(BagExamIntent.CheckSpelling)
             } else {
                 vm.onIntent(BagExamIntent.SelectOption(q.correctIndex))
+                vm.onIntent(BagExamIntent.Next)
+                assertEquals(idx, vm.state.value.currentIndex)
+                assertFalse(vm.state.value.isAnswered)
+                vm.onIntent(BagExamIntent.CheckOption)
+                vm.onIntent(BagExamIntent.CheckOption)
             }
             val locked = vm.state.value
             vm.onIntent(BagExamIntent.SelectOption(0))
@@ -102,5 +107,35 @@ class BagExamViewModelTest {
         assertEquals(100, vm.state.value.scorePercent)
         assertEquals(1, progressWrites)
         assertEquals((0..7).toSet(), vm.state.value.correctIndices)
+        assertTrue(vm.state.value.wrongAnswers.isEmpty())
+        vm.onIntent(BagExamIntent.Retry)
+        advanceUntilIdle()
+        repeat(8) { index ->
+            val question = vm.state.value.currentQuestion!!
+            if (question.skill == ExamSkill.SPELLING) {
+                vm.onIntent(BagExamIntent.SpellingChanged(question.expectedInput!!))
+                vm.onIntent(BagExamIntent.CheckSpelling)
+            } else {
+                val choice = if (index == 0) (question.correctIndex + 1) % question.options.size else question.correctIndex
+                vm.onIntent(BagExamIntent.SelectOption(choice))
+                vm.onIntent(BagExamIntent.CheckOption)
+            }
+            vm.onIntent(BagExamIntent.Next)
+        }
+        advanceUntilIdle()
+        assertEquals(2, progressWrites)
+        val failed = vm.state.value.questions.first()
+        assertEquals(setOf(0), vm.state.value.wrongAnswers.keys)
+        vm.onIntent(BagExamIntent.ToggleReview)
+        vm.onIntent(BagExamIntent.RepeatMistakes)
+        assertEquals(listOf(failed), vm.state.value.questions)
+        vm.onIntent(BagExamIntent.SelectOption(failed.correctIndex))
+        vm.onIntent(BagExamIntent.CheckOption)
+        vm.onIntent(BagExamIntent.Next)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.isDone)
+        assertEquals(1, vm.state.value.score)
+        assertEquals(0, vm.state.value.pendingWrites)
+        assertEquals(2, progressWrites)
     }
 }
