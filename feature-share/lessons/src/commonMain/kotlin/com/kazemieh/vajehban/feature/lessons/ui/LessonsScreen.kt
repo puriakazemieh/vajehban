@@ -64,9 +64,11 @@ fun LessonsScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
 
-    LaunchedEffect(viewModel) {
+    val saveError = stringResource(Res.string.chapter_save_failed)
+    LaunchedEffect(viewModel, saveError) {
         viewModel.effect.collect { effect ->
             when (effect) {
+                LessonsEffect.SaveFailed -> onShowToast(saveError)
                 is LessonsEffect.Drill -> onOpenDrill(effect.id)
                 is LessonsEffect.PlayTts -> onPlayTts(effect.text)
                 is LessonsEffect.ShowToast -> onShowToast(effect.message)

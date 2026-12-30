@@ -294,6 +294,8 @@ fun App(
                     libraryState.selectedVideo != null || libraryState.selectedAudio != null
                 library.onIntent(if (detail) LibraryIntent.CloseDetail else LibraryIntent.BackToGrid)
             }
+            currentTab == MainTab.LESSONS && lessonState.companionGuide && lessonState.chapter == null ->
+                lessons.onIntent(LessonsIntent.ToggleBookGuide)
             currentTab == MainTab.LESSONS && lessonState.companionMode && lessonState.chapter == null -> {
                 lessons.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.PATH))
                 currentTab = MainTab.LIBRARY

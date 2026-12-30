@@ -47,6 +47,8 @@ internal fun placementSession(random: kotlin.random.Random = kotlin.random.Rando
 internal fun planDay(date: kotlinx.datetime.LocalDate) = (date.dayOfWeek.ordinal + 2) % 7
 
 data class LessonsState(
+    val vocabSaving: Boolean = false,
+    val chapterSaveError: String? = null,
     val onlySaved: Boolean = false,
     val saved: Set<Long> = emptySet(),
     val studyGoal: StudyGoal? = null,
@@ -62,6 +64,7 @@ data class LessonsState(
     val chapterScore: Int = 0,
     val quizOrder: List<Int> = emptyList(),
     val companionMode: Boolean = false,
+    val companionGuide: Boolean = false,
     val lastChapterId: String? = null,
     val bookQuery: String = "",
     val bookLevel: String? = null,
@@ -127,6 +130,7 @@ sealed interface LessonsIntent {
     data object NextChapterWord : LessonsIntent
     data object SaveChapterWord : LessonsIntent
     data object CompanionBooks : LessonsIntent
+    data object ToggleBookGuide : LessonsIntent
     data class SelectTrack(val tab: LessonsTrackTab) : LessonsIntent
     data class OpenLesson(val lesson: LessonNodeUi) : LessonsIntent
     data object DismissGrammarTip : LessonsIntent
@@ -160,6 +164,7 @@ sealed interface LessonsIntent {
 }
 
 sealed interface LessonsEffect {
+    data object SaveFailed : LessonsEffect
     data class Drill(val id: String) : LessonsEffect
     data class PlayTts(val text: String) : LessonsEffect
     data class ShowToast(val message: String) : LessonsEffect
@@ -240,7 +245,7 @@ class LessonsViewModel(
                 _state.update { it.copy(lastChapterId = intent.chapter.id) }
                 val progress = LessonsCatalog.textbooks.filter { it.bookTitle == intent.chapter.bookTitle }
                     .associate { it.id to preferences.chapterProgress(it.id).coerceAtMost(it.words.size) }
-                _state.update { it.copy(chapter = intent.chapter, chapterProgress = progress, chapterMode = ChapterMode.Overview,
+                _state.update { it.copy(chapter = intent.chapter, chapterSaveError = null, chapterProgress = progress, chapterMode = ChapterMode.Overview,
                     chapterIndex = 0, chapterChoice = null, pendingChoice = null, chapterScore = 0) }
             }
             LessonsIntent.ChapterBack -> _state.update {
@@ -280,9 +285,10 @@ class LessonsViewModel(
                 val word = s.chapter?.words?.getOrNull(s.chapterIndex) ?: return
                 saveVocab(listOf(word), true, "به کیف لغت اضافه شد")
             }
-            LessonsIntent.CompanionBooks -> _state.update { it.copy(companionMode = true, activeTab = LessonsTrackTab.TEXTBOOKS, chapter = null,
+            LessonsIntent.ToggleBookGuide -> _state.update { it.copy(companionGuide = !it.companionGuide) }
+            LessonsIntent.CompanionBooks -> _state.update { it.copy(companionMode = true, companionGuide = false, activeTab = LessonsTrackTab.TEXTBOOKS, chapter = null,
                 bookQuery = "", bookLevel = null, lastChapterId = preferences.lastChapterId) }
-            is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab, companionMode = false, onlySaved = false) }
+            is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab, companionMode = false, companionGuide = false, onlySaved = false) }
             is LessonsIntent.OpenLesson -> {
                 if (intent.lesson.status == LessonStatus.LOCKED) {
                     viewModelScope.launch { _effect.send(LessonsEffect.ShowToast("ابتدا درس قبلی یا تعیین سطح را کامل کن 🔒")) }
@@ -312,7 +318,7 @@ class LessonsViewModel(
             LessonsIntent.StartAlphabet -> _state.update {
                 if (!it.placementIntro || !it.placementRunning) it else it.copy(
                     placementRunning = false, placementIntro = false,
-                    activeTab = LessonsTrackTab.ALPHABET, companionMode = false, onlySaved = false,
+                    activeTab = LessonsTrackTab.ALPHABET, companionMode = false, companionGuide = false, onlySaved = false,
                 )
             }
             LessonsIntent.StartPlacement -> _state.update { it.copy(placementIntro = true, placementRunning = true, placementResultLevel = null) }
@@ -483,12 +489,25 @@ class LessonsViewModel(
     }
 
     private fun saveVocab(words: List<Triple<String, String, String?>>, toBag: Boolean, msg: String) {
+        if (words.isEmpty() || state.value.vocabSaving) return
+        val source = state.value.chapter?.id
+        _state.update { it.copy(vocabSaving = true, chapterSaveError = null) }
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            words.forEach { (de, fa, art) ->
-                leitnerUseCases.addWord(Word(de = de, fa = fa, article = art, tags = listOf("آموزش")), toBag = toBag, nowMillis = now)
+            try {
+                val vocabulary = words.map { (de, fa, article) ->
+                    Word(de = de, fa = fa, article = article, tags = listOf("آموزش"))
+                }
+                leitnerUseCases.addWord.addAll(vocabulary, toBag, Clock.System.now().toEpochMilliseconds())
+                _effect.send(LessonsEffect.ShowToast("$msg (${words.size.toFa()} لغت)"))
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                if (source != null && source == state.value.chapter?.id) {
+                    _state.update { it.copy(chapterSaveError = source) }
+                } else _effect.send(LessonsEffect.SaveFailed)
+            } finally {
+                _state.update { it.copy(vocabSaving = false) }
             }
-            _effect.send(LessonsEffect.ShowToast("$msg (${words.size.toFa()} لغت)"))
         }
     }
 

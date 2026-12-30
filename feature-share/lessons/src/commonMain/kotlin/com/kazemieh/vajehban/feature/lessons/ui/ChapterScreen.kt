@@ -38,16 +38,24 @@ internal fun TextbooksScreen(state: LessonsState, send: ChapterSend, close: () -
     val books = LessonsCatalog.textbooks.groupBy { it.bookTitle }
     Box(Modifier.fillMaxSize().background(c.canvas)) {
         Column(Modifier.fillMaxSize()) {
-            DetailHeading(stringResource(if (state.companionMode) Res.string.companion_title else Res.string.b43_title), close)
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+            val guide = state.companionGuide
+            DetailHeading(
+                stringResource(if (guide) Res.string.companion_title else Res.string.b43_title),
+                { if (guide) send(LessonsIntent.ToggleBookGuide) else close() },
+                if (guide) null else stringResource(Res.string.companion_title),
+                { send(LessonsIntent.ToggleBookGuide) },
+                VajehbanIcons.Shelves,
+            )
+            val catalogScroll = key(guide) { rememberScrollState() }
+            Column(Modifier.fillMaxSize().verticalScroll(catalogScroll).padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 VajehbanTextField(state.bookQuery, { send(LessonsIntent.FindBook(it)) },
-                    stringResource(Res.string.book_search), search = true)
-                if (state.companionMode) SceneImage(Res.drawable.vb_scene_04, 150.dp)
+                    stringResource(Res.string.book_search), search = true, clearLabel = stringResource(Res.string.dict_clear))
+                if (guide) SceneImage(Res.drawable.vb_scene_11, 160.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     (listOf<String?>(null) + LessonsCatalog.textbooks.map { it.level }.distinct()).forEach { level ->
                         val active = level == state.bookLevel
-                        Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(13.dp))
+                        Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(13.dp))
                             .background(if (active) c.primary else c.secondary)
                             .selectable(active, role = Role.Tab) { send(LessonsIntent.FilterBook(level)) },
                             contentAlignment = Alignment.Center) {
@@ -56,7 +64,7 @@ internal fun TextbooksScreen(state: LessonsState, send: ChapterSend, close: () -
                         }
                     }
                 }
-                if (!state.companionMode) SceneImage(Res.drawable.vb_scene_06, 150.dp)
+                if (!guide) SceneImage(Res.drawable.vb_scene_06, 150.dp)
                 val filtered = books.values.filter { chapters -> chapters.any { it.matchesBook(state.bookLevel, query) } }
                 if (filtered.isEmpty()) Text(stringResource(Res.string.book_empty), color = c.muted)
                 filtered.forEachIndexed { index, chapters ->
@@ -76,7 +84,7 @@ internal fun TextbooksScreen(state: LessonsState, send: ChapterSend, close: () -
 }
 
 internal fun TextbookChapterUi.matchesBook(filter: String?, query: String) =
-    (filter == null || level == filter) && (bookTitle.contains(query, true) || chapterTitle.contains(query, true) ||
+    (filter == null || level == filter) && (level.equals(query, true) || bookTitle.contains(query, true) || chapterTitle.contains(query, true) ||
         words.any { it.first.contains(query, true) || it.second.contains(query) } || examples.values.any { it.contains(query, true) })
 
 @Composable
@@ -116,8 +124,8 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
         key(chapter.id, mode, state.chapterIndex) {
             Column(Modifier.fillMaxSize()) {
                 DetailHeading(title, { send(LessonsIntent.ChapterBack) },
-                    if (overview) stringResource(Res.string.book_save_all) else null,
-                    { send(LessonsIntent.AddChapterToBag(chapter)) })
+                    if (overview && !state.vocabSaving) stringResource(Res.string.book_save_all) else null,
+                    { send(LessonsIntent.AddChapterToBag(chapter)) }, VajehbanIcons.Add)
                 Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val scroll = rememberScrollState()
@@ -170,6 +178,10 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                             else -> ChapterQuestion(state, chapter, send)
                         }
                     }
+                    if (state.vocabSaving) Text(stringResource(Res.string.d41_saving), color = c.muted)
+                    if (state.chapterSaveError == chapter.id) {
+                        Text(stringResource(Res.string.chapter_save_failed), color = c.error)
+                    }
                     if (overview) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         VajehbanPrimaryButton(stringResource(Res.string.book_study),
                             { send(LessonsIntent.StudyChapter) }, Modifier.weight(1f))
@@ -185,7 +197,7 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                             }), { send(if (check) LessonsIntent.CheckChapter else LessonsIntent.NextChapterWord) },
                                 Modifier.weight(1f), enabled = !check || state.pendingChoice != null)
                             if (study) VajehbanSecondaryButton(stringResource(Res.string.book_add),
-                                { send(LessonsIntent.SaveChapterWord) }, Modifier.weight(1f), height = 54.dp)
+                                { send(LessonsIntent.SaveChapterWord) }, Modifier.weight(1f), height = 54.dp, enabled = !state.vocabSaving)
                         }
                     }
                 }
@@ -217,7 +229,9 @@ private fun ChapterQuestion(s: LessonsState, chapter: TextbookChapterUi, send: C
             "vb_berlin_4" -> Res.drawable.vb_scene_06
             else -> Res.drawable.vb_scene_03
         }, if (study) 188.dp else if (prompt == null) 124.dp else 154.dp)
-        BidiText(prompt ?: term, textAlign = TextAlign.Center, color = c.ink, fontSize = if (study) 30.sp else 24.sp, fontWeight = FontWeight.Bold)
+        BidiText(prompt ?: term, textAlign = TextAlign.Center, color = c.ink,
+            fontSize = if (study) 32.sp else 24.sp, fontWeight = FontWeight.Bold,
+            style = androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = if (study) 40.sp else 32.sp))
         if (prompt != null) Text(fa, color = c.muted, fontSize = 15.sp)
         if (study) {
             Text(fa, color = c.brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -229,7 +243,7 @@ private fun ChapterQuestion(s: LessonsState, chapter: TextbookChapterUi, send: C
                 color = c.ink, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         } else if (prompt == null || s.chapterChoice != null) {
             Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak),
-                Modifier.size(44.dp).clickable(role = Role.Button) { send(LessonsIntent.Speak(term)) }.padding(8.dp), c.brand)
+                Modifier.size(48.dp).clickable(role = Role.Button) { send(LessonsIntent.Speak(term)) }.padding(8.dp), c.brand)
         }
     }
     if (!study) {

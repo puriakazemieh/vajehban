@@ -595,6 +595,15 @@ class NavigationUiTest {
                 escape()
                 onNode(hasSetTextAction()).assertIsDisplayed()
                 captureThemes(name)
+                if (name == "books") {
+                    onNode(hasSetTextAction()).performTextReplacement("Speisekarte")
+                    awaitText("داستان‌های برلین")
+                    captureThemes("bookSearch")
+                    onNodeWithContentDescription("پاک کردن").performClick()
+                    runOnIdle { narrow.value = true; prefs.update { it.copy(fontScale = 1.5f) } }
+                    captureThemes("smallBooks")
+                    runOnIdle { narrow.value = false; prefs.update { it.copy(fontScale = 1f) } }
+                }
                 val query = when (name) {
                     "grammar" -> "حرف تعريف اسم ها" to "حرف تعریف اسم‌ها"
                     "reading" -> "BIBLIOTHEK" to "یک روز در برلین"
@@ -702,9 +711,12 @@ class NavigationUiTest {
             escape()
             tab(MainTab.LIBRARY).assertIsSelected()
             mediaItem("لغات کتاب‌ها")
+            onNodeWithContentDescription("همراه کتاب درسی").performClick()
             awaitText("همراه کتاب درسی")
             tab(MainTab.LESSONS).assertDoesNotExist()
             captureThemes("companion")
+            escape()
+            awaitText("لغات کتاب‌ها")
             escape()
             tab(MainTab.LIBRARY).assertIsSelected()
             open(Screen.GrammarDetail(1), "تمرین حرف تعریف")
@@ -745,14 +757,45 @@ class NavigationUiTest {
             onNodeWithText("فصل سوم · در کافه", substring = true).performScrollTo().performClick()
             onNodeWithText("فصل سوم · در کافه", substring = true).assertIsSelected()
             captureThemes("chapters")
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    fun bagIds() = sql.executeQuery("SELECT word_id, added_at FROM bag_word ORDER BY word_id").use { rows ->
+                        buildList { while (rows.next()) add(rows.getLong(1) to rows.getLong(2)) }
+                    }
+                    val beforeSave = bagIds()
+                    sql.execute("CREATE TRIGGER chapter_failure BEFORE INSERT ON word WHEN NEW.de='Speisekarte' BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try {
+                        onNodeWithContentDescription("افزودن فصل به کیف").performClick()
+                        awaitText("ذخیرهٔ واژه‌ها انجام نشد")
+                        assertEquals(beforeSave, bagIds())
+                        captureThemes("chapterFailure")
+                    } finally {
+                        sql.execute("DROP TRIGGER chapter_failure")
+                    }
+                    onNodeWithContentDescription("افزودن فصل به کیف").performClick()
+                    awaitText("به کیف لغت اضافه شد")
+                    assertTrue(bagIds().size >= 30)
+                    mainClock.advanceTimeBy(2800)
+                }
+            }
             onNodeWithText("مطالعهٔ فصل").performClick()
             awaitText("der Kaffee")
             captureThemes("cafe")
+            val coffeeStart = spoken.size
+            onNodeWithContentDescription("پخش تلفظ").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > coffeeStart }
+            assertEquals("der Kaffee", spoken.last())
+            smallPreview("smallCafe", "ذخیره در کیف")
             escape()
             onNodeWithText("آزمون فصل").performClick()
             awaitText("گزینهٔ درست را انتخاب کن")
             onNodeWithText("بررسی").assertIsNotEnabled()
             captureThemes("quiz")
+            smallPreview("smallQuiz", "بررسی")
+            pressEnter(onAllNodes(isSelectable() and hasClickAction()).onFirst().performScrollTo())
+            onNodeWithText("بررسی").assertIsEnabled().performClick()
+            awaitText("بعدی")
+            captureThemes("gradedQuiz")
             escape()
             libraryList("books")
             open(Screen.VideoPlayer(3), "زیرنویس")
@@ -762,6 +805,26 @@ class NavigationUiTest {
             onNodeWithText("زیرنویس").performClick()
             onNodeWithText("یادداشت").performClick()
             onNode(hasSetTextAction()).assertTextContains("Milch")
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    sql.execute("CREATE TRIGGER note_failure BEFORE INSERT ON user_note WHEN NEW.body='Milch' BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try {
+                        onNodeWithText("ذخیرهٔ یادداشت").performScrollTo().performClick()
+                        awaitText("متن را نگه داشتیم")
+                        onNode(hasSetTextAction()).assertTextContains("Milch")
+                        captureThemes("videoNoteFailure")
+                    } finally {
+                        sql.execute("DROP TRIGGER note_failure")
+                    }
+                    onNodeWithText("ذخیرهٔ یادداشت").performScrollTo().performClick()
+                    awaitText("یادداشت ذخیره شد")
+                    sql.executeQuery("SELECT COUNT(*) FROM user_note WHERE body='Milch' AND tags_json LIKE '%video:3%'").use {
+                        check(it.next())
+                        assertEquals(1, it.getInt(1))
+                    }
+                    captureThemes("videoNoteSaved")
+                }
+            }
             libraryList("videos")
             open(Screen.ReadingDetail(1), "Ein Tag in Berlin")
             onNodeWithContentDescription("نمایش ترجمه").assertExists()
@@ -1090,10 +1153,18 @@ class NavigationUiTest {
         waitFor("کیف خالی")
         capture("emptyBag")
         back()
+        val cardCount = DriverManager.getConnection("jdbc:sqlite:${testDb.absolutePath}").use { db ->
+            db.createStatement().use { sql ->
+                sql.executeQuery("SELECT COUNT(*) FROM leitner_card").use { rows ->
+                    check(rows.next())
+                    rows.getInt(1)
+                }
+            }
+        }
         open(Screen.ReviewSession(), "نمایش معنی")
         var graded = 0
         while (onAllNodesWithText("مرور امروز تمام شد").fetchSemanticsNodes().isEmpty()) {
-            check(graded++ < 32)
+            check(graded++ < cardCount)
             onNodeWithText("نمایش معنی").performClick()
             onNodeWithText("بلدم", substring = true).performClick()
             waitUntil(timeoutMillis = 5000) {
