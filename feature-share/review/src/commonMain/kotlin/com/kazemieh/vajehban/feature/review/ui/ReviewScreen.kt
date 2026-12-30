@@ -3,6 +3,9 @@ package com.kazemieh.vajehban.feature.review.ui
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -145,23 +148,35 @@ fun ReviewScreen(
             ) {
                 if (state.isLoading) {
                     androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
-                } else if (state.loadFailed) {
-                    Text(stringResource(Res.string.rv_load_error), color = colors.error)
-                    VajehbanPrimaryButton(stringResource(Res.string.rv_retry),
-                        { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds)) }, Modifier.fillMaxWidth())
-                } else if (state.writeFailed) {
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                } else if (state.loadFailed || state.writeFailed) {
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
                         verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                        state.currentItem?.word?.let { word ->
-                            BidiText(listOfNotNull(word.article, word.de).joinToString(" "), color = colors.ink,
-                                fontWeight = FontWeight.Bold, fontSize = 24.sp)
-                            Text(word.fa, color = colors.muted, textAlign = TextAlign.Center)
+                    ) {
+                        VajehbanCard(Modifier.fillMaxWidth(), borderColor = colors.surface, contentPadding = PaddingValues(20.dp)) {
+                            Column(
+                                Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(14.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                if (state.writeFailed) state.currentItem?.word?.let { word ->
+                                    BidiText(listOfNotNull(word.article, word.de).joinToString(" "), color = colors.ink,
+                                        fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                                    Text(word.fa, color = colors.muted, textAlign = TextAlign.Center)
+                                }
+                                Text(
+                                    stringResource(if (state.loadFailed) Res.string.rv_load_error else Res.string.review_error),
+                                    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                    color = colors.error, textAlign = TextAlign.Center,
+                                )
+                            }
                         }
-                        Text(stringResource(Res.string.review_error), color = colors.error, textAlign = TextAlign.Center)
                     }
-                    VajehbanPrimaryButton(stringResource(Res.string.review_refresh),
-                        { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds)) }, Modifier.fillMaxWidth())
+                    VajehbanPrimaryButton(
+                        stringResource(if (state.loadFailed) Res.string.rv_retry else Res.string.review_refresh),
+                        { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds)) },
+                        Modifier.fillMaxWidth(),
+                    )
                 } else if (state.isDone) {
                     val empty = state.queue.isEmpty()
                     VajehbanCard(modifier = Modifier.weight(1f).fillMaxWidth(), borderColor = colors.surface, contentPadding = PaddingValues(20.dp)) {

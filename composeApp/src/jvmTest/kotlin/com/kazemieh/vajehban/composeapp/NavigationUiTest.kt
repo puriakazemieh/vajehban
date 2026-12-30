@@ -8,6 +8,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.getOrNull
 import com.kazemieh.vajehban.audio.GermanTts
+import com.kazemieh.vajehban.domain.repository.LeitnerRepository
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.Screen
 import com.kazemieh.vajehban.preferences.ThemeMode
@@ -35,6 +36,13 @@ class NavigationUiTest {
         val prefs = VajehbanPreferences(com.russhwolf.settings.MapSettings())
         GlobalContext.get().declare(prefs, allowOverride = true)
         assertTrue(GlobalContext.get().get<VajehbanPreferences>() === prefs)
+        val storedCards = GlobalContext.get().get<LeitnerRepository>()
+        val failNextQueue = java.util.concurrent.atomic.AtomicBoolean(false)
+        GlobalContext.get().declare<LeitnerRepository>(object : LeitnerRepository by storedCards {
+            override fun observeAllCards() = if (failNextQueue.getAndSet(false)) {
+                kotlinx.coroutines.flow.flow<Nothing> { throw java.io.IOException("Simulated queue read failure") }
+            } else storedCards.observeAllCards()
+        }, allowOverride = true)
         val spoken = java.util.concurrent.CopyOnWriteArrayList<String>()
         GlobalContext.get().declare<GermanTts>(object : GermanTts {
             override fun speak(text: String, speed: Float) { spoken.add(text) }
@@ -213,7 +221,12 @@ class NavigationUiTest {
                 onNodeWithContentDescription("گزینه‌های جعبه").performClick()
                 mainClock.advanceTimeBy(3000)
                 escape()
+                failNextQueue.set(true)
                 onNodeWithText("مرور لایتنر").performScrollTo().performClick()
+                awaitText("بارگذاری کارت‌ها ممکن نشد")
+                onNodeWithText("نمایش معنی").assertDoesNotExist()
+                snapshot("$theme-loadError")
+                onNodeWithText("تلاش دوباره").assertIsDisplayed().performClick()
                 awaitText("نمایش معنی")
                 onNodeWithText("۱ از ۹").assertIsDisplayed()
                 val progress = hasProgressBarRangeInfo(androidx.compose.ui.semantics.ProgressBarRangeInfo(1f / 9, 0f..1f))
