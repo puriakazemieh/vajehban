@@ -27,6 +27,12 @@ class DrillEngineTest {
             prepositionPool + casePool + collocationPool + numbersPool + clozePool
         }
         assertTrue(GermanDrillPools.numbersPool.count { it.options.all { option -> '.' in option } } >= 3)
+        with(GermanDrillPools) {
+            listOf(prepositionPool, casePool, collocationPool, numbersPool, clozePool).forEach { bank ->
+                assertTrue(bank.distinctBy { it.prompt }.size >= 10)
+                assertTrue(bank.all { it.options.size == it.options.distinct().size && it.explanationFa.isNotBlank() })
+            }
+        }
         val shuffled = DrillEngine.practiceSet(pool, Random(82))
         assertEquals(pool.size, shuffled.size)
         assertTrue(shuffled.map { it.correctIndex }.distinct().size > 1)

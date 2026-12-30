@@ -99,6 +99,14 @@ object GermanDrillPools {
         MultipleChoiceDrillItem("Sie fährt ___ dem Auto.", "با ماشین می‌رود.", listOf("mit", "in", "auf", "zu"), 0, "حرف اضافه‌ی mit همیشه Dativ می‌گیرد.", "mit"),
         MultipleChoiceDrillItem("Ich denke ___ dich.", "به تو فکر می‌کنم.", listOf("an", "auf", "für", "über"), 0, "فعل denken با an + Akkusativ می‌آید.", "an"),
         MultipleChoiceDrillItem("Der Zug kommt ___ Berlin.", "قطار از برلین می‌آید.", listOf("aus", "von", "nach", "zu"), 0, "برای مبدأ شهر/کشور از aus + Dativ استفاده می‌شود.", "aus"),
+        MultipleChoiceDrillItem("Ich fahre ___ dem Zug.", "با قطار می‌روم.", listOf("mit", "für", "ohne", "durch"), 0,
+            "برای بیان وسیلهٔ سفر از mit و داتیو استفاده می‌کنیم.", "mit"),
+        MultipleChoiceDrillItem("Sie wohnt ___ drei Jahren hier.", "سه سال است اینجا زندگی می‌کند.", listOf("seit", "für", "um", "bis"), 0,
+            "مدت زمانی که از گذشته تا حال ادامه دارد با seit می‌آید.", "seit"),
+        MultipleChoiceDrillItem("Wir interessieren uns ___ Musik.", "به موسیقی علاقه داریم.", listOf("für", "bei", "mit", "zu"), 0,
+            "ساختار sich interessieren für با آکوزاتیو می‌آید.", "für"),
+        MultipleChoiceDrillItem("Das Geschenk ist ___ meine Schwester.", "هدیه برای خواهرم است.", listOf("für", "bei", "aus", "mit"), 0,
+            "گیرندهٔ هدیه را با für و آکوزاتیو معرفی می‌کنیم.", "für"),
     )
 
     val clozePool = listOf(
@@ -108,6 +116,14 @@ object GermanDrillPools {
         MultipleChoiceDrillItem("Das Wetter ist heute ___.", "هوا امروز خوب است.", listOf("schön", "schnell", "laut", "teuer"), 0, "صفت schön به معنی زیبا/خوب برای توصیف هوا به‌کار می‌رود.", "schön"),
         MultipleChoiceDrillItem("Wir ___ am Wochenende ins Kino.", "آخر هفته به سینما می‌رویم.", listOf("gehen", "essen", "lesen", "kaufen"), 0, "برای رفتن به سینما از فعل gehen + ins Kino استفاده می‌شود.", "gehen"),
         MultipleChoiceDrillItem("Ich bleibe zu Hause, ___ ich krank bin.", "در خانه می‌مانم چون بیمارم.", listOf("weil", "aber", "oder", "und"), 0, "حرف ربط weil جمله‌ی پیرو می‌سازد و فعل را به آخر جمله می‌برد.", "weil"),
+        MultipleChoiceDrillItem("Gestern ___ ich in Berlin.", "دیروز در برلین بودم.", listOf("war", "bin", "werde", "bist"), 0,
+            "گذشتهٔ سادهٔ sein برای ich به صورت war است.", "war"),
+        MultipleChoiceDrillItem("Sie hat den Brief schon ___.", "او نامه را قبلاً نوشته است.", listOf("geschrieben", "schreibt", "schreiben", "schrieb"), 0,
+            "در پرفکت پس از hat به اسم مفعول geschrieben نیاز داریم.", "geschrieben"),
+        MultipleChoiceDrillItem("Wenn es regnet, ___ wir zu Hause.", "اگر باران ببارد در خانه می‌مانیم.", listOf("bleiben", "bleibt", "bleibe", "geblieben"), 0,
+            "پس از جملهٔ وابسته، فعل صرف‌شدهٔ اصلی پیش از فاعل می‌آید.", "bleiben"),
+        MultipleChoiceDrillItem("Kannst du das Fenster ___?", "می‌توانی پنجره را باز کنی؟", listOf("öffnen", "öffnest", "öffnet", "geöffnet"), 0,
+            "پس از فعل وجهی، مصدر در انتهای جمله قرار می‌گیرد.", "öffnen"),
     )
 
     val collocationPool = listOf(
@@ -116,6 +132,16 @@ object GermanDrillPools {
         MultipleChoiceDrillItem("eine Frage ___", "سؤال پرسیدن", listOf("stellen", "machen", "geben", "legen"), 0, "سؤال پرسیدن در آلمانی eine Frage stellen است.", "stellen"),
         MultipleChoiceDrillItem("Sport ___", "ورزش کردن", listOf("treiben", "machen", "tun", "spielen"), 0, "Sport treiben ترکیب استاندارد ورزش کردن است.", "treiben"),
         MultipleChoiceDrillItem("eine Pause ___", "استراحت کردن", listOf("machen", "treffen", "geben", "stellen"), 0, "eine Pause machen یعنی استراحت کردن.", "machen"),
+        MultipleChoiceDrillItem("einen Termin ___", "وقت ملاقات تعیین کردن", listOf("vereinbaren", "trinken", "wohnen", "laufen"), 0,
+            "برای هماهنگ کردن زمان ملاقات از einen Termin vereinbaren استفاده می‌شود.", "einen Termin vereinbaren"),
+        MultipleChoiceDrillItem("eine Bewerbung ___", "درخواست استخدام نوشتن", listOf("schreiben", "schlafen", "laufen", "stehen"), 0,
+            "برای نوشتن درخواست شغلی می‌گوییم eine Bewerbung schreiben.", "eine Bewerbung schreiben"),
+        MultipleChoiceDrillItem("Rücksicht auf andere ___", "مراعات دیگران را کردن", listOf("nehmen", "bringen", "fahren", "sehen"), 0,
+            "ترکیب Rücksicht nehmen با auf و آکوزاتیو می‌آید.", "Rücksicht auf andere nehmen"),
+        MultipleChoiceDrillItem("einen Antrag ___", "درخواست رسمی دادن", listOf("stellen", "trinken", "schlafen", "wohnen"), 0,
+            "برای ارائهٔ درخواست رسمی می‌گوییم einen Antrag stellen.", "einen Antrag stellen"),
+        MultipleChoiceDrillItem("ein Gespräch ___", "گفت‌وگو کردن", listOf("führen", "kochen", "essen", "wohnen"), 0,
+            "ترکیب ein Gespräch führen یعنی گفت‌وگو کردن.", "ein Gespräch führen"),
     )
 
     val casePool = listOf(
@@ -123,6 +149,18 @@ object GermanDrillPools {
         MultipleChoiceDrillItem("Ich helfe ___ Frau. (die Frau)", "به زن کمک می‌کنم (Dativ).", listOf("der", "die", "den", "dem"), 0, "فعل helfen همیشه Dativ می‌گیرد؛ die در Dativ به der تبدیل می‌شود.", "der"),
         MultipleChoiceDrillItem("Das ist das Auto ___ Lehrers. (der Lehrer)", "این ماشین معلم است (Genitiv).", listOf("des", "dem", "den", "der"), 0, "در حالت ملکی (Genitiv) مذکر، der به des و به اسم s/es اضافه می‌شود.", "des"),
         MultipleChoiceDrillItem("Wir fahren mit ___ Zug. (der Zug)", "با قطار می‌رویم (Dativ).", listOf("dem", "den", "der", "das"), 0, "پس از mit همیشه Dativ می‌آید؛ der به dem تبدیل می‌شود.", "dem"),
+        MultipleChoiceDrillItem("___ Kind spielt im Garten. (das Kind)", "کودک در باغ بازی می‌کند.", listOf("Das", "Dem", "Den", "Des"), 0,
+            "فاعل خنثی در نومیناتیو آرتیکل das می‌گیرد.", "Das"),
+        MultipleChoiceDrillItem("Wir danken ___ Gästen. (die Gäste)", "از مهمانان تشکر می‌کنیم.", listOf("den", "die", "dem", "des"), 0,
+            "فعل danken داتیو می‌گیرد و آرتیکل جمع در داتیو den است.", "den"),
+        MultipleChoiceDrillItem("Sie kauft ___ Tasche. (eine Tasche)", "او کیفی می‌خرد.", listOf("eine", "einer", "einen", "einem"), 0,
+            "مفعول مستقیم مؤنث در آکوزاتیو با eine می‌آید.", "eine"),
+        MultipleChoiceDrillItem("Das Dach ___ Hauses ist rot. (das Haus)", "سقف خانه قرمز است.", listOf("des", "der", "dem", "den"), 0,
+            "در گنیتیو خنثی از des و پسوند es استفاده می‌کنیم.", "des"),
+        MultipleChoiceDrillItem("Ich suche ___ Schlüssel. (der Schlüssel)", "دنبال کلید می‌گردم.", listOf("den", "dem", "der", "des"), 0,
+            "مفعول مستقیم مذکر در آکوزاتیو den می‌گیرد.", "den"),
+        MultipleChoiceDrillItem("___ Bücher gehören mir. (die Bücher)", "کتاب‌ها مال من هستند.", listOf("Die", "Den", "Der", "Dem"), 0,
+            "کتاب‌ها فاعل جمع در نومیناتیو هستند.", "Die"),
     )
 
     val numbersPool = listOf(
@@ -137,6 +175,10 @@ object GermanDrillPools {
         MultipleChoiceDrillItem("neunzig", "نود", listOf("۹۰", "۱۹", "۹", "۹۹"), 0, "پسوند -zig نشانه‌ی دهگان است: neunzig = ۹۰.", "neunzig", audioText = "neunzig"),
         MultipleChoiceDrillItem("hundertfünf", "صد و پنج", listOf("۱۰۵", "۱۵", "۵۰۰", "۱۵۰"), 0, "hundert (۱۰۰) + fünf (۵) = ۱۰۵.", "hundertfünf", audioText = "hundertfünf"),
         MultipleChoiceDrillItem("Es ist Viertel nach drei.", "ساعت سه و ربع است.", listOf("۰۳:۱۵", "۰۲:۴۵", "۰۳:۳۰", "۰۳:۴۵"), 0, "Viertel nach یعنی یک ربع گذشته از ساعت.", "Viertel nach drei", audioText = "Es ist Viertel nach drei"),
+        MultipleChoiceDrillItem("der erste Januar", "اول ژانویه", listOf("۰۱.۰۱", "۱۱.۰۱", "۰۱.۱۱", "۱۰.۰۱"), 0,
+            "erste یعنی نخستین و Januar ماه اول است.", "der erste Januar", audioText = "der erste Januar"),
+        MultipleChoiceDrillItem("der dreißigste April", "سی‌ام آوریل", listOf("۳۰.۰۴", "۰۳.۰۴", "۳۰.۰۸", "۱۳.۰۴"), 0,
+            "dreißigste روز سی‌ام و April ماه چهارم است.", "der dreißigste April", audioText = "der dreißigste April"),
     )
 
     val sentencePool = listOf(
