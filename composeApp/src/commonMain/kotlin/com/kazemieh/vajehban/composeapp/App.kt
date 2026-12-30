@@ -163,6 +163,7 @@ fun App(
     initialSharedText: String? = null,
     onExport: ((String, String) -> Unit)? = null,
     onSchedule: ((Boolean, Int, Int) -> Unit)? = null,
+    prepareMicrophone: () -> Boolean = { false },
     onThemeChanged: (Boolean) -> Unit = {},
 ) {
     val preferences = koinInject<VajehbanPreferences>()
@@ -379,6 +380,8 @@ fun App(
                     )
                     is Screen.Drill -> PracticeDrillScreen(
                         drillType = overlay.type,
+                        prepareMicrophone = prepareMicrophone,
+                        stopAudio = { tts.stop() },
                         onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
                         onShowToast = { toastMessage = it },

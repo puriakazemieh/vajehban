@@ -13,12 +13,13 @@ interface VoiceRecorder {
     fun startRecording(): Boolean
     fun stopRecording(): RecordedClip?
     fun playClip(clip: RecordedClip)
+    fun discard() = Unit
 }
 
 data class RecordedClip(
     val id: String,
     val durationMs: Long,
-    val amplitudes: List<Float> = listOf(0.2f, 0.6f, 0.9f, 0.5f, 0.8f, 0.3f, 0.7f, 0.4f),
+    val amplitudes: List<Float> = emptyList(),
     val localPath: String? = null,
 )
 

@@ -34,6 +34,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val microphonePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
+        Toast.makeText(this, if (allowed) R.string.mic_ready else R.string.mic_blocked, Toast.LENGTH_LONG).show()
+    }
+
     private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         if (allowed) ReviewAlarm.refresh(this)
         else Toast.makeText(this, R.string.alarm_blocked, Toast.LENGTH_LONG).show()
@@ -52,6 +56,12 @@ class MainActivity : AppCompatActivity() {
                 onExport = { name, body ->
                     exportBody = body
                     saveDocument.launch(name)
+                },
+                prepareMicrophone = {
+                    val permission = android.Manifest.permission.RECORD_AUDIO
+                    val allowed = checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (!allowed) microphonePermission.launch(permission)
+                    allowed
                 },
                 onSchedule = { enabled, _, _ ->
                     if (enabled && android.os.Build.VERSION.SDK_INT >= 33) {

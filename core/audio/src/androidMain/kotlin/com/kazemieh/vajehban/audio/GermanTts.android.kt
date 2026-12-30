@@ -55,17 +55,9 @@ private class AndroidGermanTts(context: Context) : GermanTts {
     }
 }
 
-private class AndroidVoiceRecorder : VoiceRecorder {
-    // No platform recorder or permission flow is wired yet. Do not return synthetic clips.
-    override val isSupported: Boolean = false
-    override fun startRecording(): Boolean = false
-    override fun stopRecording(): RecordedClip? = null
-    override fun playClip(clip: RecordedClip) = Unit
-}
-
 actual fun Scope.createGermanTts(): GermanTts {
     val context = KoinPlatform.getKoin().get<Context>()
     return AndroidGermanTts(context)
 }
 
-actual fun Scope.createVoiceRecorder(): VoiceRecorder = AndroidVoiceRecorder()
+actual fun Scope.createVoiceRecorder(): VoiceRecorder = AndroidVoiceRecorder(get<Context>().applicationContext)

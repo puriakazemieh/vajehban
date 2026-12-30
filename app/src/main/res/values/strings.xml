@@ -6,4 +6,6 @@
     <string name="alarm_blocked">مجوز اعلان غیرفعال است. از تنظیمات دستگاه آن را فعال کنید.</string>
     <string name="file_success">فایل ذخیره شد.</string>
     <string name="file_failure">ذخیرهٔ فایل انجام نشد.</string>
+    <string name="mic_ready">برای شروع، دوباره دکمهٔ ضبط را بزنید.</string>
+    <string name="mic_blocked">اجازهٔ میکروفون داده نشد. پخش نمونه همچنان در دسترس است.</string>
 </resources>

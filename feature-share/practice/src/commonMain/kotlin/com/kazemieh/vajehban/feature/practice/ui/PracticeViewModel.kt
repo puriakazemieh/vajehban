@@ -31,6 +31,7 @@ data class MatchCard(val id: String, val text: String, val pairKey: String, val 
 data class MemoryCard(val id: Int, val text: String, val pairKey: String, val flipped: Boolean = false, val matched: Boolean = false)
 
 data class PracticeDrillState(
+    val groupIndex: Int = -1,
     val drillType: String = "gender",
     val title: String = "تمرین",
     val mcItems: List<MultipleChoiceDrillItem> = emptyList(),
@@ -60,6 +61,8 @@ data class PracticeDrillState(
     val activeMistakes: List<Mistake> = emptyList(),
     // Shadowing & Pronunciation
     val isRecording: Boolean = false,
+    val recordingFailed: Boolean = false,
+    val moves: Int = 0,
     val recorderSupported: Boolean = true,
     val lastClip: RecordedClip? = null,
     // Word of Day sentence builder
@@ -69,6 +72,7 @@ data class PracticeDrillState(
 )
 
 sealed interface PracticeIntent {
+    data class SelectGroup(val index: Int) : PracticeIntent
     data class StartDrill(val type: String) : PracticeIntent
     data class SelectOption(val index: Int) : PracticeIntent
     data class PickArrangeToken(val index: Int) : PracticeIntent
@@ -81,6 +85,8 @@ sealed interface PracticeIntent {
     data class FlipMemoryCard(val id: Int) : PracticeIntent
     data object Next : PracticeIntent
     data object ToggleRecording : PracticeIntent
+    data object RevealAudio : PracticeIntent
+    data object PauseAudio : PracticeIntent
     data object PlayRecordedClip : PracticeIntent
     data class AddPackToBag(val pack: SituationPack) : PracticeIntent
     data class AddFamilyToLeitner(val family: WordFamily) : PracticeIntent
@@ -111,6 +117,9 @@ class PracticeViewModel(
     val effect = _effect.receiveAsFlow()
 
     private var wordJob: Job? = null
+    private var recordingLimit: Job? = null
+    private var flipJob: Job? = null
+    private var generation = 0
     private var timerJob: Job? = null
 
     init {
@@ -123,18 +132,27 @@ class PracticeViewModel(
 
     fun onIntent(intent: PracticeIntent) {
         when (intent) {
+            is PracticeIntent.SelectGroup -> _state.update { it.copy(groupIndex = intent.index) }
             is PracticeIntent.StartDrill -> startDrill(intent.type)
             is PracticeIntent.SelectOption -> handleOption(intent.index)
             is PracticeIntent.PickArrangeToken -> pickToken(intent.index)
             is PracticeIntent.RemoveArrangeToken -> removeToken(intent.index)
             PracticeIntent.CheckArrange -> checkArrange()
-            is PracticeIntent.DictationChanged -> _state.update { it.copy(dictationInput = intent.value) }
+            is PracticeIntent.DictationChanged -> _state.update { if (it.isAnswered) it else it.copy(dictationInput = intent.value) }
             PracticeIntent.CheckDictation -> checkDictation()
             is PracticeIntent.SelectMatchLeft -> _state.update { it.copy(selectedLeftKey = intent.key) }
             is PracticeIntent.SelectMatchRight -> handleMatchRight(intent.key)
             is PracticeIntent.FlipMemoryCard -> handleMemoryFlip(intent.id)
             PracticeIntent.Next -> handleNext()
             PracticeIntent.ToggleRecording -> handleRecording()
+            PracticeIntent.PauseAudio -> {
+                recordingLimit?.cancel()
+                voiceRecorder.discard()
+                _state.update { it.copy(isRecording = false, lastClip = null) }
+            }
+            PracticeIntent.RevealAudio -> _state.update {
+                if (it.drillType == "listeningCard") it.copy(isAnswered = true) else it
+            }
             PracticeIntent.PlayRecordedClip -> _state.value.lastClip?.let { voiceRecorder.playClip(it) }
             is PracticeIntent.AddPackToBag -> addPack(intent.pack)
             is PracticeIntent.AddFamilyToLeitner -> addFamily(intent.family)
@@ -152,15 +170,15 @@ class PracticeViewModel(
     private fun stopSession() {
         wordJob?.cancel()
         timerJob?.cancel()
-        if (_state.value.isRecording) {
-            voiceRecorder.stopRecording()
-            _state.update { it.copy(isRecording = false) }
-        }
+        generation++
+        flipJob?.cancel()
+        onIntent(PracticeIntent.PauseAudio)
     }
 
     private fun startDrill(type: String) {
         stopSession()
         val base = PracticeDrillState(
+            groupIndex = state.value.groupIndex,
             drillType = type,
             recorderSupported = voiceRecorder.isSupported,
             activeMistakes = _state.value.activeMistakes,
@@ -188,7 +206,7 @@ class PracticeViewModel(
                     arrangeBank = first.tokens.shuffled(),
                 )
             }
-            "dictation" -> {
+            "dictation", "listeningCard" -> {
                 val items = GermanDrillPools.practicePool.shuffled().take(6).map {
                     MultipleChoiceDrillItem(
                         prompt = "به تلفظ گوش بده و بنویس",
@@ -223,7 +241,9 @@ class PracticeViewModel(
                 _state.value = base.copy(title = "بازی حافظه 🃏", memoryCards = cards)
             }
             "mistakes" -> {
-                val mistakes = _state.value.activeMistakes
+                _state.value = base
+                wordJob = viewModelScope.launch {
+                val mistakes = mistakeRepository.observeActiveMistakes().first()
                 val items = mistakes.map { m ->
                     val distractors = GermanDrillPools.practicePool.filter { it.fa != m.fa }.shuffled().take(3).map { it.fa }
                     val opts = (listOf(m.fa) + distractors).shuffled()
@@ -237,7 +257,8 @@ class PracticeViewModel(
                         persianHint = m.fa,
                     )
                 }
-                _state.value = base.copy(title = "کلینیک نقاط ضعف ↩", mcItems = items, isDone = items.isEmpty())
+                _state.value = base.copy(title = "کلینیک نقاط ضعف ↩", mcItems = items, isDone = items.isEmpty(), activeMistakes = mistakes)
+                }
             }
             "shadow", "pronun" -> _state.value = base.copy(
                 title = if (type == "shadow") "شادوئینگ با صدای بومی 🔁" else "تمرین تلفظ و مقایسه A/B 🎙️",
@@ -275,6 +296,8 @@ class PracticeViewModel(
         val s = _state.value
         if (s.isAnswered || s.isDone) return
         val item = s.mcItems.getOrNull(s.currentIndex) ?: return
+        if (index !in item.options.indices) return
+        val currentGeneration = generation
         val ok = index == item.correctIndex
         _state.update {
             it.copy(
@@ -301,7 +324,7 @@ class PracticeViewModel(
             }
             if (s.drillType == "speed") {
                 delay(300)
-                handleNext()
+                if (currentGeneration == generation) handleNext()
             }
         }
     }
@@ -334,6 +357,7 @@ class PracticeViewModel(
     private fun checkDictation() {
         val s = _state.value
         val item = s.mcItems.getOrNull(s.currentIndex) ?: return
+        if (s.isAnswered || s.isDone || s.dictationInput.isBlank()) return
         val ok = DrillEngine.isSpellingCorrect(s.dictationInput, item.germanKey)
         _state.update { it.copy(isAnswered = true, isCorrect = ok, score = it.score + if (ok) 1 else 0) }
     }
@@ -341,6 +365,9 @@ class PracticeViewModel(
     private fun handleMatchRight(rightKey: String) {
         val s = _state.value
         val leftKey = s.selectedLeftKey ?: return
+        if (s.matchLeft.none { it.pairKey == leftKey && !it.matched } ||
+            s.matchRight.none { it.pairKey == rightKey && !it.matched }) return
+        _state.update { it.copy(moves = it.moves + 1) }
         if (leftKey == rightKey) {
             val nextLeft = s.matchLeft.map { if (it.pairKey == leftKey) it.copy(matched = true) else it }
             val nextRight = s.matchRight.map { if (it.pairKey == rightKey) it.copy(matched = true) else it }
@@ -370,6 +397,7 @@ class PracticeViewModel(
         _state.update { it.copy(memoryCards = updatedCards, openMemoryIds = opened) }
 
         if (opened.size == 2) {
+            _state.update { it.copy(moves = it.moves + 1) }
             val first = updatedCards.first { it.id == opened[0] }
             val second = updatedCards.first { it.id == opened[1] }
             if (first.pairKey == second.pairKey) {
@@ -380,7 +408,7 @@ class PracticeViewModel(
                 _state.update { it.copy(memoryCards = matchedCards, openMemoryIds = emptyList(), score = it.score + 1, isDone = done) }
                 if (done) awardXp(25)
             } else {
-                viewModelScope.launch {
+                flipJob = viewModelScope.launch {
                     delay(650)
                     _state.update { cur ->
                         cur.copy(
@@ -397,6 +425,8 @@ class PracticeViewModel(
 
     private fun handleNext() {
         val s = _state.value
+        if (s.isDone || s.isRecording) return
+        if (s.drillType == "pronun" || s.drillType == "shadow") onIntent(PracticeIntent.PauseAudio)
         val total = when (s.drillType) {
             "sentenceBuild", "listenArrange" -> s.arrangeItems.size
             "shadow", "pronun" -> PracticeCatalog.shadowingSentences.size
@@ -406,7 +436,7 @@ class PracticeViewModel(
         if (next >= total) {
             timerJob?.cancel()
             _state.update { it.copy(isDone = true) }
-            awardXp(s.score * 4 + 10)
+            if (s.drillType != "listeningCard") awardXp(s.score * 4 + 10)
         } else {
             val nextBank = if (s.drillType == "sentenceBuild" || s.drillType == "listenArrange") {
                 s.arrangeItems[next].tokens.shuffled()
@@ -428,16 +458,18 @@ class PracticeViewModel(
 
     private fun handleRecording() {
         val s = _state.value
-        if (!voiceRecorder.isSupported) {
-            viewModelScope.launch { _effect.send(PracticeEffect.ShowToast("ضبط صدا روی دسکتاپ/وب محدود است — روی اندروید و iOS فعال است")) }
-            return
-        }
+        if (!voiceRecorder.isSupported || s.isDone || s.drillType !in listOf("shadow", "pronun")) return
+        recordingLimit?.cancel()
         if (s.isRecording) {
             val clip = voiceRecorder.stopRecording()
-            _state.update { it.copy(isRecording = false, lastClip = clip) }
+            _state.update { it.copy(isRecording = false, lastClip = clip, recordingFailed = clip == null) }
         } else {
             val started = voiceRecorder.startRecording()
-            _state.update { it.copy(isRecording = started, lastClip = null) }
+            _state.update { it.copy(isRecording = started, lastClip = null, recordingFailed = !started) }
+            if (started) recordingLimit = viewModelScope.launch {
+                delay(30000)
+                if (state.value.isRecording) handleRecording()
+            }
         }
     }
 
