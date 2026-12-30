@@ -876,4 +876,9 @@
     <string name="z100_image">تصویر و واژه</string>
     <string name="z100_task">عدد، ساعت یا تاریخ درست را پیدا کن</string>
     <string name="z100_pick">گزینهٔ درست را انتخاب کن</string>
+    <string name="z109_front">Front</string>
+    <string name="z109_back">Back</string>
+    <string name="z109_extra">Extra</string>
+    <string name="z109_local">%1$s متن شنیداری روی دستگاه</string>
+    <string name="z109_txt">فایل متنی UTF-8 تا یک مگابایت را انتخاب کن یا متن را بچسبان. برای انتخاب فایل، کادر متن باید خالی باشد. PDF و EPUB پشتیبانی نمی‌شوند.</string>
 </resources>

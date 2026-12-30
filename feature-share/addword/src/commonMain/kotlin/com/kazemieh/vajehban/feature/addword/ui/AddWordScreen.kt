@@ -94,6 +94,15 @@ fun AddWordScreen(
             ) {
                 if (importOnly) {
                     Text(stringResource(Res.string.wid_file_help), color = colors.muted)
+                    com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                        listOf(Res.string.z109_front to Res.string.b36_de, Res.string.z109_back to Res.string.b36_fa,
+                            Res.string.z109_extra to Res.string.b36_sentence).forEach { (label, value) ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                                Text(stringResource(value), Modifier.weight(1f), color = colors.brand)
+                                BidiText(stringResource(label), color = colors.ink, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                 } else Row(
                     modifier = Modifier
                         .fillMaxWidth(),

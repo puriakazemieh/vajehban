@@ -63,7 +63,7 @@ internal fun TextbooksScreen(state: LessonsState, send: ChapterSend, close: () -
                         ?: chapters.first { it.matchesBook(state.bookLevel, query) }
                     BookRow(index, "\u2068${current.bookTitle}\u2069", "\u2066${current.level}\u2069 · " +
                         stringResource(Res.string.b43_count, chapters.size.toFa(), chapters.sumOf { it.words.size }.toFa()),
-                        false, false) { send(LessonsIntent.OpenChapter(current)) }
+                        current.id == state.lastChapterId, false) { send(LessonsIntent.OpenChapter(current)) }
                 }
                 LessonsCatalog.textbooks.find { it.id == state.lastChapterId && it.matchesBook(state.bookLevel, query) }?.let { last ->
                     VajehbanSecondaryButton(stringResource(Res.string.companion_resume) + " · " + last.bookTitle,
@@ -91,7 +91,7 @@ private fun BookRow(index: Int, title: String, subtitle: String, selected: Boole
             Icon(if (done) VajehbanIcons.Checked else VajehbanIcons.Shelves, null, Modifier.size(23.dp), ink)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.ink)
+            BidiText(title, Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.ink)
             Text(subtitle, fontSize = 13.sp, color = c.muted)
         }
         Icon(VajehbanIcons.Next, stringResource(Res.string.book_open), Modifier.size(17.dp), c.muted)

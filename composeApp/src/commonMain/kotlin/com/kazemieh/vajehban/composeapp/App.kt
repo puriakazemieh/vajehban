@@ -350,6 +350,7 @@ fun App(
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LIBRARY -> LibraryScreen(
+                            onPickText = onPickWords,
                             viewModel = library,
                             onStopTts = { tts.stop() },
                             onOpenWordPopup = { token -> popupWordToken = token },

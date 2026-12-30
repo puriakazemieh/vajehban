@@ -179,7 +179,12 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
     val words = remember(item) { localWords(item.lines) }
     val index = s.currentLine
     val end = s.endLine ?: index
-    val title = if (item.id == 4L) stringResource(Res.string.l42_station) else item.title
+    val title = when (item.id) {
+        2L -> stringResource(Res.string.lib_podcast)
+        3L -> stringResource(Res.string.lib_news)
+        4L -> stringResource(Res.string.l42_station)
+        else -> item.title
+    }
     val speak = {
         val range = if (s.loopAbActive) item.lines.slice(index..end) else item.lines.drop(index)
         val text = range.joinToString(". ") { it.first }
@@ -206,9 +211,9 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
                         Icon(VajehbanIcons.ArrowLeft, stringResource(Res.string.l42_next), tint = if (index < item.lines.lastIndex) c.ink else c.subdued)
                     }
                 }
-                if (s.audioOptions) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (s.audioOptions || item.id == 3L) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0.75f, 1f, 1.25f).forEach { speed ->
-                        Text(speed.toString().toFa(), Modifier.clip(RoundedCornerShape(12.dp))
+                        Text((if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×"), Modifier.clip(RoundedCornerShape(12.dp))
                             .background(if (s.audioSpeed == speed) c.lavender else c.surface)
                             .selectable(s.audioSpeed == speed) { send(LibraryIntent.SetAudioSpeed(speed)) }.padding(12.dp), color = c.brand)
                     }
@@ -383,18 +388,21 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
         DetailHeading(stringResource(Res.string.r45_reader), { send(LibraryIntent.CloseDetail) })
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(story.titleDe, Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
                 Text(stringResource(Res.string.lib_progress, (page + 1).toFa(), pages.size.coerceAtLeast(1).toFa()), color = c.brand)
-            }
             LinearProgressIndicator(progress = { (page + 1f) / pages.size.coerceAtLeast(1) },
                 modifier = Modifier.fillMaxWidth(), color = c.brand, trackColor = c.lavender)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0.75f, 1f, 1.25f).forEach { speed ->
+                    FilterChip(s.audioSpeed == speed, { stop(); send(LibraryIntent.SetAudioSpeed(speed)) },
+                        label = { Text(if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×") })
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton({ play(text, 0.9f) }, enabled = text.isNotBlank()) {
+                IconButton({ play(text, s.audioSpeed) }, enabled = text.isNotBlank()) {
                     Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read), tint = c.brand)
                 }
                 BidiText(story.titleDe, Modifier.weight(1f), color = c.ink, fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
+                    fontWeight = FontWeight.Bold, forceLtr = story.titleDe.none { it in '؀'..'ۿ' })
             }
             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp),

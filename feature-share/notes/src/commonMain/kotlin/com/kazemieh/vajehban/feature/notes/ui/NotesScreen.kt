@@ -88,12 +88,15 @@ fun NotesScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (state.preview != null) {
-                        Text(state.preview!!.title, color = colors.ink, fontWeight = FontWeight.Bold)
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.surface) {
+                            Text(state.preview!!.title, color = colors.ink, fontWeight = FontWeight.Bold)
+                            Text(state.preview!!.body, color = colors.muted, maxLines = 5, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
                         Text(stringResource(if (state.candidates.isEmpty()) Res.string.nt_pattern else Res.string.nt_choose),
                             color = colors.muted)
                         state.candidates.forEachIndexed { index, (de, fa) ->
                             val pick = { viewModel.onIntent(NotesIntent.PickCard(index)) }
-                            VajehbanCard(Modifier.fillMaxWidth(), onClick = pick) {
+                            VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = if (index in state.chosen) colors.lavender else colors.card, onClick = if (state.converting) null else pick) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     androidx.compose.material3.Checkbox(index in state.chosen, { pick() }, enabled = !state.converting)
                                     Column(Modifier.weight(1f)) {

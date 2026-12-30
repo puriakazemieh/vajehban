@@ -56,6 +56,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
+    onPickText: (((String) -> Unit) -> Unit)? = null,
     onStopTts: () -> Unit,
     onOpenWordPopup: (String) -> Unit,
     onPlayTts: (String, Float) -> Unit,
@@ -234,28 +235,58 @@ fun LibraryScreen(
                                     Res.string.lib_read to LibraryIntent.OpenCategory(LibraryCategory.READING),
                                     Res.string.lib_import to LibraryIntent.OpenCategory(LibraryCategory.IMPORT),
                                     Res.string.lib_download to LibraryIntent.OpenCategory(LibraryCategory.DOWNLOADS),
-                                ).forEach { (label, action) ->
+                                ).forEachIndexed { index, (label, action) ->
+                                    val (icon, tint, bg) = when (index) {
+                                        0 -> Triple(VajehbanIcons.Headphones, colors.brand, colors.lavender)
+                                        1 -> Triple(VajehbanIcons.FileText, colors.success, colors.mint)
+                                        2 -> Triple(VajehbanIcons.Shelves, colors.orange, colors.amber)
+                                        3 -> Triple(VajehbanIcons.Pencil, colors.pink, colors.rose)
+                                        else -> Triple(VajehbanIcons.Layers, colors.brand, colors.lavender)
+                                    }
                                     VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(action) }) {
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                            Icon(VajehbanIcons.TabLibrary, null, tint = colors.brand)
-                                            Text(stringResource(label), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
-                                            Text("‹", color = colors.muted)
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(icon, null, Modifier.size(40.dp).background(bg, RoundedCornerShape(12.dp)).padding(9.dp), tint)
+                                            Column(Modifier.weight(1f)) {
+                                                Text(stringResource(label), color = colors.ink, fontWeight = FontWeight.Bold)
+                                                val detail = when (action) {
+                                                    is LibraryIntent.OpenAudio -> action.item.level + " · " + stringResource(Res.string.lib_lines, action.item.lines.size.toFa())
+                                                    else -> when (label) {
+                                                        Res.string.lib_download -> stringResource(Res.string.z109_local, LibraryCatalog.audioItems.size.toFa())
+                                                        Res.string.lib_read -> stringResource(Res.string.lib_count_stories, (state.stories.size + state.personal.size).toFa())
+                                                        else -> stringResource(Res.string.reader_body)
+                                                    }
+                                                }
+                                                Text(detail, color = colors.muted, fontSize = 12.sp)
+                                            }
+                                            Icon(VajehbanIcons.Next, null, tint = colors.muted)
                                         }
                                     }
                                 }
                             }
                             LibraryCategory.DOWNLOADS -> {
-                                Text(stringResource(Res.string.lib_download_note), color = colors.muted)
+                                VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                                    Text(stringResource(Res.string.z109_local, LibraryCatalog.audioItems.size.toFa()), color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.lib_download_note), color = colors.muted)
+                                }
                                 LibraryCatalog.audioItems.forEach { row ->
                                     VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenAudio(row)) }) {
-                                        Text(row.title, color = colors.ink, fontWeight = FontWeight.Bold)
+                                        BidiText(row.title, Modifier.fillMaxWidth(), color = colors.ink, fontWeight = FontWeight.Bold)
                                         Text(stringResource(Res.string.lib_lines, row.lines.size.toFa()), color = colors.muted)
                                     }
                                 }
                             }
                             LibraryCategory.IMPORT -> {
                                 SceneImage(Res.drawable.vb_scene_07, 166.dp)
-                                Text(stringResource(Res.string.lib_no_file), color = colors.muted)
+                                if (onPickText == null) Text(stringResource(Res.string.lib_no_file), color = colors.muted)
+                                else {
+                                    Text(stringResource(Res.string.z109_txt), color = colors.muted)
+                                    VajehbanSecondaryButton(stringResource(Res.string.wid_file), {
+                                        onPickText { body ->
+                                            viewModel.onIntent(LibraryIntent.ImportBodyChanged(body.removePrefix("\uFEFF")))
+                                        }
+                                    }, Modifier.fillMaxWidth(), enabled = !state.importing && state.importBodyDe.isBlank())
+                                }
                                 VajehbanCard {
                                     VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, stringResource(Res.string.reader_name))
                                         Spacer(Modifier.height(8.dp))
