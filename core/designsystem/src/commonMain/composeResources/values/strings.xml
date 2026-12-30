@@ -733,4 +733,19 @@
     <string name="l42_prev">بخش قبل</string>
     <string name="l42_next">بخش بعد</string>
     <string name="l42_options">سرعت خوانش و تکرار بخش</string>
+    <string name="b43_title">لغات کتاب‌ها</string>
+    <string name="b43_status">واژه‌های مطالعه‌شده</string>
+    <string name="b43_pick">گزینهٔ درست را انتخاب کن</string>
+    <string name="b43_study">مطالعهٔ %1$s</string>
+    <string name="b43_quiz">آزمون %1$s</string>
+    <string name="b43_count">%1$s فصل · %2$s واژه</string>
+    <string name="b43_chapter">%1$s · %2$s واژه</string>
+    <string name="b43_example">نمونهٔ کاربرد</string>
+    <string name="b43_select">فصل‌های کتاب</string>
+    <string name="b43_video">زیرنویس</string>
+    <string name="b43_note">یادداشت</string>
+    <string name="b43_note_hint">یادداشت این درس را بنویس</string>
+    <string name="b43_note_save">ذخیرهٔ یادداشت</string>
+    <string name="b43_word">واژه‌ها</string>
+    <string name="b43_next">بعدی</string>
 </resources>

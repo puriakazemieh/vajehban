@@ -43,6 +43,7 @@ data class TextbookChapterUi(
     val level: String,
     val chapterTitle: String,
     val words: List<Triple<String, String, String?>>,
+    val examples: Map<String, String> = emptyMap(),
 )
 
 data class OfficialExamItemUi(
@@ -135,7 +136,28 @@ object LessonsCatalog {
         PhoneticRuleUi("z", "/t͡s/", "همیشه صدای «تس»", "Zeit / Zug", "زمان / قطار"),
     )
 
+    private const val berlin = "داستان‌های برلین"
     val textbooks = listOf(
+        TextbookChapterUi("vb_berlin_1", berlin, "A1", "فصل اول · شروع سفر", listOf(
+            Triple("Reise", "سفر", "die"), Triple("Koffer", "چمدان", "der"),
+            Triple("Ticket", "بلیط", "das"), Triple("Zug", "قطار", "der"),
+        ), mapOf("Reise" to "Unsere Reise beginnt in Berlin.", "Koffer" to "Mein Koffer ist schwer.",
+            "Ticket" to "Ich zeige mein Ticket.", "Zug" to "Der Zug fährt ab.")),
+        TextbookChapterUi("vb_berlin_2", berlin, "A1", "فصل دوم · در شهر", listOf(
+            Triple("Straße", "خیابان", "die"), Triple("Bus", "اتوبوس", "der"),
+            Triple("Stadt", "شهر", "die"), Triple("Museum", "موزه", "das"),
+        ), mapOf("Straße" to "Die Straße ist breit.", "Bus" to "Wir nehmen den Bus.",
+            "Stadt" to "Die Stadt ist groß.", "Museum" to "Das Museum öffnet um zehn.")),
+        TextbookChapterUi("vb_berlin_3", berlin, "A1", "فصل سوم · در کافه", listOf(
+            Triple("Kaffee", "قهوه", "der"), Triple("Wasser", "آب", "das"),
+            Triple("Milch", "شیر", "die"), Triple("Kuchen", "کیک", "der"),
+        ), mapOf("Kaffee" to "Einen Kaffee, bitte.", "Wasser" to "Ich trinke ein Glas Wasser.",
+            "Milch" to "Sie bestellt warme Milch.", "Kuchen" to "Der Kuchen ist frisch.")),
+        TextbookChapterUi("vb_berlin_4", berlin, "A1", "فصل چهارم · پارک", listOf(
+            Triple("Park", "پارک", "der"), Triple("Baum", "درخت", "der"),
+            Triple("Bank", "نیمکت", "die"), Triple("Hund", "سگ", "der"),
+        ), mapOf("Park" to "Wir gehen in den Park.", "Baum" to "Unter dem Baum ist es kühl.",
+            "Bank" to "Ich sitze auf der Bank.", "Hund" to "Ein Hund spielt im Gras.")),
         TextbookChapterUi("sw_a1_1", "Starten Wir! A1", "A1", "درس ۱ · Hallo! Wie heißt du?", listOf(
             Triple("Name", "نام", "der"), Triple("Land", "کشور", "das"), Triple("Sprache", "زبان", "die"), Triple("Nummer", "شماره", "die"),
         )),

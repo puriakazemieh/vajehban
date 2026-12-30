@@ -54,6 +54,7 @@ fun LessonsScreen(
     onPlayTts: (String) -> Unit,
     onShowToast: (String) -> Unit,
     viewModel: LessonsViewModel = koinViewModel(),
+    onCloseBooks: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
@@ -76,6 +77,10 @@ fun LessonsScreen(
             state.showSyllabus -> SyllabusScreen(state, viewModel::onIntent)
             state.placementRunning -> PlacementView(state, viewModel::onIntent)
             state.activeExamRunning -> OfficialExamView(state, viewModel::onIntent)
+            state.activeTab == LessonsTrackTab.TEXTBOOKS -> TextbooksScreen(state, viewModel::onIntent) {
+                viewModel.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.PATH))
+                if (state.companionMode) onCloseBooks?.invoke()
+            }
             else -> {
                 Column(
                     modifier = Modifier
@@ -171,54 +176,7 @@ fun LessonsScreen(
 
                         LessonsTrackTab.ALPHABET -> SoundLesson(state, viewModel::onIntent)
 
-                        LessonsTrackTab.TEXTBOOKS -> {
-                            if (state.companionMode) {
-                                Text(stringResource(Res.string.companion_title), color = colors.ink, fontWeight = FontWeight.Bold)
-                                LessonsCatalog.textbooks.find { it.id == state.lastChapterId }?.let { last ->
-                                    VajehbanSecondaryButton(stringResource(Res.string.companion_resume) + " · " + last.bookTitle,
-                                        {
-                                            viewModel.onIntent(LessonsIntent.OpenChapter(last))
-                                            viewModel.onIntent(LessonsIntent.StudyChapter)
-                                        }, Modifier.fillMaxWidth())
-                                }
-                            }
-                            com.kazemieh.vajehban.designsystem.components.VajehbanTextField(
-                                state.bookQuery, { viewModel.onIntent(LessonsIntent.FindBook(it)) },
-                                stringResource(Res.string.book_search), Modifier.fillMaxWidth(),
-                            )
-                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                val levels = LessonsCatalog.textbooks.map { it.level }.distinct()
-                                (listOf<String?>(null) + levels).forEach { level ->
-                                    val selected = level == state.bookLevel
-                                    Text(level ?: stringResource(Res.string.book_level),
-                                        color = if (selected) Color.White else colors.muted,
-                                        modifier = Modifier.clip(RoundedCornerShape(12.dp))
-                                            .background(if (selected) colors.primary else colors.secondary)
-                                            .clickable { viewModel.onIntent(LessonsIntent.FilterBook(level)) }
-                                            .padding(horizontal = 15.dp, vertical = 12.dp))
-                                }
-                            }
-                            SceneImage(if (state.companionMode) Res.drawable.vb_scene_07 else Res.drawable.vb_scene_06, 160.dp)
-                            val books = LessonsCatalog.textbooks.filter { ch ->
-                                (state.bookLevel == null || state.bookLevel == ch.level) &&
-                                    (ch.bookTitle.contains(state.bookQuery.trim(), true) || ch.chapterTitle.contains(state.bookQuery.trim(), true))
-                            }
-                            if (books.isEmpty()) Text(stringResource(Res.string.book_empty), color = colors.muted)
-                            books.forEach { ch ->
-                                VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LessonsIntent.OpenChapter(ch)) }) {
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Icon(VajehbanIcons.TabLibrary, null, tint = colors.brand)
-                                        Column(Modifier.weight(1f)) {
-                                            BidiText(ch.bookTitle, color = colors.ink, fontWeight = FontWeight.Bold)
-                                            Text(ch.chapterTitle, color = colors.muted, fontSize = 13.sp)
-                                        }
-                                        Icon(VajehbanIcons.ChevronBack, stringResource(Res.string.book_open), tint = colors.muted)
-                                    }
-                                }
-                            }
-                        }
-
+                        LessonsTrackTab.TEXTBOOKS -> Unit
                         LessonsTrackTab.EXAMS -> {
                             SceneImage(Res.drawable.vb_scene_11, 164.dp)
                             Text(stringResource(Res.string.lesson_local), color = colors.muted)

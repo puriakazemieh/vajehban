@@ -86,6 +86,10 @@ class VajehbanPreferences(
         get() = settings.getBoolean("passed_placement", false)
         set(value) = settings.putBoolean("passed_placement", value)
 
+    fun chapterProgress(id: String) = settings.getInt("chapter_progress_$id", chapterIndex(id)).coerceAtLeast(0)
+
+    fun saveChapterProgress(id: String, words: Int) = settings.putInt("chapter_progress_$id", words.coerceAtLeast(0))
+
     fun chapterIndex(id: String) = settings.getInt("chapter_index_$id", 0).coerceAtLeast(0)
 
     fun saveChapterIndex(id: String, index: Int) = settings.putInt("chapter_index_$id", index.coerceAtLeast(0))

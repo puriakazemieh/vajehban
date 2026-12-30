@@ -42,6 +42,8 @@ data class LessonsState(
     val chapter: TextbookChapterUi? = null,
     val chapterMode: ChapterMode = ChapterMode.Overview,
     val chapterIndex: Int = 0,
+    val chapterProgress: Map<String, Int> = emptyMap(),
+    val pendingChoice: String? = null,
     val chapterChoice: String? = null,
     val chapterScore: Int = 0,
     val companionMode: Boolean = false,
@@ -99,6 +101,7 @@ sealed interface LessonsIntent {
     data object ChapterBack : LessonsIntent
     data object StudyChapter : LessonsIntent
     data object QuizChapter : LessonsIntent
+    data object CheckChapter : LessonsIntent
     data class AnswerChapter(val choice: String) : LessonsIntent
     data object NextChapterWord : LessonsIntent
     data object SaveChapterWord : LessonsIntent
@@ -193,12 +196,14 @@ class LessonsViewModel(
                 if (intent.chapter.words.isEmpty()) return
                 preferences.lastChapterId = intent.chapter.id
                 _state.update { it.copy(lastChapterId = intent.chapter.id) }
-                _state.update { it.copy(chapter = intent.chapter, chapterMode = ChapterMode.Overview,
-                    chapterIndex = 0, chapterChoice = null, chapterScore = 0) }
+                val progress = LessonsCatalog.textbooks.filter { it.bookTitle == intent.chapter.bookTitle }
+                    .associate { it.id to preferences.chapterProgress(it.id).coerceAtMost(it.words.size) }
+                _state.update { it.copy(chapter = intent.chapter, chapterProgress = progress, chapterMode = ChapterMode.Overview,
+                    chapterIndex = 0, chapterChoice = null, pendingChoice = null, chapterScore = 0) }
             }
             LessonsIntent.ChapterBack -> _state.update {
                 if (it.chapterMode == ChapterMode.Overview) it.copy(chapter = null)
-                else it.copy(chapterMode = ChapterMode.Overview, chapterChoice = null)
+                else it.copy(chapterMode = ChapterMode.Overview, chapterChoice = null, pendingChoice = null)
             }
             LessonsIntent.StudyChapter -> {
                 val chapter = state.value.chapter ?: return
@@ -206,13 +211,9 @@ class LessonsViewModel(
                 _state.update { it.copy(chapterMode = ChapterMode.Study, chapterIndex = index) }
             }
             LessonsIntent.QuizChapter -> _state.update { it.copy(
-                chapterMode = ChapterMode.Quiz, chapterIndex = 0, chapterChoice = null, chapterScore = 0) }
-            is LessonsIntent.AnswerChapter -> _state.update { s ->
-                val words = s.chapter?.words.orEmpty()
-                if (s.chapterMode != ChapterMode.Quiz || s.chapterChoice != null || words.none { it.second == intent.choice }) s
-                else s.copy(chapterChoice = intent.choice,
-                    chapterScore = s.chapterScore + if (words[s.chapterIndex].second == intent.choice) 1 else 0)
-            }
+                chapterMode = ChapterMode.Quiz, chapterIndex = 0, chapterChoice = null, pendingChoice = null, chapterScore = 0) }
+            is LessonsIntent.AnswerChapter -> _state.update { it.chooseChapterAnswer(intent.choice) }
+            LessonsIntent.CheckChapter -> _state.update { it.gradeChapterAnswer() }
             LessonsIntent.NextChapterWord -> {
                 val s = state.value
                 val chapter = s.chapter ?: return
@@ -220,8 +221,13 @@ class LessonsViewModel(
                 if (quiz && s.chapterChoice == null || !quiz && s.chapterMode != ChapterMode.Study) return
                 val last = s.chapterIndex == chapter.words.lastIndex
                 val next = if (last) 0 else s.chapterIndex + 1
-                if (!quiz) preferences.saveChapterIndex(chapter.id, next)
-                _state.update { it.copy(chapterIndex = next, chapterChoice = null, chapterMode = when {
+                if (!quiz) {
+                    preferences.saveChapterIndex(chapter.id, next)
+                    val learned = maxOf(s.chapterProgress[chapter.id] ?: 0, s.chapterIndex + 1)
+                    preferences.saveChapterProgress(chapter.id, learned)
+                    _state.update { it.copy(chapterProgress = it.chapterProgress + (chapter.id to learned)) }
+                }
+                _state.update { it.copy(chapterIndex = next, chapterChoice = null, pendingChoice = null, chapterMode = when {
                     !last -> s.chapterMode
                     quiz -> ChapterMode.Result
                     else -> ChapterMode.Overview
@@ -403,4 +409,17 @@ class LessonsViewModel(
             statsRepository.saveGamification(gam.copy(dailyXp = gam.dailyXp + xp, weeklyXp = gam.weeklyXp + xp, coins = gam.coins + xp / 2))
         }
     }
+}
+
+internal fun LessonsState.chooseChapterAnswer(choice: String): LessonsState {
+    if (chapterMode != ChapterMode.Quiz || chapterChoice != null) return this
+    if (chapter?.words?.none { it.second == choice } != false) return this
+    return copy(pendingChoice = choice)
+}
+
+internal fun LessonsState.gradeChapterAnswer(): LessonsState {
+    val choice = pendingChoice ?: return this
+    val target = chapter?.words?.getOrNull(chapterIndex) ?: return this
+    if (chapterMode != ChapterMode.Quiz || chapterChoice != null) return this
+    return copy(chapterChoice = choice, chapterScore = chapterScore + if (target.second == choice) 1 else 0)
 }

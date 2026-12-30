@@ -228,7 +228,7 @@ fun App(
     val inCourse = currentTab == MainTab.COURSES && (course.selectedCourse != null ||
         course.checkoutCourse != null || course.info != null)
     val inLibrary = currentTab == MainTab.LIBRARY && libraryState.activeCategory != null
-    val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeLesson != null ||
+    val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeTab == LessonsTrackTab.TEXTBOOKS || lessonState.activeLesson != null ||
         lessonState.showSyllabus || lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
         lessonState.choosingGoal || lessonState.showingPlan)
     val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
@@ -263,6 +263,7 @@ fun App(
                 lessonState.choosingGoal || lessonState.showingPlan -> LessonsIntent.ClosePlan
                 lessonState.showSyllabus && lessonState.activeLesson == null -> LessonsIntent.ShowSyllabus
                 lessonState.chapter != null -> LessonsIntent.ChapterBack
+                lessonState.activeTab == LessonsTrackTab.TEXTBOOKS -> LessonsIntent.SelectTrack(LessonsTrackTab.PATH)
                 lessonState.activeExamRunning -> LessonsIntent.CloseOfficialExam
                 lessonState.placementRunning -> LessonsIntent.ClosePlacement
                 else -> LessonsIntent.CloseLesson
@@ -341,6 +342,7 @@ fun App(
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LESSONS -> LessonsScreen(
+                            onCloseBooks = { currentTab = MainTab.LIBRARY },
                             viewModel = lessons,
                             onOpenDrill = { pushOverlay(Screen.Drill(it)) },
                             onPlayTts = { tts.speak(it) },
