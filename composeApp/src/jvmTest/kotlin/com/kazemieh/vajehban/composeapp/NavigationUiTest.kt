@@ -965,7 +965,21 @@ class NavigationUiTest {
             waitUntil(timeoutMillis = 5000) { spoken.size > coffeeStart }
             assertEquals("der Kaffee", spoken.last())
             smallPreview("smallCafe", "ذخیره در کیف")
+            val cafeChapter = com.kazemieh.vajehban.feature.lessons.ui.LessonsCatalog.textbooks.single { it.id == "vb_berlin_3" }
+            onNodeWithText("بعدی").performClick()
+            awaitText("das Wasser")
             escape()
+            onNodeWithText("مطالعهٔ فصل").performClick()
+            cafeChapter.words.drop(1).forEachIndexed { index, (de, _, article) ->
+                val term = listOfNotNull(article, de).joinToString(" ")
+                onNodeWithText(com.kazemieh.vajehban.designsystem.components.isolateLtr(term))
+                    .performScrollTo().assertIsDisplayed()
+                val last = index == cafeChapter.words.size - 2
+                if (last) captureThemes("studyLast")
+                onNodeWithText(if (last) "پایان" else "بعدی").performClick()
+            }
+            awaitText("آزمون فصل")
+            captureThemes("chapterComplete")
             onNodeWithText("آزمون فصل").performClick()
             awaitText("گزینهٔ درست را انتخاب کن")
             onNodeWithText("بررسی").assertIsNotEnabled()
@@ -975,6 +989,22 @@ class NavigationUiTest {
             onNodeWithText("بررسی").assertIsEnabled().performClick()
             awaitText("بعدی")
             captureThemes("gradedQuiz")
+            repeat(9) { index ->
+                onNodeWithText("بعدی").performClick()
+                onNodeWithText("بررسی").assertIsNotEnabled()
+                val options = onAllNodes(isSelectable() and hasClickAction())
+                options.onFirst().performScrollTo().performClick()
+                options.onLast().performScrollTo().performClick()
+                onNodeWithText("بررسی").performClick()
+                onNodeWithText(if (index == 8) "پایان" else "بعدی").assertIsEnabled()
+            }
+            onNodeWithText("پایان").performClick()
+            awaitText("نتیجهٔ آزمون فصل")
+            onNodeWithText("پاسخ درست از ۱۰ سؤال", substring = true).assertExists()
+            captureThemes("quizResult")
+            onNodeWithText("تکرار آزمون").performScrollTo().performClick()
+            onNodeWithText("بررسی").assertIsNotEnabled()
+            onAllNodes(isSelected()).assertCountEquals(0)
             escape()
             libraryList("books")
             open(Screen.VideoPlayer(3), "زیرنویس")

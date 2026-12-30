@@ -157,7 +157,7 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                                 }
                                 chapter.words.forEach { (de, fa, article) ->
                                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
-                                        .clickable(role = Role.Button) { send(LessonsIntent.Speak(de)) }.padding(14.dp),
+                                        .clickable(role = Role.Button) { send(LessonsIntent.Speak(listOfNotNull(article, de).joinToString(" "))) }.padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text(fa, Modifier.weight(1f), color = c.muted)
                                         BidiText(listOfNotNull(article, de).joinToString(" "), Modifier.weight(1.3f),
@@ -217,7 +217,7 @@ private fun ChapterQuestion(s: LessonsState, chapter: TextbookChapterUi, send: C
     Row {
         Text(if (study) chapter.chapterTitle.substringAfter(" · ") else stringResource(Res.string.b43_pick),
             Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 18.sp, color = c.ink)
-        Text(stringResource(Res.string.review_queue_position, (s.chapterIndex + 1).toFa(), s.chapterLength.toFa()), color = c.brand)
+        Text(stringResource(Res.string.review_queue_position, (s.chapterIndex + 1).toFa(), s.chapterLength.toFa()), color = c.brand, fontSize = 13.sp)
     }
     ExamProgressBar((s.chapterIndex + 1f) / s.chapterLength)
     Column(Modifier.fillMaxWidth().heightIn(min = if (study) 574.dp else if (prompt == null) 270.dp else 338.dp)
@@ -228,19 +228,19 @@ private fun ChapterQuestion(s: LessonsState, chapter: TextbookChapterUi, send: C
             "vb_berlin_2" -> Res.drawable.vb_scene_01
             "vb_berlin_4" -> Res.drawable.vb_scene_06
             else -> Res.drawable.vb_scene_03
-        }, if (study) 188.dp else if (prompt == null) 124.dp else 154.dp)
+        }, if (study) 189.dp else if (prompt == null) 124.dp else 155.dp)
         BidiText(prompt ?: term, textAlign = TextAlign.Center, color = c.ink,
-            fontSize = if (study) 32.sp else 24.sp, fontWeight = FontWeight.Bold,
+            fontSize = if (study) 32.sp else 26.sp, fontWeight = FontWeight.Bold,
             style = androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = if (study) 40.sp else 32.sp))
         if (prompt != null) Text(fa, color = c.muted, fontSize = 15.sp)
         if (study) {
-            Text(fa, color = c.brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(fa, color = c.brand, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Box(Modifier.size(76.dp).clip(CircleShape).background(c.primary).clickable(role = Role.Button) { send(LessonsIntent.Speak(term)) },
                 contentAlignment = Alignment.Center) {
                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(34.dp), c.inverse)
             }
             if (example != null) BidiText(example, Modifier.clickable(role = Role.Button) { send(LessonsIntent.Speak(example)) },
-                color = c.ink, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                color = c.ink, fontWeight = FontWeight.SemiBold, fontSize = 19.sp)
         } else if (prompt == null || s.chapterChoice != null) {
             Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak),
                 Modifier.size(48.dp).clickable(role = Role.Button) { send(LessonsIntent.Speak(term)) }.padding(8.dp), c.brand)
@@ -258,14 +258,14 @@ private fun ChapterQuestion(s: LessonsState, chapter: TextbookChapterUi, send: C
             val selected = s.pendingChoice == choice
             val wrong = s.chapterChoice == choice && !correct
             val shape = RoundedCornerShape(16.dp)
-            Box(Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(shape)
+            Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape)
                 .background(when { correct -> c.mint; wrong -> c.danger; selected -> c.lavender; else -> c.surface })
                 .border(1.dp, when { correct -> c.success; wrong -> c.error; selected -> c.brand; else -> c.border }, shape)
                 .selectable(selected, enabled = s.chapterChoice == null, role = Role.RadioButton) { send(LessonsIntent.AnswerChapter(choice)) }
-                .padding(12.dp), contentAlignment = Alignment.Center) {
-                if (prompt == null) Text(choice, Modifier.padding(horizontal = 24.dp), color = c.ink, fontWeight = FontWeight.Bold)
-                else BidiText(option, Modifier.padding(horizontal = 24.dp), color = c.ink, fontWeight = FontWeight.Bold)
-                Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, c.subdued, CircleShape)
+                .padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                if (prompt == null) Text(choice, Modifier.padding(horizontal = 24.dp), color = c.ink, fontSize = 17.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                else BidiText(option, Modifier.padding(horizontal = 24.dp), color = c.ink, fontSize = 17.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                Box(Modifier.align(Alignment.CenterEnd).size(21.dp).border(1.dp, c.subdued, CircleShape)
                     .background(when { correct -> c.success; wrong -> c.error; selected -> c.brand; else -> c.surface }, CircleShape))
             }
         }
