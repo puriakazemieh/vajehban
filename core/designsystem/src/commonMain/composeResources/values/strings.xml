@@ -410,4 +410,18 @@
     <string name="rv_check">بررسی پاسخ</string>
     <string name="rv_finish">پایان پخش</string>
     <string name="rv_played">پخش به پایان رسید. فقط پاسخ‌های ثبت‌شده در برنامهٔ مرور اثر دارند.</string>
+    <string name="dr9_migration">بسته‌های مهاجرت</string>
+    <string name="dr9_situations">موقعیت‌های روزمره</string>
+    <string name="dr9_find">جست‌وجو در موقعیت‌ها و واژه‌ها</string>
+    <string name="dr9_sentence">جملهٔ روز</string>
+    <string name="dr9_repeat">شنیدن دوباره</string>
+    <string name="dr9_make">حالا با این الگو یک جمله بنویس</string>
+    <string name="dr9_pack">تمرین واژه‌های بسته</string>
+    <string name="dr9_family">تمرین این خانواده</string>
+    <string name="dr9_add">افزودن به کیف لغت</string>
+    <string name="dr9_add_all">افزودن به لایتنر</string>
+    <string name="dr9_meaning">معنی درست را انتخاب کن</string>
+    <string name="dr9_examples">تمرین با واژه‌های این گروه</string>
+    <string name="dr9_empty">موردی پیدا نشد</string>
+    <string name="dr9_day">تمرین با جملهٔ امروز</string>
 </resources>

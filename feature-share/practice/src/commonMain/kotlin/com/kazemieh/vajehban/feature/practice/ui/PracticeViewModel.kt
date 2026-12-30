@@ -31,6 +31,11 @@ data class MatchCard(val id: String, val text: String, val pairKey: String, val 
 data class MemoryCard(val id: Int, val text: String, val pairKey: String, val flipped: Boolean = false, val matched: Boolean = false)
 
 data class PracticeDrillState(
+    val search: String = "",
+    val expanded: String? = null,
+    val sentenceDraft: String = "",
+    val sourceWords: List<Triple<String, String, String?>> = emptyList(),
+    val wordPrompt: String = "",
     val groupIndex: Int = -1,
     val drillType: String = "gender",
     val title: String = "تمرین",
@@ -74,6 +79,11 @@ data class PracticeDrillState(
 sealed interface PracticeIntent {
     data class SelectGroup(val index: Int) : PracticeIntent
     data class StartDrill(val type: String) : PracticeIntent
+    data class FindPack(val query: String) : PracticeIntent
+    data class ExpandPack(val id: String) : PracticeIntent
+    data class DailyDraft(val value: String) : PracticeIntent
+    data class DrillWords(val words: List<Triple<String, String, String?>>, val prompt: String) : PracticeIntent
+    data object CheckOption : PracticeIntent
     data class SelectOption(val index: Int) : PracticeIntent
     data class PickArrangeToken(val index: Int) : PracticeIntent
     data class RemoveArrangeToken(val index: Int) : PracticeIntent
@@ -134,7 +144,17 @@ class PracticeViewModel(
         when (intent) {
             is PracticeIntent.SelectGroup -> _state.update { it.copy(groupIndex = intent.index) }
             is PracticeIntent.StartDrill -> startDrill(intent.type)
-            is PracticeIntent.SelectOption -> handleOption(intent.index)
+            is PracticeIntent.FindPack -> _state.update { it.copy(search = intent.query) }
+            is PracticeIntent.ExpandPack -> _state.update { it.copy(expanded = intent.id.takeUnless { id -> id == it.expanded }) }
+            is PracticeIntent.DailyDraft -> _state.update { it.copy(sentenceDraft = intent.value) }
+            is PracticeIntent.DrillWords -> drillWords(intent.words, intent.prompt)
+            PracticeIntent.CheckOption -> _state.value.selectedOpt?.let(::handleOption)
+            is PracticeIntent.SelectOption -> {
+                val current = state.value
+                if (current.drillType !in confirmTypes) handleOption(intent.index)
+                else if (!current.isAnswered && !current.isDone && current.mcItems.getOrNull(current.currentIndex)?.options?.getOrNull(intent.index) != null)
+                    _state.update { it.copy(selectedOpt = intent.index) }
+            }
             is PracticeIntent.PickArrangeToken -> pickToken(intent.index)
             is PracticeIntent.RemoveArrangeToken -> removeToken(intent.index)
             PracticeIntent.CheckArrange -> checkArrange()
@@ -175,7 +195,21 @@ class PracticeViewModel(
         onIntent(PracticeIntent.PauseAudio)
     }
 
+    private fun drillWords(words: List<Triple<String, String, String?>>, prompt: String) {
+        if (words.isEmpty()) return
+        stopSession()
+        val items = words.shuffled().map { (de, fa, article) ->
+            val options = (words.map { it.second }.distinct().filter { it != fa }.shuffled().take(2) + fa).shuffled()
+            MultipleChoiceDrillItem(prompt = listOfNotNull(article, de).joinToString(" "), subtitle = prompt,
+                options = options, correctIndex = options.indexOf(fa), germanKey = de, explanationFa = fa, persianHint = fa, audioText = de)
+        }
+        _state.update { it.copy(drillType = "related", title = prompt, mcItems = items,
+            currentIndex = 0, selectedOpt = null, isAnswered = false, isCorrect = false,
+            isDone = false, score = 0, sourceWords = words, wordPrompt = prompt) }
+    }
+
     private fun startDrill(type: String) {
+        if (type == "related") return drillWords(state.value.sourceWords, state.value.wordPrompt)
         stopSession()
         val base = PracticeDrillState(
             groupIndex = state.value.groupIndex,
@@ -264,7 +298,13 @@ class PracticeViewModel(
                 title = if (type == "shadow") "شادوئینگ با صدای بومی 🔁" else "تمرین تلفظ و مقایسه A/B 🎙️",
             )
             "families" -> _state.value = base.copy(title = "کارت‌های هم‌خانواده 🌳")
-            "situations" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
+            "sentenceDaily" -> {
+                val pool = GermanDrillPools.sentencePool
+                val date = com.kazemieh.vajehban.domain.usecase.activityDate()
+                val sentence = pool[date.toString().hashCode().mod(pool.size)]
+                _state.value = base.copy(arrangeItems = listOf(sentence))
+            }
+            "everyday", "situations" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
             "wordday" -> {
                 _state.value = base
                 wordJob = viewModelScope.launch {
@@ -519,3 +559,5 @@ class PracticeViewModel(
         super.onCleared()
     }
 }
+
+internal val confirmTypes = setOf("prep", "cases", "collocations", "numbers", "imageMatch", "cloze", "related")

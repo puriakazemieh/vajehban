@@ -2,14 +2,14 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 64 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 20 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
-- 22 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
+- 75 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 14 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 17 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۳۰**. خانواده‌ها، موقعیت‌ها و تمرین‌های ۱۰۰ تا ۱۰۸.
+**ادامه از ردیف ۳۱**. فیلتر کتابخانه، جزئیات، یادداشت و ابزارهای رسانه‌ای.
 
-## تغییرات و اختلاف‌های هفت مرحله
+## تغییرات و اختلاف‌های هفت مرحله در دور اول
 
 ۱. رنگ‌های معنایی، منابع تصویر، Vazirmatn و Outfit، مهاجرت تنظیم تم، انتخاب سیستم، ظاهر، هدف، دسترس‌پذیری، کاوش، پوسته و پنج تب تغییر کردند. فونت [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) با مجوز OFL همراه است. بعضی نویسه‌های IPA نیازمند فونت جایگزین سیستم‌اند. پروفایل محلی حفظ شده و ورود شبکه تأیید نشده است.
 
@@ -81,6 +81,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 بیلد تجمیعی در ۱ دقیقه و ۱۰ ثانیه و ۵۱ تست موفق. [تنظیم مرور، ارزیابی و پخش](evidence/smart-review.jpg) و [شب، مدیریت و معکوس](evidence/review-extras.jpg) در دو تم اجرا شد. پخش با تغییر تم به کارت بعد رسید. آزمون واحد حرکت تا پایان صف بدون افزایش شمار پاسخ اجرا شد. تنظیم پیش‌فرض پخش خودکار به حالت بدون امتیاز تغییر کرد. گزینهٔ ثبت خودکار «خوب» در دسترس است. [کنتراست اصلاح‌شدهٔ موجودی](evidence/balance.jpg) بازبینی شد.
 
+### دور سوم، تمرین‌های موضوعی
+
+بیلد تجمیعی در ۳۲ ثانیه و ۵۱ تست موفق. [خانواده و دستور](evidence/drills9.jpg)، [عدد، تطبیق، جای خالی و چیدمان](evidence/drills9b.jpg)، [بسته‌های روزمره و جمله](evidence/daily9.jpg) و [تأیید گزینه](evidence/choice9.jpg) بررسی شدند. ترتیب سؤال‌ها در شروع تازه متفاوت است. انتخاب یک گزینه در سؤال حروف اضافه هنگام تغییر تم ثابت ماند. تعداد گزینه‌ها، کاورهای عمومی و اندازهٔ متن با مرجع تفاوت دارند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -116,7 +120,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|کلیدهای ویژه افزوده شد. آزمون املای پذیرفته و ردشده باقی است|
 |28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|نمایش دو تم|تصویر مستقل از واژه و آزمون پایان دسته|
 |29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|حفظ پیش‌نویس|عرض کارت اصلاح شد. حالت واژهٔ خالی و ذخیره از تمرین باز است|
-|30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|اولیه|اولیه|اجرا نشده|آزمون ذخیره از تمرین و ورود بدون واژه، اصلاح عرض کارت جزئیات|
+|30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← واژگان|مشاهده|مشاهده|دو تم Android|افزودن و تمرین گروهی فعال. اتمام تمرین و دادهٔ تکراری باز است|
 |31|گرامر|`Ob1Wo` / `idAMU`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|اولیه|اولیه|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
 |32|حرف تعریف اسم‌ها|`WzduQ` / `QVaVV`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
 |33|متن‌های خواندنی|`JfpEA` / `kUKtQ`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|اولیه|اولیه|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
@@ -134,7 +138,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|ثبت و فهرست در دو تم|متن شخصی با انتخاب کاربر در یادداشت‌ها ذخیره می‌شود. کارت‌ها هم‌عرض نیستند|
 |47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|متن واردشده در دو تم|ذخیرهٔ موقعیت پیاده شد. آزمون متن طولانی و بازیابی موقعیت در تغییر اندازه باز است|
-|48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
+|48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← روزمره|مشاهده|مشاهده|دو تم Android|جست‌وجو و بسته‌های قابل بازشدن. سطح‌بندی معتبر بسته‌ها موجود نیست|
 |49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و بازگشت از تمرین|تمرین مرتبط به سرفصل آزاد متصل است. منبع دوره و محتوای سفر مرجع در کاتالوگ موجود نیست|
 |50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |51|خرید موفق|`NuLB3` / `ahkf8`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
@@ -186,15 +190,15 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |97|صرف فعل|`Wrbc5` / `AVij4`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|جزئیات فعل ← صرف|مشاهده|مشاهده|دو تم و Back|ترتیب ضمیر و فعل، تمرین صرف و تفاوت زمان‌های موجود با مرجع|
 |98|واژه‌های مرکب|`Fq8qO` / `NL7ws`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|جست‌وجوی واژهٔ مرکب|مشاهده|مشاهده|دو تم و Back|نمایش در نتایج، ذخیرهٔ مستقل و تصویر وابسته به مدخل باز است|
 |99|معنی در بافت|`rbJPc` / `F181Q`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|جزئیات ← معنی در بافت|مشاهده|مشاهده|دو تم و Back|مثال‌ها فعال، هم‌معنی و متضاد در صفحهٔ اصلی مدخل هستند. ساخت کارت از مثال باز است|
-|100|حروف اضافه|`T3joT` / `Y04rk`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|اولیه|اولیه|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|101|حالت‌های دستوری|`C0Ij9` / `d5Zkwc`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|اولیه|اولیه|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|102|هم‌آیندها|`zvMXH` / `i2UJHh`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|اولیه|اولیه|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|103|اعداد و تاریخ|`IP9c1` / `X4ZmS7`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|اولیه|اولیه|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|104|تصویر و واژه|`y8fRe` / `qat9P`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|105|جای خالی|`HdlGI` / `gl2q5`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|اولیه|اولیه|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|106|گوش کن و بچین|`glvJl` / `JBII9`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|107|جمله روز|`ZnhDX` / `bnwRo`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
-|108|بسته‌های مهاجرت|`Zqbfp` / `LkeED`|نیازمند توسعه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
+|100|حروف اضافه|`T3joT` / `Y04rk`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← گرامر|مشاهده|مشاهده|دو تم Android|تغییر انتخاب و حفظ هنگام تغییر تم و تأیید. بررسی پیشرفت تا پایان باز است|
+|101|حالت‌های دستوری|`C0Ij9` / `d5Zkwc`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← گرامر|مشاهده|مشاهده|دو تم Android|بازبینی جمع و حالت‌های دستوری و طول گزینه‌ها|
+|102|هم‌آیندها|`zvMXH` / `i2UJHh`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← گرامر|مشاهده|مشاهده|دو تم Android|تطبیق چهار گزینه با فضای مرجع و بازخورد|
+|103|اعداد و تاریخ|`IP9c1` / `X4ZmS7`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← بازی‌ها|مشاهده|مشاهده|دو تم Android|دادهٔ عدد و ساعت. تاریخ و حذف راهنمای افشاکننده باز است|
+|104|تصویر و واژه|`y8fRe` / `qat9P`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← بازی‌ها|مشاهده|مشاهده|دو تم Android|تصویرسازی وابسته به مدخل انجام نشده و داده‌های فعلی شکلک دارند|
+|105|جای خالی|`HdlGI` / `gl2q5`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← گرامر|مشاهده|مشاهده|دو تم Android|پایان مجموعه و زمان‌ها و تکرار آزمون باز است|
+|106|گوش کن و بچین|`glvJl` / `JBII9`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← صدا|مشاهده|مشاهده|دو تم Android|آزمون تلفظ صوتی، ترتیب و کنترل‌های پخش باقی است|
+|107|جمله روز|`ZnhDX` / `bnwRo`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← روزمره|مشاهده|مشاهده|دو تم Android|جمله بر اساس تاریخ و مخزن محلی، نوشتن و خوانش متن. تحلیل الگوی زبانی باز است|
+|108|بسته‌های مهاجرت|`Zqbfp` / `LkeED`|نیازمند توسعه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← روزمره|مشاهده|مشاهده|دو تم Android|جست‌وجو، بازکردن بسته و ساخت تمرین. ذخیرهٔ گروهی آزموده نشده|
 |109|رسانه‌های من|`WimqK` / `LriYR`|نیازمند توسعه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|انتخاب فایل واقعی، فرمت‌ها و ماندگاری منبع|
 |110|اخبار آهسته|`rMK7o` / `osXLC`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
 |111|پادکست روزانه|`G583R` / `rPSFI`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|

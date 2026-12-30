@@ -88,7 +88,14 @@ fun PracticeHubScreen(
                 val listening = PracticeFeatureItem("listeningCard", "", stringResource(Res.string.drill_listen),
                     stringResource(Res.string.drill_listen_sub))
                 val groups = PracticeCatalog.groups.mapIndexed { index, group ->
-                    if (index == 3) group.copy(items = listOf(listening) + group.items) else group
+                    when (index) {
+                        3 -> group.copy(items = listOf(listening) + group.items)
+                        4 -> group.copy(items = group.items + listOf(
+                            PracticeFeatureItem("everyday", "", stringResource(Res.string.dr9_situations), stringResource(Res.string.dr9_find)),
+                            PracticeFeatureItem("sentenceDaily", "", stringResource(Res.string.dr9_sentence), stringResource(Res.string.dr9_make)),
+                        ))
+                        else -> group
+                    }
                 }
                 val all = groups.flatMap { it.items }.associateBy { it.id }
                 val featured = listOf("reverse", "listeningCard", "sentenceBuild", "pronun", "shadow", "speed", "memory", "match", "dictation", "mistakes")
@@ -207,6 +214,9 @@ fun PracticeDrillScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             OverlayTopBar(
                 title = when (state.drillType) {
+                    "everyday" -> stringResource(Res.string.dr9_situations)
+                    "situations" -> stringResource(Res.string.dr9_migration)
+                    "sentenceDaily" -> stringResource(Res.string.dr9_sentence)
                     "wordday" -> stringResource(Res.string.daily_word_title)
                     "listeningCard" -> stringResource(Res.string.drill_listen)
                     "pronun" -> stringResource(Res.string.drill_pronounce)
@@ -241,7 +251,7 @@ fun PracticeDrillScreen(
                                         Text(fam.fa, color = colors.textSecondary, fontSize = 12.sp)
                                     }
                                     VajehbanSecondaryButton(
-                                        text = "＋ کل خانواده",
+                                        text = stringResource(Res.string.dr9_add_all),
                                         onClick = { viewModel.onIntent(PracticeIntent.AddFamilyToLeitner(fam)) },
                                         height = 36.dp,
                                     )
@@ -259,32 +269,69 @@ fun PracticeDrillScreen(
                                         Text("🔊", modifier = Modifier.clickable { viewModel.onIntent(PracticeIntent.Speak(de)) })
                                     }
                                 }
+                                val prompt = stringResource(Res.string.dr9_meaning)
+                                VajehbanPrimaryButton(stringResource(Res.string.dr9_family),
+                                    { viewModel.onIntent(PracticeIntent.DrillWords(fam.members, prompt)) }, Modifier.fillMaxWidth())
                             }
                         }
                     }
 
-                    "situations" -> {
-                        SceneImage(Res.drawable.vb_scene_03, 146.dp)
-                        PracticeCatalog.situationPacks.forEach { pack ->
-                            VajehbanCard {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("${pack.icon} ${pack.title}", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-                                    VajehbanSecondaryButton(
-                                        text = "＋ کیف لغت",
-                                        onClick = { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) },
-                                        height = 36.dp,
-                                    )
+                    "situations", "everyday" -> {
+                        val daily = state.drillType == "everyday"
+                        SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, 146.dp)
+                        VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
+                            stringResource(Res.string.dr9_find), Modifier.fillMaxWidth())
+                        val q = state.search.trim()
+                        val packs = PracticeCatalog.situationPacks.filter { pack ->
+                            (!daily || pack.id in setOf("sp_cafe", "sp_shop", "sp_doctor", "sp_job")) &&
+                                (pack.title.contains(q, true) || pack.words.any { it.first.contains(q, true) || it.second.contains(q) })
+                        }
+                        if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
+                        val prompt = stringResource(Res.string.dr9_meaning)
+                        packs.forEach { pack ->
+                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(PracticeIntent.ExpandPack(pack.id)) }) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Icon(VajehbanIcons.TabLibrary, null, tint = colors.brand)
+                                    Text(pack.title, color = colors.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                    Text(if (pack.id == state.expanded) "−" else "‹", color = colors.muted)
                                 }
-                                Spacer(Modifier.height(8.dp))
-                                pack.words.forEach { (de, fa, art) ->
-                                    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        art?.let { GenderBadge(it) }
-                                        BidiText(de, color = colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                        Text(fa, color = colors.textSecondary, fontSize = 12.sp)
-                                        Text("🔊", modifier = Modifier.clickable { viewModel.onIntent(PracticeIntent.Speak(de)) })
+                                if (pack.id == state.expanded) {
+                                    pack.words.forEach { (de, fa, article) ->
+                                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(fa, color = colors.muted, modifier = Modifier.weight(1f))
+                                            BidiText(listOfNotNull(article, de).joinToString(" "), color = colors.ink, fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.weight(1f))
+                                            androidx.compose.material3.IconButton({ viewModel.onIntent(PracticeIntent.Speak(de)) }) {
+                                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.brand)
+                                            }
+                                        }
                                     }
+                                    VajehbanSecondaryButton(stringResource(Res.string.dr9_add),
+                                        { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) }, Modifier.fillMaxWidth())
+                                    Spacer(Modifier.height(8.dp))
+                                    VajehbanPrimaryButton(stringResource(Res.string.dr9_pack),
+                                        { viewModel.onIntent(PracticeIntent.DrillWords(pack.words, prompt)) }, Modifier.fillMaxWidth())
                                 }
                             }
+                        }
+                    }
+                    "sentenceDaily" -> {
+                        state.arrangeItems.firstOrNull()?.let { sentence ->
+                            val german = sentence.tokens.joinToString(" ")
+                            SceneImage(Res.drawable.vb_scene_01, 176.dp)
+                            BidiText(german, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 23.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                            Text(sentence.fa, color = colors.muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                            VajehbanSecondaryButton(stringResource(Res.string.dr9_repeat),
+                                { viewModel.onIntent(PracticeIntent.Speak(german)) }, Modifier.fillMaxWidth())
+                            Text(stringResource(Res.string.dr9_make), color = colors.ink, fontWeight = FontWeight.Bold)
+                            VajehbanTextField(state.sentenceDraft, { viewModel.onIntent(PracticeIntent.DailyDraft(it)) },
+                                sentence.tokens.firstOrNull().orEmpty() + " …", Modifier.fillMaxWidth(), singleLine = false,
+                                inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                            VajehbanPrimaryButton(stringResource(Res.string.review_speak),
+                                { viewModel.onIntent(PracticeIntent.Speak(state.sentenceDraft)) }, Modifier.fillMaxWidth(),
+                                enabled = state.sentenceDraft.isNotBlank())
                         }
                     }
 
@@ -654,12 +701,14 @@ fun PracticeDrillScreen(
                                     val isRight = idx == item.correctIndex
                                     val isPicked = idx == state.selectedOpt
                                     val bg = when {
+                                        !state.isAnswered && isPicked -> colors.lavender
                                         !state.isAnswered -> colors.card
                                         isRight -> colors.successTint
                                         isPicked && !isRight -> colors.errorTint
                                         else -> colors.card
                                     }
                                     val border = when {
+                                        !state.isAnswered && isPicked -> colors.brand
                                         !state.isAnswered -> colors.border
                                         isRight -> colors.success
                                         isPicked && !isRight -> colors.error
@@ -686,6 +735,11 @@ fun PracticeDrillScreen(
                                         }
                                         BidiText(opt, Modifier.padding(horizontal = 54.dp), color = fg, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                     }
+                                }
+                                if (!state.isAnswered && state.drillType in confirmTypes) {
+                                    VajehbanPrimaryButton(stringResource(Res.string.rv_check),
+                                        { viewModel.onIntent(PracticeIntent.CheckOption) },
+                                        Modifier.fillMaxWidth(), enabled = state.selectedOpt != null)
                                 }
                                 if (state.isAnswered && state.drillType != "speed") {
                                     Box(
