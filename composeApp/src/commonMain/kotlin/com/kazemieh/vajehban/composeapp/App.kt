@@ -217,6 +217,7 @@ fun App(
 
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
     var overlayStack by remember { mutableStateOf<List<Screen>>(listOfNotNull(initialScreen)) }
+    var bagReturn by remember { mutableStateOf<Pair<MainTab, List<Screen>>?>(null) }
     val activeOverlay = overlayStack.lastOrNull()
     val settingsPages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     val inSettingsFlow = overlayStack.any { it == Screen.Settings || it is Screen.SettingsDetail }
@@ -237,6 +238,7 @@ fun App(
 
     LaunchedEffect(incomingScreens) {
         incomingScreens?.collect { screen ->
+            bagReturn = null
             popupWordToken = null
             pushOverlay(screen)
         }
@@ -247,6 +249,7 @@ fun App(
     }
 
     fun clearOverlays() {
+        bagReturn = null
         overlayStack = emptyList()
     }
 
@@ -313,6 +316,12 @@ fun App(
             inWord -> dictionary.onIntent(DictionaryIntent.CloseDetail)
             currentTab == MainTab.DICTIONARY && dictionaryState.historyOnly -> dictionary.onIntent(DictionaryIntent.ToggleHistory)
             currentTab == MainTab.DICTIONARY && dictionaryState.filtersVisible -> dictionary.onIntent(DictionaryIntent.ToggleFilters)
+            currentTab == MainTab.DICTIONARY && bagReturn != null -> {
+                val (tab, stack) = checkNotNull(bagReturn)
+                bagReturn = null
+                currentTab = tab
+                overlayStack = stack
+            }
             currentTab != MainTab.HOME -> currentTab = MainTab.HOME
         }
     }
@@ -490,7 +499,8 @@ fun App(
                         notes = noteState.notes,
                         viewModel = bag, onSpeak = { tts.speak(it) },
                         onDictionary = {
-                            clearOverlays()
+                            bagReturn = currentTab to overlayStack
+                            overlayStack = emptyList()
                             currentTab = MainTab.DICTIONARY
                         },
                         onNavigateBack = { popOverlay() },

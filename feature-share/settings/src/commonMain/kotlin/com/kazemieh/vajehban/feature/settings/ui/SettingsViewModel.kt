@@ -54,6 +54,7 @@ sealed interface SettingsIntent {
     data class CustomGoal(val input: String) : SettingsIntent
     data object ResetGoalDraft : SettingsIntent
     data class SetSrsAlgorithm(val algo: SrsAlgorithm) : SettingsIntent
+    data object ResetAppearanceDraft : SettingsIntent
     data object OpenAppearance : SettingsIntent
     data object OpenAccessibility : SettingsIntent
     data object OpenDailyGoal : SettingsIntent
@@ -203,9 +204,9 @@ class SettingsViewModel(
                 _effect.trySend(SettingsEffect.NavigateBack)
             }
             is SettingsIntent.SetSrsAlgorithm -> preferences.update { it.copy(srsAlgorithm = intent.algo) }
-            SettingsIntent.OpenAppearance -> {
+            SettingsIntent.ResetAppearanceDraft, SettingsIntent.OpenAppearance -> {
                 _state.update { it.copy(preview = preferences.snapshot.value.themeMode) }
-                _effect.trySend(SettingsEffect.NavigateToAppearance)
+                if (intent == SettingsIntent.OpenAppearance) _effect.trySend(SettingsEffect.NavigateToAppearance)
             }
             is SettingsIntent.Preview -> _state.update { it.copy(preview = intent.mode) }
             SettingsIntent.SaveAppearance -> {

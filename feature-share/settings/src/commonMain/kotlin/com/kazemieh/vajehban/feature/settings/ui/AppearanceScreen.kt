@@ -29,6 +29,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
+        viewModel.onIntent(SettingsIntent.ResetAppearanceDraft)
         viewModel.effect.collect { if (it == SettingsEffect.NavigateBack) onBack() }
     }
 
@@ -67,6 +68,9 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
                             )
                         }
                     }
+                }
+                if (state.preview == ThemeMode.System) {
+                    Text(stringResource(Res.string.appearance_system_hint), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
                 }
                 com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(), onClick = onAccess) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
