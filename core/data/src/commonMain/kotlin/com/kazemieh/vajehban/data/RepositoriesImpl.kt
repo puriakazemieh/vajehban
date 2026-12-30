@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.data
 
+import com.kazemieh.vajehban.common.model.WalletItem
+import com.kazemieh.vajehban.common.model.WalletChange
+import com.kazemieh.vajehban.common.model.WalletResult
 import com.kazemieh.vajehban.common.model.BagWordItem
 import com.kazemieh.vajehban.common.model.DailyStats
 import com.kazemieh.vajehban.common.model.GamificationProfile
@@ -111,6 +114,8 @@ class StatsRepositoryImpl(
 
     override fun observeStreak(): Flow<StreakInfo> = local.observeStreak()
     override suspend fun saveStreak(streak: StreakInfo) = local.updateStreak(streak)
+    override suspend fun claimedRewards(date: String): Set<WalletItem> = local.claimedRewards(date)
+    override suspend fun applyWalletChange(change: WalletChange) = local.applyWalletChange(change)
     override fun observeGamification(): Flow<GamificationProfile> = local.observeGamification()
     override suspend fun saveGamification(profile: GamificationProfile) = local.updateGamification(profile)
     override fun observeSkillProfile(): Flow<SkillProfile> = local.observeSkillProfile()

@@ -1,5 +1,9 @@
 package com.kazemieh.vajehban.feature.stats.ui
 
+import com.kazemieh.vajehban.common.model.WalletItem
+import com.kazemieh.vajehban.domain.usecase.WalletUseCase
+import com.kazemieh.vajehban.domain.usecase.activityDate
+import com.kazemieh.vajehban.common.model.WalletResult
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.GamificationProfile
@@ -12,18 +16,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class StatsTab(val labelFa: String) {
-    OVERVIEW("آمار و مهارت"),
-    QUESTS("مأموریت و فروشگاه"),
-    COMMUNITY("تالار تصحیح"),
-}
-
-data class DailyQuestUi(val title: String, val current: Int, val target: Int, val rewardCoins: Int)
+enum class StatsTab { OVERVIEW, SKILLS, QUESTS, SHOP, CALENDAR, WEEK, COMMUNITY }
 
 data class PeerPostUi(
     val id: Long,
@@ -35,6 +32,10 @@ data class PeerPostUi(
 )
 
 data class StatsDashboardState(
+    val claimed: Set<WalletItem> = emptySet(),
+    val processing: Boolean = false,
+    val walletResult: WalletResult? = null,
+    val selectedDay: String? = null,
     val activeTab: StatsTab = StatsTab.OVERVIEW,
     val streak: StreakInfo = StreakInfo(),
     val gamification: GamificationProfile = GamificationProfile(),
@@ -48,8 +49,8 @@ data class StatsDashboardState(
 
 sealed interface StatsIntent {
     data class SelectTab(val tab: StatsTab) : StatsIntent
-    data object BuyStreakFreeze : StatsIntent
-    data object RefillHearts : StatsIntent
+    data class Wallet(val item: WalletItem) : StatsIntent
+    data class Day(val date: String) : StatsIntent
     data class NewPostChanged(val value: String) : StatsIntent
     data object SubmitCommunityPost : StatsIntent
     data class LikePost(val id: Long) : StatsIntent
@@ -100,16 +101,17 @@ class StatsViewModel(
         viewModelScope.launch {
             statsRepository.observeRecentDailyStats(28).collect { rows ->
                 val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 28)
-                _state.update { it.copy(history = history) }
+                val claims = statsRepository.claimedRewards(activityDate().toString())
+                _state.update { it.copy(history = history, claimed = claims) }
             }
         }
     }
 
     fun onIntent(intent: StatsIntent) {
         when (intent) {
-            is StatsIntent.SelectTab -> _state.update { it.copy(activeTab = intent.tab) }
-            StatsIntent.BuyStreakFreeze -> buyFreeze()
-            StatsIntent.RefillHearts -> refillHearts()
+            is StatsIntent.SelectTab -> _state.update { it.copy(activeTab = intent.tab, walletResult = null) }
+            is StatsIntent.Wallet -> changeWallet(intent.item)
+            is StatsIntent.Day -> _state.update { it.copy(selectedDay = intent.date) }
             is StatsIntent.NewPostChanged -> _state.update { it.copy(newPostInput = intent.value) }
             StatsIntent.SubmitCommunityPost -> submitPost()
             is StatsIntent.LikePost -> _state.update { s ->
@@ -119,29 +121,23 @@ class StatsViewModel(
         }
     }
 
-    private fun buyFreeze() {
-        viewModelScope.launch {
-            val gam = statsRepository.observeGamification().first()
-            if (gam.coins < 80) {
-                _effect.send(StatsEffect.ShowToast("سکه کافی نیست (نیاز به ۸۰ سکه)"))
-                return@launch
-            }
-            val streak = statsRepository.observeStreak().first()
-            statsRepository.saveGamification(gam.copy(coins = gam.coins - 80))
-            statsRepository.saveStreak(streak.copy(freezeCount = streak.freezeCount + 1))
-            _effect.send(StatsEffect.ShowToast("❄ یخ‌شکن استریک خریداری شد!"))
-        }
-    }
+    private val wallet = WalletUseCase(statsRepository)
 
-    private fun refillHearts() {
+    private fun changeWallet(item: WalletItem) {
+        if (state.value.processing) return
+        _state.update { it.copy(processing = true, walletResult = null) }
         viewModelScope.launch {
-            val gam = statsRepository.observeGamification().first()
-            if (gam.coins < 50) {
-                _effect.send(StatsEffect.ShowToast("سکه کافی نیست (نیاز به ۵۰ سکه)"))
-                return@launch
+            try {
+                val result = wallet(item)
+                val claimed = statsRepository.claimedRewards(activityDate().toString())
+                _state.update { it.copy(walletResult = result, claimed = claimed) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(walletResult = WalletResult.Unavailable) }
+            } finally {
+                _state.update { it.copy(processing = false) }
             }
-            statsRepository.saveGamification(gam.copy(coins = gam.coins - 50, hearts = gam.maxHearts))
-            _effect.send(StatsEffect.ShowToast("♥ قلب‌ها کامل پر شدند!"))
         }
     }
 

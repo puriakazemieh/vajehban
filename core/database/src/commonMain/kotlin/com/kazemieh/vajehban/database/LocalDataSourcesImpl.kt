@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.database
 
+import com.kazemieh.vajehban.common.model.WalletItem
+import com.kazemieh.vajehban.common.model.WalletChange
+import com.kazemieh.vajehban.common.model.WalletResult
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOne
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
@@ -438,6 +441,43 @@ class StatsLocalDataSourceImpl(
             freeze_count = streak.freezeCount.toLong(),
             last_active_date = streak.lastActiveDate,
         )
+    }
+
+    override suspend fun claimedRewards(date: String): Set<WalletItem> =
+        setOf(WalletItem.DailyXp, WalletItem.DailyReviews).filterTo(mutableSetOf()) {
+            db.appMetaQueries.selectValue("claimed:${it.name}:$date").awaitAsOneOrNull() != null
+        }
+
+    override suspend fun applyWalletChange(change: WalletChange): WalletResult = db.transactionWithResult {
+        val q = db.statsQueries
+        val wallet = q.selectGamification().awaitAsOneOrNull()
+            ?: return@transactionWithResult WalletResult.Unavailable
+        if (change.item == WalletItem.Refill && wallet.hearts >= wallet.max_hearts)
+            return@transactionWithResult WalletResult.Full
+        if (wallet.coins + change.coins < 0) return@transactionWithResult WalletResult.Insufficient
+        when (change.item) {
+            WalletItem.Freeze -> {
+                val streak = q.selectStreak().awaitAsOneOrNull()
+                    ?: return@transactionWithResult WalletResult.Unavailable
+                q.upsertStreak(streak.current_streak, streak.longest_streak, streak.freeze_count + 1, streak.last_active_date)
+            }
+            WalletItem.Refill -> Unit
+            WalletItem.DailyXp, WalletItem.DailyReviews -> {
+                val key = "claimed:${change.item.name}:${change.date}"
+                if (db.appMetaQueries.selectValue(key).awaitAsOneOrNull() != null)
+                    return@transactionWithResult WalletResult.AlreadyClaimed
+                val day = q.selectDailyStatsByDate(change.date).awaitAsOneOrNull()
+                    ?: return@transactionWithResult WalletResult.Incomplete
+                val current = if (change.item == WalletItem.DailyXp) day.xp else day.review_count
+                if (current < change.target) return@transactionWithResult WalletResult.Incomplete
+                db.appMetaQueries.upsertValue(key, "1")
+                addDailyProgress(change.date, 0, 0, 0, change.coins)
+            }
+        }
+        val hearts = if (change.item == WalletItem.Refill) wallet.max_hearts else wallet.hearts
+        q.upsertGamification(wallet.coins + change.coins, hearts, wallet.max_hearts, wallet.daily_xp,
+            wallet.daily_goal, wallet.league_tier, wallet.weekly_xp)
+        WalletResult.Applied
     }
 
     override fun observeGamification(): Flow<GamificationProfile> =

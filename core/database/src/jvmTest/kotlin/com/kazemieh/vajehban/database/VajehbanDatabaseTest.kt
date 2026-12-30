@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.database
 
+import com.kazemieh.vajehban.common.model.WalletItem
+import com.kazemieh.vajehban.common.model.WalletChange
+import com.kazemieh.vajehban.common.model.WalletResult
 import app.cash.sqldelight.async.coroutines.synchronous
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.kazemieh.vajehban.common.model.LeitnerCardSnapshot
@@ -16,6 +19,39 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class VajehbanDatabaseTest {
+    @Test
+    fun rewardAndClaimAreCommittedTogetherAndSurviveReopeningTheSource() = runTest {
+        val db = createInMemoryDb()
+        val source = StatsLocalDataSourceImpl(db)
+        source.updateGamification(com.kazemieh.vajehban.common.model.GamificationProfile(coins = 0))
+        val claim = WalletChange(WalletItem.DailyXp, "2026-12-29", 20, 50)
+        assertEquals(WalletResult.Incomplete, source.applyWalletChange(claim))
+        source.addDailyProgress(claim.date, 50, 0, 0, 0)
+        assertEquals(WalletResult.Applied, source.applyWalletChange(claim))
+        assertEquals(WalletResult.AlreadyClaimed, StatsLocalDataSourceImpl(db).applyWalletChange(claim))
+        assertEquals(WalletResult.Incomplete, source.applyWalletChange(claim.copy(date = "2026-12-30")))
+        assertEquals(setOf(WalletItem.DailyXp), source.claimedRewards(claim.date))
+        assertEquals(20, source.observeGamification().first().coins)
+    }
+
+    @Test
+    fun purchasesCheckBalanceAndRefillOnlyWhenNeeded() = runTest {
+        val source = StatsLocalDataSourceImpl(createInMemoryDb())
+        source.updateGamification(com.kazemieh.vajehban.common.model.GamificationProfile(coins = 100, hearts = 4))
+        source.updateStreak(com.kazemieh.vajehban.common.model.StreakInfo(freezeCount = 0))
+        val refill = WalletChange(WalletItem.Refill, "2026-12-29", -50)
+        val freeze = WalletChange(WalletItem.Freeze, refill.date, -80)
+        assertEquals(WalletResult.Applied, source.applyWalletChange(refill))
+        assertEquals(WalletResult.Full, source.applyWalletChange(refill))
+        assertEquals(WalletResult.Insufficient, source.applyWalletChange(freeze))
+        assertEquals(50, source.observeGamification().first().coins)
+        assertEquals(0, source.observeStreak().first().freezeCount)
+        source.updateGamification(source.observeGamification().first().copy(coins = 80))
+        assertEquals(WalletResult.Applied, source.applyWalletChange(freeze))
+        assertEquals(0, source.observeGamification().first().coins)
+        assertEquals(1, source.observeStreak().first().freezeCount)
+    }
+
 
     private fun createInMemoryDb(): VajehbanDatabase {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)

@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.domain
 
+import com.kazemieh.vajehban.common.model.WalletItem
+import com.kazemieh.vajehban.common.model.WalletChange
+import com.kazemieh.vajehban.common.model.WalletResult
 import com.kazemieh.vajehban.common.model.BagWordItem
 import com.kazemieh.vajehban.common.model.DailyStats
 import com.kazemieh.vajehban.common.model.GamificationProfile
@@ -90,6 +93,8 @@ class LeitnerUseCasesTest {
         override suspend fun recordDailyProgress(date: String, xpDelta: Int, reviewDelta: Int, correctDelta: Int, coinsDelta: Int) {}
         override fun observeStreak() = MutableStateFlow(StreakInfo())
         override suspend fun saveStreak(streak: StreakInfo) {}
+        override suspend fun claimedRewards(date: String): Set<WalletItem> = emptySet()
+        override suspend fun applyWalletChange(change: WalletChange) = error("Unexpected wallet operation")
         override fun observeGamification() = gamFlow
         override suspend fun saveGamification(profile: GamificationProfile) { gamFlow.value = profile }
         override fun observeSkillProfile() = MutableStateFlow(SkillProfile())

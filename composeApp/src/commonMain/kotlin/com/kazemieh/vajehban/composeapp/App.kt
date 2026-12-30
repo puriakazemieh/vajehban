@@ -103,6 +103,7 @@ import com.kazemieh.vajehban.feature.settings.di.settingsPresentationModule
 import com.kazemieh.vajehban.feature.settings.ui.SettingsScreen
 import com.kazemieh.vajehban.feature.stats.di.statsPresentationModule
 import com.kazemieh.vajehban.feature.stats.ui.StatsDashboardScreen
+import com.kazemieh.vajehban.feature.stats.ui.StatsTab
 import com.kazemieh.vajehban.feature.wordbag.di.wordBagPresentationModule
 import com.kazemieh.vajehban.feature.wordbag.ui.WordBagScreen
 import com.kazemieh.vajehban.leitner.AdaptiveLeitnerScheduler
@@ -442,7 +443,14 @@ fun App(
                         onPlayTts = { tts.speak(it) },
                         onShowToast = { toastMessage = it },
                     )
-                    is Screen.StatsDashboard, is Screen.CommunityHub, is Screen.SkillMap -> StatsDashboardScreen(
+                    is Screen.StatsDashboard, is Screen.StatsDetail, is Screen.CommunityHub, is Screen.SkillMap -> StatsDashboardScreen(
+                        section = when (overlay) {
+                            is Screen.StatsDetail -> StatsTab.entries.firstOrNull { it.name == overlay.section } ?: StatsTab.OVERVIEW
+                            Screen.CommunityHub -> StatsTab.COMMUNITY
+                            Screen.SkillMap -> StatsTab.SKILLS
+                            else -> StatsTab.OVERVIEW
+                        },
+                        onOpen = { pushOverlay(Screen.StatsDetail(it.name)) },
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )

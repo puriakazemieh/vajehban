@@ -1,6 +1,10 @@
 package com.kazemieh.vajehban.feature.stats.ui
 
+import com.kazemieh.vajehban.common.model.WalletItem
+import com.kazemieh.vajehban.domain.usecase.WalletUseCase
+import com.kazemieh.vajehban.common.model.WalletResult
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,8 +46,20 @@ import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.koin.compose.viewmodel.koinViewModel
 
+private fun StatsTab.title() = when (this) {
+    StatsTab.OVERVIEW -> Res.string.stats_overview
+    StatsTab.SKILLS -> Res.string.stats_map
+    StatsTab.QUESTS -> Res.string.stats_quests
+    StatsTab.SHOP -> Res.string.stats_shop
+    StatsTab.CALENDAR -> Res.string.stats_calendar
+    StatsTab.WEEK -> Res.string.stats_report
+    StatsTab.COMMUNITY -> Res.string.stats_community
+}
+
 @Composable
 fun StatsDashboardScreen(
+    section: StatsTab,
+    onOpen: (StatsTab) -> Unit,
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
     viewModel: StatsViewModel = koinViewModel(),
@@ -62,38 +78,26 @@ fun StatsDashboardScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(title = stringResource(Res.string.stats_overview), onClose = { viewModel.onIntent(StatsIntent.Close) })
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 18.dp, vertical = 4.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.surfaceNeutral)
-                    .padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                StatsTab.entries.forEach { tab ->
-                    val active = state.activeTab == tab
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (active) colors.primary else Color.Transparent)
-                            .clickable { viewModel.onIntent(StatsIntent.SelectTab(tab)) }
-                            .padding(vertical = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(tab.labelFa, color = if (active) colors.inverse else colors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
+            OverlayTopBar(title = stringResource(section.title()), onClose = { viewModel.onIntent(StatsIntent.Close) })
+            LaunchedEffect(section) { viewModel.onIntent(StatsIntent.SelectTab(section)) }
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                when (state.activeTab) {
+                if (state.activeTab == section && (section == StatsTab.QUESTS || section == StatsTab.SHOP)) {
+                    state.walletResult?.let { result ->
+                        val label = when (result) {
+                            WalletResult.Applied -> Res.string.stats_applied
+                            WalletResult.AlreadyClaimed -> Res.string.stats_taken
+                            WalletResult.Incomplete -> Res.string.stats_incomplete
+                            WalletResult.Full -> Res.string.stats_full
+                            WalletResult.Insufficient -> Res.string.stats_no_coin
+                            WalletResult.Unavailable -> Res.string.stats_failed
+                        }
+                        Text(stringResource(label), color = colors.ink)
+                    }
+                }
+                when (section) {
                     StatsTab.OVERVIEW -> {
                         val week = state.history.takeLast(7)
                         VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
@@ -119,7 +123,20 @@ fun StatsDashboardScreen(
                                 color = colors.ink,
                             )
                         }
+                        StatsTab.entries.drop(1).forEach { tab ->
+                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { onOpen(tab) }) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(stringResource(tab.title()), color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text("‹", color = colors.brand)
+                                }
+                            }
+                        }
+                    }
+                    StatsTab.SKILLS -> {
                         SceneImage(Res.drawable.vb_scene_01, 154.dp)
+                        if (state.skills.updatedAt == 0L) {
+                            Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
+                        } else {
                         // 6-axis Skill Map (Phase 40)
                         VajehbanCard {
                             Text("🗺️ نقشه‌ی مهارت‌های زبان آلمانی", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -142,9 +159,12 @@ fun StatsDashboardScreen(
                             }
                         }
 
-                        // 28-day Activity Heatmap (Phase 40)
+                        }
+                    }
+                    StatsTab.CALENDAR -> {
+                        val selected = state.history.find { it.date == state.selectedDay } ?: state.history.lastOrNull()
                         VajehbanCard {
-                            Text("🔥 تقویم حرارتی فعالیت (۲۸ روز اخیر)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.stats_recent), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(10.dp))
                             state.history.chunked(7).forEach { week ->
                                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -156,62 +176,89 @@ fun StatsDashboardScreen(
                                             2 -> colors.brand.copy(alpha = 0.55f)
                                             else -> colors.brand
                                         }
-                                        Box(Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(10.dp)).background(bg), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(10.dp)).background(bg)
+                                            .border(if (day == selected) 2.dp else 0.dp, if (day == selected) colors.brand else Color.Transparent, RoundedCornerShape(10.dp))
+                                            .clickable { viewModel.onIntent(StatsIntent.Day(day.date)) }, contentAlignment = Alignment.Center) {
                                             Text(day.date.takeLast(2).toFa(), color = if (lvl == 3) colors.surface else colors.ink, fontSize = 11.sp)
                                         }
                                     }
                                 }
                             }
                             Spacer(Modifier.height(8.dp))
-                            Text(
-                                text = "رکورد پیاپی: ${state.streak.longest.toFa()} روز · واژگان ثبت‌شده: ${(state.totalWords + state.knownLexemesCount).toFa()}",
-                                color = colors.textSecondary,
-                                fontSize = 12.sp,
-                            )
+                            selected?.let { day ->
+                                Text(stringResource(Res.string.stats_day_info, day.date.toFa(), day.xp.toFa(), day.reviewCount.toFa()), color = colors.ink)
+                            }
+                        }
+                        VajehbanSecondaryButton(stringResource(Res.string.stats_report), { onOpen(StatsTab.WEEK) }, Modifier.fillMaxWidth())
+                    }
+                    StatsTab.WEEK -> {
+                        SceneImage(Res.drawable.vb_scene_08, 158.dp)
+                        val week = state.history.takeLast(7)
+                        val xp = week.sumOf { it.xp }
+                        val reviews = week.sumOf { it.reviewCount }
+                        val previous = state.history.dropLast(7).takeLast(7).sumOf { it.xp }
+                        val correct = week.sumOf { it.correctCount }
+                        val active = week.count { it.xp > 0 || it.reviewCount > 0 || it.readingWords > 0 || it.listeningSec > 0 }
+                        listOf(
+                            Res.string.stats_xp to xp.toFa(),
+                            Res.string.stats_active to active.toFa(),
+                            Res.string.stats_reviewed to reviews.toFa(),
+                            Res.string.stats_rate to if (reviews == 0) stringResource(Res.string.stats_none) else (correct * 100 / reviews).toFa() + "٪",
+                            Res.string.stats_earned to week.sumOf { it.coinsEarned }.toFa(),
+                            Res.string.stats_week_delta to (xp - previous).toFa(),
+                        ).forEach { (label, value) ->
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Text(stringResource(label), modifier = Modifier.weight(1f), color = colors.muted)
+                                    Text(value, color = colors.brand, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
-
                     StatsTab.QUESTS -> {
                         SceneImage(Res.drawable.vb_scene_08, 158.dp)
-                        VajehbanCard {
-                            Text("🎯 مأموریت‌های روزانه", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(10.dp))
-                            val today = state.history.lastOrNull()
-                            listOf(
-                                DailyQuestUi(stringResource(Res.string.stats_today_xp), today?.xp ?: 0, 50, 20),
-                                DailyQuestUi(stringResource(Res.string.stats_today_reviews), today?.reviewCount ?: 0, 10, 15),
-                            ).forEach { q ->
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(q.title, color = colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        Text(stringResource(Res.string.stats_quest_progress, q.current.toFa(), q.target.toFa()), color = colors.orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                    ExamProgressBar(q.current.toFloat() / q.target.coerceAtLeast(1))
-                                }
+                        val today = state.history.lastOrNull()
+                        listOf(WalletItem.DailyXp, WalletItem.DailyReviews).forEach { item ->
+                            val offer = WalletUseCase.offer(item, today?.date.orEmpty())
+                            val xp = item == WalletItem.DailyXp
+                            val current = if (xp) today?.xp ?: 0 else today?.reviewCount ?: 0
+                            val taken = item in state.claimed
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Text(stringResource(if (xp) Res.string.stats_today_xp else Res.string.stats_today_reviews),
+                                    color = colors.ink, fontWeight = FontWeight.Bold)
+                                Text(stringResource(Res.string.stats_quest_progress, current.toFa(), offer.target.toFa()), color = colors.muted)
+                                ExamProgressBar((current.toFloat() / offer.target).coerceIn(0f, 1f))
+                                Spacer(Modifier.height(12.dp))
+                                VajehbanSecondaryButton(
+                                    if (taken) stringResource(Res.string.stats_taken) else stringResource(Res.string.stats_claim, offer.coins.toFa()),
+                                    { viewModel.onIntent(StatsIntent.Wallet(item)) }, Modifier.fillMaxWidth(),
+                                    enabled = !state.processing && !taken && current >= offer.target)
                             }
                         }
-
-                        VajehbanCard {
-                            Text("🛒 فروشگاه سکه (موجودی: ${state.gamification.coins.toFa()} سکه)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(10.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("❄ یخ‌شکن استریک (موجودی: ${state.streak.freezeCount.toFa()})", color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                    Text("استریک تو را در یک روز غیبت حفظ می‌کند", color = colors.textSecondary, fontSize = 11.sp)
-                                }
-                                VajehbanSecondaryButton("۸۰ سکه", { viewModel.onIntent(StatsIntent.BuyStreakFreeze) }, height = 38.dp)
-                            }
-                            Spacer(Modifier.height(10.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("♥ شارژ کامل قلب‌ها (${state.gamification.hearts.toFa()}/${state.gamification.maxHearts.toFa()})", color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                    Text("بازگشت کامل جان‌ها برای درس و آزمون", color = colors.textSecondary, fontSize = 11.sp)
-                                }
-                                VajehbanSecondaryButton("۵۰ سکه", { viewModel.onIntent(StatsIntent.RefillHearts) }, height = 38.dp)
+                        VajehbanSecondaryButton(stringResource(Res.string.stats_shop), { onOpen(StatsTab.SHOP) }, Modifier.fillMaxWidth())
+                    }
+                    StatsTab.SHOP -> {
+                        val wallet = state.gamification
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.primary, borderColor = colors.primary) {
+                            Text(stringResource(Res.string.stats_balance, wallet.coins.toFa()), color = colors.inverse,
+                                fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 18.dp))
+                        }
+                        listOf(WalletItem.Freeze, WalletItem.Refill).forEach { item ->
+                            val price = -WalletUseCase.offer(item, "").coins
+                            val freeze = item == WalletItem.Freeze
+                            val full = !freeze && wallet.hearts >= wallet.maxHearts
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Text(if (freeze) stringResource(Res.string.stats_freeze_count, state.streak.freezeCount.toFa())
+                                    else stringResource(Res.string.stats_refill, wallet.hearts.toFa(), wallet.maxHearts.toFa()),
+                                    color = colors.ink, fontWeight = FontWeight.Bold)
+                                Spacer(Modifier.height(12.dp))
+                                VajehbanSecondaryButton(
+                                    if (full) stringResource(Res.string.stats_full) else stringResource(Res.string.stats_coins, price.toFa()),
+                                    { viewModel.onIntent(StatsIntent.Wallet(item)) }, Modifier.fillMaxWidth(),
+                                    enabled = !state.processing && !full && wallet.coins >= price)
                             }
                         }
                     }
-
                     StatsTab.COMMUNITY -> {
                         Text(stringResource(Res.string.stats_local), color = colors.muted)
                         VajehbanCard {

@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.datacontract
 
+import com.kazemieh.vajehban.common.model.WalletItem
+import com.kazemieh.vajehban.common.model.WalletChange
+import com.kazemieh.vajehban.common.model.WalletResult
 import com.kazemieh.vajehban.common.model.BagWordItem
 import com.kazemieh.vajehban.common.model.DailyStats
 import com.kazemieh.vajehban.common.model.GamificationProfile
@@ -63,6 +66,8 @@ interface StatsLocalDataSource {
     )
     fun observeStreak(): Flow<StreakInfo>
     suspend fun updateStreak(streak: StreakInfo)
+    suspend fun claimedRewards(date: String): Set<WalletItem>
+    suspend fun applyWalletChange(change: WalletChange): WalletResult
     fun observeGamification(): Flow<GamificationProfile>
     suspend fun updateGamification(profile: GamificationProfile)
     fun observeSkillProfile(): Flow<SkillProfile>

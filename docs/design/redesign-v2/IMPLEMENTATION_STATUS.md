@@ -2,12 +2,12 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 52 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 25 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
-- 29 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
+- 58 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 21 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 27 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۵۲**. تفکیک آمار و نقشه و بررسی پرداخت سکه و دریافت پاداش.
+**ادامه از ردیف ۹۱**. وضعیت مرور هوشمند، فیلتر و مرور بدون لمس.
 
 ## تغییرات و اختلاف‌های هفت مرحله
 
@@ -73,6 +73,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 بیلد تجمیعی در ۲۴ ثانیه، ۴۸ تست موفق. [فهرست، اشتراک و کلاس](evidence/store.jpg) و [جزئیات، پرداخت و تمرین مرتبط](evidence/checkout.jpg) با داده‌های محلی آزمایش شدند. بازگشت سیستمی از پرداخت و تمرین هر دو به همان دوره رسید. پرداخت، تأیید رسید و رزرو غیرفعال‌اند. صفحهٔ موفقیت بررسی نشد. قیمت‌ها و انتخاب درگاه فعلی صرفاً محلی‌اند.
 
+### دور دوم، مرحلهٔ آمار و پاداش
+
+بیلد تجمیعی در ۲۱ ثانیه و پس از اصلاح رنگ در ۳۷ ثانیه و ۵۰ تست موفق. [نمودار، مهارت و هدف‌ها](evidence/stats7.jpg)، [فروشگاه، تقویم و گزارش](evidence/reports7.jpg) و [تالار محلی](evidence/community7.jpg) بررسی شدند. کلید روز و شناسهٔ مأموریت در app_meta همراه با اعتبار سکه در یک تراکنش ذخیره می‌شود. در SQLite حافظه‌ای، پاداش تکراری، روز متفاوت، پیشرفت ناکافی، خرید محافظ، اتمام موجودی و قلب پر آزمایش شد. تصاویر پیش از اصلاح کنتراست کارت موجودی ثبت شده‌اند. ارسال به تالار یا خرید واقعی انجام نشد.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -130,8 +134,8 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و بازگشت از تمرین|تمرین مرتبط به سرفصل آزاد متصل است. منبع دوره و محتوای سفر مرجع در کاتالوگ موجود نیست|
 |50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |51|خرید موفق|`NuLB3` / `ahkf8`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
-|52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|باز|باز|اجرا نشده|پنجره فعالیت واقعی، آزمون نمایش روزهای خالی و مرز تاریخ|
-|53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|اولیه|اولیه|اجرا نشده|پنجره فعالیت واقعی، آزمون نمایش روزهای خالی و مرز تاریخ|
+|52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← نقشهٔ مهارت‌ها|مشاهده|مشاهده|دو تم و Back|نمودار ۶ مهارت. اعتبارسنجی امتیازهای اولیه و اتصال به تمرین مرتبط باز است|
+|53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری|مشاهده|مشاهده|دو تم و Back|روزهای خالی تأیید شد. بازه‌های ماه و سال و بررسی مرز تاریخ باز است|
 |54|لیگ و نشان‌ها|`khnfR` / `KRrdk`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
 |55|خوش‌آمد|`tG699` / `EB8Vm`|موجود و نیازمند بازطراحی|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|اولیه|اولیه|اجرا نشده|آزمون شروع مهمان، بازگشت و حفظ حساب قبلی|
 |56|ورود|`eVWbZ` / `Y6zws`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|اجرا نشده|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|
@@ -199,14 +203,14 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |118|ورود کارت‌های آنکی|`zNWcH` / `KfWAq`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|باز|باز|اجرا نشده|پیش‌نمایش TSV سه‌ستونه از متن فعال، انتخاب فایل و بستهٔ آنکی باز است|
 |119|اشتراک حرفه‌ای|`Qi7VZ` / `Q1RRy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← اشتراک حرفه‌ای|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |120|کلاس زنده|`u7mNs` / `OiEMy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← کلاس زنده|مسدود|مسدود|عدم دسترسی در دو تم و Back|زمان‌بندی، مجوز ورود و اتصال کلاس زنده|
-|121|مأموریت‌های روزانه|`q3j9N` / `E5sXbi`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|اولیه|اولیه|اجرا نشده|ثبت اتمی پاداش یک‌باره، موجودی و آزمون خرید تکراری|
-|122|فروشگاه سکه|`lWgiX` / `VDj8v`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|باز|باز|اجرا نشده|ثبت اتمی پاداش یک‌باره، موجودی و آزمون خرید تکراری|
-|123|تقویم یادگیری|`S1V51L` / `qG86A`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|اولیه|اولیه|اجرا نشده|پنجره فعالیت واقعی، آزمون نمایش روزهای خالی و مرز تاریخ|
-|124|گزارش هفتگی|`hLZmd` / `ghBd5`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|اولیه|اولیه|اجرا نشده|پنجره فعالیت واقعی، آزمون نمایش روزهای خالی و مرز تاریخ|
+|121|مأموریت‌های روزانه|`q3j9N` / `E5sXbi`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← مأموریت‌ها|مشاهده|مشاهده|دو تم و Back|دو مأموریت روزانه با دریافت یک‌باره. آزمون دریافت در رابط و گذر از نیمه‌شب باز است|
+|122|فروشگاه سکه|`lWgiX` / `VDj8v`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← فروشگاه سکه|مشاهده|مشاهده|دو تم و Back|خرید اتمی، دکمهٔ قلب کامل غیرفعال است. کنتراست کارت پس از مشاهده اصلاح شد. بازبینی مجدد لازم است|
+|123|تقویم یادگیری|`S1V51L` / `qG86A`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← تقویم|مشاهده|مشاهده|دو تم و Back|انتخاب روز و ۲۸ روز اخیر. تبدیل ماه خورشیدی و پیمایش ماه‌ها باز است|
+|124|گزارش هفتگی|`hLZmd` / `ghBd5`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← گزارش هفتگی|مشاهده|مشاهده|دو تم و Back|خلاصه ۷ روز و مقایسه با بازه قبل، پیشنهاد تمرین و گزارش خودکار باز است|
 |125|چالش دوستانه|`u7nxTM` / `rIo6W`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
 |126|ساخت چالش|`yjRld` / `Yi8rf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
-|127|تالار رفع اشکال|`iQu1y` / `paxXf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
-|128|تصحیح همتا|`ySA1A` / `dVEOV`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
+|127|تالار رفع اشکال|`iQu1y` / `paxXf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|پیش‌نویس محلی در دو تم|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
+|128|تصحیح همتا|`ySA1A` / `dVEOV`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|پیش‌نویس محلی در دو تم|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
 |129|ابزارک صفحه اصلی|`Gj2vi` / `LV7ff`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|خانه ← تنظیمات|باز|باز|اجرا نشده|نیازمند پیاده‌سازی ابزارک بومی|
 |130|افزودن سریع|`Ctjp0` / `L24kD`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|باز|باز|اجرا نشده|اتصال میان‌بر و پیش‌نویس به افزودن واژه|
 |131|حریم خصوصی|`cr6JH` / `EUuDW`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← حریم خصوصی|مشاهده|مشاهده|Android دو تم|توضیح داده و دسترسی به خروجی و همگام‌سازی. قفل و مدیریت مجوزها باقی است|
