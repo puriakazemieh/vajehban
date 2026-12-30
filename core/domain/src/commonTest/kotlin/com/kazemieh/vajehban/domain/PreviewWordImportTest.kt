@@ -1,10 +1,19 @@
 package com.kazemieh.vajehban.domain
 
 import com.kazemieh.vajehban.domain.usecase.PreviewWordImportUseCase
+import com.kazemieh.vajehban.domain.usecase.splitGermanNoun
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class PreviewWordImportTest {
+    @Test
+    fun parsesLeadingArticlesWithoutChangingSentences() {
+        assertEquals("der" to "Bahnhof", splitGermanNoun(" Der   Bahnhof "))
+        assertEquals(null to "Das ist schön.", splitGermanNoun("Das ist schön."))
+        assertEquals(null to "das", splitGermanNoun("das"))
+        assertEquals("die" to "Deutsche Bahn", splitGermanNoun("die Deutsche Bahn", allowExplicitPhrase = true))
+    }
+
     @kotlin.test.Test
     fun vocabularyExportCanBeReadBackWithQuotesAndCommas() {
         val words = listOf(

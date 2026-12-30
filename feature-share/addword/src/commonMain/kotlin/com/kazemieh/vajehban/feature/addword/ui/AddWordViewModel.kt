@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.Word
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup
+import com.kazemieh.vajehban.domain.usecase.splitGermanNoun
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,6 +47,11 @@ data class AddWordState(
     val completedCount: Int = 0,
     val isSaving: Boolean = false,
 ) {
+    val parsedTerm: Pair<String?, String>
+        get() {
+            val (article, term) = splitGermanNoun(german)
+            return (selectedArticle ?: article) to term
+        }
     val canSaveManual: Boolean
         get() = german.isNotBlank() && persian.isNotBlank()
     val filteredCandidates: List<BulkCandidate>
@@ -100,7 +106,8 @@ class AddWordViewModel(
             AddWordIntent.Pronounce -> {
                 val draft = state.value
                 if (draft.german.isNotBlank()) {
-                    val term = listOfNotNull(draft.selectedArticle, draft.german.trim()).joinToString(" ")
+                    val (article, noun) = draft.parsedTerm
+                    val term = listOfNotNull(article, noun).joinToString(" ")
                     viewModelScope.launch { _effect.send(AddWordEffect.Pronounce(term)) }
                 }
             }
@@ -117,7 +124,9 @@ class AddWordViewModel(
                 _state.update { it.copy(german = hit?.lemma ?: intent.term, persian = hit?.meaningsFa?.firstOrNull().orEmpty(),
                     selectedArticle = hit?.article, missingTerm = hit == null && intent.term.isNotBlank(), saveFailed = false) }
             }
-            is AddWordIntent.SetTab -> _state.update { it.copy(activeTab = intent.tab, saveFailed = false, completedCount = 0) }
+            is AddWordIntent.SetTab -> _state.update {
+                if (it.activeTab == intent.tab) it else it.copy(activeTab = intent.tab, saveFailed = false, completedCount = 0)
+            }
             is AddWordIntent.SetDestination -> _state.update { it.copy(destination = intent.dest) }
             is AddWordIntent.GermanChanged -> _state.update { it.copy(german = intent.value, selectedArticle = if (it.quickMode) null else it.selectedArticle, missingTerm = false, saveFailed = false) }
             is AddWordIntent.PersianChanged -> _state.update { it.copy(persian = intent.value) }
@@ -149,12 +158,13 @@ class AddWordViewModel(
         viewModelScope.launch {
             try {
                 val now = Clock.System.now().toEpochMilliseconds()
+                val (article, noun) = s.parsedTerm
                 val tags = s.tagInput.split(",", "،").map { it.trim() }.filter { it.isNotEmpty() }
                 useCases.addWord(
                     word = Word(
-                        de = s.german.trim(),
+                        de = noun,
                         fa = s.persian.trim(),
-                        article = s.selectedArticle,
+                        article = article,
                         exampleDe = s.exampleDe.trim().ifEmpty { null },
                         mnemonic = s.mnemonic.trim().ifEmpty { null },
                         tags = tags,

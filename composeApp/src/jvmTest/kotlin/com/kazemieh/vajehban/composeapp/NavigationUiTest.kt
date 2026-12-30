@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import org.jetbrains.skia.Image
 import org.koin.core.context.GlobalContext
 import java.io.File
+import java.sql.DriverManager
+import kotlin.test.assertEquals
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -29,7 +31,8 @@ class NavigationUiTest {
         val screens = Channel<Screen>(Channel.BUFFERED)
         val incoming = screens.receiveAsFlow()
         runDesktopComposeUiTest(width = 390, height = 844, testTimeout = 90.seconds) {
-            setContent { App(incomingScreens = incoming) }
+            val rows = "der Bahnhof,ایستگاه قطار\nder Zug,قطار\ndas Gleis,خط راه‌آهن"
+            setContent { App(incomingScreens = incoming, onPickWords = { it(rows) }) }
             fun tab(tab: MainTab) = onNodeWithTag("main-tab-${tab.name}")
             fun snapshot(name: String) {
                 waitForIdle()
@@ -110,6 +113,61 @@ class NavigationUiTest {
                 onNodeWithText("wichtig", substring = true).assertDoesNotExist()
                 escape()
                 tab(MainTab.HOME).assertIsSelected()
+            }
+            // Deliberately fail the second row of a real SQLite import in the isolated test home.
+            val database = File(home, ".vajehban/vajehban_user.db")
+            check(database.isFile)
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    val sample = "Donaudampfschifffahrtsgesellschaftskapitän"
+                    val example = "Er steht am Bahnhof. ".repeat(24).trim()
+                    assertTrue(screens.trySend(Screen.AddWord()).isSuccess)
+                    awaitText("ذخیره واژه")
+                    val fields = onAllNodes(hasSetTextAction())
+                    fields.assertCountEquals(3)
+                    onNodeWithText("ذخیره واژه").assertIsNotEnabled()
+                    fields[0].performTextReplacement("der $sample")
+                    fields[1].performTextReplacement("ناخدای کشتی")
+                    fields[2].performTextReplacement(example)
+                    for (theme in listOf(ThemeMode.Light, ThemeMode.Dark)) {
+                        runOnIdle { prefs.update { it.copy(themeMode = theme) } }
+                        fields[0].assertTextContains(sample, substring = true).performScrollTo()
+                        fields[2].assertTextContains(example)
+                        snapshot("$theme-manual")
+                        onNodeWithText("دسته‌ای").performClick()
+                        onNode(hasSetTextAction()).performTextReplacement(rows + "\ninvalid")
+                        onNodeWithText("ذخیره ۳ واژه").assertIsNotEnabled()
+                        onNodeWithText("انتخاب فایل CSV یا TSV").performClick()
+                        onNodeWithText("ذخیره ۳ واژه").assertIsEnabled()
+                        snapshot("$theme-bulk")
+                        onNodeWithText("تک‌واژه").performClick()
+                        fields[2].assertTextContains(example)
+                    }
+                    onNodeWithText("ذخیره واژه").performClick()
+                    waitUntil(timeoutMillis = 8000) { onAllNodesWithTag("main-tab-HOME").fetchSemanticsNodes().isNotEmpty() }
+                    sql.executeQuery("SELECT article,example_de FROM word JOIN leitner_card ON word.id=word_id WHERE de='$sample'").use {
+                        assertTrue(it.next())
+                        assertEquals("der", it.getString(1))
+                        assertEquals(example, it.getString(2))
+                    }
+                    sql.execute("CREATE TRIGGER test_abort BEFORE INSERT ON word WHEN NEW.de='Zug' BEGIN SELECT RAISE(ABORT, 'test'); END")
+                    assertTrue(screens.trySend(Screen.AddWord()).isSuccess)
+                    awaitText("دسته‌ای")
+                    onNodeWithText("دسته‌ای").performClick()
+                    onNode(hasSetTextAction()).assertTextContains(rows)
+                    onNodeWithText("ذخیره ۳ واژه").performClick()
+                    snapshot("partial")
+                    awaitText("فقط موارد باقی‌مانده")
+                    onNode(hasSetTextAction()).assertTextContains(rows.substringAfter('\n'))
+                    sql.execute("DROP TRIGGER test_abort")
+                    onNodeWithText("ذخیره ۲ واژه").performClick()
+                    waitUntil(timeoutMillis = 8000) { onAllNodesWithTag("main-tab-HOME").fetchSemanticsNodes().isNotEmpty() }
+                    sql.executeQuery("SELECT COUNT(*),COUNT(DISTINCT de) FROM word JOIN leitner_card ON word.id=word_id WHERE de IN ('Bahnhof','Zug','Gleis')").use {
+                        assertTrue(it.next())
+                        assertEquals(3, it.getInt(1))
+                        assertEquals(3, it.getInt(2))
+                    }
+                }
             }
         }
     }

@@ -9,6 +9,17 @@ data class WordImportPreview(
     val sourceRows: List<String> = emptyList(),
 )
 
+/** Recognise a noun with a leading article without stripping the subject from a sentence. */
+fun splitGermanNoun(text: String, allowExplicitPhrase: Boolean = false): Pair<String?, String> {
+    val term = text.trim()
+    val prefix = term.substringBefore(' ')
+    val noun = term.substringAfter(' ', "").trim()
+    return if (prefix.lowercase() in setOf("der", "die", "das") &&
+        (allowExplicitPhrase && prefix == prefix.lowercase() && noun.isNotBlank() ||
+            noun.firstOrNull()?.isUpperCase() == true && noun.none { it.isWhitespace() })
+    ) prefix.lowercase() to noun else null to term
+}
+
 /** Pasted pairs only. Preserve commas within the translation and German noun case. */
 class PreviewWordImportUseCase {
     operator fun invoke(text: String): WordImportPreview {
@@ -24,9 +35,7 @@ class PreviewWordImportUseCase {
                 invalid.add(index + 1)
                 return@forEachIndexed
             }
-            val term = parts.first().trim()
-            val article = term.substringBefore(' ').takeIf { it in setOf("der", "die", "das") && ' ' in term }
-            val de = if (article == null) term else term.substringAfter(' ').trim()
+            val (article, de) = splitGermanNoun(parts.first(), allowExplicitPhrase = true)
             val fa = parts.getOrNull(1)?.trim().orEmpty()
             when {
                 de.isBlank() || fa.isBlank() -> invalid.add(index + 1)

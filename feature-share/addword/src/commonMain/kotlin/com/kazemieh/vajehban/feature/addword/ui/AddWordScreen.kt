@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,6 +28,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -138,18 +142,19 @@ fun AddWordScreen(
                 if (state.saveFailed) Text(
                     if (state.completedCount > 0) stringResource(Res.string.bulk_partial, state.completedCount.toFa())
                     else stringResource(Res.string.wid_failed), color = colors.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                 )
                 if (manual) {
                     FieldLabel(stringResource(Res.string.b36_de))
                     VajehbanTextField(state.german, { viewModel.onIntent(AddWordIntent.GermanChanged(it)) },
-                        stringResource(Res.string.wid_term), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                        stringResource(Res.string.wid_term), modifier = Modifier.heightIn(max = 112.dp), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                         trailingAction = { DraftPronunciation(state.german, viewModel::onIntent) })
                     FieldLabel(stringResource(Res.string.b36_fa))
                     VajehbanTextField(state.persian, { viewModel.onIntent(AddWordIntent.PersianChanged(it)) },
                         stringResource(Res.string.b36_fa), fieldIcon = VajehbanIcons.Pencil)
                     FieldLabel(stringResource(Res.string.b36_sentence))
                     VajehbanTextField(state.exampleDe, { viewModel.onIntent(AddWordIntent.ExampleChanged(it)) },
-                        stringResource(Res.string.b36_sentence), fieldIcon = VajehbanIcons.Chat, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                        stringResource(Res.string.b36_sentence), modifier = Modifier.heightIn(max = 144.dp), singleLine = false, fieldIcon = VajehbanIcons.Chat, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                     if (state.extra) {
                         // Article selector (der / die / das)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -200,6 +205,7 @@ fun AddWordScreen(
                             radius = 18.dp, borderColor = colors.surface) {
                             Text(stringResource(Res.string.bulk_report, preview.words.size.toFa(),
                                 preview.duplicateLines.size.toFa(), preview.invalidLines.size.toFa()),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 color = if (preview.invalidLines.isEmpty()) colors.success else colors.error)
                             if (preview.invalidLines.isNotEmpty()) {
                                 Text(stringResource(Res.string.bulk_invalid_lines,

@@ -748,7 +748,7 @@ fun App(
                 message = toastMessage,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = if (activeOverlay == null) 78.dp else 24.dp),
+                    .padding(horizontal = 18.dp).padding(bottom = 78.dp),
             )
             }
         }
