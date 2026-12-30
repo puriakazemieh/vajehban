@@ -887,4 +887,17 @@
     <string name="z121_repeat">این هفته واژه‌ها را با تمرین شنیداری مرور کن.</string>
     <string name="z121_sentence">برای تمرین کاربرد واژه‌ها، جمله بساز.</string>
     <string name="z121_local">پیش‌نویس آلمانی این جلسه</string>
+    <string name="z125_title">چالش دوستانه</string>
+    <string name="z125_make">ساخت چالش</string>
+    <string name="z125_name">نام گروه</string>
+    <string name="z125_goal">هدف مرور در این بازه</string>
+    <string name="z125_offline">دعوت و رتبه‌بندی آنلاین در دسترس نیست. برای انتخاب هدف، آمار شخصی روزهای گذشته را با پیش‌نویس این جلسه مقایسه کن.</string>
+    <string name="z125_compare">مرورهای من در %1$s روز گذشته · %2$s از %3$s</string>
+    <string name="z125_fix">پیشنهاد اصلاح آلمانی (اختیاری)</string>
+    <string name="z125_reason">توضیح اصلاح (اختیاری)</string>
+    <string name="z125_find">جست‌وجو در پیش‌نویس‌ها</string>
+    <string name="z125_plans">طرح‌های اشتراک</string>
+    <string name="z125_classes">زمان‌بندی کلاس‌ها</string>
+    <string name="z125_reserve">تا اعلام ساعت و ظرفیت از طرف مدرس، رزرو بسته است.</string>
+    <string name="z125_checkout">تا دریافت قیمت و مدت معتبر از فروشگاه، خرید در دسترس نیست.</string>
 </resources>

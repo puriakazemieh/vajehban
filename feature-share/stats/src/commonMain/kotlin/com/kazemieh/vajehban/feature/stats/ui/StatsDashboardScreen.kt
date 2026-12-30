@@ -66,6 +66,7 @@ private fun StatsTab.title() = when (this) {
     StatsTab.CALENDAR -> Res.string.stats_calendar
     StatsTab.WEEK -> Res.string.stats_report
     StatsTab.COMMUNITY -> Res.string.stats_community
+    StatsTab.CHALLENGE -> Res.string.z125_title
 }
 
 @Composable
@@ -308,6 +309,44 @@ fun StatsDashboardScreen(
                             }
                         }
                     }
+                    StatsTab.CHALLENGE -> {
+                        val edit = state.editing
+                        val draft = state.challenge
+                        val send = viewModel::onIntent
+                        if (edit == null) {
+                            SceneImage(Res.drawable.vb_scene_08, 174.dp)
+                            Text(stringResource(Res.string.z125_offline), color = colors.muted)
+                            if (draft != null) {
+                                val count = state.history.takeLast(draft.days).sumOf { it.reviewCount }
+                                VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                                    Text(draft.name, color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.z125_compare, draft.days.toFa(), count.toFa(), draft.goal.toFa()), color = colors.ink)
+                                    ExamProgressBar((count.toFloat() / draft.goal.toInt()).coerceIn(0f, 1f))
+                                }
+                            }
+                            VajehbanPrimaryButton(stringResource(if (draft == null) Res.string.z125_make else Res.string.v44_edit),
+                                { send(StatsIntent.Challenge(draft ?: ChallengeDraft())) }, Modifier.fillMaxWidth())
+                        } else {
+                            Text(stringResource(Res.string.z125_make), color = colors.ink, fontWeight = FontWeight.Bold)
+                            VajehbanTextField(edit.name, { send(StatsIntent.Challenge(edit.copy(name = it))) }, stringResource(Res.string.z125_name))
+                            VajehbanTextField(edit.goal.toFa(), { value ->
+                                val digits = value.mapNotNull { it.digitToIntOrNull() }.take(4).joinToString("")
+                                send(StatsIntent.Challenge(edit.copy(goal = digits)))
+                            }, stringResource(Res.string.z125_goal))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(3, 7, 14).forEach { days ->
+                                    androidx.compose.material3.FilterChip(edit.days == days,
+                                        { send(StatsIntent.Challenge(edit.copy(days = days))) },
+                                        label = { Text(stringResource(Res.string.rv_days, days.toFa())) })
+                                }
+                            }
+                            Text(stringResource(Res.string.z125_offline), color = colors.muted)
+                            VajehbanPrimaryButton(stringResource(Res.string.stats_draft), { send(StatsIntent.SaveChallenge) },
+                                Modifier.fillMaxWidth(), enabled = edit.valid)
+                            VajehbanSecondaryButton(stringResource(Res.string.ai_cancel),
+                                { send(StatsIntent.Challenge(null)) }, Modifier.fillMaxWidth())
+                        }
+                    }
                     StatsTab.COMMUNITY -> {
                         Text(stringResource(Res.string.stats_local), color = colors.muted)
                         VajehbanCard {
@@ -320,9 +359,17 @@ fun StatsDashboardScreen(
                                 singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                             )
                             Spacer(Modifier.height(8.dp))
+                            VajehbanTextField(state.correction, { viewModel.onIntent(StatsIntent.Correction(it)) },
+                                stringResource(Res.string.z125_fix), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr, singleLine = false)
+                            VajehbanTextField(state.explanation, { viewModel.onIntent(StatsIntent.Explain(it)) },
+                                stringResource(Res.string.z125_reason), singleLine = false)
                             VajehbanPrimaryButton(stringResource(Res.string.stats_draft), { viewModel.onIntent(StatsIntent.SubmitCommunityPost) }, enabled = state.newPostInput.isNotBlank(), modifier = Modifier.fillMaxWidth())
                         }
-                        state.communityPosts.forEach { post ->
+                        if (state.communityPosts.isNotEmpty()) VajehbanTextField(state.postQuery,
+                            { viewModel.onIntent(StatsIntent.Search(it)) }, stringResource(Res.string.z125_find), search = true)
+                        state.communityPosts.filter {
+                            it.originalDe.contains(state.postQuery, true) || it.correctedDe.contains(state.postQuery, true) || it.noteFa.contains(state.postQuery)
+                        }.forEach { post ->
                             VajehbanCard {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(post.author, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
@@ -332,7 +379,7 @@ fun StatsDashboardScreen(
                                 BidiText(post.originalDe, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 16.sp)
                                 if (post.correctedDe != post.originalDe) BidiText(post.correctedDe, color = colors.successText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Spacer(Modifier.height(4.dp))
-                                Text("💡 ${post.noteFa}", color = colors.textSecondary, fontSize = 12.sp)
+                                if (post.noteFa.isNotBlank()) Text(post.noteFa, color = colors.textSecondary, fontSize = 12.sp)
                             }
                         }
                     }

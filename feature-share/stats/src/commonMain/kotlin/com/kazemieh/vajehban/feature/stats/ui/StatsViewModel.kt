@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class StatsTab { OVERVIEW, SKILLS, LEAGUE, QUESTS, SHOP, CALENDAR, WEEK, COMMUNITY }
+enum class StatsTab { OVERVIEW, SKILLS, LEAGUE, QUESTS, SHOP, CALENDAR, WEEK, COMMUNITY, CHALLENGE }
 
 data class PeerPostUi(
     val id: Long,
@@ -32,7 +32,16 @@ data class PeerPostUi(
     val likes: Int,
 )
 
+data class ChallengeDraft(val name: String = "", val goal: String = "", val days: Int = 7) {
+    val valid get() = name.isNotBlank() && goal.toIntOrNull() in 1..9999 && days in listOf(3, 7, 14)
+}
+
 data class StatsDashboardState(
+    val challenge: ChallengeDraft? = null,
+    val editing: ChallengeDraft? = null,
+    val correction: String = "",
+    val explanation: String = "",
+    val postQuery: String = "",
     val claimed: Set<WalletItem> = emptySet(),
     val processing: Boolean = false,
     val walletResult: WalletResult? = null,
@@ -50,6 +59,11 @@ data class StatsDashboardState(
 )
 
 sealed interface StatsIntent {
+    data class Challenge(val value: ChallengeDraft?) : StatsIntent
+    data object SaveChallenge : StatsIntent
+    data class Correction(val value: String) : StatsIntent
+    data class Explain(val value: String) : StatsIntent
+    data class Search(val value: String) : StatsIntent
     data class Period(val value: ActivityPeriod) : StatsIntent
     data class SelectTab(val tab: StatsTab) : StatsIntent
     data class Wallet(val item: WalletItem) : StatsIntent
@@ -112,6 +126,13 @@ class StatsViewModel(
 
     fun onIntent(intent: StatsIntent) {
         when (intent) {
+            is StatsIntent.Challenge -> _state.update { it.copy(editing = intent.value) }
+            StatsIntent.SaveChallenge -> _state.update {
+                if (it.editing?.valid == true) it.copy(challenge = it.editing, editing = null) else it
+            }
+            is StatsIntent.Correction -> _state.update { it.copy(correction = intent.value) }
+            is StatsIntent.Explain -> _state.update { it.copy(explanation = intent.value) }
+            is StatsIntent.Search -> _state.update { it.copy(postQuery = intent.value) }
             is StatsIntent.Period -> _state.update { it.copy(period = intent.value) }
             is StatsIntent.SelectTab -> _state.update { it.copy(activeTab = intent.tab, walletResult = null) }
             is StatsIntent.Wallet -> changeWallet(intent.item)
@@ -152,11 +173,11 @@ class StatsViewModel(
             id = 100L + _state.value.communityPosts.size,
             author = "شما",
             originalDe = text,
-            correctedDe = text.replaceFirstChar { it.uppercaseChar() },
-            noteFa = "پیش‌نویس محلی",
+            correctedDe = state.value.correction.trim().ifEmpty { text },
+            noteFa = state.value.explanation.trim(),
             likes = 0,
         )
-        _state.update { it.copy(communityPosts = listOf(next) + it.communityPosts, newPostInput = "") }
+        _state.update { it.copy(communityPosts = listOf(next) + it.communityPosts, newPostInput = "", correction = "", explanation = "", postQuery = "") }
 
     }
 }

@@ -191,10 +191,15 @@ fun CoursesScreen(
                     OverlayTopBar(stringResource(if (live) Res.string.course_live else Res.string.course_pro), onClose = back)
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        SceneImage(if (live) Res.drawable.vb_scene_11 else Res.drawable.vb_scene_08, 180.dp)
+                        SceneImage(if (live) Res.drawable.vb_scene_11 else Res.drawable.vb_scene_08, 172.dp)
+                        Text(stringResource(if (live) Res.string.z125_classes else Res.string.z125_plans),
+                            color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         VajehbanCard(Modifier.fillMaxWidth()) {
                             Text(stringResource(if (live) Res.string.course_live_offline else Res.string.course_pro_note),
                                 color = colors.ink, fontSize = 15.sp, lineHeight = 24.sp)
+                        }
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                            Text(stringResource(if (live) Res.string.z125_reserve else Res.string.z125_checkout), color = colors.muted)
                         }
                         if (live) VajehbanSecondaryButton(stringResource(Res.string.study_speak),
                             { onPractice("pronun") }, Modifier.fillMaxWidth())
