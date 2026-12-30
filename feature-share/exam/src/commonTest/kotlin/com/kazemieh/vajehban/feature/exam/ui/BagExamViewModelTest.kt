@@ -56,10 +56,14 @@ class BagExamViewModelTest {
             override suspend fun recordCorrectAttempt(de: String, nowMillis: Long) {}
         }
         var progressWrites = 0
+        var failWrite = false
         val statsRepo = object : StatsRepository {
             val gam = MutableStateFlow(GamificationProfile())
             override fun observeRecentDailyStats(limit: Int) = MutableStateFlow<List<DailyStats>>(emptyList())
-            override suspend fun recordDailyProgress(date: String, xpDelta: Int, reviewDelta: Int, correctDelta: Int, coinsDelta: Int) { progressWrites++ }
+            override suspend fun recordDailyProgress(date: String, xpDelta: Int, reviewDelta: Int, correctDelta: Int, coinsDelta: Int) {
+                progressWrites++
+                check(!failWrite) { "Simulated stats write failure" }
+            }
             override fun observeStreak() = MutableStateFlow(StreakInfo())
             override suspend fun saveStreak(streak: StreakInfo) {}
             override suspend fun bestDailyRun(date: String): Int = 0
@@ -138,5 +142,28 @@ class BagExamViewModelTest {
         assertEquals(1, vm.state.value.score)
         assertEquals(0, vm.state.value.pendingWrites)
         assertEquals(2, progressWrites)
+
+        failWrite = true
+        vm.onIntent(BagExamIntent.Retry)
+        advanceUntilIdle()
+        repeat(8) {
+            val q = vm.state.value.currentQuestion!!
+            if (q.skill == ExamSkill.SPELLING) {
+                vm.onIntent(BagExamIntent.SpellingChanged(q.expectedInput!!))
+                vm.onIntent(BagExamIntent.CheckSpelling)
+            } else {
+                vm.onIntent(BagExamIntent.SelectOption(q.correctIndex))
+                vm.onIntent(BagExamIntent.CheckOption)
+            }
+            vm.onIntent(BagExamIntent.Next)
+        }
+        advanceUntilIdle()
+        assertTrue(vm.state.value.isDone)
+        assertTrue(vm.state.value.saveFailed)
+        assertEquals(0, vm.state.value.pendingWrites)
+        assertEquals(8, vm.state.value.score)
+        vm.onIntent(BagExamIntent.Next)
+        advanceUntilIdle()
+        assertEquals(3, progressWrites)
     }
 }

@@ -231,15 +231,27 @@ object DrillEngine {
         bagWords: List<Word>,
         random: Random = Random.Default,
     ): List<ExamQuestion> {
-        val merged = (bagWords.map { VocabPair(it.de, it.fa, it.article) } + GermanDrillPools.practicePool)
+        val personal = bagWords.filter { it.de.isNotBlank() && it.fa.isNotBlank() }
+            .map { VocabPair(it.de.trim(), it.fa.trim(), it.article?.trim()?.lowercase()) }
             .distinctBy { it.de.lowercase() }
+        val merged = (personal + GermanDrillPools.practicePool).distinctBy { it.de.lowercase() }
+
+        // Use the shared pool for distractors and fill only missing targets with practice words.
+        fun targets(preferred: List<VocabPair>, fallback: List<VocabPair>): List<VocabPair> {
+            val chosen = preferred.shuffled(random).take(2)
+            if (chosen.size == 2) return chosen
+            val extra = fallback.filter { candidate ->
+                chosen.none { it.de.equals(candidate.de, ignoreCase = true) }
+            }.distinctBy { it.de.lowercase() }.shuffled(random)
+            return chosen + extra.take(2 - chosen.size)
+        }
 
         val questions = mutableListOf<ExamQuestion>()
         var qNum = 1
 
         // 2 Translation MC
-        merged.shuffled(random).take(2).forEach { target ->
-            val distractors = merged.filter { it.fa != target.fa }.shuffled(random).take(3).map { it.fa }
+        targets(personal, GermanDrillPools.practicePool).forEach { target ->
+            val distractors = merged.map { it.fa }.distinct().filterNot { it == target.fa }.shuffled(random).take(3)
             val opts = (listOf(target.fa) + distractors).shuffled(random)
             questions += ExamQuestion(
                 id = "q_${qNum++}",
@@ -255,7 +267,7 @@ object DrillEngine {
         }
 
         // 2 Spelling Input
-        merged.shuffled(random).take(2).forEach { target ->
+        targets(personal, GermanDrillPools.practicePool).forEach { target ->
             questions += ExamQuestion(
                 id = "q_${qNum++}",
                 skill = ExamSkill.SPELLING,
@@ -269,7 +281,7 @@ object DrillEngine {
         }
 
         // 2 Listening MC
-        merged.shuffled(random).take(2).forEach { target ->
+        targets(personal, GermanDrillPools.practicePool).forEach { target ->
             val distractors = merged.filter { it.de != target.de }.shuffled(random).take(3).map { it.de }
             val opts = (listOf(target.de) + distractors).shuffled(random)
             questions += ExamQuestion(
@@ -287,12 +299,10 @@ object DrillEngine {
         }
 
         // 2 Gender MC
-        val genderSource = (bagWords.filter { !it.article.isNullOrBlank() }
-            .map { VocabPair(it.de, it.fa, it.article) } + GermanDrillPools.genderPool)
-            .distinctBy { it.de.lowercase() }
-        genderSource.shuffled(random).take(2).forEach { target ->
-            val opts = listOf("der", "die", "das")
-            val art = target.article?.lowercase() ?: "der"
+        val opts = listOf("der", "die", "das")
+        val nouns = personal.filter { it.article in opts }
+        targets(nouns, GermanDrillPools.genderPool.filter { it.article in opts }).forEach { target ->
+            val art = requireNotNull(target.article)
             questions += ExamQuestion(
                 id = "q_${qNum++}",
                 skill = ExamSkill.GENDER,
@@ -301,7 +311,7 @@ object DrillEngine {
                 germanWord = target.de,
                 persianWord = target.fa,
                 options = opts,
-                correctIndex = opts.indexOf(art).coerceAtLeast(0),
+                correctIndex = opts.indexOf(art),
                 explanationFa = "جنسیت درست: $art ${target.de} (${target.fa})",
             )
         }

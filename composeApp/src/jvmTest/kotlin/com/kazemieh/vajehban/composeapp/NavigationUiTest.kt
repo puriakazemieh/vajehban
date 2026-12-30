@@ -3,6 +3,7 @@ package com.kazemieh.vajehban.composeapp
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
+import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.Screen
 import com.kazemieh.vajehban.preferences.ThemeMode
@@ -28,6 +29,11 @@ class NavigationUiTest {
         val prefs = VajehbanPreferences(com.russhwolf.settings.MapSettings())
         GlobalContext.get().declare(prefs, allowOverride = true)
         assertTrue(GlobalContext.get().get<VajehbanPreferences>() === prefs)
+        val spoken = java.util.concurrent.CopyOnWriteArrayList<String>()
+        GlobalContext.get().declare<GermanTts>(object : GermanTts {
+            override fun speak(text: String, speed: Float) { spoken.add(text) }
+            override fun stop() = Unit
+        }, allowOverride = true)
         val screens = Channel<Screen>(Channel.BUFFERED)
         val incoming = screens.receiveAsFlow()
         runDesktopComposeUiTest(width = 390, height = 844, testTimeout = 90.seconds) {
@@ -114,6 +120,67 @@ class NavigationUiTest {
                 escape()
                 tab(MainTab.HOME).assertIsSelected()
             }
+            fun captureThemes(name: String) {
+                for (theme in listOf(ThemeMode.Light, ThemeMode.Dark)) {
+                    runOnIdle { prefs.update { it.copy(themeMode = theme) } }
+                    snapshot("$theme-$name")
+                }
+            }
+            fun visibleText(value: String) = onAllNodesWithText(value, substring = true).fetchSemanticsNodes().isNotEmpty()
+            val words = mapOf("Bibliothek" to "کتابخانه", "Reise" to "سفر", "wichtig" to "مهم")
+            val radio = SemanticsMatcher.expectValue(
+                androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
+            )
+            fun choose(text: String) = onNode(radio and hasText(text, substring = true)).performScrollTo().performClick()
+            assertTrue(screens.trySend(Screen.BagExam).isSuccess)
+            awaitText("معنی واژه چیست؟")
+            repeat(8) { index ->
+                val check = onNodeWithText("بررسی")
+                check.assertIsNotEnabled()
+                when (index) {
+                    0, 1 -> {
+                        val answer = words.entries.single { visibleText(it.key) }.value
+                        if (index == 0) onAllNodes(radio and !hasText(answer)).onFirst().performScrollTo().performClick()
+                        else choose(answer)
+                    }
+                    2, 3 -> {
+                        val word = words.entries.single { visibleText(it.value) }.key
+                        onNode(hasSetTextAction()).performTextReplacement(if (index == 2) word.dropLast(1) else word)
+                    }
+                    4, 5 -> {
+                        waitUntil(timeoutMillis = 5000) { spoken.size >= index - 3 }
+                        if (index == 4) captureThemes("listen")
+                        choose(spoken.last())
+                    }
+                    else -> choose("die")
+                }
+                check.assertIsEnabled().performClick()
+                val next = if (index == 7) "دیدن نتیجه" else "سؤال بعدی"
+                awaitText(next)
+                when (index) {
+                    0 -> captureThemes("translation")
+                    2 -> captureThemes("spelling")
+                    6 -> captureThemes("gender")
+                }
+                onNodeWithText(next).performClick()
+            }
+            awaitText("دقت ۷۵٪")
+            assertEquals(2, spoken.size)
+            captureThemes("result")
+            onNodeWithText("مرور اشتباهات").performClick()
+            awaitText("۲ واژه برای تمرین")
+            captureThemes("mistakes")
+            onNodeWithText("تمرین دوباره").assertIsEnabled().performClick()
+            awaitText("معنی واژه چیست؟")
+            choose(words.entries.single { visibleText(it.key) }.value)
+            onNodeWithText("بررسی").performClick()
+            onNodeWithText("سؤال بعدی").performClick()
+            onNode(hasSetTextAction()).performTextReplacement(words.entries.single { visibleText(it.value) }.key)
+            onNodeWithText("بررسی").performClick()
+            onNodeWithText("دیدن نتیجه").performClick()
+            awaitText("دقت ۱۰۰٪")
+            escape()
+            tab(MainTab.HOME).assertIsSelected()
             // Deliberately fail the second row of a real SQLite import in the isolated test home.
             val database = File(home, ".vajehban/vajehban_user.db")
             check(database.isFile)

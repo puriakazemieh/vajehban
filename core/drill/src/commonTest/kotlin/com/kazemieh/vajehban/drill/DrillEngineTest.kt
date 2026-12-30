@@ -70,8 +70,29 @@ class DrillEngineTest {
             Word(id = 1, de = "Schmetterling", fa = "پروانه", article = "der"),
             Word(id = 2, de = "Krankenhaus", fa = "بیمارستان", article = "das"),
         )
-        val exam = DrillEngine.buildBagExam(custom, Random(7))
-        assertEquals(8, exam.size)
+        repeat(30) { seed ->
+            val exam = DrillEngine.buildBagExam(custom, Random(seed))
+            assertEquals(8, exam.size)
+            ExamSkill.entries.forEach { skill ->
+                assertEquals(custom.map { it.de }.toSet(),
+                    exam.filter { it.skill == skill }.map { it.germanWord }.toSet())
+            }
+        }
+    }
+
+    @Test
+    fun smallBagsKeepPersonalWordsAndUseOnlyValidArticles() {
+        val personal = Word(de = "Sonderzug", fa = "قطار", article = " DER ")
+        val invalid = Word(de = "schnell", fa = "سریع", article = "unknown")
+        val exam = DrillEngine.buildBagExam(listOf(personal, invalid), Random(5))
+        val gender = exam.filter { it.skill == ExamSkill.GENDER }
+        assertEquals(2, gender.size)
+        assertTrue(gender.none { it.germanWord == invalid.de })
+        val own = gender.single { it.germanWord == personal.de }
+        assertEquals("der", own.options[own.correctIndex])
+        exam.forEach { assertEquals(it.options.size, it.options.distinct().size) }
+        val single = DrillEngine.buildBagExam(listOf(personal), Random(5))
+        assertEquals(4, single.count { it.germanWord == personal.de })
     }
 
     @Test

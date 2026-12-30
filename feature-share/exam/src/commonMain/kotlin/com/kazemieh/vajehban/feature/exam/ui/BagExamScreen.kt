@@ -1,6 +1,8 @@
 package com.kazemieh.vajehban.feature.exam.ui
 
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -109,7 +111,7 @@ fun BagExamScreen(
                     },
                 )
             }
-            if (state.saveFailed) Text(stringResource(Res.string.ex37_failed), Modifier.padding(horizontal = 18.dp), color = colors.error)
+            if (state.saveFailed) Text(stringResource(Res.string.ex37_failed), Modifier.padding(horizontal = 18.dp).semantics { liveRegion = LiveRegionMode.Assertive }, color = colors.error)
             when {
                 state.isLoading -> androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
                 state.loadFailed -> Column(Modifier.padding(18.dp)) {
@@ -138,7 +140,7 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
             val compact = maxHeight < 600.dp
             val questionHeight = (maxHeight - controlsHeight - extraTextSpace).coerceAtLeast(92.dp)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxWidth().semantics { isTraversalGroup = true }, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     ExamSkill.entries.forEach { skill ->
                         val active = skill == q.skill
                         Box(Modifier.weight(1f).semantics { selected = active }.clip(RoundedCornerShape(12.dp))
@@ -155,7 +157,7 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                         ExamSkill.SPELLING -> Res.string.ex37_spelling
                         ExamSkill.LISTENING -> Res.string.ex37_listen
                         ExamSkill.GENDER -> Res.string.ex37_gender
-                    }), Modifier.weight(1f), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    }), Modifier.weight(1f).semantics { heading() }, color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.questions.size.toFa()),
                         color = c.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -217,6 +219,7 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                     }
                     val shape = RoundedCornerShape(16.dp)
                     Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(background)
+                        .semantics { if (right || wrong) liveRegion = LiveRegionMode.Polite }
                         .border(if (selected || right) 2.dp else 1.dp, border, shape)
                         .selectable(selected, enabled = !state.isAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) {
                             send(BagExamIntent.SelectOption(index))
