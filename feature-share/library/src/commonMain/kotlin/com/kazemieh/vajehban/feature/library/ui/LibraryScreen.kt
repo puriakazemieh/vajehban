@@ -178,42 +178,8 @@ fun LibraryScreen(
             }
 
             state.selectedVideo != null -> {
-                val v = state.selectedVideo!!
-                androidx.compose.runtime.DisposableEffect(v.id) { onDispose { onStopTts() } }
-                Column(modifier = Modifier.fillMaxSize()) {
-                    OverlayTopBar(title = v.title, onClose = { viewModel.onIntent(LibraryIntent.CloseDetail) }, closeIcon = "›")
-                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        SceneImage(Res.drawable.vb_scene_03, 194.dp)
-                        Text(stringResource(Res.string.video_missing), color = colors.muted)
-                        VajehbanSecondaryButton(
-                            stringResource(Res.string.subtitles_audio),
-                            { onPlayTts(v.subtitles.joinToString(" ") { it.first }, 1.0f) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Text(v.descFa, color = colors.textSecondary, fontSize = 13.sp)
-                        Text("زیرنویس دوزبانه‌ی کلیک‌پذیر (روی هر کلمه بزن):", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        v.subtitles.forEach { (de, fa) ->
-                            Column {
-                                androidx.compose.runtime.CompositionLocalProvider(
-                                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
-                                ) {
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        de.split(" ").forEach { tok ->
-                                            Box(
-                                                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(colors.violetTint)
-                                                    .clickable { onOpenWordPopup(tok) }.padding(vertical = 2.dp),
-                                            ) {
-                                                BidiText(tok, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                            }
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(6.dp))
-                                Text(fa, color = colors.textSecondary, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
+                androidx.compose.runtime.DisposableEffect(state.selectedVideo) { onDispose { onStopTts() } }
+                VideoPanel(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
             }
 
             state.activeCategory != null -> {
@@ -249,6 +215,7 @@ fun LibraryScreen(
                                 LibraryCategory.GRAMMAR -> Res.string.l42_g
                                 LibraryCategory.READING -> Res.string.l42_r
                                 LibraryCategory.AUDIO -> Res.string.l42_a
+                                LibraryCategory.VIDEO -> Res.string.v44_search
                                 else -> Res.string.resource_list_search
                             }), search = true)
                         }
@@ -355,13 +322,12 @@ fun LibraryScreen(
                                 }
                             }
                             LibraryCategory.VIDEO -> {
-                                SceneImage(Res.drawable.vb_scene_03, 148.dp)
-                                LibraryCatalog.videos.filter { state.level == null || state.level == it.level }.filter { it.title.contains(query, true) || it.descFa.contains(query) }.forEach { v ->
-                                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenVideo(v)) }) {
-                                        Text("${v.level} · ${v.duration}", color = colors.violet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                        Text(v.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text(v.descFa, color = colors.textSecondary, fontSize = 12.sp)
-                                    }
+                                SceneImage(Res.drawable.vb_scene_03, 152.dp)
+                                val items = LibraryCatalog.videos.filter { it.matches(state.level, query) }
+                                if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
+                                items.forEachIndexed { index, video ->
+                                    StudyListRow(index, VajehbanIcons.Play, video.title,
+                                        video.level + " · " + video.duration) { viewModel.onIntent(LibraryIntent.OpenVideo(video)) }
                                 }
                             }
                             else -> Unit

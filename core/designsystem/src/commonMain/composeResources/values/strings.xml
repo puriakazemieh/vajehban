@@ -748,4 +748,14 @@
     <string name="b43_note_save">ذخیرهٔ یادداشت</string>
     <string name="b43_word">واژه‌ها</string>
     <string name="b43_next">بعدی</string>
+    <string name="v44_search">جستجو در ویدیوها</string>
+    <string name="v44_saved">یادداشت ذخیره شد</string>
+    <string name="v44_previous">زیرنویس قبلی</string>
+    <string name="v44_next">زیرنویس بعدی</string>
+    <string name="v44_full">خوانش همهٔ زیرنویس‌ها</string>
+    <string name="v44_no_notes">هنوز یادداشتی نساخته‌ای</string>
+    <string name="v44_edit">ویرایش یادداشت</string>
+    <string name="v44_today">امروز</string>
+    <string name="v44_yesterday">دیروز</string>
+    <string name="v44_failed">ذخیره انجام نشد. متن را نگه داشتیم.</string>
 </resources>

@@ -17,6 +17,9 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 data class NotesState(
+    val editingNote: UserNote? = null,
+    val saving: Boolean = false,
+    val saveFailed: Boolean = false,
     val preview: UserNote? = null,
     val candidates: List<Pair<String, String>> = emptyList(),
     val chosen: Set<Int> = emptySet(),
@@ -40,6 +43,7 @@ sealed interface NotesIntent {
     data object CancelCards : NotesIntent
     data object SaveCards : NotesIntent
     data class ConfirmDelete(val id: Long?) : NotesIntent
+    data class Edit(val note: UserNote) : NotesIntent
     data object StartNew : NotesIntent
     data object CancelEdit : NotesIntent
     data class TitleChanged(val value: String) : NotesIntent
@@ -77,8 +81,10 @@ class NotesViewModel(
 
     fun onIntent(intent: NotesIntent) {
         when (intent) {
-            NotesIntent.StartNew -> _state.update { it.copy(isEditing = true, titleInput = "", bodyInput = "") }
-            NotesIntent.CancelEdit -> _state.update { it.copy(isEditing = false) }
+            NotesIntent.StartNew -> _state.update { it.copy(isEditing = true, editingNote = null, saveFailed = false, titleInput = "", bodyInput = "") }
+            is NotesIntent.Edit -> _state.update { it.copy(isEditing = true, editingNote = intent.note,
+                saveFailed = false, titleInput = intent.note.title, bodyInput = intent.note.body) }
+            NotesIntent.CancelEdit -> _state.update { if (it.saving) it else it.copy(isEditing = false, editingNote = null) }
             is NotesIntent.TitleChanged -> _state.update { it.copy(titleInput = intent.value) }
             is NotesIntent.BodyChanged -> _state.update { it.copy(bodyInput = intent.value) }
             is NotesIntent.SearchChanged -> _state.update { it.copy(searchQuery = intent.value) }
@@ -107,12 +113,24 @@ class NotesViewModel(
 
     private fun saveNote() {
         val s = _state.value
-        if (s.titleInput.isBlank() || s.bodyInput.isBlank()) return
+        if (s.saving || !s.isEditing || s.titleInput.isBlank() || s.bodyInput.isBlank()) return
+        _state.update { it.copy(saving = true, saveFailed = false) }
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            noteRepository.saveNote(UserNote(title = s.titleInput.trim(), body = s.bodyInput.trim(), createdAt = now, updatedAt = now))
-            _state.update { it.copy(isEditing = false, titleInput = "", bodyInput = "") }
-            _effect.send(NotesEffect.ShowToast("یادداشت ذخیره شد"))
+            try {
+                val now = Clock.System.now().toEpochMilliseconds()
+                val id = noteRepository.saveNote(s.noteForSave(now))
+                check(id > 0)
+                _state.update { current ->
+                    if (current.titleInput != s.titleInput || current.bodyInput != s.bodyInput) {
+                        current.copy(saving = false, editingNote = s.noteForSave(now).copy(id = id))
+                    } else current.copy(isEditing = false, saving = false, editingNote = null,
+                        titleInput = "", bodyInput = "", searchQuery = "")
+                }
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                _state.update { it.copy(saving = false, saveFailed = true) }
+            }
         }
     }
 
@@ -146,3 +164,8 @@ internal fun previewCards(body: String): List<Pair<String, String>> {
     return regex.findAll(body).map { it.groupValues[1].trim() to it.groupValues[2].trim() }
         .filter { it.first.isNotEmpty() && it.second.isNotEmpty() }.distinct().toList()
 }
+
+internal fun NotesState.noteForSave(now: Long): UserNote =
+    (editingNote ?: UserNote(title = "", body = "", createdAt = now)).copy(
+        title = titleInput.trim(), body = bodyInput.trim(), updatedAt = now,
+    )

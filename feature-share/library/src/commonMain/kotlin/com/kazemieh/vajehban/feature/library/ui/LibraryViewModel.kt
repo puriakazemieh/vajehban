@@ -29,6 +29,11 @@ enum class LibraryCategory {
 }
 
 data class LibraryState(
+    val videoSection: Int = 0,
+    val videoDrafts: Map<Long, String> = emptyMap(),
+    val videoSaving: Set<Long> = emptySet(),
+    val videoFailed: Set<Long> = emptySet(),
+    val videoSaved: Set<Long> = emptySet(),
     val wordIndex: Int? = null,
     val wordRevealed: Boolean = false,
     val audioWords: Boolean = false,
@@ -96,6 +101,9 @@ sealed interface LibraryIntent {
     data object ToggleLoopAb : LibraryIntent
     data class LyricsInputChanged(val value: String) : LibraryIntent
     data object CheckLyricsGame : LibraryIntent
+    data class VideoSection(val index: Int) : LibraryIntent
+    data class VideoDraft(val value: String) : LibraryIntent
+    data object SaveVideoNote : LibraryIntent
     data class OpenVideo(val video: VideoLessonUi) : LibraryIntent
 }
 
@@ -246,7 +254,41 @@ class LibraryViewModel(
             LibraryIntent.ToggleLoopAb -> _state.update { it.copy(loopAbActive = !it.loopAbActive) }
             is LibraryIntent.LyricsInputChanged -> _state.update { it.copy(lyricsGameInput = intent.value, lyricsGameChecked = false) }
             LibraryIntent.CheckLyricsGame -> _state.update { it.copy(lyricsGameChecked = true) }
-            is LibraryIntent.OpenVideo -> _state.update { it.copy(selectedVideo = intent.video) }
+            is LibraryIntent.OpenVideo -> _state.update { it.copy(selectedVideo = intent.video, videoSection = 0, currentLine = 0) }
+            is LibraryIntent.VideoSection -> _state.update { it.copy(videoSection = intent.index.coerceIn(0, 2)) }
+            is LibraryIntent.VideoDraft -> _state.update { current ->
+                val id = current.selectedVideo?.id ?: return@update current
+                current.copy(videoDrafts = current.videoDrafts + (id to intent.value),
+                    videoSaved = current.videoSaved - id, videoFailed = current.videoFailed - id)
+            }
+            LibraryIntent.SaveVideoNote -> saveVideoNote()
+        }
+    }
+
+    private fun saveVideoNote() {
+        val snapshot = state.value
+        val video = snapshot.selectedVideo ?: return
+        val id = video.id
+        val body = snapshot.videoDrafts[id] ?: return
+        if (body.isBlank() || id in snapshot.videoSaving) return
+        _state.update { it.copy(videoSaving = it.videoSaving + id, videoFailed = it.videoFailed - id) }
+        viewModelScope.launch {
+            try {
+                val now = Clock.System.now().toEpochMilliseconds()
+                val note = com.kazemieh.vajehban.common.model.UserNote(
+                    title = video.title, body = body.trim(), tags = listOf("video:$id"), createdAt = now, updatedAt = now)
+                check(notes.saveNote(note) > 0)
+                _state.update { current ->
+                    if (current.videoDrafts[id] != body) current
+                    else current.copy(videoDrafts = current.videoDrafts - id, videoSaved = current.videoSaved + id)
+                }
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                _state.update { it.copy(videoFailed = it.videoFailed + id) }
+            } finally {
+                _state.update { it.copy(videoSaving = it.videoSaving - id) }
+            }
         }
     }
 }

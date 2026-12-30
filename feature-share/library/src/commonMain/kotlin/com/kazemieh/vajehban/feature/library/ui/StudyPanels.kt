@@ -271,3 +271,87 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
             } }, dismissButton = { TextButton(dismiss) { Text(stringResource(Res.string.review_back), color = c.ink) } })
     }
 }
+
+internal fun VideoLessonUi.matches(filter: String?, query: String) =
+    (filter == null || level == filter) && (title.contains(query, true) || descFa.contains(query, true) ||
+        subtitles.any { it.first.contains(query, true) || it.second.contains(query) })
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Unit, word: (String) -> Unit) {
+    val v = s.selectedVideo ?: return
+    val c = VajehbanTheme.colors
+    val words = remember(v) { localWords(v.subtitles) }
+    val draft = s.videoDrafts[v.id].orEmpty()
+    Column(Modifier.fillMaxSize().imePadding()) {
+        DetailHeading(v.title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.v44_full),
+            { play(v.subtitles.joinToString(" ") { it.first }, 1f) })
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SceneImage(Res.drawable.vb_scene_03, 194.dp)
+            Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(18.dp)).padding(12.dp)) {
+                Text(stringResource(Res.string.video_missing), color = c.muted, fontSize = 13.sp)
+                if (v.subtitles.isNotEmpty()) {
+                    val index = s.currentLine.coerceIn(v.subtitles.indices)
+                    ExamProgressBar((index + 1f) / v.subtitles.size)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), v.subtitles.size.toFa()), color = c.muted)
+                        IconButton({ stop(); send(LibraryIntent.Line(index - 1)) }, enabled = index > 0) {
+                            Icon(VajehbanIcons.ArrowRight, stringResource(Res.string.v44_previous), tint = if (index > 0) c.ink else c.subdued)
+                        }
+                        IconButton({ play(v.subtitles[index].first, 1f) }) {
+                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.subtitles_audio), tint = c.brand)
+                        }
+                        IconButton(stop) { Icon(VajehbanIcons.Close, stringResource(Res.string.lib_stop), tint = c.ink) }
+                        IconButton({ stop(); send(LibraryIntent.Line(index + 1)) }, enabled = index < v.subtitles.lastIndex) {
+                            Icon(VajehbanIcons.ArrowLeft, stringResource(Res.string.v44_next), tint = if (index < v.subtitles.lastIndex) c.ink else c.subdued)
+                        }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(Res.string.b43_video, Res.string.b43_word, Res.string.b43_note).forEachIndexed { index, label ->
+                    val selected = s.videoSection == index
+                    Text(stringResource(label), Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                        .background(if (selected) c.primary else c.secondary)
+                        .selectable(selected, role = Role.Tab) { send(LibraryIntent.VideoSection(index)) }
+                        .padding(vertical = 12.dp), textAlign = TextAlign.Center,
+                        color = if (selected) c.inverse else c.muted, fontWeight = FontWeight.Bold)
+                }
+            }
+            when (s.videoSection) {
+                0 -> {
+                    v.subtitles.forEachIndexed { index, (de, fa) ->
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                            .background(if (s.currentLine == index) c.lavender else c.surface)
+                            .clickable { send(LibraryIntent.Line(index)); play(de, 1f) }.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    de.split(" ").forEach { token ->
+                                        BidiText(token, Modifier.clickable { word(token) }.padding(vertical = 4.dp),
+                                            color = c.ink, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                            }
+                            Text(fa, color = c.muted, fontSize = 14.sp)
+                        }
+                    }
+                    Text(v.descFa, color = c.muted)
+                }
+                1 -> {
+                    if (words.isEmpty()) Text(stringResource(Res.string.l42_no_vocab), color = c.muted)
+                    words.forEach { StudyExample(it.lemma, it.meaningsFa.first(), play) }
+                }
+                else -> {
+                    VajehbanTextField(draft, { send(LibraryIntent.VideoDraft(it)) }, stringResource(Res.string.b43_note_hint),
+                        Modifier.fillMaxWidth().heightIn(min = 128.dp), singleLine = false)
+                    if (v.id in s.videoFailed) Text(stringResource(Res.string.v44_failed), color = c.error)
+                    if (v.id in s.videoSaved) Text(stringResource(Res.string.v44_saved), color = c.success)
+                    VajehbanPrimaryButton(stringResource(Res.string.b43_note_save), { send(LibraryIntent.SaveVideoNote) },
+                        Modifier.fillMaxWidth(), enabled = draft.isNotBlank() && v.id !in s.videoSaving)
+                }
+            }
+        }
+    }
+}

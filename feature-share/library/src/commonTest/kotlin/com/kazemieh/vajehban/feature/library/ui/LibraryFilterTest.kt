@@ -7,6 +7,14 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun videoSearchIncludesBothSubtitleLanguagesAndLevel() {
+        val cafe = LibraryCatalog.videos.single { it.id == 3L }
+        assertTrue(cafe.matches("A1", "zitrone"))
+        assertTrue(cafe.matches(null, "لیمو"))
+        assertFalse(cafe.matches("B1", "لیمو"))
+    }
+
+    @Test
     fun combineReadingLevelAndBodyInEitherLanguage() {
         val story = ReadingStoryUi(1, "A1", "Berlin", "برلین", listOf("Das Haus" to "خانه"))
         assertTrue(story.matches(null, "خانه"))
