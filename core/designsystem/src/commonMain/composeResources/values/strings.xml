@@ -1112,4 +1112,10 @@
     <string name="nt_changed_edit">این یادداشت تغییر کرده یا حذف شده است. می‌توانید متن خود را جداگانه ذخیره کنید.</string>
     <string name="nt_changed_delete">یادداشت تغییر کرده یا قبلاً حذف شده است. نسخهٔ فعلی را بررسی کنید.</string>
     <string name="nt_copy">ذخیرهٔ کپی</string>
+    <string name="night_schedule">زمان‌بندی تم تیره</string>
+    <string name="night_start">شروع تم تیره</string>
+    <string name="night_end">شروع تم روشن</string>
+    <string name="night_later">%1$s، ۱۵ دقیقه دیرتر</string>
+    <string name="night_earlier">%1$s، ۱۵ دقیقه زودتر</string>
+    <string name="night_minus">−</string>
 </resources>

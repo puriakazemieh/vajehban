@@ -162,7 +162,7 @@ fun WordBagScreen(
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
-                            SceneImage(Res.drawable.vb_scene_06, 208.dp)
+                            SceneImage(Res.drawable.vb_scene_06, 216.dp)
                             Text(stringResource(Res.string.bag_empty), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                             Text(stringResource(Res.string.bag_tip), color = colors.muted, fontSize = 16.sp,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)

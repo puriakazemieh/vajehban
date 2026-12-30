@@ -14,7 +14,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.selection.toggleable
+import com.kazemieh.vajehban.common.toFa
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import com.kazemieh.vajehban.designsystem.components.SceneImage
@@ -45,7 +50,7 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
                 Text(stringResource(Res.string.appearance_select), style = MaterialTheme.typography.titleLarge, color = colors.ink)
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ThemeMode.entries.forEach { mode ->
-                        val selected = mode == state.preview
+                        val selected = !state.night.enabled && mode == state.preview
                         val shape = RoundedCornerShape(16.dp)
                         val label = when (mode) {
                             ThemeMode.Light -> Res.string.appearance_light
@@ -69,7 +74,39 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
                         }
                     }
                 }
-                if (state.preview == ThemeMode.System) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface)
+                        .toggleable(state.night.enabled, role = Role.Switch) { viewModel.onIntent(SettingsIntent.ToggleNight) }
+                        .padding(15.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(stringResource(Res.string.night_schedule), Modifier.weight(1f), color = colors.ink, fontSize = 16.sp)
+                    Switch(state.night.enabled, onCheckedChange = null)
+                }
+                if (state.night.enabled) {
+                    listOf(true to state.night.start, false to state.night.end).forEach { (start, minute) ->
+                        val title = stringResource(if (start) Res.string.night_start else Res.string.night_end)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(title, Modifier.weight(1f), color = colors.ink)
+                            fun shift(delta: Int) = viewModel.onIntent(SettingsIntent.ShiftNight(start, delta))
+                            val other = if (start) state.night.end else state.night.start
+                            IconButton({ shift(15) }, enabled = (minute + 15).mod(1440) != other) {
+                                Icon(com.kazemieh.vajehban.designsystem.components.VajehbanIcons.Add,
+                                    stringResource(Res.string.night_later, title), tint = colors.brand)
+                            }
+                            com.kazemieh.vajehban.designsystem.components.BidiText(
+                                stringResource(Res.string.settings_time, (minute / 60).toString().padStart(2, '0').toFa(),
+                                    (minute % 60).toString().padStart(2, '0').toFa()), color = colors.ink)
+                            val earlier = stringResource(Res.string.night_earlier, title)
+                            IconButton({ shift(-15) }, Modifier.semantics { contentDescription = earlier },
+                                enabled = (minute - 15).mod(1440) != other) {
+                                Text(stringResource(Res.string.night_minus), color = colors.brand, fontSize = 22.sp)
+                            }
+                        }
+                    }
+                }
+                if (!state.night.enabled && state.preview == ThemeMode.System) {
                     Text(stringResource(Res.string.appearance_system_hint), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
                 }
                 com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(), onClick = onAccess) {

@@ -11,8 +11,8 @@ enum class ExploreTarget { Exams, Media, Situations, League, Access, Lessons, Pr
 data class ExploreState(val query: String = "") {
     fun matches(title: String, detail: String): Boolean {
         fun String.normalize() = replace('ي', 'ی').replace('ك', 'ک').replace('‌', ' ')
-        val tokens = query.normalize().split(' ').filter(String::isNotBlank)
-        val text = (title + " " + detail).normalize()
+        val tokens = query.normalize().split(' ', '\t', '\n', '\r').filter(String::isNotBlank)
+        val text = (title + " " + detail).normalize().filterNot(Char::isWhitespace)
         return tokens.all { text.contains(it, ignoreCase = true) }
     }
 }

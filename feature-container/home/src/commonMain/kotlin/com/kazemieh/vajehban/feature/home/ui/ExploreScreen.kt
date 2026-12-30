@@ -10,6 +10,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.designsystem.components.*
 import com.kazemieh.vajehban.designsystem.generated.resources.*
@@ -97,7 +99,7 @@ fun ExploreScreen(
                             }
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { (target, labels, icon) ->
                             val tint = when (target) {
                                 ExploreTarget.Lessons, ExploreTarget.Leitner -> colors.lavender
@@ -108,20 +110,27 @@ fun ExploreScreen(
                                 ExploreTarget.Quick, ExploreTarget.Access -> colors.mint
                             }
                             VajehbanCard(
-                                modifier = Modifier.weight(1f).heightIn(min = 104.dp),
+                                modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 104.dp),
+                                radius = 20.dp, contentPadding = PaddingValues(14.dp),
                                 backgroundColor = tint, borderColor = tint,
                                 onClick = { viewModel.onIntent(ExploreIntent.Open(target)) },
                             ) {
-                                Icon(icon, null, tint = when (tint) {
-                                    colors.lavender -> colors.brand
-                                    colors.mint -> colors.success
-                                    colors.amber -> colors.onAmber
-                                    else -> colors.pink
-                                })
-                                Spacer(Modifier.height(10.dp))
-                                Text(labels.first, color = colors.ink, style = MaterialTheme.typography.titleMedium)
-                                if (labels.second.isNotBlank()) Text(labels.second, color = colors.muted,
-                                    style = MaterialTheme.typography.bodySmall)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                    Icon(icon, null, Modifier.size(26.dp), tint = when (tint) {
+                                        colors.lavender -> colors.brand
+                                        colors.mint -> colors.success
+                                        colors.amber -> colors.onAmber
+                                        else -> colors.pink
+                                    })
+                                    Spacer(Modifier.weight(1f))
+                                    Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                Text(labels.first, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                if (labels.second.isNotBlank()) {
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(labels.second, color = colors.muted, fontSize = 13.sp)
+                                }
                             }
                         }
                     }

@@ -8,6 +8,24 @@ import kotlin.test.assertTrue
 
 class ThemeModeTest {
     @Test
+    fun scheduledThemeUsesLocalMinutesAcrossMidnightAndRestarts() {
+        val store = MapSettings()
+        val night = NightSchedule(true, 18 * 60, 7 * 60)
+        VajehbanPreferences(store).update { it.copy(night = night) }
+        val restored = VajehbanPreferences(store).snapshot.value.night
+        assertEquals(night, restored)
+        assertFalse(restored.darkAt(1079, true))
+        assertTrue(restored.darkAt(1080, false))
+        assertTrue(restored.darkAt(0, false))
+        assertFalse(restored.darkAt(420, true))
+        assertTrue(NightSchedule(true, 60, 120).darkAt(119, false))
+        assertFalse(NightSchedule(true, 60, 120).darkAt(120, true))
+        assertTrue(NightSchedule().darkAt(0, true))
+        store.putInt("night_start", 420)
+        assertFalse(VajehbanPreferences(store).snapshot.value.night.enabled)
+    }
+
+    @Test
     fun freshInstallFollowsSystemAcrossUnrelatedUpdates() {
         val store = MapSettings()
         VajehbanPreferences(store).update { it.copy(dailyGoal = 80) }

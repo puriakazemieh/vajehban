@@ -148,6 +148,7 @@ import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 import kotlin.time.Clock
+import kotlinx.datetime.toLocalDateTime
 
 private var koinStarted = false
 
@@ -340,11 +341,23 @@ fun App(
         }
     }
 
-    val mode = if (activeOverlay == Screen.Appearance) {
+    val appearance = if (activeOverlay == Screen.Appearance) {
         val settings = org.koin.compose.viewmodel.koinViewModel<com.kazemieh.vajehban.feature.settings.ui.SettingsViewModel>()
-        settings.state.collectAsStateWithLifecycle().value.preview
-    } else userSettings.themeMode
-    val dark = mode.isDark(isSystemInDarkTheme())
+        settings.state.collectAsStateWithLifecycle().value
+    } else null
+    val mode = appearance?.preview ?: userSettings.themeMode
+    val schedule = appearance?.night ?: userSettings.night
+    val dark = if (schedule.enabled) {
+        val minute by remember {
+            kotlinx.coroutines.flow.flow {
+                while (true) {
+                    emit(localMinute())
+                    delay(60_000L - Clock.System.now().toEpochMilliseconds().mod(60_000L))
+                }
+            }
+        }.collectAsStateWithLifecycle(initialValue = localMinute())
+        schedule.darkAt(minute, mode.isDark(isSystemInDarkTheme()))
+    } else mode.isDark(isSystemInDarkTheme())
     LaunchedEffect(dark) { onThemeChanged(dark) }
     VajehbanTheme(
         darkTheme = dark,
@@ -926,4 +939,9 @@ fun VajehbanNavigationBar(
             }
         }
     }
+}
+
+private fun localMinute(): Int {
+    val local = Clock.System.now().toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+    return local.hour * 60 + local.minute
 }

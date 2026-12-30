@@ -37,7 +37,17 @@ data class UserSettingsSnapshot(
     val heartsEnabled: Boolean = true,
     val onboardingCompleted: Boolean = true,
     val isProSubscriber: Boolean = false,
+    val night: NightSchedule = NightSchedule(),
 )
+
+data class NightSchedule(val enabled: Boolean = false, val start: Int = 1080, val end: Int = 420) {
+    val valid get() = start in 0..1439 && end in 0..1439 && start != end
+
+    fun darkAt(minute: Int, fallback: Boolean): Boolean {
+        if (!enabled || !valid) return fallback
+        return if (start < end) minute in start until end else minute >= start || minute < end
+    }
+}
 
 enum class BagTask { TRANSLATION, SPELLING, LISTENING, GENDER }
 
@@ -178,6 +188,11 @@ class VajehbanPreferences(
             SrsAlgorithm.valueOf(settings.getString("srs_algorithm", SrsAlgorithm.LEITNER_5_BOX.name))
         }.getOrDefault(SrsAlgorithm.LEITNER_5_BOX),
         themeMode = readThemeMode(),
+        night = NightSchedule(
+            settings.getBoolean("night_enabled", false),
+            settings.getInt("night_start", 1080),
+            settings.getInt("night_end", 420),
+        ).takeIf { it.valid } ?: NightSchedule(),
         highContrast = settings.getBoolean("high_contrast", false),
         reducedMotion = settings.getBoolean("reduced_motion", false),
         videoTranslation = settings.getBoolean("video_translation", true),
@@ -202,6 +217,9 @@ class VajehbanPreferences(
         settings.putInt("daily_goal", next.dailyGoal)
         settings.putString("srs_algorithm", next.srsAlgorithm.name)
         settings.putString("theme_mode", next.themeMode.name)
+        settings.putBoolean("night_enabled", next.night.enabled)
+        settings.putInt("night_start", next.night.start)
+        settings.putInt("night_end", next.night.end)
         settings.putFloat("font_scale", next.fontScale)
         settings.putBoolean("high_contrast", next.highContrast)
         settings.putBoolean("reduced_motion", next.reducedMotion)

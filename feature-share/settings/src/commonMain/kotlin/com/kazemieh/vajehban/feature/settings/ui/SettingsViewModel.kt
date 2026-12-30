@@ -26,6 +26,7 @@ import kotlin.time.Clock
 data class SettingsState(
     val settings: UserSettingsSnapshot = UserSettingsSnapshot(),
     val preview: ThemeMode = settings.themeMode,
+    val night: com.kazemieh.vajehban.preferences.NightSchedule = settings.night,
     val goal: Int = settings.dailyGoal,
     val customGoal: String? = null,
     val scale: Float = settings.fontScale,
@@ -67,6 +68,8 @@ sealed interface SettingsIntent {
     data object ToggleMotion : SettingsIntent
     data object ToggleContrast : SettingsIntent
     data class Preview(val mode: ThemeMode) : SettingsIntent
+    data object ToggleNight : SettingsIntent
+    data class ShiftNight(val start: Boolean, val minutes: Int) : SettingsIntent
     data object SaveAppearance : SettingsIntent
     data class SetFontScale(val scale: Float) : SettingsIntent
     data object ToggleSound : SettingsIntent
@@ -211,12 +214,19 @@ class SettingsViewModel(
             }
             is SettingsIntent.SetSrsAlgorithm -> preferences.update { it.copy(srsAlgorithm = intent.algo) }
             SettingsIntent.ResetAppearanceDraft, SettingsIntent.OpenAppearance -> {
-                _state.update { it.copy(preview = preferences.snapshot.value.themeMode) }
+                _state.update { it.copy(preview = preferences.snapshot.value.themeMode, night = preferences.snapshot.value.night) }
                 if (intent == SettingsIntent.OpenAppearance) _effect.trySend(SettingsEffect.NavigateToAppearance)
             }
-            is SettingsIntent.Preview -> _state.update { it.copy(preview = intent.mode) }
+            is SettingsIntent.Preview -> _state.update { it.copy(preview = intent.mode, night = it.night.copy(enabled = false)) }
+            SettingsIntent.ToggleNight -> _state.update { it.copy(night = it.night.copy(enabled = !it.night.enabled)) }
+            is SettingsIntent.ShiftNight -> _state.update { state ->
+                val n = state.night
+                val changed = if (intent.start) n.copy(start = (n.start + intent.minutes).mod(1440))
+                    else n.copy(end = (n.end + intent.minutes).mod(1440))
+                if (changed.valid) state.copy(night = changed) else state
+            }
             SettingsIntent.SaveAppearance -> {
-                preferences.update { it.copy(themeMode = _state.value.preview) }
+                preferences.update { it.copy(themeMode = _state.value.preview, night = _state.value.night) }
                 _effect.trySend(SettingsEffect.NavigateBack)
             }
             is SettingsIntent.SetFontScale -> _state.update { it.copy(scale = intent.scale) }
