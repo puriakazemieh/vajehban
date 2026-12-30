@@ -9,6 +9,10 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.semantics.getOrNull
 import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.domain.repository.LeitnerRepository
+import com.kazemieh.vajehban.domain.repository.WordBagRepository
+import com.kazemieh.vajehban.feature.wordbag.ui.WordBagViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.Screen
 import com.kazemieh.vajehban.preferences.ThemeMode
@@ -43,6 +47,17 @@ class NavigationUiTest {
                 kotlinx.coroutines.flow.flow<Nothing> { throw java.io.IOException("Simulated queue read failure") }
             } else storedCards.observeAllCards()
         }, allowOverride = true)
+        // Isolate the failure to the bag screen. Home and the exam keep observing the database.
+        val storedBag = GlobalContext.get().get<WordBagRepository>()
+        val failInitialBag = java.util.concurrent.atomic.AtomicBoolean(true)
+        val bagSource = object : WordBagRepository by storedBag {
+            override fun observeBagWords() = if (failInitialBag.getAndSet(false)) {
+                kotlinx.coroutines.flow.flow<Nothing> { throw java.io.IOException("Simulated bag read failure") }
+            } else storedBag.observeBagWords()
+        }
+        GlobalContext.get().loadModules(listOf(module {
+            viewModel { WordBagViewModel(bagSource) }
+        }), allowOverride = true)
         val spoken = java.util.concurrent.CopyOnWriteArrayList<String>()
         GlobalContext.get().declare<GermanTts>(object : GermanTts {
             override fun speak(text: String, speed: Float) { spoken.add(text) }
@@ -269,6 +284,16 @@ class NavigationUiTest {
                 }
                 escape()
                 assertTrue(screens.trySend(Screen.WordBag).isSuccess)
+                if (theme == ThemeMode.Light) {
+                    awaitText("کیف لغت بارگذاری نشد")
+                    for (mode in listOf(ThemeMode.Dark, ThemeMode.Light)) {
+                        runOnIdle { prefs.update { it.copy(themeMode = mode) } }
+                        onNodeWithText("کیف خالی").assertDoesNotExist()
+                        onNodeWithText("تلاش دوباره").assertIsDisplayed()
+                        snapshot("$mode-bagLoadError")
+                    }
+                    onNodeWithText("تلاش دوباره").performClick()
+                }
                 awaitText("۳ واژه")
                 snapshot("$theme-bag")
                 onNodeWithText("همهٔ واژه‌ها").performClick()

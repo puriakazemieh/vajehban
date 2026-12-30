@@ -38,6 +38,7 @@ import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
+import com.kazemieh.vajehban.designsystem.components.RetryPanel
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.WordIllustration
 import com.kazemieh.vajehban.designsystem.components.SceneImage
@@ -132,10 +133,12 @@ fun WordBagScreen(
             }
             if (state.loadFailed) {
                 DetailHeading(stringResource(Res.string.home_wordbag_title), { send(WordBagIntent.Close) })
-                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(stringResource(Res.string.bag_load_error), color = colors.error)
-                    VajehbanPrimaryButton(stringResource(Res.string.rv_retry), { send(WordBagIntent.RetryLoad) }, Modifier.fillMaxWidth())
-                }
+                RetryPanel(
+                    message = stringResource(Res.string.bag_load_error),
+                    label = stringResource(Res.string.rv_retry),
+                    onRetry = { send(WordBagIntent.RetryLoad) },
+                    modifier = Modifier.padding(18.dp),
+                )
                 return@Column
             }
             val empty = state.items.isEmpty()

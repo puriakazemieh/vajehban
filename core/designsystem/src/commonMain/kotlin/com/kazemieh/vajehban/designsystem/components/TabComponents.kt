@@ -1,6 +1,11 @@
 package com.kazemieh.vajehban.designsystem.components
 
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import com.kazemieh.vajehban.designsystem.generated.resources.review_back
@@ -86,5 +91,37 @@ fun DetailHeading(
         if (action != null && onAction != null) {
             IconButton(onAction) { Icon(icon, action, Modifier.size(23.dp), c.ink) }
         }
+    }
+}
+
+@Composable
+fun RetryPanel(
+    message: String,
+    label: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    details: @Composable ColumnScope.() -> Unit = {},
+) {
+    val colors = VajehbanTheme.colors
+    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+        ) {
+            VajehbanCard(Modifier.fillMaxWidth(), borderColor = colors.surface, contentPadding = PaddingValues(20.dp)) {
+                Column(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    details()
+                    Text(
+                        message, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                        color = colors.error, textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+        VajehbanPrimaryButton(label, onRetry, Modifier.fillMaxWidth())
     }
 }
