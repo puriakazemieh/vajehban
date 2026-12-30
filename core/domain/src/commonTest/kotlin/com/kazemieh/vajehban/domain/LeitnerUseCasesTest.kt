@@ -58,6 +58,7 @@ class LeitnerUseCasesTest {
     }
 
     private val fakeLeitnerRepo = object : LeitnerRepository {
+        override suspend fun withReviewTransaction(write: suspend (GamificationProfile, StreakInfo) -> Unit) = write(gamFlow.value, StreakInfo())
         val logs = mutableListOf<ReviewLog>()
         override fun observeAllCards(): Flow<List<WordWithCard>> = cardsFlow.map { map ->
             map.values.mapNotNull { c -> wordsFlow.value.firstOrNull { it.id == c.wordId }?.let { WordWithCard(it, c) } }

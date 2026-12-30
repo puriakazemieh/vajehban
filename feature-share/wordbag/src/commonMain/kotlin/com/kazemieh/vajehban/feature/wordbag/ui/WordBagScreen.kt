@@ -125,6 +125,14 @@ fun WordBagScreen(
                 }
                 return@Column
             }
+            if (state.loadFailed) {
+                DetailHeading(stringResource(Res.string.home_wordbag_title), { send(WordBagIntent.Close) })
+                Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(stringResource(Res.string.bag_load_error), color = colors.error)
+                    VajehbanPrimaryButton(stringResource(Res.string.rv_retry), { send(WordBagIntent.RetryLoad) }, Modifier.fillMaxWidth())
+                }
+                return@Column
+            }
             val empty = state.items.isEmpty()
             DetailHeading(
                 stringResource(if (empty && !state.isLoading) Res.string.b36_empty else Res.string.home_wordbag_title),

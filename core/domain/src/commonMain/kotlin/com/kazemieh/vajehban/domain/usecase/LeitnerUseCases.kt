@@ -90,54 +90,54 @@ class GradeLeitnerCardUseCase(
         val scheduler = schedulerProvider()
         val updated = scheduler.onAnswer(item.card, rating, nowMillis)
         val isCorrect = rating != ReviewRating.AGAIN
-        leitnerRepository.saveCard(updated)
-        leitnerRepository.logReview(
-            ReviewLog(
-                wordId = item.word.id,
-                source = "leitner",
-                direction = direction,
-                rating = rating,
-                isCorrect = isCorrect,
-                reviewedAt = nowMillis,
-                fromBox = item.card.box,
-                toBox = updated.box,
-            )
-        )
-        if (!isCorrect) {
-            mistakeRepository.recordMistake(
-                Mistake(
+        leitnerRepository.withReviewTransaction { currentGam, currentStreak ->
+            leitnerRepository.saveCard(updated)
+            leitnerRepository.logReview(
+                ReviewLog(
                     wordId = item.word.id,
-                    de = item.word.de,
-                    fa = item.word.fa,
-                    category = MistakeCategory.MEANING,
-                    correctAnswer = item.word.fa,
-                    lastMistakeAt = nowMillis,
+                    source = "leitner",
+                    direction = direction,
+                    rating = rating,
+                    isCorrect = isCorrect,
+                    reviewedAt = nowMillis,
+                    fromBox = item.card.box,
+                    toBox = updated.box,
                 )
             )
-        } else {
-            mistakeRepository.recordCorrectAttempt(item.word.de, nowMillis)
-        }
-        val xpGain = if (isCorrect) 5 else 1
-        val coinGain = if (isCorrect) 2 else 0
-        statsRepository.recordDailyProgress(
-            date = todayDate,
-            xpDelta = xpGain,
-            reviewDelta = 1,
-            correctDelta = if (isCorrect) 1 else 0,
-            coinsDelta = coinGain,
-        )
-        val currentGam = statsRepository.observeGamification().first()
-        statsRepository.saveGamification(
-            currentGam.copy(
-                coins = currentGam.coins + coinGain,
-                dailyXp = currentGam.dailyXp + xpGain,
-                weeklyXp = currentGam.weeklyXp + xpGain,
+            if (!isCorrect) {
+                mistakeRepository.recordMistake(
+                    Mistake(
+                        wordId = item.word.id,
+                        de = item.word.de,
+                        fa = item.word.fa,
+                        category = MistakeCategory.MEANING,
+                        correctAnswer = item.word.fa,
+                        lastMistakeAt = nowMillis,
+                    )
+                )
+            } else {
+                mistakeRepository.recordCorrectAttempt(item.word.de, nowMillis)
+            }
+            val xpGain = if (isCorrect) 5 else 1
+            val coinGain = if (isCorrect) 2 else 0
+            statsRepository.recordDailyProgress(
+                date = todayDate,
+                xpDelta = xpGain,
+                reviewDelta = 1,
+                correctDelta = if (isCorrect) 1 else 0,
+                coinsDelta = coinGain,
             )
-        )
-        val currentStreak = statsRepository.observeStreak().first()
-        val updatedStreak = StreakCalculator.recordActivity(currentStreak, todayDate)
-        if (updatedStreak != currentStreak) {
-            statsRepository.saveStreak(updatedStreak)
+            statsRepository.saveGamification(
+                currentGam.copy(
+                    coins = currentGam.coins + coinGain,
+                    dailyXp = currentGam.dailyXp + xpGain,
+                    weeklyXp = currentGam.weeklyXp + xpGain,
+                )
+            )
+            val updatedStreak = StreakCalculator.recordActivity(currentStreak, todayDate)
+            if (updatedStreak != currentStreak) {
+                statsRepository.saveStreak(updatedStreak)
+            }
         }
         return updated
     }

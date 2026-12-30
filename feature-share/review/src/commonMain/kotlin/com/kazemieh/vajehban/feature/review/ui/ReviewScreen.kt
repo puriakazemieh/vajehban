@@ -116,7 +116,7 @@ fun ReviewScreen(
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             val standard = mode == "leitner"
-            val canChoose = !state.isDone && !state.isSaving && state.currentItem != null &&
+            val canChoose = !state.isDone && !state.writeFailed && !state.isSaving && state.currentItem != null &&
                 mode != "handsfree" && !(alternatives.isNotEmpty())
             com.kazemieh.vajehban.designsystem.components.DetailHeading(
                 title = when {
@@ -140,6 +140,19 @@ fun ReviewScreen(
                 } else if (state.loadFailed) {
                     Text(stringResource(Res.string.rv_load_error), color = colors.error)
                     VajehbanPrimaryButton(stringResource(Res.string.rv_retry),
+                        { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds)) }, Modifier.fillMaxWidth())
+                } else if (state.writeFailed) {
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        state.currentItem?.word?.let { word ->
+                            BidiText(listOfNotNull(word.article, word.de).joinToString(" "), color = colors.ink,
+                                fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                            Text(word.fa, color = colors.muted, textAlign = TextAlign.Center)
+                        }
+                        Text(stringResource(Res.string.review_error), color = colors.error, textAlign = TextAlign.Center)
+                    }
+                    VajehbanPrimaryButton(stringResource(Res.string.review_refresh),
                         { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds)) }, Modifier.fillMaxWidth())
                 } else if (state.isDone) {
                     val empty = state.queue.isEmpty()
@@ -309,9 +322,7 @@ fun ReviewScreen(
                                 }
                             }
                         }
-                        if (state.writeFailed) {
-                            Text(stringResource(Res.string.review_error), color = colors.error)
-                        } else if (state.isSaving) {
+                        if (state.isSaving) {
                             androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
                         } else if (!state.isFlipped) {
                             VajehbanPrimaryButton(
@@ -427,9 +438,7 @@ private fun PlaybackPanel(state: ReviewState, send: (ReviewIntent) -> Unit, stop
             Text(if (state.isFlipped) item.word.fa else stringResource(Res.string.review_audio_hint),
                 Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = c.muted)
         }
-        if (state.writeFailed) {
-            Text(stringResource(Res.string.review_error), color = c.error)
-        } else {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 VajehbanSecondaryButton(stringResource(Res.string.rv_previous),
                     { stop(); send(ReviewIntent.Move(-1)) }, Modifier.weight(1f), enabled = !state.isSaving && state.currentIndex > 0)
@@ -489,7 +498,6 @@ private fun ReversePanel(state: ReviewState, alternatives: List<String>, send: (
             }
         }
         when {
-            state.writeFailed -> Text(stringResource(Res.string.review_error), color = c.error)
             state.reverseChecked -> {
                 BidiText(word.de, color = c.success, fontWeight = FontWeight.Bold)
                 VajehbanPrimaryButton(stringResource(Res.string.rv_next), {

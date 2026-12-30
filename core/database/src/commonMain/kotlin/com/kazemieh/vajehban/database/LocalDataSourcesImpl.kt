@@ -133,6 +133,15 @@ class WordLocalDataSourceImpl(
 class LeitnerLocalDataSourceImpl(
     private val db: VajehbanDatabase,
 ) : LeitnerLocalDataSource {
+    override suspend fun withReviewTransaction(write: suspend (GamificationProfile, StreakInfo) -> Unit) {
+        db.transaction {
+            // Query directly here. Collecting a Flow can move a read off the transaction thread.
+            val profile = db.statsQueries.selectGamification().awaitAsOneOrNull().toModel()
+            val streak = db.statsQueries.selectStreak().awaitAsOneOrNull().toModel()
+            write(profile, streak)
+        }
+    }
+
     override fun observeAllCards(): Flow<List<WordWithCard>> =
         db.leitnerCardQueries.selectAllCardsWithWords().asFlow().mapToList(Dispatchers.Default).map { rows ->
             rows.map { r ->
@@ -237,7 +246,21 @@ class LeitnerLocalDataSourceImpl(
 
 class BagLocalDataSourceImpl(
     private val db: VajehbanDatabase,
+    private val cards: LeitnerLocalDataSource = LeitnerLocalDataSourceImpl(db),
 ) : BagLocalDataSource {
+    override suspend fun transferToLeitner(nowMillis: Long): Int = db.transactionWithResult {
+        val rows = db.bagWordQueries.selectAllBagWords().awaitAsList()
+        var added = 0
+        for (row in rows) {
+            if (cards.getCard(row.id) == null) {
+                cards.upsertCard(LeitnerCardSnapshot(wordId = row.id, box = 1, dueAtMillis = nowMillis))
+                added++
+            }
+            db.bagWordQueries.deleteBagWord(row.id)
+        }
+        added
+    }
+
     override fun observeBagWords(): Flow<List<BagWordItem>> =
         db.bagWordQueries.selectAllBagWords().asFlow().mapToList(Dispatchers.Default).map { rows ->
             rows.map { r ->
@@ -431,15 +454,7 @@ class StatsLocalDataSourceImpl(
     }
 
     override fun observeStreak(): Flow<StreakInfo> =
-        db.statsQueries.selectStreak().asFlow().mapToOneOrNull(Dispatchers.Default).map { r ->
-            if (r == null) StreakInfo(current = 12, longest = 12, freezeCount = 1)
-            else StreakInfo(
-                current = r.current_streak.toInt(),
-                longest = r.longest_streak.toInt(),
-                freezeCount = r.freeze_count.toInt(),
-                lastActiveDate = r.last_active_date,
-            )
-        }
+        db.statsQueries.selectStreak().asFlow().mapToOneOrNull(Dispatchers.Default).map { it.toModel() }
 
     override suspend fun updateStreak(streak: StreakInfo) {
         db.statsQueries.upsertStreak(
@@ -506,18 +521,7 @@ class StatsLocalDataSourceImpl(
     }
 
     override fun observeGamification(): Flow<GamificationProfile> =
-        db.statsQueries.selectGamification().asFlow().mapToOneOrNull(Dispatchers.Default).map { r ->
-            if (r == null) GamificationProfile()
-            else GamificationProfile(
-                coins = r.coins.toInt(),
-                hearts = r.hearts.toInt(),
-                maxHearts = r.max_hearts.toInt(),
-                dailyXp = r.daily_xp.toInt(),
-                dailyGoal = r.daily_goal.toInt(),
-                leagueTier = r.league_tier,
-                weeklyXp = r.weekly_xp.toInt(),
-            )
-        }
+        db.statsQueries.selectGamification().asFlow().mapToOneOrNull(Dispatchers.Default).map { it.toModel() }
 
     override suspend fun updateGamification(profile: GamificationProfile) {
         db.statsQueries.upsertGamification(
@@ -699,9 +703,34 @@ val databaseModule = module {
     single { VajehbanDatabase(createVajehbanDriver()) }
     single<WordLocalDataSource> { WordLocalDataSourceImpl(get()) }
     single<LeitnerLocalDataSource> { LeitnerLocalDataSourceImpl(get()) }
-    single<BagLocalDataSource> { BagLocalDataSourceImpl(get()) }
+    single<BagLocalDataSource> { BagLocalDataSourceImpl(get(), get()) }
     single<MistakeLocalDataSource> { MistakeLocalDataSourceImpl(get()) }
     single<NoteLocalDataSource> { NoteLocalDataSourceImpl(get()) }
     single<StatsLocalDataSource> { StatsLocalDataSourceImpl(get()) }
     single { DatabaseSeeder(get(), get(), get(), get(), get(), get(), get()) }
+}
+
+private fun Streak_state?.toModel(): StreakInfo {
+    val r = this
+    return if (r == null) StreakInfo(current = 12, longest = 12, freezeCount = 1)
+    else StreakInfo(
+        current = r.current_streak.toInt(),
+        longest = r.longest_streak.toInt(),
+        freezeCount = r.freeze_count.toInt(),
+        lastActiveDate = r.last_active_date,
+    )
+}
+
+private fun Gamification_state?.toModel(): GamificationProfile {
+    val r = this
+    return if (r == null) GamificationProfile()
+    else GamificationProfile(
+        coins = r.coins.toInt(),
+        hearts = r.hearts.toInt(),
+        maxHearts = r.max_hearts.toInt(),
+        dailyXp = r.daily_xp.toInt(),
+        dailyGoal = r.daily_goal.toInt(),
+        leagueTier = r.league_tier,
+        weeklyXp = r.weekly_xp.toInt(),
+    )
 }

@@ -29,7 +29,6 @@ import com.kazemieh.vajehban.domain.repository.StatsRepository
 import com.kazemieh.vajehban.domain.repository.WordBagRepository
 import com.kazemieh.vajehban.domain.repository.WordRepository
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import org.koin.dsl.module
 
 class WordRepositoryImpl(
@@ -45,6 +44,7 @@ class WordRepositoryImpl(
 class LeitnerRepositoryImpl(
     private val local: LeitnerLocalDataSource,
 ) : LeitnerRepository {
+    override suspend fun withReviewTransaction(write: suspend (GamificationProfile, StreakInfo) -> Unit) = local.withReviewTransaction(write)
     override fun observeAllCards(): Flow<List<WordWithCard>> = local.observeAllCards()
     override suspend fun getCard(wordId: Long): LeitnerCardSnapshot? = local.getCard(wordId)
     override suspend fun saveCard(card: LeitnerCardSnapshot) = local.upsertCard(card)
@@ -55,31 +55,13 @@ class LeitnerRepositoryImpl(
 
 class WordBagRepositoryImpl(
     private val bagLocal: BagLocalDataSource,
-    private val leitnerLocal: LeitnerLocalDataSource,
 ) : WordBagRepository {
     override fun observeBagWords(): Flow<List<BagWordItem>> = bagLocal.observeBagWords()
     override suspend fun addToBag(wordId: Long, addedAt: Long) = bagLocal.addToBag(wordId, addedAt)
     override suspend fun removeFromBag(wordId: Long) = bagLocal.removeFromBag(wordId)
     override suspend fun setMastered(wordId: Long, mastered: Boolean) = bagLocal.markMastered(wordId, mastered)
 
-    override suspend fun moveAllToLeitner(nowMillis: Long): Int {
-        val items = bagLocal.observeBagWords().first()
-        var moved = 0
-        for (item in items) {
-            if (leitnerLocal.getCard(item.word.id) == null) {
-                leitnerLocal.upsertCard(
-                    LeitnerCardSnapshot(
-                        wordId = item.word.id,
-                        box = 1,
-                        dueAtMillis = nowMillis,
-                    )
-                )
-                moved++
-            }
-        }
-        bagLocal.clearBag()
-        return moved
-    }
+    override suspend fun moveAllToLeitner(nowMillis: Long): Int = bagLocal.transferToLeitner(nowMillis)
 }
 
 class MistakeRepositoryImpl(
@@ -128,7 +110,7 @@ class StatsRepositoryImpl(
 val dataModule = module {
     single<WordRepository> { WordRepositoryImpl(get()) }
     single<LeitnerRepository> { LeitnerRepositoryImpl(get()) }
-    single<WordBagRepository> { WordBagRepositoryImpl(get(), get()) }
+    single<WordBagRepository> { WordBagRepositoryImpl(get()) }
     single<MistakeRepository> { MistakeRepositoryImpl(get()) }
     single<NoteRepository> { NoteRepositoryImpl(get()) }
     single<StatsRepository> { StatsRepositoryImpl(get()) }

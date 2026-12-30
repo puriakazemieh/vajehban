@@ -27,6 +27,8 @@ interface WordLocalDataSource {
 }
 
 interface LeitnerLocalDataSource {
+    /** Snapshot and writes must use the same local transaction. */
+    suspend fun withReviewTransaction(write: suspend (GamificationProfile, StreakInfo) -> Unit)
     fun observeAllCards(): Flow<List<WordWithCard>>
     suspend fun getCard(wordId: Long): LeitnerCardSnapshot?
     suspend fun upsertCard(card: LeitnerCardSnapshot)
@@ -36,6 +38,7 @@ interface LeitnerLocalDataSource {
 }
 
 interface BagLocalDataSource {
+    suspend fun transferToLeitner(nowMillis: Long): Int
     fun observeBagWords(): Flow<List<BagWordItem>>
     suspend fun addToBag(wordId: Long, addedAt: Long)
     suspend fun removeFromBag(wordId: Long)

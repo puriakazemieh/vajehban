@@ -19,6 +19,7 @@ data class WordBagState(
     val showAll: Boolean = false,
     val busy: Boolean = false,
     val failed: Boolean = false,
+    val loadFailed: Boolean = false,
     val isLoading: Boolean = true,
     val items: List<BagWordItem> = emptyList(),
     val isStudying: Boolean = false,
@@ -29,6 +30,7 @@ data class WordBagState(
 }
 
 sealed interface WordBagIntent {
+    data object RetryLoad : WordBagIntent
     data object ToggleEdit : WordBagIntent
     data object ToggleAll : WordBagIntent
     data class Pronounce(val text: String) : WordBagIntent
@@ -65,11 +67,30 @@ class WordBagViewModel(
     private val _effect = Channel<WordBagEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
-    init {
-        viewModelScope.launch {
-            wordBagRepository.observeBagWords().collect { list ->
-                _state.update { it.copy(isLoading = false, items = list.sortedByDescending { row -> row.addedAt },
-                    editing = it.editing && list.isNotEmpty(), isStudying = it.isStudying && it.studyIndex in list.indices) }
+    private var observation: kotlinx.coroutines.Job? = null
+
+    init { observeBag() }
+
+    private fun observeBag() {
+        if (observation?.isActive == true) return
+        _state.update { it.copy(isLoading = true, loadFailed = false) }
+        observation = viewModelScope.launch {
+            try {
+                wordBagRepository.observeBagWords().collect { list ->
+                    val sorted = list.sortedByDescending { it.addedAt }
+                    _state.update { previous ->
+                        val currentId = previous.studyItem?.word?.id
+                        val index = sorted.indexOfFirst { it.word.id == currentId }
+                        previous.copy(
+                            isLoading = false, items = sorted, editing = previous.editing && sorted.isNotEmpty(),
+                            isStudying = previous.isStudying && index >= 0, studyIndex = index.coerceAtLeast(0),
+                        )
+                    }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(isLoading = false, loadFailed = true, isStudying = false, editing = false) }
             }
         }
     }
@@ -77,6 +98,7 @@ class WordBagViewModel(
     fun onIntent(intent: WordBagIntent) {
         viewModelScope.launch {
             when (intent) {
+                WordBagIntent.RetryLoad -> observeBag()
                 WordBagIntent.ToggleEdit -> _state.update { it.copy(editing = !it.editing) }
                 WordBagIntent.ToggleAll -> _state.update { it.copy(showAll = !it.showAll) }
                 is WordBagIntent.Pronounce -> _effect.send(WordBagEffect.Speak(intent.text))

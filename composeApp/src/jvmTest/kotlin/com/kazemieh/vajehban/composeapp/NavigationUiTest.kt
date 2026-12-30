@@ -164,6 +164,19 @@ class NavigationUiTest {
                 awaitText("۱۵ واژه")
                 onNodeWithText("۹ واژه").assertIsDisplayed()
                 snapshot("$theme-leitner")
+                onNodeWithContentDescription("گزینه‌های جعبه").performClick()
+                val scheduler = GlobalContext.get().get<com.kazemieh.vajehban.leitner.LeitnerScheduler>()
+                val sample = com.kazemieh.vajehban.common.model.LeitnerCardSnapshot(wordId = 1)
+                val intervals = scheduler.previewIntervals(sample)
+                onNodeWithText("موتور تکرار فاصله‌دار").performScrollTo().performClick()
+                awaitText("زمان‌بندی هوشمند FSRS")
+                assertTrue(scheduler.previewIntervals(sample) != intervals)
+                snapshot("$theme-adaptiveBoxes")
+                onNodeWithText("موتور تکرار فاصله‌دار").performScrollTo().performClick()
+                awaitText("لایتنر کلاسیک پنج جعبه‌ای")
+                assertEquals(intervals, scheduler.previewIntervals(sample))
+                onNodeWithContentDescription("گزینه‌های جعبه").performClick()
+                mainClock.advanceTimeBy(3000)
                 escape()
                 onNodeWithText("مرور لایتنر").performScrollTo().performClick()
                 awaitText("نمایش معنی")
@@ -177,6 +190,35 @@ class NavigationUiTest {
                 onNodeWithText("Das Haus ist groß und hell.", substring = true).assertIsDisplayed()
                 onNode(progress).assertIsDisplayed()
                 snapshot("$theme-back")
+                // Fail after writing the card, log and daily progress, in this test's private SQLite file.
+                val dbFile = File(home, ".vajehban/vajehban_user.db")
+                check(dbFile.isFile)
+                DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}").use { db ->
+                    db.createStatement().use { sql ->
+                        fun persisted() = listOf("leitner_card", "review_log", "daily_stats", "gamification_state",
+                            "streak_state", "mistake").map { table ->
+                            sql.executeQuery("SELECT * FROM $table ORDER BY rowid").use { rows ->
+                                buildList {
+                                    while (rows.next()) add((1..rows.metaData.columnCount).map { rows.getString(it) })
+                                }
+                            }
+                        }
+                        val before = persisted()
+                        sql.execute("CREATE TRIGGER fail_grade BEFORE INSERT ON gamification_state BEGIN SELECT RAISE(ABORT, 'test'); END")
+                        try {
+                            onNodeWithText("یادم نبود").performClick()
+                            awaitText("بارگذاری دوبارهٔ جلسه")
+                            assertEquals(before, persisted())
+                            snapshot("$theme-gradeError")
+                        } finally {
+                            sql.execute("DROP TRIGGER fail_grade")
+                        }
+                        onNodeWithText("بارگذاری دوبارهٔ جلسه").performClick()
+                        awaitText("نمایش معنی")
+                        onNodeWithText("۱ از ۹").assertIsDisplayed()
+                        assertEquals(before, persisted())
+                    }
+                }
                 escape()
                 assertTrue(screens.trySend(Screen.WordBag).isSuccess)
                 awaitText("۳ واژه")
@@ -814,6 +856,28 @@ class NavigationUiTest {
         page(Screen.SettingsDetail("sync"), "همگام‌سازی", "sync")
         page(Screen.SettingsDetail("files"), "پشتیبان و خروجی", "files")
         open(Screen.WordBag, "انتقال همه به لایتنر")
+        val testDb = File(System.getProperty("user.home"), ".vajehban/vajehban_user.db")
+        check(testDb.isFile)
+        DriverManager.getConnection("jdbc:sqlite:${testDb.absolutePath}").use { db ->
+            db.createStatement().use { sql ->
+                fun ids(table: String) = sql.executeQuery("SELECT word_id FROM $table ORDER BY word_id").use { rows ->
+                    buildList { while (rows.next()) add(rows.getLong(1)) }
+                }
+                val cards = ids("leitner_card")
+                val bag = ids("bag_word")
+                assertTrue(bag.size >= 2)
+                sql.execute("CREATE TRIGGER fail_transfer BEFORE DELETE ON bag_word WHEN (SELECT COUNT(*) FROM bag_word) < ${bag.size} BEGIN SELECT RAISE(ABORT, 'test'); END")
+                try {
+                    onNodeWithText("انتقال همه به لایتنر").performClick()
+                    waitFor("عملیات کامل نشد")
+                    capture("transferError")
+                    assertEquals(bag, ids("bag_word"))
+                    assertEquals(cards, ids("leitner_card"))
+                } finally {
+                    sql.execute("DROP TRIGGER fail_transfer")
+                }
+            }
+        }
         onNodeWithText("انتقال همه به لایتنر").performClick()
         waitFor("کیف خالی")
         capture("emptyBag")

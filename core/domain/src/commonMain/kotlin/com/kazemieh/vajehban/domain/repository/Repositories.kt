@@ -27,6 +27,8 @@ interface WordRepository {
 }
 
 interface LeitnerRepository {
+    /** Snapshot and writes must use the same local transaction. */
+    suspend fun withReviewTransaction(write: suspend (GamificationProfile, StreakInfo) -> Unit)
     fun observeAllCards(): Flow<List<WordWithCard>>
     suspend fun getCard(wordId: Long): LeitnerCardSnapshot?
     suspend fun saveCard(card: LeitnerCardSnapshot)

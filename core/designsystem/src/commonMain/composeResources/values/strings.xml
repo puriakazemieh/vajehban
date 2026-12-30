@@ -78,7 +78,7 @@
     <string name="review_hard">سخت</string>
     <string name="review_again">دوباره</string>
     <string name="review_good">خوب</string>
-    <string name="review_error">ثبت پاسخ قطعی نیست. برای بررسی، جلسه را ببندید و دوباره وارد شوید.</string>
+    <string name="review_error">ثبت پاسخ تأیید نشد. برای بررسی وضعیت کارت، جلسه را دوباره بارگذاری کن.</string>
     <string name="home_stats_link">آمار یادگیری · %1$s یخ‌شکن</string>
     <string name="learning_path">مسیر آموزش</string>
     <string name="course_catalog">دوره‌های آموزشی</string>
@@ -1050,4 +1050,6 @@
     <string name="vc_syllables">هجاهای واژه</string>
     <string name="vc_ipa">/%1$s/</string>
     <string name="vc_record_again">ضبط دوباره</string>
+    <string name="bag_load_error">کیف لغت بارگذاری نشد.</string>
+    <string name="review_refresh">بارگذاری دوبارهٔ جلسه</string>
 </resources>
