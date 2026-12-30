@@ -290,6 +290,7 @@ class NavigationUiTest {
             open(Screen.Drill("memory"), "بازی حافظه")
             onNodeWithContentDescription("کارت ۱").performClick()
             captureThemes("memory")
+            onAllNodes(isSelected()).assertCountEquals(1)
             onNodeWithContentDescription("کارت ۱").assertDoesNotExist()
             onNodeWithText("شروع دوباره").performClick()
             onNodeWithContentDescription("کارت ۱").assertExists()

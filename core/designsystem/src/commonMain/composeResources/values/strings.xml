@@ -725,7 +725,7 @@
     <string name="p40_find">جفت‌ها را پیدا کن</string>
     <string name="p40_restart">شروع دوباره</string>
     <string name="p40_hidden">کارت %1$s</string>
-    <string name="p40_best">رکورد ۶۰ ثانیه‌ای تو %1$s</string>
+    <string name="p40_best">رکورد %1$s ثانیه‌ای تو %2$s</string>
     <string name="p40_input">آنچه می‌شنوی بنویس</string>
     <string name="p40_yes">درست بود</string>
     <string name="p40_sub">پاسخ درست</string>

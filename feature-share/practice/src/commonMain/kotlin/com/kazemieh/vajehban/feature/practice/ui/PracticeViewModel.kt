@@ -114,6 +114,7 @@ sealed interface PracticeIntent {
     data object Next : PracticeIntent
     data object ToggleRecording : PracticeIntent
     data object RevealAudio : PracticeIntent
+    data class Foreground(val active: Boolean) : PracticeIntent
     data object PauseAudio : PracticeIntent
     data object PlayRecordedClip : PracticeIntent
     data class AddPackToBag(val pack: SituationPack) : PracticeIntent
@@ -151,6 +152,7 @@ class PracticeViewModel(
     private var recordingLimit: Job? = null
     private var flipJob: Job? = null
     private var generation = 0
+    private val clock = PracticeClock()
     private var timerJob: Job? = null
 
     init {
@@ -188,6 +190,7 @@ class PracticeViewModel(
             is PracticeIntent.FlipMemoryCard -> handleMemoryFlip(intent.id)
             PracticeIntent.Next -> handleNext()
             PracticeIntent.ToggleRecording -> handleRecording()
+            is PracticeIntent.Foreground -> clock.foreground(intent.active)
             PracticeIntent.PauseAudio -> {
                 recordingLimit?.cancel()
                 voiceRecorder.discard()
@@ -381,22 +384,22 @@ class PracticeViewModel(
     }
 
     private fun startPairClock() {
-        val started = kotlin.time.TimeSource.Monotonic.markNow()
+        clock.reset()
         timerJob = viewModelScope.launch {
             while (!_state.value.isDone) {
                 delay(1000)
-                _state.update { if (it.isDone) it else it.copy(pairSeconds = started.elapsedNow().inWholeSeconds.toInt()) }
+                _state.update { if (it.isDone) it else it.copy(pairSeconds = clock.seconds) }
             }
         }
     }
 
     private fun startSprintTimer() {
         timerJob?.cancel()
-        val started = kotlin.time.TimeSource.Monotonic.markNow()
+        clock.reset()
         timerJob = viewModelScope.launch {
             while (!_state.value.isDone && !_state.value.isAnswered) {
                 delay(1000)
-                val remaining = (10 - started.elapsedNow().inWholeSeconds.toInt()).coerceAtLeast(0)
+                val remaining = (10 - clock.seconds).coerceAtLeast(0)
                 if (_state.value.isAnswered || _state.value.isDone) break
                 _state.update { it.copy(secondsLeft = remaining) }
                 if (remaining == 0) {
@@ -408,10 +411,11 @@ class PracticeViewModel(
     }
 
     private fun startSpeedTimer() {
+        clock.reset()
         timerJob = viewModelScope.launch {
             while (_state.value.secondsLeft > 0 && !_state.value.isDone) {
                 delay(1000)
-                val next = _state.value.secondsLeft - 1
+                val next = (60 - clock.seconds).coerceAtLeast(0)
                 _state.update { s ->
                     s.copy(
                         secondsLeft = next,
@@ -490,36 +494,15 @@ class PracticeViewModel(
     }
 
     private fun handleMemoryFlip(cardId: Int) {
-        val s = _state.value
-        val card = s.memoryCards.firstOrNull { it.id == cardId } ?: return
-        if (card.flipped || card.matched || s.openMemoryIds.size >= 2) return
-        val opened = s.openMemoryIds + cardId
-        val updatedCards = s.memoryCards.map { if (it.id == cardId) it.copy(flipped = true) else it }
-        _state.update { it.copy(memoryCards = updatedCards, openMemoryIds = opened) }
-
-        if (opened.size == 2) {
-            _state.update { it.copy(moves = it.moves + 1) }
-            val first = updatedCards.first { it.id == opened[0] }
-            val second = updatedCards.first { it.id == opened[1] }
-            if (first.pairKey == second.pairKey) {
-                val matchedCards = updatedCards.map {
-                    if (it.id == first.id || it.id == second.id) it.copy(matched = true) else it
-                }
-                val done = matchedCards.all { it.matched }
-                _state.update { it.copy(memoryCards = matchedCards, openMemoryIds = emptyList(), score = it.score + 1, isDone = done) }
-                if (done) awardXp(25)
-            } else {
-                flipJob = viewModelScope.launch {
-                    delay(650)
-                    _state.update { cur ->
-                        cur.copy(
-                            memoryCards = cur.memoryCards.map {
-                                if (it.id == first.id || it.id == second.id) it.copy(flipped = false) else it
-                            },
-                            openMemoryIds = emptyList(),
-                        )
-                    }
-                }
+        val before = state.value
+        val after = before.flipMemory(cardId)
+        if (before == after) return
+        _state.value = after
+        if (after.isDone) awardXp(25)
+        if (after.openMemoryIds.size == 2) {
+            flipJob = viewModelScope.launch {
+                delay(650)
+                _state.update { it.hideMismatch() }
             }
         }
     }

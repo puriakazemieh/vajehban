@@ -139,7 +139,8 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
             val extraTextSpace = 84.dp * (scale - 1f).coerceAtLeast(0f)
             val compact = maxHeight < 600.dp
             val questionHeight = (maxHeight - controlsHeight - extraTextSpace).coerceAtLeast(92.dp)
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val scroll = androidx.compose.runtime.key(state.currentIndex, q.skill) { rememberScrollState() }
+            Column(Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth().semantics { isTraversalGroup = true }, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     ExamSkill.entries.forEach { skill ->
                         val active = skill == q.skill
@@ -232,7 +233,7 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                             .padding(4.dp).background(if (selected) c.brand else Color.Transparent, CircleShape))
                         if (q.skill == ExamSkill.TRANSLATION) Text(option, Modifier.padding(horizontal = 25.dp), color = c.ink,
                             textAlign = TextAlign.Center, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        else BidiText(option, Modifier.padding(horizontal = 25.dp), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        else BidiText(option, Modifier.padding(horizontal = 25.dp), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     }
                 }
 

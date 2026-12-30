@@ -230,7 +230,9 @@ fun PracticeDrillScreen(
     val owner = LocalLifecycleOwner.current
     DisposableEffect(viewModel, drillType, owner) {
         val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) viewModel.onIntent(PracticeIntent.Foreground(true))
             if (event == Lifecycle.Event.ON_STOP) {
+                viewModel.onIntent(PracticeIntent.Foreground(false))
                 stopAudio()
                 viewModel.onIntent(PracticeIntent.PauseAudio)
             }
