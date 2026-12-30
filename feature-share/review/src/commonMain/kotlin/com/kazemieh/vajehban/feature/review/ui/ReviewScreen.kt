@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -171,14 +172,15 @@ fun ReviewScreen(
                 } else {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         state.currentItem?.let {
-                            Text(stringResource(Res.string.leitner_box_number, it.card.box.toFa()), Modifier.weight(1f),
+                            Text(if (mode == "smart") stringResource(Res.string.rv_smart)
+                                else stringResource(Res.string.leitner_box_number, it.card.box.toFa()), Modifier.weight(1f),
                                 color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
                         Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.queue.size.toFa()),
                             color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     ExamProgressBar(progress = state.progress)
-                    if (state.optionsOpen || !standard || state.direction != ReviewDirection.DE_TO_FA) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (state.optionsOpen || (!standard && mode != "smart") || state.direction != ReviewDirection.DE_TO_FA) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
                             ReviewDirection.DE_TO_FA to stringResource(Res.string.review_forward),
                             ReviewDirection.FA_TO_DE to stringResource(Res.string.review_reverse),
@@ -300,6 +302,29 @@ fun ReviewScreen(
                                 onClick = { viewModel.onIntent(ReviewIntent.Flip) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                        } else if (mode == "smart") {
+                            Text(stringResource(Res.string.z92_how), Modifier.fillMaxWidth(),
+                                color = colors.muted, textAlign = TextAlign.Center)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                GradeButton(gradeLabel(Res.string.review_again, ReviewRating.AGAIN, mode, item, viewModel),
+                                    colors.error, colors.errorTint, Modifier.weight(1f)) {
+                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.AGAIN))
+                                }
+                                GradeButton(gradeLabel(Res.string.review_hard, ReviewRating.HARD, mode, item, viewModel),
+                                    colors.brand, colors.lavender, Modifier.weight(1f)) {
+                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.HARD))
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                GradeButton(gradeLabel(Res.string.review_good, ReviewRating.GOOD, mode, item, viewModel),
+                                    colors.inverse, colors.primary, Modifier.weight(1f)) {
+                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.GOOD))
+                                }
+                                GradeButton(gradeLabel(Res.string.review_easy, ReviewRating.EASY, mode, item, viewModel),
+                                    colors.successText, colors.mint, Modifier.weight(1f)) {
+                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.EASY))
+                                }
+                            }
                         } else {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -344,14 +369,14 @@ private fun GradeButton(
 ) {
     Box(
         modifier = modifier
-            .height(50.dp)
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
             .border(1.5.dp, fg.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = fg, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+        Text(label, Modifier.padding(6.dp), color = fg, fontSize = 13.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold)
     }
 }
 
