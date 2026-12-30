@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,34 +25,43 @@ fun CoachScreen(onBack: () -> Unit, onTool: (AiStudioTab) -> Unit, onVoice: () -
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column {
             OverlayTopBar(title = stringResource(Res.string.explore_trainer), onClose = onBack, closeIcon = "›")
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SceneImage(Res.drawable.vb_scene_11, 158.dp)
+                SceneImage(Res.drawable.vb_scene_11, 162.dp)
                 Text(stringResource(Res.string.coach_menu), color = c.textSecondary, fontSize = 13.sp)
                 listOf(AiStudioTab.ROLEPLAY, AiStudioTab.WRITING, AiStudioTab.TOOLS, null,
                     AiStudioTab.STORY, AiStudioTab.SCANNER).forEach { tab ->
                     val (icon, subtitle) = when (tab) {
-                        AiStudioTab.ROLEPLAY -> VajehbanIcons.Cards to Res.string.coach_talk
+                        AiStudioTab.ROLEPLAY -> VajehbanIcons.Chat to Res.string.coach_talk
                         AiStudioTab.WRITING -> VajehbanIcons.Pencil to Res.string.coach_write
                         AiStudioTab.TOOLS -> VajehbanIcons.Compass to Res.string.coach_tools
-                        null -> VajehbanIcons.Speaker to Res.string.coach_voice
+                        null -> VajehbanIcons.AudioLines to Res.string.coach_voice
                         AiStudioTab.STORY -> VajehbanIcons.Bolt to Res.string.coach_story
                         AiStudioTab.SCANNER -> VajehbanIcons.TabDictionary to Res.string.coach_scan
                     }
-                    VajehbanCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(12.dp),
+                    val (background, foreground) = when (tab) {
+                        AiStudioTab.WRITING -> c.successTint to c.successText
+                        AiStudioTab.TOOLS -> c.orangeTint to c.orange
+                        null -> c.roseTint to c.roseText
+                        else -> c.aiVioletTint to c.aiViolet
+                    }
+                    VajehbanCard(Modifier.fillMaxWidth(), borderColor = c.card, contentPadding = PaddingValues(12.dp),
                         onClick = { if (tab == null) onVoice() else onTool(tab) }) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Icon(icon, null, Modifier.background(c.aiVioletTint, RoundedCornerShape(14.dp)).padding(10.dp), tint = c.aiViolet)
+                            Icon(icon, null, Modifier.size(44.dp).background(background, RoundedCornerShape(14.dp)).padding(10.dp), tint = foreground)
                             Column(Modifier.weight(1f)) {
                                 val title = when (tab) {
-                                    AiStudioTab.TOOLS -> stringResource(Res.string.coach_syntax)
-                                    null -> stringResource(Res.string.study_speak)
-                                    else -> tab.labelFa
+                                    AiStudioTab.ROLEPLAY -> Res.string.coach_role_title
+                                    AiStudioTab.WRITING -> Res.string.coach_write_title
+                                    AiStudioTab.TOOLS -> Res.string.coach_syntax
+                                    null -> Res.string.coach_voice_title
+                                    AiStudioTab.STORY -> Res.string.coach_story_title
+                                    AiStudioTab.SCANNER -> Res.string.coach_scan_title
                                 }
-                                Text(title, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                Text(stringResource(title), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                 Text(stringResource(subtitle), color = c.textSecondary, fontSize = 12.sp)
                             }
-                            Icon(VajehbanIcons.ChevronBack, null, tint = c.muted)
+                            Icon(VajehbanIcons.ChevronBack, null, Modifier.rotate(180f), tint = c.muted)
                         }
                     }
                 }
