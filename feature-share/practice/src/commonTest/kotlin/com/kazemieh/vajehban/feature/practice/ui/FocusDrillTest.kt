@@ -15,6 +15,15 @@ class FocusDrillTest {
         assertTrue(PracticeDrillState(drillType = "presentVerb", isAnswered = true).canAdvance())
     }
 
+    @Test fun compareDictionaryPronunciationWithoutAssigningPhonemeScores() {
+        assertTrue(pronunciationWords.size > 1)
+        assertTrue(pronunciationWords.all { it.ipa.isNotBlank() && it.syllables.orEmpty().contains('·') })
+        val state = PracticeDrillState(drillType = "voiceCheck")
+        assertTrue(state.drillType in voiceModes)
+        assertTrue(state.canAdvance())
+        assertTrue(!state.copy(isRecording = true).canAdvance())
+    }
+
     @Test fun voiceChallengeCountsDownOnlyFromRecordingTime() {
         val item = PracticeDrillState(drillType = "speakingChallenge")
         assertEquals("۰۱:۰۰", item.timerText())

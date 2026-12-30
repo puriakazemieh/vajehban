@@ -561,7 +561,7 @@ fun App(
                         if (overlay is Screen.AiStudio && overlay.mode == "menu") CoachScreen(
                             onBack = { popOverlay() },
                             onTool = { pushOverlay(Screen.AiStudio(it.name)) },
-                            onVoice = { pushOverlay(Screen.Drill("pronun")) },
+                            onVoice = { pushOverlay(Screen.Drill("voiceCheck")) },
                         ) else AiStudioScreen(
                         onVoiceChallenge = { pushOverlay(Screen.Drill("speakingChallenge")) },
                         initialScenarioId = (overlay as? Screen.AiStudio)?.scenarioId,

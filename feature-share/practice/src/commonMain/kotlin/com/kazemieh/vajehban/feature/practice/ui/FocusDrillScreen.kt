@@ -33,6 +33,7 @@ import org.jetbrains.compose.resources.stringResource
 internal val focusDrills = mapOf(
     "speakingChallenge" to Res.string.z88_challenge,
     "pronun" to Res.string.drill_pronounce,
+    "voiceCheck" to Res.string.vc_title,
     "shadow" to Res.string.drill_shadow,
     "listeningCard" to Res.string.drill_listen,
     "memory" to Res.string.drill_memory,
@@ -53,6 +54,7 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
     val sprint = type == "sprint"
     val speed = type == "speed" || sprint
     val total = when {
+        type == "voiceCheck" -> pronunciationWords.size
         type == "speakingChallenge" -> 1
         voice -> PracticeCatalog.shadowingSentences.size
         type == "memory" -> s.memoryCards.size / 2
@@ -87,6 +89,7 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                         pairs -> Res.string.p40_find
                         type == "dictation" -> Res.string.p40_input
                         type == "listeningCard" -> Res.string.drill_listen_sub
+                        type == "voiceCheck" -> Res.string.vc_compare
                         type == "speakingChallenge" -> Res.string.c49_cafe
                         else -> Res.string.p40_conversation
                     }), Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
@@ -103,6 +106,10 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                             pairs -> PairBoard(s, send, this@BoxWithConstraints.maxHeight)
                             speed -> SpeedQuestion(s, send, this@BoxWithConstraints.maxHeight)
                             type == "dictation" -> Dictation(s, send, this@BoxWithConstraints.maxHeight)
+                            type == "voiceCheck" -> {
+                                PronunciationComparison(s, send)
+                                RecordingControls(s, send, stop)
+                            }
                             else -> AudioCard(s, send, stop, this@BoxWithConstraints.maxHeight)
                         }
                     }
@@ -111,7 +118,11 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                     pairs -> VajehbanPrimaryButton(stringResource(Res.string.p40_restart), retry, Modifier.fillMaxWidth())
                     speed -> VajehbanSecondaryButton(stringResource(Res.string.p40_skip),
                         { send(PracticeIntent.Next) }, Modifier.fillMaxWidth(), enabled = !s.isAnswered)
-                    voice -> VajehbanPrimaryButton(stringResource(if (s.isRecording) Res.string.drill_stop else Res.string.drill_record), {
+                    voice -> VajehbanPrimaryButton(stringResource(when {
+                        s.isRecording -> Res.string.drill_stop
+                        type == "voiceCheck" && s.lastClip != null -> Res.string.vc_record_again
+                        else -> Res.string.drill_record
+                    }), {
                         if (s.isRecording || microphone()) {
                             stop()
                             send(PracticeIntent.ToggleRecording)
@@ -179,7 +190,38 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
             else -> stringResource(Res.string.p40_record)
         }, color = c.muted, textAlign = TextAlign.Center, fontSize = 15.sp)
     }
-    if (listen) return
+    if (!listen) RecordingControls(s, send, stop)
+}
+
+@Composable
+private fun PronunciationComparison(s: PracticeDrillState, send: Send) {
+    val entry = pronunciationWords.getOrNull(s.currentIndex) ?: return
+    val c = VajehbanTheme.colors
+    BidiText(entry.lemma, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp)
+    BidiText(stringResource(Res.string.vc_ipa, entry.ipa), color = c.muted, fontSize = 18.sp)
+    if (s.showingHint) Text(entry.meaningsFa.first(), color = c.ink, fontSize = 16.sp)
+    Text(stringResource(Res.string.vc_syllables), color = c.muted, fontSize = 14.sp)
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            entry.syllables.orEmpty().split('·').forEach { syllable ->
+                BidiText(syllable, Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                    .background(c.lavender).padding(vertical = 14.dp), color = c.ink,
+                    fontSize = 18.sp, textAlign = TextAlign.Center)
+            }
+        }
+    }
+    Text(stringResource(Res.string.vc_help), Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(18.dp))
+        .padding(16.dp), color = c.ink, fontSize = 15.sp)
+    VajehbanSecondaryButton(stringResource(Res.string.drill_play),
+        { send(PracticeIntent.Speak(entry.lemma)) }, Modifier.fillMaxWidth(), enabled = !s.isRecording)
+}
+
+@Composable
+private fun RecordingControls(s: PracticeDrillState, send: Send, stop: () -> Unit) {
+    val c = VajehbanTheme.colors
+    val challenge = s.drillType == "speakingChallenge"
     if (s.recorderSupported) {
         val bins = s.lastClip?.amplitudes.orEmpty()
         Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -198,7 +240,12 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
         if (s.lastClip != null) VajehbanSecondaryButton(stringResource(Res.string.drill_clip),
             { stop(); send(PracticeIntent.PlayRecordedClip) }, Modifier.weight(1f))
         if (!challenge || s.lastClip != null) VajehbanSecondaryButton(
-            stringResource(if (challenge) Res.string.book_finish else Res.string.drill_next),
+            stringResource(when {
+                challenge -> Res.string.book_finish
+                s.drillType != "voiceCheck" -> Res.string.drill_next
+                s.currentIndex == pronunciationWords.lastIndex -> Res.string.book_finish
+                else -> Res.string.vc_next
+            }),
             { stop(); send(PracticeIntent.Next) }, Modifier.weight(1f))
     }
 }

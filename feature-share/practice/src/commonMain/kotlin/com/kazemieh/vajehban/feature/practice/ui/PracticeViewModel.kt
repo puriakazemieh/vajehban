@@ -354,6 +354,7 @@ class PracticeViewModel(
                 _state.value = base.copy(title = "کلینیک نقاط ضعف ↩", mcItems = items, isDone = items.isEmpty(), activeMistakes = mistakes)
                 }
             }
+            "voiceCheck" -> _state.value = base.copy(isDone = pronunciationWords.isEmpty())
             "speakingChallenge" -> _state.value = base
             "shadow", "pronun" -> _state.value = base.copy(
                 title = if (type == "shadow") "شادوئینگ با صدای بومی 🔁" else "تمرین تلفظ و مقایسه A/B 🎙️",
@@ -513,6 +514,7 @@ class PracticeViewModel(
         if (s.drillType in voiceModes) onIntent(PracticeIntent.PauseAudio)
         val total = when (s.drillType) {
             "sentenceBuild", "listenArrange" -> s.arrangeItems.size
+            "voiceCheck" -> pronunciationWords.size
             "speakingChallenge" -> 1
             "shadow", "pronun" -> PracticeCatalog.shadowingSentences.size
             else -> s.mcItems.size
@@ -522,7 +524,7 @@ class PracticeViewModel(
             timerJob?.cancel()
             _state.update { it.copy(isDone = true) }
             when (s.drillType) {
-                "listeningCard", "speakingChallenge" -> Unit
+                "listeningCard", "speakingChallenge", "voiceCheck" -> Unit
                 "sprint" -> if (s.score > 0) awardXp(s.score * 4 + 10)
                 else -> awardXp(s.score * 4 + 10)
             }
@@ -650,7 +652,14 @@ internal fun PracticeDrillState.canAdvance(): Boolean = !isDone && !isRecording 
     else -> true
 }
 
-internal val voiceModes = setOf("shadow", "pronun", "speakingChallenge")
+internal val voiceModes = setOf("shadow", "pronun", "speakingChallenge", "voiceCheck")
+
+internal val pronunciationWords by lazy {
+    com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine.entries
+        .filter { it.ipa.isNotBlank() && it.syllables?.contains('·') == true && it.meaningsFa.isNotEmpty() }
+        .sortedBy { it.cefrLevel }
+        .distinctBy { it.lemma }
+}
 
 internal fun PracticeDrillState.timerText(): String {
     if (drillType == "speakingChallenge") {

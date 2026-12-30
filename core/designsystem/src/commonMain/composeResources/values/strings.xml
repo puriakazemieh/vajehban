@@ -1043,4 +1043,11 @@
     <string name="parallel_learning">یادگیری</string>
     <string name="parallel_known">مسلط</string>
     <string name="parallel_error">وضعیت واژه ذخیره نشد</string>
+    <string name="vc_title">ارزیابی تلفظ</string>
+    <string name="vc_next">واژهٔ بعد</string>
+    <string name="vc_compare">مقایسهٔ تلفظ</string>
+    <string name="vc_help">به نمونه گوش کن، صدایت را ضبط کن و دو صدا را مقایسه کن. ارزیابی خودکار آواها در دسترس نیست.</string>
+    <string name="vc_syllables">هجاهای واژه</string>
+    <string name="vc_ipa">/%1$s/</string>
+    <string name="vc_record_again">ضبط دوباره</string>
 </resources>

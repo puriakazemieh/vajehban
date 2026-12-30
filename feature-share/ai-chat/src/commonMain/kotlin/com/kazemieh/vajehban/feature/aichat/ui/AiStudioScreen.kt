@@ -150,7 +150,7 @@ fun AiStudioScreen(
                     }
                 }
                 val scene = when (state.activeTab) {
-                    AiStudioTab.ROLEPLAY -> Res.drawable.vb_scene_10
+                    AiStudioTab.ROLEPLAY -> if (state.selectedScenario.id == "cafe") Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10
                     AiStudioTab.WRITING, AiStudioTab.SCANNER -> Res.drawable.vb_scene_07
                     AiStudioTab.STORY -> if (state.generatedStoryDe == null) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_02
                     AiStudioTab.TOOLS -> Res.drawable.vb_scene_11

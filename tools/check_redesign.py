@@ -33,7 +33,7 @@ videos cafeVideo notes newNote chat personal reader everyday travel checkout
 paymentSuccess skills stats league welcome login signup goal profile settings
 alarm sync files emptyBag reviewDone paymentFailure explore appearance access placement
 adaptive placementDone learnGoal week letters syllabus exams simulator goethe examReport
-coach town write rewrite syntax pronunciationResult story offline mental speaking
+coach town write rewrite syntax voiceCheck story offline mental speaking
 smart rating manage night handsfree reverse verb compound context prep
 cases collocations numbers imageMatch cloze listenArrange sentenceDaily situations media news
 podcast parallel bookImport scanner cards downloads companion anki subscription live
@@ -49,7 +49,7 @@ def check_captures(directory, blocked):
     missing = []
     for row, name in enumerate(CAPTURES, 1):
         pair = [directory / f"{theme}-{name}.png" for theme in ("Light", "Dark")]
-        if row in (51, 66, 86) and row in blocked and not any(path.exists() for path in pair):
+        if row in (51, 66) and row in blocked and not any(path.exists() for path in pair):
             missing.append(row)
             continue
         for path in pair:
