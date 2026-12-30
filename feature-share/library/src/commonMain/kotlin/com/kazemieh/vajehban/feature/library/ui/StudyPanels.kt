@@ -36,10 +36,6 @@ import org.jetbrains.compose.resources.stringResource
 private typealias Send = (LibraryIntent) -> Unit
 private typealias Speak = (String, Float) -> Unit
 
-internal fun ReadingStoryUi.wordCount() = paragraphs.sumOf { (de, _) ->
-    de.splitToSequence(' ', '\n', '\t').count { token -> token.any(Char::isLetter) }
-}
-
 // Suggested time for the guided exercise, independent of any user's recorded activity.
 internal fun GrammarTopicUi.studyMinutes() = when (id) {
     1L -> 5
@@ -53,6 +49,7 @@ internal fun GrammarTopicUi.studyMinutes() = when (id) {
 internal fun GrammarTopicUi.shortTitle() = when (id) {
     1L -> stringResource(Res.string.l42_article)
     2L -> stringResource(Res.string.lib_word_order)
+    7L -> stringResource(Res.string.lib_separable)
     11L -> stringResource(Res.string.lib_simple_past)
     else -> title.substringBefore(" (")
 }
@@ -78,7 +75,7 @@ internal fun ReadingStoryUi.matches(filter: String?, query: String) =
     matchesLesson(level, filter, query, listOf(titleDe, titleFa), paragraphs)
 
 internal fun localWords(lines: List<Pair<String, String>>): List<DictEntryModel> =
-    lines.asSequence().flatMap { it.first.splitToSequence(' ', '\n') }.distinct()
+    lines.asSequence().flatMap { it.first.readingTokens() }.mapNotNull { it.readingTerm() }.distinct()
         .mapNotNull { OfflineDictionaryEngine.lookupExactOrInflected(it)?.entry }
         .filter { it.meaningsFa.isNotEmpty() }.distinctBy { it.id }.take(32).toList()
 
@@ -147,26 +144,27 @@ internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row {
-                Text(if (foundation) stringResource(Res.string.lib_foundation) else topic.level, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = c.ink)
-                Text(stringResource(Res.string.review_queue_position, index.toFa(), topics.size.toFa()), color = c.brand)
+                Text(if (foundation) stringResource(Res.string.lib_foundation) else topic.level, Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = c.ink)
+                Text(stringResource(Res.string.review_queue_position, index.toFa(), topics.size.toFa()), color = c.brand, fontSize = 13.sp)
             }
             ExamProgressBar(index.toFloat() / topics.size)
-            Column(Modifier.fillMaxWidth().background(c.lavender, RoundedCornerShape(20.dp)).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth().background(c.lavender, RoundedCornerShape(20.dp)).padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val label = topic.title.substringAfter(" (", "").removeSuffix(")")
-                if (label.isNotBlank()) BidiText(label.replace(" / ", "  ·  "), Modifier.fillMaxWidth(),
-                    color = c.brand, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                Text(if (topic.id == 1L) stringResource(Res.string.lib_article_intro) else topic.summaryFa, color = c.ink, fontSize = 16.sp, lineHeight = 26.sp)
+                if (label.isNotBlank()) BidiText(label.replace(" / ", "   •   "), Modifier.fillMaxWidth(),
+                    color = c.brand, fontSize = 29.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(if (topic.id == 1L) stringResource(Res.string.lib_article_intro) else topic.summaryFa, color = c.ink, fontSize = 17.sp, lineHeight = 26.sp)
             }
             if (topic.id == 1L) {
                 StudyExample(stringResource(Res.string.lib_example_m), stringResource(Res.string.lib_article_m), speak)
                 StudyExample(stringResource(Res.string.lib_example_f), stringResource(Res.string.lib_article_f), speak)
                 StudyExample(stringResource(Res.string.lib_example_n), stringResource(Res.string.lib_article_n), speak)
-                Text(stringResource(Res.string.l42_example), color = c.ink, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(Res.string.l42_example), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                 val trip = stringResource(Res.string.lib_trip_de)
                 VajehbanCard(Modifier.fillMaxWidth(), onClick = { speak(trip, 1f) }) {
-                    BidiText(trip, Modifier.fillMaxWidth(), color = c.ink, fontWeight = FontWeight.Bold)
-                    Text(stringResource(Res.string.lib_trip_example), color = c.muted)
+                    BidiText(trip, Modifier.fillMaxWidth(), color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(Res.string.lib_trip_example), color = c.muted, fontSize = 15.sp)
                 }
                 Text(topic.summaryFa, color = c.ink, fontSize = 16.sp, lineHeight = 26.sp)
             }

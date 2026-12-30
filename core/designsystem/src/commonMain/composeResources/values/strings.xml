@@ -1107,4 +1107,6 @@
     <string name="exam_praise">عالی بود، %1$s!</string>
     <string name="arrange_listen_instruction">کلمات را به ترتیب صدا بچین</string>
     <string name="arrange_replay">پخش دوباره</string>
+    <string name="lib_beginner">مبتدی</string>
+    <string name="lib_separable">فعل‌های جداشدنی</string>
 </resources>

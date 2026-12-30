@@ -309,8 +309,7 @@ class LibraryViewModel(
                 viewModelScope.launch { _effect.send(LibraryEffect.ShowToast("متن در خواننده‌ی تعاملی باز شد")) }
             }
             is LibraryIntent.CycleLexemeMastery -> {
-                val clean = intent.token.trim('.', ',', '!', '?', ';', ':').lowercase()
-                if (clean.isEmpty()) return
+                val clean = intent.token.readingTerm()?.lowercase() ?: return
                 val current = _state.value.knownLexemes[clean] ?: LexemeStatus.NEW
                 val next = LexemeStatus.entries[(current.ordinal + 1) % LexemeStatus.entries.size]
                 onIntent(LibraryIntent.SetMastery(clean, next))

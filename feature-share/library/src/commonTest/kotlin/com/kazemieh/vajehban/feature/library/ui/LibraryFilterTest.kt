@@ -7,6 +7,15 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun readingPreservesPunctuationButIndexesOnlyWords() {
+        val paragraph = "  „Schön!“\tE-Mail\nStraße…  —  123  geht’s\u00a0weiter."
+        assertEquals(listOf("„Schön!“", "E-Mail", "Straße…", "—", "123", "geht’s", "weiter."),
+            paragraph.readingTokens().toList())
+        assertEquals(listOf("Schön", "E-Mail", "Straße", "geht’s", "weiter"),
+            paragraph.readingTokens().mapNotNull { it.readingTerm() }.toList())
+    }
+
+    @Test
     fun localizedSearchSupportsVisibleLabelsPersianFormsAndGermanAlternatives() {
         val article = GrammarTopicUi(1, "A1", "Artikel", "", emptyList(), "gender")
         assertTrue(article.matches("A1", "اسم ها", "حرف تعریف اسم‌ها"))
@@ -79,6 +88,9 @@ class LibraryFilterTest {
         val train = stories.single { it.matches("A2", "Gleis drei") }
         assertEquals(5L, train.id)
         assertTrue(localWords(train.paragraphs).any { it.lemma == "Fahrkarte" })
+        val quoted = listOf("„Fahrkarte!“\tFahrkarte… 123 — " to "")
+        assertEquals(2, train.copy(paragraphs = quoted).wordCount())
+        assertEquals(listOf("Fahrkarte"), localWords(quoted).map { it.lemma })
         assertEquals(2, train.copy(paragraphs = listOf(" Der   Zug! –  " to "قطار")).wordCount())
     }
 

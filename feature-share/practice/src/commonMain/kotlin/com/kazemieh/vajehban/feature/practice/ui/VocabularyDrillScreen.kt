@@ -50,7 +50,7 @@ internal fun VocabularyDrillScreen(state: PracticeDrillState, send: (PracticeInt
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val scroll = key(state.familyIndex, state.showingHint) { rememberScrollState() }
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(if (daily) 11.dp else 10.dp)) {
                     if (!daily) {
                         WordIllustration(family.root, 164.dp)
                         BidiText(family.root, Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp,
@@ -95,7 +95,7 @@ internal fun VocabularyDrillScreen(state: PracticeDrillState, send: (PracticeInt
 private fun SpokenRow(de: String, fa: String, send: (PracticeIntent) -> Unit) {
     val c = VajehbanTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
-        .background(c.surface).clickable(role = Role.Button) { send(PracticeIntent.Speak(de)) }.padding(14.dp),
+        .background(c.surface).clickable(role = Role.Button) { send(PracticeIntent.Speak(de)) }.padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(fa, Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
         BidiText(de, Modifier.weight(1.3f), color = c.ink, textAlign = TextAlign.Left, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -131,7 +131,7 @@ private fun DailyEntry(state: PracticeDrillState, send: (PracticeIntent) -> Unit
     val term = listOfNotNull(word.article ?: entry?.article, word.de).joinToString(" ")
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { send(PracticeIntent.Speak(term)) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        BidiText(term, Modifier.weight(1f), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = c.ink, textAlign = TextAlign.Left)
+        BidiText(term, Modifier.weight(1f), fontSize = 31.sp, fontWeight = FontWeight.Bold, color = c.ink, textAlign = TextAlign.Left)
         Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(30.dp), c.brand)
     }
     val plural = word.plural ?: entry?.plural
@@ -152,8 +152,7 @@ private fun DailyEntry(state: PracticeDrillState, send: (PracticeIntent) -> Unit
         }
     }
     val related = remember(word, entry) {
-        val saved = state.familyIndex in state.savedFamilies
-    val family = PracticeCatalog.wordFamilies.firstOrNull { group ->
+        val family = PracticeCatalog.wordFamilies.firstOrNull { group ->
             group.root.equals(word.de, true) || group.members.any { it.first.equals(word.de, true) }
         }
         val siblings = family?.members.orEmpty().filterNot { it.first.equals(word.de, true) }

@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -95,7 +96,8 @@ fun WordBagScreen(
                 Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(Res.string.b36_words), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.b36_words), Modifier.weight(1f), color = colors.ink,
+                            fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(Res.string.review_queue_position, (state.studyIndex + 1).toFa(), state.items.size.toFa()),
                             color = colors.brand, fontSize = 13.sp)
                     }
@@ -106,17 +108,17 @@ fun WordBagScreen(
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
                                 horizontalAlignment = Alignment.CenterHorizontally) {
-                                WordIllustration(current.word.de, 200.dp)
-                                BidiText(term, color = colors.ink, fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                                WordIllustration(current.word.de, 202.dp, current.word.exampleDe)
+                                BidiText(term, color = colors.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold,
                                     style = androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = 40.sp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 IconButton({ send(WordBagIntent.Pronounce(term)) },
-                                    Modifier.size(72.dp).background(colors.primary, androidx.compose.foundation.shape.CircleShape)) {
+                                    Modifier.testTag("study-pronunciation").size(76.dp).background(colors.primary, androidx.compose.foundation.shape.CircleShape)) {
                                     Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(34.dp), colors.inverse)
                                 }
                                 Text(if (state.studyFlipped) current.word.fa else stringResource(Res.string.review_hint),
                                     color = if (state.studyFlipped) colors.brand else colors.muted,
-                                    fontSize = if (state.studyFlipped) 22.sp else 16.sp, fontWeight = FontWeight.SemiBold,
+                                    fontSize = if (state.studyFlipped) 20.sp else 16.sp, fontWeight = FontWeight.SemiBold,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 if (state.studyFlipped) com.kazemieh.vajehban.designsystem.components.NoteLinks(current.word, notes)
                             }

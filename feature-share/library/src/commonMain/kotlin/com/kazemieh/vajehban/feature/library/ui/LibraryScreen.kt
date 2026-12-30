@@ -138,8 +138,13 @@ fun LibraryScreen(
                                 Column(Modifier.weight(1f)) {
                                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        de.split(" ").forEach { token ->
-                                            val clean = token.trim('.', ',', '!', '?', ';', ':').lowercase()
+                                        remember(de) { de.readingTokens().toList() }.forEach tokenLoop@ { token ->
+                                            val term = token.readingTerm()
+                                            if (term == null) {
+                                                BidiText(token, color = colors.textPrimary, fontSize = 19.sp)
+                                                return@tokenLoop
+                                            }
+                                            val clean = term.lowercase()
                                             val status = state.knownLexemes[clean] ?: LexemeStatus.NEW
                                             val bg = when (status) {
                                                 LexemeStatus.NEW -> colors.lexemeNewBg
@@ -152,8 +157,8 @@ fun LibraryScreen(
                                                     .clip(RoundedCornerShape(6.dp))
                                                     .background(bg)
                                                     .clickable {
-                                                        viewModel.onIntent(LibraryIntent.CycleLexemeMastery(token))
-                                                        onOpenWordPopup(token)
+                                                        viewModel.onIntent(LibraryIntent.CycleLexemeMastery(term))
+                                                        onOpenWordPopup(term)
                                                     }
                                                     .padding(vertical = 2.dp),
                                             ) {
@@ -316,8 +321,13 @@ fun LibraryScreen(
                                 val items = LibraryCatalog.grammarTopics.filter { it.matches(state.level, query, it.shortTitle()) }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, topic ->
+                                    val difficulty = when (topic.id) {
+                                        1L, 2L -> stringResource(Res.string.lib_beginner)
+                                        7L, 11L -> stringResource(Res.string.z129_medium)
+                                        else -> topic.level
+                                    }
                                     StudyListRow(index, VajehbanIcons.TabLibrary, topic.shortTitle(),
-                                        stringResource(Res.string.lib_minutes, topic.level, topic.studyMinutes().toFa())) { viewModel.onIntent(LibraryIntent.OpenGrammar(topic)) }
+                                        stringResource(Res.string.lib_minutes, difficulty, topic.studyMinutes().toFa())) { viewModel.onIntent(LibraryIntent.OpenGrammar(topic)) }
                                 }
                             }
                             LibraryCategory.READING -> {

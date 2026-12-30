@@ -53,23 +53,25 @@ class NavigationUiTest {
         // Isolate the failure to the bag screen. Home and the exam keep observing the database.
         val storedBag = GlobalContext.get().get<WordBagRepository>()
         val failInitialBag = java.util.concurrent.atomic.AtomicBoolean(true)
-        val bagSource = object : WordBagRepository by storedBag {
-            override fun observeBagWords() = if (failInitialBag.getAndSet(false)) {
-                kotlinx.coroutines.flow.flow<Nothing> { throw java.io.IOException("Simulated bag read failure") }
-            } else storedBag.observeBagWords()
-        }
-        val longExam = java.util.concurrent.atomic.AtomicBoolean(false)
+        val longExam = kotlinx.coroutines.flow.MutableStateFlow(false)
         val compounds = listOf(
             "Donaudampfschifffahrtsgesellschaftskapitän" to "ناخدای شرکت کشتی‌رانی بخار رود دانوب",
             "Kraftfahrzeughaftpflichtversicherung" to "بیمهٔ مسئولیت مدنی وسایل نقلیهٔ موتوری",
         )
+        val longWords = compounds.mapIndexed { index, (de, fa) ->
+            BagWordItem(Word(id = 9000L + index, de = de, fa = fa,
+                article = if (index == 0) "der" else "die"), 0L)
+        }
         val examSource = object : WordBagRepository by storedBag {
-            override fun observeBagWords() = if (longExam.get()) {
-                kotlinx.coroutines.flow.flowOf(compounds.mapIndexed { index, (de, fa) ->
-                    BagWordItem(Word(id = 9000L + index, de = de, fa = fa,
-                        article = if (index == 0) "der" else "die"), 0L)
-                })
-            } else storedBag.observeBagWords()
+            override fun observeBagWords() = if (longExam.value) kotlinx.coroutines.flow.flowOf(longWords)
+                else storedBag.observeBagWords()
+        }
+        val bagSource = object : WordBagRepository by storedBag {
+            override fun observeBagWords() = if (failInitialBag.getAndSet(false)) {
+                kotlinx.coroutines.flow.flow<Nothing> { throw java.io.IOException("Simulated bag read failure") }
+            } else kotlinx.coroutines.flow.combine(storedBag.observeBagWords(), longExam) { words, testing ->
+                if (testing) longWords else words
+            }
         }
         GlobalContext.get().loadModules(listOf(module {
             viewModel { BagExamViewModel(examSource, get(), get(), get()) }
@@ -879,6 +881,13 @@ class NavigationUiTest {
             onNodeWithContentDescription("der Bahnhof", substring = true).performScrollTo().performClick()
             waitUntil(timeoutMillis = 5000) { spoken.size > articleStart }
             assertEquals("der Bahnhof", spoken.last())
+            for (term in listOf("die Reise", "das Gleis", "Die Reise beginnt am Bahnhof.")) {
+                val requests = spoken.size
+                onNodeWithText(term, substring = true).performScrollTo().performClick()
+                waitUntil(timeoutMillis = 5000) { spoken.size > requests }
+                assertEquals(term, spoken.last())
+            }
+            captureThemes("articleSentence")
             smallPreview("smallArticles", "تمرین حرف تعریف")
             libraryList("grammar")
             open(Screen.ReadingDetail(1, bilingual = true), "Ein Tag in Berlin")
@@ -1144,7 +1153,24 @@ class NavigationUiTest {
                 escape()
                 tab(MainTab.HOME).assertIsSelected()
             }
-            longExam.set(true)
+            longExam.value = true
+            open(Screen.WordBag, "حالت‌های مطالعه")
+            onNodeWithText("مطالعه").performScrollTo().performClick()
+            for ((index, word) in compounds.withIndex()) {
+                awaitText(word.first)
+                onNodeWithText(word.first, substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+                onNodeWithText(word.second).assertDoesNotExist()
+                val samples = spoken.size
+                onNodeWithTag("study-pronunciation", useUnmergedTree = true).performScrollTo().performClick()
+                waitUntil(timeoutMillis = 5000) { spoken.size > samples }
+                assertEquals((if (index == 0) "der " else "die ") + word.first, spoken.last())
+                onNodeWithText("برگرداندن کارت").performClick()
+                onNodeWithText(word.second, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+                if (index == 0) captureThemes("longStudy")
+                onNodeWithText(if (index == 0) "بعدی" else "پایان مطالعه").performClick()
+            }
+            awaitText("حالت‌های مطالعه")
+            returnHome()
             open(Screen.BagExam, "معنی واژه چیست؟")
             repeat(7) { index ->
                 if (index == 2 || index == 3) {
@@ -1162,7 +1188,7 @@ class NavigationUiTest {
                 if (index < 6) onNodeWithText("سؤال بعدی").assertIsDisplayed().performClick()
             }
             escape()
-            longExam.set(false)
+            longExam.value = false
             runOnIdle {
                 narrow.value = true
                 prefs.update { it.copy(fontScale = 1.5f) }
