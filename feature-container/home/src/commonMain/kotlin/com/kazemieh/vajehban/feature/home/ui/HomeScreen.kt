@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.home.ui
 
+import com.kazemieh.vajehban.designsystem.components.CategoryTile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -165,10 +166,10 @@ fun HomeScreen(
             }
             Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
-                WordEntry(Modifier.weight(1f), stringResource(Res.string.home_leitner_title),
+                CategoryTile(Modifier.weight(1f), stringResource(Res.string.home_leitner_title),
                     stringResource(Res.string.home_ready, state.dueToday.toFa()), VajehbanIcons.Layers,
                     colors.lavender, colors.brand) { viewModel.onIntent(HomeIntent.OpenLeitner) }
-                WordEntry(Modifier.weight(1f), stringResource(Res.string.home_wordbag_title),
+                CategoryTile(Modifier.weight(1f), stringResource(Res.string.home_wordbag_title),
                     stringResource(Res.string.home_bag_count, state.bagWordCount.toFa()), VajehbanIcons.Backpack,
                     colors.mint, colors.success) { viewModel.onIntent(HomeIntent.OpenWordBag) }
             }
@@ -434,30 +435,5 @@ private fun HomeHeading(title: String, action: String, onClick: () -> Unit) {
         Text(title, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
         Text(action, Modifier.clickable(onClick = onClick), color = colors.brand,
             fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-    }
-}
-
-@Composable
-private fun WordEntry(
-    modifier: Modifier,
-    title: String,
-    detail: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    background: Color,
-    tint: Color,
-    onClick: () -> Unit,
-) {
-    val colors = VajehbanTheme.colors
-    VajehbanCard(modifier.fillMaxHeight(), radius = 20.dp, backgroundColor = background,
-        borderColor = background, contentPadding = PaddingValues(14.dp), onClick = onClick) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween) {
-            Icon(icon, null, Modifier.size(26.dp), tint)
-            Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
-        }
-        Spacer(Modifier.height(4.dp))
-        Text(title, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-        Spacer(Modifier.height(4.dp))
-        Text(detail, color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }

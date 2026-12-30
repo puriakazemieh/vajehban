@@ -34,6 +34,8 @@ enum class StudyGoal(val drills: List<String>) {
 enum class ChapterMode { Overview, Study, Quiz, Result }
 
 data class LessonsState(
+    val onlySaved: Boolean = false,
+    val saved: Set<Long> = emptySet(),
     val studyGoal: StudyGoal? = null,
     val choosingGoal: Boolean = false,
     val showingPlan: Boolean = false,
@@ -84,6 +86,8 @@ data class LessonsState(
 }
 
 sealed interface LessonsIntent {
+    data object ToggleSaved : LessonsIntent
+    data object SaveCurrent : LessonsIntent
     data object ChooseGoal : LessonsIntent
     data class PickGoal(val goal: StudyGoal) : LessonsIntent
     data object ShowPlan : LessonsIntent
@@ -156,6 +160,7 @@ class LessonsViewModel(
 
     private val _state = MutableStateFlow(LessonsState(
         units = restoredUnits(),
+        saved = preferences.savedLessonIds(),
         studyGoal = StudyGoal.entries.find { it.name == preferences.learningGoal },
     ))
     val state: StateFlow<LessonsState> = _state.asStateFlow()
@@ -165,6 +170,11 @@ class LessonsViewModel(
 
     fun onIntent(intent: LessonsIntent) {
         when (intent) {
+            LessonsIntent.ToggleSaved -> _state.update { it.copy(onlySaved = !it.onlySaved, activeTab = LessonsTrackTab.PATH, companionMode = false) }
+            LessonsIntent.SaveCurrent -> _state.value.activeLesson?.let { lesson ->
+                val saved = preferences.toggleSavedLesson(lesson.id)
+                _state.update { it.copy(saved = saved) }
+            }
             LessonsIntent.ChooseGoal -> _state.update { it.copy(choosingGoal = true) }
             is LessonsIntent.PickGoal -> {
                 preferences.learningGoal = intent.goal.name
@@ -224,7 +234,7 @@ class LessonsViewModel(
             }
             LessonsIntent.CompanionBooks -> _state.update { it.copy(companionMode = true, activeTab = LessonsTrackTab.TEXTBOOKS,
                 bookQuery = "", bookLevel = null, lastChapterId = preferences.lastChapterId) }
-            is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab, companionMode = false) }
+            is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab, companionMode = false, onlySaved = false) }
             is LessonsIntent.OpenLesson -> {
                 if (intent.lesson.status == LessonStatus.LOCKED) {
                     viewModelScope.launch { _effect.send(LessonsEffect.ShowToast("ابتدا درس قبلی یا تعیین سطح را کامل کن 🔒")) }

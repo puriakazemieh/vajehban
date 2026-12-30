@@ -420,18 +420,22 @@ fun VajehbanTextField(
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
     inputDirection: androidx.compose.ui.text.style.TextDirection = androidx.compose.ui.text.style.TextDirection.Content,
+    search: Boolean = false,
 ) {
     val colors = VajehbanTheme.colors
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        placeholder = { Text(placeholder, color = colors.textMuted, fontSize = 14.sp) },
+        placeholder = { Text(placeholder, color = colors.textMuted, fontSize = if (search) 16.sp else 14.sp) },
+        trailingIcon = if (search) {
+            { androidx.compose.material3.Icon(VajehbanIcons.TabDictionary, null, Modifier.size(20.dp), colors.muted) }
+        } else null,
         singleLine = singleLine,
         textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(textDirection = inputDirection),
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(if (search) 16.dp else 12.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = colors.brand,
-            unfocusedBorderColor = colors.border,
+            unfocusedBorderColor = if (search) colors.surface else colors.border,
             focusedContainerColor = colors.card,
             unfocusedContainerColor = colors.card,
             focusedTextColor = colors.textPrimary,

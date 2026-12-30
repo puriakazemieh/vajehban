@@ -489,61 +489,68 @@ fun LibraryScreen(
             }
 
             else -> {
-                // Exact 8-category 2-column grid from design handoff!
                 val tiles = listOf(
-                    TileSpec(LibraryCategory.GRAMMAR, "گرامر", "${LibraryCatalog.grammarTopics.size.toFa()} مبحث", "د", colors.lavender, colors.brand),
-                    TileSpec(LibraryCategory.READING, "متن‌های خواندن", "${state.stories.size.toFa()} داستان + ایمپورت", "م", colors.successTint, colors.successText),
-                    TileSpec(LibraryCategory.AUDIO, "شنیداری و آهنگ", "${LibraryCatalog.audioItems.size.toFa()} فایل صوتی", "♪", colors.amberTint, colors.orange),
-                    TileSpec(LibraryCategory.BOOKS, "لغت کتاب‌ها", "Starten Wir / Menschen", "ک", colors.rose, colors.pink),
-                    TileSpec(LibraryCategory.VIDEO, "ویدیوهای آموزشی", "${LibraryCatalog.videos.size.toFa()} ویدیو + زیرنویس", "►", colors.violetTint, colors.violet),
-                    TileSpec(LibraryCategory.NOTES, "یادداشت‌ها", "تبدیل به فلش‌کارت", "✎", colors.mint, colors.success),
-                    TileSpec(LibraryCategory.PRACTICE, "تمرین سریع", "۳۶+ تمرین و بازی", "⚡", colors.orangeTint, colors.orange),
-                    TileSpec(LibraryCategory.AI, "چت با هوش مصنوعی", "۱۴ ابزار هوشمند AI", "✦", colors.rose, colors.pink),
+                    TileSpec(LibraryCategory.GRAMMAR, stringResource(Res.string.lib_grammar),
+                        stringResource(Res.string.lib_count_grammar, LibraryCatalog.grammarTopics.size.toFa()), VajehbanIcons.Spelling, colors.lavender, colors.brand),
+                    TileSpec(LibraryCategory.READING, stringResource(Res.string.lib_read_now),
+                        stringResource(Res.string.lib_count_stories, state.stories.size.toFa()), VajehbanIcons.TabLibrary, colors.mint, colors.success),
+                    TileSpec(LibraryCategory.AUDIO, stringResource(Res.string.lib_listen),
+                        stringResource(Res.string.lib_count_audio, LibraryCatalog.audioItems.size.toFa()), VajehbanIcons.Headphones, colors.amber, colors.orange),
+                    TileSpec(LibraryCategory.BOOKS, stringResource(Res.string.lib_words_books),
+                        stringResource(Res.string.lib_book_detail), VajehbanIcons.Shelves, colors.rose, colors.pink),
+                    TileSpec(LibraryCategory.VIDEO, stringResource(Res.string.lib_title_video),
+                        stringResource(Res.string.lib_count_video, LibraryCatalog.videos.size.toFa()), VajehbanIcons.Camera, colors.lavender, colors.brand),
+                    TileSpec(LibraryCategory.NOTES, stringResource(Res.string.lib_notes),
+                        stringResource(Res.string.lib_count_note, state.noteCount.toFa()), VajehbanIcons.Pencil, colors.mint, colors.success),
+                    TileSpec(LibraryCategory.PRACTICE, stringResource(Res.string.home_quick_practice),
+                        stringResource(Res.string.lib_drill_detail), VajehbanIcons.Bolt, colors.amber, colors.orange),
+                    TileSpec(LibraryCategory.AI, stringResource(Res.string.lib_tutor),
+                        stringResource(Res.string.lib_converse), VajehbanIcons.Chat, colors.rose, colors.pink),
                 )
                 Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(stringResource(Res.string.tab_library), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    com.kazemieh.vajehban.designsystem.components.TabHeading(
+                        stringResource(Res.string.tab_library), stringResource(Res.string.reader_saved)
+                    ) { viewModel.onIntent(LibraryIntent.OpenPersonal) }
                     VajehbanTextField(
                         state.resourceQuery,
                         { viewModel.onIntent(LibraryIntent.ResourceQueryChanged(it)) },
-                        stringResource(Res.string.library_search),
+                        stringResource(Res.string.lib_find),
+                        search = true,
                     )
-                    VajehbanSecondaryButton(stringResource(Res.string.lib_media),
-                        { viewModel.onIntent(LibraryIntent.OpenCategory(LibraryCategory.MEDIA)) }, Modifier.fillMaxWidth())
                     val visible = tiles.filter {
                         it.title.contains(state.resourceQuery.trim(), ignoreCase = true) ||
                             it.subtitle.contains(state.resourceQuery.trim(), ignoreCase = true)
                     }
                     if (visible.isEmpty()) Text(stringResource(Res.string.library_no_match), color = colors.muted)
                     visible.chunked(2).forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             pair.forEach { t ->
-                                VajehbanCard(
-                                    backgroundColor = t.tintBg, borderColor = t.tintBg,
-                                    contentPadding = PaddingValues(14.dp),
-                                    modifier = Modifier.weight(1f).heightIn(min = 122.dp),
-                                    onClick = { viewModel.onIntent(LibraryIntent.OpenCategory(t.category)) },
-                                ) {
-                                    Box(
-                                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(t.tintBg),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        when (t.category) {
-                                            LibraryCategory.NOTES -> Icon(VajehbanIcons.Pencil, contentDescription = null, tint = t.tintFg, modifier = Modifier.size(20.dp))
-                                            LibraryCategory.PRACTICE -> Icon(VajehbanIcons.Bolt, contentDescription = null, tint = t.tintFg, modifier = Modifier.size(20.dp))
-                                            LibraryCategory.VIDEO -> Icon(VajehbanIcons.Play, contentDescription = null, tint = t.tintFg, modifier = Modifier.size(20.dp))
-                                            else -> Text(t.glyph, color = t.tintFg, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                                        }
-                                    }
-                                    Spacer(Modifier.height(10.dp))
-                                    Text(t.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                    Text(t.subtitle, color = colors.textSecondary, fontSize = 11.sp)
-                                }
+                                com.kazemieh.vajehban.designsystem.components.CategoryTile(
+                                    Modifier.weight(1f), t.title, t.subtitle, t.icon, t.tintBg, t.tintFg,
+                                ) { viewModel.onIntent(LibraryIntent.OpenCategory(t.category)) }
                             }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
+                    VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface,
+                        contentPadding = PaddingValues(12.dp), onClick = { viewModel.onIntent(LibraryIntent.OpenPersonal) }) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colors.lavender), contentAlignment = Alignment.Center) {
+                                Icon(VajehbanIcons.Lexicon, null, Modifier.size(23.dp), colors.brand)
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(Res.string.reader_saved), color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text(stringResource(Res.string.lib_personal), color = colors.muted, fontSize = 13.sp)
+                            }
+                            Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
+                        }
+                    }
+                    VajehbanSecondaryButton(stringResource(Res.string.lib_media),
+                        { viewModel.onIntent(LibraryIntent.OpenCategory(LibraryCategory.MEDIA)) }, Modifier.fillMaxWidth())
                     Spacer(Modifier.height(16.dp))
                 }
             }
@@ -555,7 +562,7 @@ private data class TileSpec(
     val category: LibraryCategory,
     val title: String,
     val subtitle: String,
-    val glyph: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
     val tintBg: Color,
     val tintFg: Color,
 )

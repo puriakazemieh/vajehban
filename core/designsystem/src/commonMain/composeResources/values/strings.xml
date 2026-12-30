@@ -525,4 +525,27 @@
     <string name="home_lesson_meta">سطح ⁦%1$s⁩  •  درس %2$s</string>
     <string name="home_daily_meaning">واژه روز  •  %1$s</string>
     <string name="home_all_drills">همه تمرین‌ها</string>
+    <string name="path_saved">درس‌های نشان‌شده</string>
+    <string name="path_empty">برای نشان کردن، درس را باز کن و «افزودن نشان» را بزن.</string>
+    <string name="path_save">افزودن نشان</string>
+    <string name="path_remove">برداشتن نشان</string>
+    <string name="path_done">کامل شد</string>
+    <string name="path_locked">پس از درس قبلی</string>
+    <string name="path_steps">ادامه درس  •  %1$s مرحله</string>
+    <string name="path_level">سطح ⁦%1$s⁩</string>
+    <string name="path_start">شروع</string>
+    <string name="lib_count_grammar">%1$s مبحث</string>
+    <string name="lib_count_stories">%1$s داستان</string>
+    <string name="lib_count_audio">%1$s فایل صوتی</string>
+    <string name="lib_count_video">%1$s ویدیوی آموزشی</string>
+    <string name="lib_count_note">%1$s یادداشت</string>
+    <string name="lib_words_books">لغات کتاب‌ها</string>
+    <string name="lib_title_video">ویدیو</string>
+    <string name="lib_notes">یادداشت‌ها</string>
+    <string name="lib_tutor">گفتگو با هوش مصنوعی</string>
+    <string name="lib_converse">تمرین مکالمه</string>
+    <string name="lib_personal">خواندن با ترجمه واژه‌ها</string>
+    <string name="lib_drill_detail">تمرین و بازی</string>
+    <string name="lib_book_detail">همراه کتاب درسی</string>
+    <string name="lib_find">جستجو در منابع</string>
 </resources>

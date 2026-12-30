@@ -19,7 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -59,7 +58,6 @@ import com.kazemieh.vajehban.designsystem.generated.resources.tab_home
 import com.kazemieh.vajehban.designsystem.generated.resources.tab_lessons
 import com.kazemieh.vajehban.designsystem.generated.resources.tab_library
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
-import com.kazemieh.vajehban.domain.repository.StatsRepository
 import com.kazemieh.vajehban.domain.usecase.domainModule
 import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
 import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
@@ -185,11 +183,8 @@ fun App(
 ) {
     val preferences = koinInject<VajehbanPreferences>()
     val seeder = koinInject<DatabaseSeeder>()
-    val statsRepo = koinInject<StatsRepository>()
     val tts = koinInject<GermanTts>()
     val userSettings by preferences.snapshot.collectAsStateWithLifecycle()
-    val streak by statsRepo.observeStreak().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.StreakInfo(current = 12))
-    val gamification by statsRepo.observeGamification().collectAsStateWithLifecycle(initialValue = com.kazemieh.vajehban.common.model.GamificationProfile())
 
     LaunchedEffect(Unit) {
         seeder.seedIfNeeded(Clock.System.now().toEpochMilliseconds())
@@ -260,6 +255,7 @@ fun App(
                 lessonState.placementRunning -> LessonsIntent.ClosePlacement
                 else -> LessonsIntent.CloseLesson
             })
+            currentTab == MainTab.LESSONS && lessonState.onlySaved -> lessons.onIntent(LessonsIntent.ToggleSaved)
             inWord -> dictionary.onIntent(DictionaryIntent.CloseDetail)
             currentTab != MainTab.HOME -> currentTab = MainTab.HOME
         }
@@ -301,32 +297,6 @@ fun App(
                     .imePadding(),
             ) {
             Column(modifier = Modifier.fillMaxSize()) {
-                // Gamification Top Strip (hidden when overlay is open)
-                if (activeOverlay == null && currentTab != MainTab.HOME && !inWord && !inLibrary && !inLesson && !inCourse) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("🔥", fontSize = 13.sp)
-                            Text(streak.current.toFa(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        if (userSettings.heartsEnabled) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("♥", color = colors.error, fontSize = 14.sp)
-                                Text(gamification.hearts.toFa(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.size(9.dp).clip(CircleShape).background(colors.coinGold))
-                            Text(gamification.coins.toFa(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                    }
-                }
-
                 // Main Content Area
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when (currentTab) {

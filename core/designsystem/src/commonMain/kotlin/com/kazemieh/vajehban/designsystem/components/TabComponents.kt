@@ -1,0 +1,58 @@
+package com.kazemieh.vajehban.designsystem.components
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+
+@Composable
+fun TabHeading(
+    title: String,
+    action: String,
+    icon: ImageVector = VajehbanIcons.Bookmark,
+    active: Boolean = false,
+    onAction: () -> Unit,
+) {
+    val c = VajehbanTheme.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), color = c.ink, fontSize = 24.sp,
+            fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp)
+        IconButton(onAction) {
+            Icon(icon, action, Modifier.size(23.dp), tint = if (active) c.brand else c.ink)
+        }
+    }
+}
+
+@Composable
+fun CategoryTile(
+    modifier: Modifier,
+    title: String,
+    detail: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    background: Color,
+    tint: Color,
+    onClick: () -> Unit,
+) {
+    val colors = VajehbanTheme.colors
+    VajehbanCard(modifier.fillMaxHeight(), radius = 20.dp, backgroundColor = background,
+        borderColor = background, contentPadding = PaddingValues(14.dp), onClick = onClick) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Icon(icon, null, Modifier.size(26.dp), tint)
+            Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(title, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(4.dp))
+        Text(detail, color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}

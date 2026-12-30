@@ -501,4 +501,8 @@ object VajehbanIcons {
     val Path by lazy { outline("Path", "M6 4H16a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8H18 M3 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M17 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0") }
     val Shelves by lazy { outline("Shelves", "M4 3V21 M9 3V21 M14 3L21 20 M12 9V21") }
     val Lexicon by lazy { outline("Lexicon", "M20 3H6Q4 3 4 5V19Q4 17 6 17H20Z M4 19Q4 21 6 21H20 M9 13L12 7L15 13 M10 11H14") }
+    val Chat by lazy { outline("Chat", "M3 3H17V14H8L3 18Z M10 17H16L21 21V8H20") }
+    val Camera by lazy { outline("Camera", "M3 5H16V19H3Z M16 10L22 7V17L16 14") }
+    val Spelling by lazy { outline("Spelling", "M3 17L9 3L15 17 M5 12H13 M12 19L15 22L22 15") }
+    val Checked by lazy { outline("Checked", "M22 12a10 10 0 1 1 -20 0a10 10 0 1 1 20 0 M8 12L11 15L16 9") }
 }

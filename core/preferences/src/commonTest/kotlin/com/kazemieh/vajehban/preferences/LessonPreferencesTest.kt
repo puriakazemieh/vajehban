@@ -7,6 +7,21 @@ import kotlin.test.assertTrue
 
 class LessonPreferencesTest {
     @Test
+    fun savedLessonsSurviveRestartAndDoNotMarkLessonsComplete() {
+        val storage = MapSettings()
+        val preferences = VajehbanPreferences(storage)
+        preferences.toggleBookmark(101)
+        preferences.toggleSavedLesson(101)
+        val restored = VajehbanPreferences(storage)
+        assertEquals(setOf(101L), restored.savedLessonIds())
+        assertTrue(restored.completedLessons().isEmpty())
+        assertTrue(restored.toggleSavedLesson(101).isEmpty())
+        assertTrue(VajehbanPreferences(storage).savedLessonIds().isEmpty())
+        assertEquals(setOf(101L), restored.bookmarkedEntryIds())
+    }
+
+
+    @Test
     fun isolatesChaptersReadersAndCompletedLessonsAcrossRestarts() {
         val storage = MapSettings()
         val p = VajehbanPreferences(storage)

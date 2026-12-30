@@ -62,7 +62,7 @@ object LessonsCatalog {
             id = 1, level = "A1.1", title = "واحد ۱ · سلام، معرفی و الفبا", subtitle = "شروع از صفر مطابق سرفصل گوته A1",
             lessons = listOf(
                 LessonNodeUi(
-                    id = 101, title = "سلام و احوال‌پرسی", level = "A1", status = LessonStatus.DONE,
+                    id = 101, title = "سلام و احوال‌پرسی", level = "A1", status = LessonStatus.CURRENT,
                     grammarTipFa = "در آلمانی «Guten Tag» رسمی و «Hallo» دوستانه است. برای حال‌پرسی رسمی از «Wie geht es Ihnen?» استفاده می‌شود.",
                     vocabToSave = listOf(Triple("Hallo", "سلام", null), Triple("Guten Tag", "روز بخیر", null), Triple("Tschüss", "خداحافظ", null)),
                     steps = listOf(

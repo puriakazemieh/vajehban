@@ -82,99 +82,89 @@ fun LessonsScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 18.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(11.dp),
                 ) {
-                    Text(stringResource(Res.string.learning_path), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    com.kazemieh.vajehban.designsystem.components.TabHeading(
+                        stringResource(if (state.onlySaved) Res.string.path_saved else Res.string.learning_path),
+                        stringResource(if (state.onlySaved) Res.string.learning_path else Res.string.path_saved),
+                        active = state.onlySaved,
+                    ) { viewModel.onIntent(LessonsIntent.ToggleSaved) }
 
-                    // Track selector chips
-                    Row(
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        LessonsTrackTab.entries.forEach { tab ->
-                            val active = state.activeTab == tab
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (active) colors.primary else colors.card)
-                                    .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(12.dp))
-                                    .clickable { viewModel.onIntent(LessonsIntent.SelectTrack(tab)) }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                            ) {
-                                Text(tab.labelFa, color = if (active) Color.White else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-
+                    if (state.activeTab != LessonsTrackTab.PATH) TrackSelector(state, viewModel::onIntent)
                     when (state.activeTab) {
                         LessonsTrackTab.PATH -> {
-                            SceneImage(Res.drawable.vb_scene_01, 142.dp)
-                            VajehbanSecondaryButton(
-                                stringResource(if (state.studyGoal == null) Res.string.study_goal else Res.string.study_week),
-                                { viewModel.onIntent(LessonsIntent.ShowPlan) }, Modifier.fillMaxWidth(),
-                            )
-                            VajehbanSecondaryButton(stringResource(Res.string.lesson_syllabus),
-                                { viewModel.onIntent(LessonsIntent.ShowSyllabus) }, Modifier.fillMaxWidth())
-                            // Placement test banner
-                            VajehbanCard(backgroundColor = colors.brandTint, borderColor = colors.brand.copy(alpha = 0.25f)) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text("🎯 آزمون تعیین سطح سریع", color = colors.brand, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text("سطح واقعی‌ات (A1 تا B2) را بسنج و واحدها را باز کن", color = colors.textSecondary, fontSize = 11.sp)
-                                    }
-                                    VajehbanPrimaryButton(
-                                        text = "شروع",
-                                        onClick = { viewModel.onIntent(LessonsIntent.StartPlacement) },
-                                        height = 38.dp,
-                                        radius = 10.dp,
-                                    )
-                                }
+                            if (!state.onlySaved) SceneImage(Res.drawable.vb_scene_01, 142.dp)
+                            if (state.onlySaved && state.saved.isEmpty()) {
+                                Text(stringResource(Res.string.path_empty), color = colors.muted)
                             }
-
-                            state.units.forEach { unit ->
-                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.primary).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                                            Text(unit.level, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                        }
-                                        Column {
-                                            Text(unit.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                                            Text(unit.subtitle, color = colors.textSecondary, fontSize = 11.sp)
-                                        }
+                            state.units.forEachIndexed { index, unit ->
+                                val lessons = unit.lessons.filter { !state.onlySaved || it.id in state.saved }
+                                if (lessons.isEmpty()) return@forEachIndexed
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(unit.title, Modifier.weight(1f), color = colors.ink,
+                                        fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                    Text(stringResource(Res.string.path_level, unit.level), color = colors.brand,
+                                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                                ExamProgressBar(unit.lessons.count { it.status == LessonStatus.DONE }.toFloat() /
+                                    unit.lessons.size.coerceAtLeast(1))
+                                lessons.forEachIndexed { position, lesson ->
+                                    val icon = when (lesson.status) {
+                                        LessonStatus.DONE -> VajehbanIcons.Checked
+                                        LessonStatus.CURRENT -> VajehbanIcons.Play
+                                        LessonStatus.LOCKED -> VajehbanIcons.Lock
                                     }
-                                    com.kazemieh.vajehban.designsystem.components.ExamProgressBar(
-                                        unit.lessons.count { it.status == LessonStatus.DONE }.toFloat() / unit.lessons.size.coerceAtLeast(1),
-                                    )
-                                    unit.lessons.forEach { lesson ->
-                                        val (iconVec, iconBg, iconFg) = when (lesson.status) {
-                                            LessonStatus.DONE -> Triple(VajehbanIcons.Check, colors.successTint, colors.successText)
-                                            LessonStatus.CURRENT -> Triple(VajehbanIcons.Play, colors.brandTint, colors.brand)
-                                            LessonStatus.LOCKED -> Triple(VajehbanIcons.Lock, colors.surfaceNeutral, colors.textMuted)
-                                        }
-                                        VajehbanCard(
-                                            contentPadding = PaddingValues(14.dp),
-                                            onClick = { viewModel.onIntent(LessonsIntent.OpenLesson(lesson)) },
-                                        ) {
-                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                                Box(
-                                                    modifier = Modifier.size(40.dp).clip(CircleShape).background(iconBg),
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    Icon(
-                                                        imageVector = iconVec,
-                                                        contentDescription = lesson.status.name,
-                                                        tint = iconFg,
-                                                        modifier = Modifier.size(18.dp),
-                                                    )
-                                                }
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    Text(lesson.title, color = if (lesson.status == LessonStatus.LOCKED) colors.textSecondary else colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                                    Text("${lesson.steps.size.toFa()} مرحله · سطح ${lesson.level}", color = colors.textMuted, fontSize = 11.sp)
-                                                }
-                                                Text("‹", color = colors.textFaint, fontSize = 18.sp)
+                                    val (bg, fg) = when (position % 4) {
+                                        0 -> colors.lavender to colors.brand
+                                        1 -> colors.mint to colors.success
+                                        2 -> colors.amber to colors.orange
+                                        else -> colors.rose to colors.pink
+                                    }
+                                    val label = when (lesson.status) {
+                                        LessonStatus.DONE -> stringResource(Res.string.path_done)
+                                        LessonStatus.CURRENT -> stringResource(Res.string.path_steps, lesson.steps.size.toFa())
+                                        LessonStatus.LOCKED -> stringResource(Res.string.path_locked)
+                                    }
+                                    VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface,
+                                        contentPadding = PaddingValues(12.dp),
+                                        onClick = { viewModel.onIntent(LessonsIntent.OpenLesson(lesson)) }) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(bg), contentAlignment = Alignment.Center) {
+                                                Icon(icon, null, Modifier.size(23.dp), fg)
                                             }
+                                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                                Text(lesson.title, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                                Text(label, color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                                            }
+                                            Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
                                         }
                                     }
+                                }
+                                if (index == 0 && !state.onlySaved) {
+                                    TrackSelector(state, viewModel::onIntent)
+                                    VajehbanSecondaryButton(
+                                        stringResource(if (state.studyGoal == null) Res.string.study_goal else Res.string.study_week),
+                                        { viewModel.onIntent(LessonsIntent.ShowPlan) }, Modifier.fillMaxWidth(),
+                                    )
+                                    VajehbanSecondaryButton(stringResource(Res.string.lesson_syllabus),
+                                        { viewModel.onIntent(LessonsIntent.ShowSyllabus) }, Modifier.fillMaxWidth())
+                                    // Placement test banner
+                                    VajehbanCard(backgroundColor = colors.brandTint, borderColor = colors.brand.copy(alpha = 0.25f)) {
+                                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(stringResource(Res.string.lesson_place), color = colors.brand, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                                Text(stringResource(Res.string.lesson_place_info), color = colors.textSecondary, fontSize = 11.sp)
+                                            }
+                                            VajehbanPrimaryButton(
+                                                text = stringResource(Res.string.path_start),
+                                                onClick = { viewModel.onIntent(LessonsIntent.StartPlacement) },
+                                                height = 38.dp,
+                                                radius = 10.dp,
+                                            )
+                                        }
+                                    }
+
                                 }
                             }
                         }
@@ -261,9 +251,11 @@ private fun LessonRunnerView(state: LessonsState, onIntent: (LessonsIntent) -> U
             onClose = { onIntent(LessonsIntent.CloseLesson) },
             trailingText = if (!state.lessonDone && !state.showGrammarTip) "${(state.stepIndex + 1).toFa()}/${lesson.steps.size.toFa()}" else null,
         )
-        Column(modifier = Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             when {
                 state.showGrammarTip -> {
+                    VajehbanSecondaryButton(stringResource(if (lesson.id in state.saved) Res.string.path_remove else Res.string.path_save),
+                        { onIntent(LessonsIntent.SaveCurrent) }, Modifier.fillMaxWidth())
                     VajehbanCard(radius = 20.dp, backgroundColor = colors.brandTint, borderColor = colors.brand.copy(alpha = 0.3f)) {
                         Text("💡 نکته‌ی گرامری قبل از درس", color = colors.brand, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.height(8.dp))
@@ -442,6 +434,30 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                     }
                     VajehbanDarkButton(text = stringResource(Res.string.rv_next), onClick = { onIntent(LessonsIntent.NextOfficialExam) }, modifier = Modifier.fillMaxWidth())
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun TrackSelector(state: LessonsState, onIntent: (LessonsIntent) -> Unit) {
+    val colors = VajehbanTheme.colors
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LessonsTrackTab.entries.forEach { tab ->
+            val active = state.activeTab == tab
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (active) colors.primary else colors.card)
+                    .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(12.dp))
+                    .clickable { onIntent(LessonsIntent.SelectTrack(tab)) }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+            ) {
+                Text(tab.labelFa, color = if (active) colors.inverse else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

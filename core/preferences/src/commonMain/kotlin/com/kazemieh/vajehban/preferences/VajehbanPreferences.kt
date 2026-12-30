@@ -43,6 +43,15 @@ class VajehbanPreferences(
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
 
+    fun savedLessonIds(): Set<Long> = readIds("saved_lessons").toSet()
+
+    fun toggleSavedLesson(id: Long): Set<Long> {
+        val existing = savedLessonIds()
+        val updated = if (id in existing) existing - id else existing + id
+        settings.putString("saved_lessons", updated.joinToString(","))
+        return updated
+    }
+
     fun completedLessons(): Set<Long> = readIds("completed_lessons").toSet()
 
     fun markLessonComplete(id: Long) {

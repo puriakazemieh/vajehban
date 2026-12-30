@@ -29,6 +29,7 @@ enum class LibraryCategory {
 }
 
 data class LibraryState(
+    val noteCount: Int = 0,
     val level: String? = null,
     val fromMedia: Boolean = false,
     val currentLine: Int = 0,
@@ -59,6 +60,7 @@ data class LibraryState(
 )
 
 sealed interface LibraryIntent {
+    data object OpenPersonal : LibraryIntent
     data class SetLevel(val value: String?) : LibraryIntent
     data class Line(val index: Int) : LibraryIntent
     data class MarkEnd(val index: Int) : LibraryIntent
@@ -116,7 +118,7 @@ class LibraryViewModel(
         viewModelScope.launch {
             notes.observeNotes().collect { rows ->
                 val personal = rows.filter { READER_TAG in it.tags && it.deletedAt == null }.map(::asReaderText)
-                _state.update { it.copy(personal = personal) }
+                _state.update { it.copy(personal = personal, noteCount = rows.count { row -> row.deletedAt == null && READER_TAG !in row.tags }) }
             }
         }
         viewModelScope.launch {
@@ -131,12 +133,16 @@ class LibraryViewModel(
             is LibraryIntent.SetLevel -> _state.update { it.copy(level = intent.value) }
             is LibraryIntent.Line -> _state.update { it.copy(currentLine = intent.index, endLine = null) }
             is LibraryIntent.MarkEnd -> _state.update { it.copy(endLine = intent.index.coerceAtLeast(it.currentLine)) }
+            LibraryIntent.OpenPersonal -> _state.update {
+                it.copy(activeCategory = LibraryCategory.READING, personalOnly = true, fromMedia = false,
+                    level = null, listQuery = "", showImportBox = false)
+            }
             is LibraryIntent.OpenCategory -> when (intent.cat) {
                 LibraryCategory.BOOKS -> viewModelScope.launch { _effect.send(LibraryEffect.NavigateToBooks) }
                 LibraryCategory.NOTES -> viewModelScope.launch { _effect.send(LibraryEffect.NavigateToNotes) }
                 LibraryCategory.PRACTICE -> viewModelScope.launch { _effect.send(LibraryEffect.NavigateToPracticeHub) }
                 LibraryCategory.AI -> viewModelScope.launch { _effect.send(LibraryEffect.NavigateToAiChat) }
-                else -> _state.update { it.copy(activeCategory = intent.cat, level = null,
+                else -> _state.update { it.copy(activeCategory = intent.cat, level = null, personalOnly = false,
                     fromMedia = it.activeCategory == LibraryCategory.MEDIA, listQuery = "") }
             }
             LibraryIntent.BackToGrid -> _state.update {
