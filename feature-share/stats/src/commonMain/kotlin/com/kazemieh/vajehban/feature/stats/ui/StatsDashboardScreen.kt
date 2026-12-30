@@ -286,13 +286,16 @@ fun StatsDashboardScreen(
                     StatsTab.QUESTS -> {
                         SceneImage(Res.drawable.vb_scene_08, 158.dp)
                         val today = state.history.lastOrNull()
-                        listOf(WalletItem.DailyXp, WalletItem.DailyReviews).forEach { item ->
+                        listOf(WalletItem.DailyReviews, WalletItem.DailyXp, WalletItem.DailyRun).forEach { item ->
                             val offer = WalletUseCase.offer(item, today?.date.orEmpty())
-                            val xp = item == WalletItem.DailyXp
-                            val current = if (xp) today?.xp ?: 0 else today?.reviewCount ?: 0
+                            val (title, current) = when (item) {
+                                WalletItem.DailyRun -> Res.string.stats_today_run to state.bestRun
+                                WalletItem.DailyXp -> Res.string.stats_today_xp to (today?.xp ?: 0)
+                                else -> Res.string.stats_today_reviews to (today?.reviewCount ?: 0)
+                            }
                             val taken = item in state.claimed
                             VajehbanCard(Modifier.fillMaxWidth()) {
-                                Text(stringResource(if (xp) Res.string.stats_today_xp else Res.string.stats_today_reviews),
+                                Text(stringResource(title),
                                     color = colors.ink, fontWeight = FontWeight.Bold)
                                 Text(stringResource(Res.string.stats_quest_progress, current.toFa(), offer.target.toFa()), color = if (taken) colors.successText else colors.muted)
                                 ExamProgressBar((current.toFloat() / offer.target).coerceIn(0f, 1f))

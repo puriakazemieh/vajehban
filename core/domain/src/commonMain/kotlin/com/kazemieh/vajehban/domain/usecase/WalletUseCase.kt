@@ -9,6 +9,7 @@ class WalletUseCase(private val repository: StatsRepository) {
         fun offer(item: WalletItem, date: String) = when (item) {
             WalletItem.Freeze -> WalletChange(item, date, -80)
             WalletItem.Refill -> WalletChange(item, date, -50)
+            WalletItem.DailyRun -> WalletChange(item, date, 10, target = 5)
             WalletItem.DailyXp -> WalletChange(item, date, 20, target = 50)
             WalletItem.DailyReviews -> WalletChange(item, date, 15, target = 10)
         }

@@ -21,3 +21,8 @@ SELECT * FROM review_log ORDER BY reviewed_at DESC LIMIT ?;
 
 selectAccuracyStats:
 SELECT COUNT(*) AS total_count, COALESCE(SUM(is_correct), 0) AS correct_count FROM review_log;
+
+dailyAnswers:
+SELECT is_correct FROM review_log
+WHERE reviewed_at >= :startMillis AND reviewed_at < :endMillis
+ORDER BY reviewed_at, id;

@@ -114,6 +114,7 @@ class StatsRepositoryImpl(
 
     override fun observeStreak(): Flow<StreakInfo> = local.observeStreak()
     override suspend fun saveStreak(streak: StreakInfo) = local.updateStreak(streak)
+    override suspend fun bestDailyRun(date: String): Int = local.bestDailyRun(date)
     override suspend fun claimedRewards(date: String): Set<WalletItem> = local.claimedRewards(date)
     override suspend fun applyWalletChange(change: WalletChange) = local.applyWalletChange(change)
     override fun observeGamification(): Flow<GamificationProfile> = local.observeGamification()

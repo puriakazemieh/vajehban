@@ -66,6 +66,7 @@ interface StatsLocalDataSource {
     )
     fun observeStreak(): Flow<StreakInfo>
     suspend fun updateStreak(streak: StreakInfo)
+    suspend fun bestDailyRun(date: String): Int
     suspend fun claimedRewards(date: String): Set<WalletItem>
     suspend fun applyWalletChange(change: WalletChange): WalletResult
     fun observeGamification(): Flow<GamificationProfile>

@@ -62,6 +62,7 @@ class BagExamViewModelTest {
             override suspend fun recordDailyProgress(date: String, xpDelta: Int, reviewDelta: Int, correctDelta: Int, coinsDelta: Int) { progressWrites++ }
             override fun observeStreak() = MutableStateFlow(StreakInfo())
             override suspend fun saveStreak(streak: StreakInfo) {}
+            override suspend fun bestDailyRun(date: String): Int = 0
             override suspend fun claimedRewards(date: String): Set<WalletItem> = emptySet()
             override suspend fun applyWalletChange(change: WalletChange) = error("Unexpected wallet operation")
             override fun observeGamification() = gam

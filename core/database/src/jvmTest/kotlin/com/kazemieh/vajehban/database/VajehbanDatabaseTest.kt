@@ -13,12 +13,39 @@ import com.kazemieh.vajehban.common.model.UserNote
 import com.kazemieh.vajehban.common.model.Word
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.atStartOfDayIn
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class VajehbanDatabaseTest {
+    @Test fun consecutiveAnswersResetOnMissAndAtMidnightAndPayOnce() = runTest {
+        val db = createInMemoryDb()
+        val source = StatsLocalDataSourceImpl(db)
+        val claim = WalletChange(WalletItem.DailyRun, "2026-12-29", 10, 5)
+        val start = kotlinx.datetime.LocalDate.parse(claim.date)
+            .atStartOfDayIn(kotlinx.datetime.TimeZone.currentSystemDefault()).toEpochMilliseconds()
+        source.updateGamification(com.kazemieh.vajehban.common.model.GamificationProfile(coins = 0))
+        source.addDailyProgress(claim.date, 20, 10, 9, 0)
+        suspend fun log(offset: Long, answer: Long) {
+            db.reviewLogQueries.insertReviewLog(1, "leitner", "DE_TO_FA", "GOOD", answer, 10, start + offset, 1, 2)
+        }
+        log(-1, 1)
+        repeat(4) { log(0, 1) }
+        log(0, 0)
+        repeat(4) { log(1, 1) }
+        assertEquals(4, source.bestDailyRun(claim.date))
+        assertEquals(WalletResult.Incomplete, source.applyWalletChange(claim))
+        log(2, 1)
+        log(3, 0)
+        assertEquals(5, source.bestDailyRun(claim.date))
+        assertEquals(WalletResult.Applied, source.applyWalletChange(claim))
+        assertEquals(WalletResult.AlreadyClaimed, source.applyWalletChange(claim))
+        assertEquals(setOf(WalletItem.DailyRun), source.claimedRewards(claim.date))
+        assertEquals(10, source.observeGamification().first().coins)
+    }
+
     @Test
     fun rewardAndClaimAreCommittedTogetherAndSurviveReopeningTheSource() = runTest {
         val db = createInMemoryDb()

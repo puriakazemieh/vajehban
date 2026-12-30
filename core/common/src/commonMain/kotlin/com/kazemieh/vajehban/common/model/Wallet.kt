@@ -1,6 +1,6 @@
 package com.kazemieh.vajehban.common.model
 
-enum class WalletItem { Freeze, Refill, DailyXp, DailyReviews }
+enum class WalletItem { Freeze, Refill, DailyXp, DailyReviews, DailyRun }
 
 data class WalletChange(
     val item: WalletItem,

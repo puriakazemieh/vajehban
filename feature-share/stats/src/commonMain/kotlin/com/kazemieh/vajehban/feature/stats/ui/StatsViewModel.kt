@@ -45,6 +45,7 @@ data class StatsDashboardState(
     val correction: String = "",
     val explanation: String = "",
     val postQuery: String = "",
+    val bestRun: Int = 0,
     val claimed: Set<WalletItem> = emptySet(),
     val processing: Boolean = false,
     val walletResult: WalletResult? = null,
@@ -129,7 +130,8 @@ class StatsViewModel(
                 .collect { (rows, date) ->
                 val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 366, date)
                 val claims = statsRepository.claimedRewards(date.toString())
-                _state.update { it.copy(history = history, claimed = claims) }
+                val run = statsRepository.bestDailyRun(date.toString())
+                _state.update { it.copy(history = history, claimed = claims, bestRun = run) }
             }
         }
     }

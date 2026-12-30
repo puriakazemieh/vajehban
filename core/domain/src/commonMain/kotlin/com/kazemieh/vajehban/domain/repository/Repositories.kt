@@ -66,6 +66,7 @@ interface StatsRepository {
     )
     fun observeStreak(): Flow<StreakInfo>
     suspend fun saveStreak(streak: StreakInfo)
+    suspend fun bestDailyRun(date: String): Int
     suspend fun claimedRewards(date: String): Set<WalletItem>
     suspend fun applyWalletChange(change: WalletChange): WalletResult
     fun observeGamification(): Flow<GamificationProfile>

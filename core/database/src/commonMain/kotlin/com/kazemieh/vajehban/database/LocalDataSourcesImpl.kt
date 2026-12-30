@@ -1,5 +1,10 @@
 package com.kazemieh.vajehban.database
 
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.plus
+import kotlinx.datetime.DateTimeUnit
 import com.kazemieh.vajehban.common.model.WalletItem
 import com.kazemieh.vajehban.common.model.WalletChange
 import com.kazemieh.vajehban.common.model.WalletResult
@@ -443,8 +448,22 @@ class StatsLocalDataSourceImpl(
         )
     }
 
+    override suspend fun bestDailyRun(date: String): Int {
+        val day = LocalDate.parse(date)
+        val zone = TimeZone.currentSystemDefault()
+        val start = day.atStartOfDayIn(zone).toEpochMilliseconds()
+        val end = day.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone).toEpochMilliseconds()
+        var run = 0
+        var best = 0
+        for (answer in db.reviewLogQueries.dailyAnswers(start, end).awaitAsList()) {
+            run = if (answer == 1L) run + 1 else 0
+            best = maxOf(best, run)
+        }
+        return best
+    }
+
     override suspend fun claimedRewards(date: String): Set<WalletItem> =
-        setOf(WalletItem.DailyXp, WalletItem.DailyReviews).filterTo(mutableSetOf()) {
+        setOf(WalletItem.DailyXp, WalletItem.DailyReviews, WalletItem.DailyRun).filterTo(mutableSetOf()) {
             db.appMetaQueries.selectValue("claimed:${it.name}:$date").awaitAsOneOrNull() != null
         }
 
@@ -462,13 +481,17 @@ class StatsLocalDataSourceImpl(
                 q.upsertStreak(streak.current_streak, streak.longest_streak, streak.freeze_count + 1, streak.last_active_date)
             }
             WalletItem.Refill -> Unit
-            WalletItem.DailyXp, WalletItem.DailyReviews -> {
+            WalletItem.DailyXp, WalletItem.DailyReviews, WalletItem.DailyRun -> {
                 val key = "claimed:${change.item.name}:${change.date}"
                 if (db.appMetaQueries.selectValue(key).awaitAsOneOrNull() != null)
                     return@transactionWithResult WalletResult.AlreadyClaimed
                 val day = q.selectDailyStatsByDate(change.date).awaitAsOneOrNull()
                     ?: return@transactionWithResult WalletResult.Incomplete
-                val current = if (change.item == WalletItem.DailyXp) day.xp else day.review_count
+                val current = when (change.item) {
+                    WalletItem.DailyXp -> day.xp
+                    WalletItem.DailyRun -> bestDailyRun(change.date).toLong()
+                    else -> day.review_count
+                }
                 if (current < change.target) return@transactionWithResult WalletResult.Incomplete
                 db.appMetaQueries.upsertValue(key, "1")
                 addDailyProgress(change.date, 0, 0, 0, change.coins)
