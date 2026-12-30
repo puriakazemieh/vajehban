@@ -63,7 +63,7 @@ data class ReviewState(
         }
 
     val progress: Float
-        get() = if (queue.isEmpty()) 1f else currentIndex.toFloat() / queue.size.toFloat()
+        get() = if (queue.isEmpty()) 1f else (currentIndex + 1).coerceIn(0, queue.size).toFloat() / queue.size
 }
 
 sealed interface ReviewIntent {

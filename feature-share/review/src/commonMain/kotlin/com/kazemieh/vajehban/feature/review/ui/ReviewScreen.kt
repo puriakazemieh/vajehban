@@ -181,7 +181,7 @@ fun ReviewScreen(
                         state.currentItem?.let {
                             Text(if (mode == "smart") stringResource(Res.string.rv_smart)
                                 else stringResource(Res.string.leitner_box_number, it.card.box.toFa()), Modifier.weight(1f),
-                                color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.queue.size.toFa()),
                             color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -236,12 +236,12 @@ fun ReviewScreen(
                                         when (state.direction) {
                                             ReviewDirection.DE_TO_FA -> {
                                                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                                                val illustrationHeight = (cardHeight - 220.dp * fontScale).coerceIn(72.dp, 162.dp)
+                                                val illustrationHeight = (cardHeight - 220.dp * fontScale).coerceIn(72.dp, 186.dp)
                                                 WordIllustration(item.word.de, illustrationHeight)
-                                                Spacer(Modifier.height(12.dp))
+                                                Spacer(Modifier.height(18.dp))
                                                 BidiText(
                                                     listOfNotNull(item.word.article, item.word.de).joinToString(" "),
-                                                    color = colors.ink, fontSize = 33.sp, fontWeight = FontWeight.Bold,
+                                                    color = colors.ink, fontSize = 33.sp, fontWeight = FontWeight(750),
                                                     textAlign = TextAlign.Center,
                                                 )
                                             }

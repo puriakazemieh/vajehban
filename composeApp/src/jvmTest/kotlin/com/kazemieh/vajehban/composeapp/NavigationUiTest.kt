@@ -71,6 +71,12 @@ class NavigationUiTest {
                         awaitText("der Bahnhof")
                     }
                     snapshot("$theme-$target")
+                    if (target == MainTab.HOME) {
+                        onNodeWithContentDescription("پخش تلفظ").performScrollTo().performClick()
+                        waitUntil(timeoutMillis = 5000) { spoken.isNotEmpty() }
+                        assertTrue(spoken.single().isNotBlank())
+                        spoken.clear()
+                    }
                 }
                 assertTrue(screens.trySend(Screen.QuickWord("die U-Bahn")).isSuccess)
                 waitUntil(timeoutMillis = 5000) { onAllNodesWithText("U-Bahn").fetchSemanticsNodes().isNotEmpty() }
@@ -98,7 +104,12 @@ class NavigationUiTest {
                 awaitText("der Bahnhof")
                 escape()
                 onNode(hasSetTextAction()).assertTextContains("Bahn", substring = true)
-                onNode(hasSetTextAction()).performTextReplacement("Hauptbahnhof")
+                onNodeWithText("همهٔ واژه‌ها").performScrollTo().performClick()
+                onNodeWithText("die U-Bahn", substring = true).performScrollTo().assertIsDisplayed()
+                onNodeWithText("نمایش کمتر").performScrollTo().performClick()
+                onNodeWithText("die U-Bahn", substring = true).assertDoesNotExist()
+                onNodeWithText("جست‌وجوهای اخیر").performScrollTo().assertIsDisplayed()
+                onNode(hasSetTextAction()).performScrollTo().performTextReplacement("Hauptbahnhof")
                 awaitText("واژه‌های مرکب")
                 snapshot("$theme-compound")
                 onNode(hasSetTextAction()).performTextReplacement("fahren")
@@ -119,12 +130,17 @@ class NavigationUiTest {
                 onNodeWithText("۹ واژه").assertIsDisplayed()
                 snapshot("$theme-leitner")
                 escape()
-                assertTrue(screens.trySend(Screen.ReviewSession()).isSuccess)
+                onNodeWithText("مرور لایتنر").performScrollTo().performClick()
                 awaitText("نمایش معنی")
+                onNodeWithText("۱ از ۹").assertIsDisplayed()
+                val progress = hasProgressBarRangeInfo(androidx.compose.ui.semantics.ProgressBarRangeInfo(1f / 9, 0f..1f))
+                onNode(progress).assertIsDisplayed()
+                mainClock.advanceTimeBy(350)
                 snapshot("$theme-front")
                 onNodeWithText("نمایش معنی").performClick()
                 awaitText("یادم نبود")
                 onNodeWithText("Das Haus ist groß und hell.", substring = true).assertIsDisplayed()
+                onNode(progress).assertIsDisplayed()
                 snapshot("$theme-back")
                 escape()
                 assertTrue(screens.trySend(Screen.WordBag).isSuccess)

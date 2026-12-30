@@ -32,6 +32,7 @@ data class DictionaryState(
     val expandedDetails: Boolean = false,
     val related: List<DictEntryModel> = emptyList(),
     val historyOnly: Boolean = false,
+    val allMatchesVisible: Boolean = false,
     val filtersVisible: Boolean = false,
     val query: String = "",
     val mode: DictionaryMode = DictionaryMode.WORDS,
@@ -53,6 +54,7 @@ enum class EntryPanel { Meaning, Conjugation, Context }
 sealed interface DictionaryIntent {
     data object ToggleDetails : DictionaryIntent
     data object ToggleHistory : DictionaryIntent
+    data object ToggleMatches : DictionaryIntent
     data object ToggleFilters : DictionaryIntent
     data object ClearHistory : DictionaryIntent
     data class Panel(val panel: EntryPanel) : DictionaryIntent
@@ -94,6 +96,7 @@ class DictionaryViewModel(
         when (intent) {
             DictionaryIntent.ToggleDetails -> _state.update { it.copy(expandedDetails = !it.expandedDetails) }
             DictionaryIntent.ToggleHistory -> _state.update { it.copy(historyOnly = !it.historyOnly) }
+            DictionaryIntent.ToggleMatches -> _state.update { it.copy(allMatchesVisible = !it.allMatchesVisible) }
             DictionaryIntent.ToggleFilters -> _state.update { it.copy(filtersVisible = !it.filtersVisible) }
             is DictionaryIntent.QueryChanged -> updateQuery(intent.value)
             is DictionaryIntent.ModeSelected -> _state.update { it.copy(mode = intent.mode) }
@@ -155,6 +158,7 @@ class DictionaryViewModel(
         _state.update { s ->
             s.copy(
                 query = q,
+                allMatchesVisible = false,
                 hits = OfflineDictionaryEngine.search(q, s.selectedCefr),
                 parallelExamples = OfflineDictionaryEngine.searchParallelExamples(q),
                 compoundResult = GermanLinguistics.splitCompound(q),

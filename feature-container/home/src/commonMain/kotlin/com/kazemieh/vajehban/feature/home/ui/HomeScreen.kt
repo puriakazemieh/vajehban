@@ -129,7 +129,7 @@ fun HomeScreen(
                 )
                 Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
                 Text(stringResource(Res.string.home_streak_days, state.streak.toFa()),
-                    Modifier.padding(horizontal = 8.dp), color = colors.orange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Modifier.padding(horizontal = 6.dp), color = colors.orange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenExplore) }, Modifier.size(48.dp)) {
                     Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), Modifier.size(23.dp), tint = colors.brand)
                 }
@@ -137,7 +137,7 @@ fun HomeScreen(
                     Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
                 }
             }
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.onIntent(HomeIntent.OpenStats) },
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(Res.string.stats_overview)) { viewModel.onIntent(HomeIntent.OpenStats) },
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(Res.string.home_daily_goal), color = colors.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(Res.string.home_points, state.dailyXp.toFa(), state.dailyGoal.toFa()),
@@ -196,7 +196,7 @@ fun HomeScreen(
                         Row(
                             Modifier.width(itemWidth).heightIn(min = 52.dp).clip(RoundedCornerShape(15.dp))
                                 .background(colors.surface)
-                                .clickable { viewModel.onIntent(HomeIntent.OpenQuickPractice(id)) }
+                                .clickable(role = Role.Button) { viewModel.onIntent(HomeIntent.OpenQuickPractice(id)) }
                                 .padding(vertical = 14.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
@@ -219,7 +219,7 @@ fun HomeScreen(
                         Text(stringResource(Res.string.home_daily_meaning, word.fa), Modifier.weight(1f),
                             color = colors.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                         BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1f),
-                            color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                            color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight(650),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Left)
                         androidx.compose.material3.IconButton(onClick = { viewModel.onIntent(HomeIntent.SpeakWord) }) {
                             Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = colors.brand)

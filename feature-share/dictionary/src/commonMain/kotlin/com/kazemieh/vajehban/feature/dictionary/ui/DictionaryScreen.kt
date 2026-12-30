@@ -173,7 +173,7 @@ fun DictionaryScreen(
                 when (state.mode) {
                     DictionaryMode.WORDS -> {
                         if (expanded) Row(
-                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            modifier = Modifier.horizontalScroll(rememberScrollState()).selectableGroup(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             listOf("همه", "A1", "A2", "B1", "B2").forEach { lvl ->
@@ -183,10 +183,10 @@ fun DictionaryScreen(
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(if (active) colors.primary else colors.card)
                                         .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(10.dp))
-                                        .clickable { viewModel.onIntent(DictionaryIntent.CefrSelected(lvl)) }
+                                        .selectable(active, role = Role.Tab) { viewModel.onIntent(DictionaryIntent.CefrSelected(lvl)) }
                                         .padding(horizontal = 12.dp, vertical = 6.dp),
                                 ) {
-                                    Text(lvl, color = if (active) Color.White else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(lvl, color = if (active) colors.inverse else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -202,14 +202,24 @@ fun DictionaryScreen(
                                 }
                             }
                         }
+                        val recent = state.recentEntries.filterNot { entry -> state.hits.any { it.entry.id == entry.id } }
+                        val showRecent = state.query.isNotBlank() && recent.isNotEmpty()
+                        val collapsible = showRecent && !expanded && state.hits.size > 4
+                        val visibleHits = if (collapsible && !state.allMatchesVisible) state.hits.take(4) else state.hits
                         if (state.hits.isEmpty()) {
                             if (state.compoundResult == null) EmptyStateDashed(stringResource(Res.string.dict_empty, state.query))
                         } else {
-                            state.hits.forEach { hit -> EntryRow(hit.entry, hit.matchedInflectionTag, viewModel::onIntent) }
+                            visibleHits.forEach { hit -> EntryRow(hit.entry, hit.matchedInflectionTag, viewModel::onIntent) }
                         }
-                        if (state.query.isNotBlank() && state.recentEntries.isNotEmpty()) {
-                            RecentEntries(state, viewModel::onIntent)
+                        if (collapsible) {
+                            androidx.compose.material3.TextButton(
+                                { viewModel.onIntent(DictionaryIntent.ToggleMatches) }, Modifier.fillMaxWidth(),
+                            ) {
+                                Text(stringResource(if (state.allMatchesVisible) Res.string.b36_fewer else Res.string.b36_all),
+                                    color = colors.brand, fontWeight = FontWeight.SemiBold)
+                            }
                         }
+                        if (showRecent) RecentEntries(state, viewModel::onIntent, recent.take(2))
                     }
 
                     DictionaryMode.EXAMPLES -> {
@@ -260,7 +270,11 @@ fun DictionaryScreen(
 }
 
 @Composable
-private fun RecentEntries(state: DictionaryState, send: (DictionaryIntent) -> Unit) {
+private fun RecentEntries(
+    state: DictionaryState,
+    send: (DictionaryIntent) -> Unit,
+    entries: List<DictEntryModel> = state.recentEntries,
+) {
     val c = VajehbanTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (!state.historyOnly) Text(stringResource(Res.string.dict_recent), Modifier.weight(1f),
@@ -269,7 +283,7 @@ private fun RecentEntries(state: DictionaryState, send: (DictionaryIntent) -> Un
             Text(stringResource(Res.string.dict_clear), color = c.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
     }
-    state.recentEntries.forEach { EntryRow(it, null, send) }
+    entries.forEach { EntryRow(it, null, send) }
 }
 
 @Composable
@@ -283,7 +297,7 @@ private fun EntryRow(entry: DictEntryModel, inflection: String?, onIntent: (Dict
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(entry.meaningsFa.firstOrNull().orEmpty(), Modifier.weight(1f), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             BidiText(listOfNotNull(entry.article, entry.lemma).joinToString(" "), Modifier.weight(1.2f),
-                color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+                color = c.ink, fontSize = 17.sp, fontWeight = FontWeight(650), textAlign = androidx.compose.ui.text.style.TextAlign.Left)
             androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(entry.lemma)) }) {
                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = c.brand)
             }

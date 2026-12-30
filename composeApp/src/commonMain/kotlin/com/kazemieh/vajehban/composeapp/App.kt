@@ -856,8 +856,8 @@ fun VajehbanNavigationBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .selectableGroup()
-                .padding(vertical = 8.dp, horizontal = 12.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
+                .padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { (tab, label, icon) ->
@@ -867,36 +867,29 @@ fun VajehbanNavigationBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(17.dp))
                         .background(if (selected) colors.lavender else colors.surface)
                         .testTag("main-tab-${tab.name}")
                         .focusRequester(tabFocus.getValue(tab))
                         .onFocusChanged { focused = it.isFocused }
-                        .then(if (focused) Modifier.border(2.dp, colors.brand, RoundedCornerShape(16.dp)) else Modifier)
+                        .then(if (focused) Modifier.border(2.dp, colors.brand, RoundedCornerShape(17.dp)) else Modifier)
                         .selectable(selected, role = androidx.compose.ui.semantics.Role.Tab) { onSelectTab(tab) }
-                        .padding(vertical = 4.dp),
+                        .padding(5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (selected) colors.brandTint else androidx.compose.ui.graphics.Color.Transparent)
-                            .padding(horizontal = 12.dp, vertical = 3.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(21.dp),
-                        )
-                    }
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(22.dp),
+                    )
                     Text(
                         text = label,
                         color = tint,
                         fontSize = 11.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        lineHeight = 17.sp,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }

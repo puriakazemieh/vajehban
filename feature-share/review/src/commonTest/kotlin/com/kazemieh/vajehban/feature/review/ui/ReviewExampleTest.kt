@@ -15,6 +15,18 @@ class ReviewExampleTest {
     )
 
     @Test
+    fun progressRepresentsVisiblePositionOnBothSidesAndAtCompletion() {
+        val queue = (1L..4L).map { id -> WordWithCard(haus.copy(id = id), LeitnerCardSnapshot(id)) }
+        val first = ReviewState(queue = queue)
+        assertEquals(.25f, first.progress)
+        assertEquals(.25f, first.copy(isFlipped = true).progress)
+        assertEquals(.5f, first.copy(currentIndex = 1).progress)
+        assertEquals(1f, first.copy(currentIndex = 3).progress)
+        assertEquals(1f, first.copy(currentIndex = 4, isDone = true).progress)
+        assertEquals(1f, ReviewState(queue = emptyList(), isDone = true).progress)
+    }
+
+    @Test
     fun dictionarySentenceOnlyOnMatchingCardBack() {
         val state = flipped(haus)
         assertNull(state.copy(isFlipped = false).currentExample)
