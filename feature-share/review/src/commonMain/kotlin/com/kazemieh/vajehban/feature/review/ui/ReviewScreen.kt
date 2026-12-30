@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -105,13 +107,18 @@ fun ReviewScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(
-                title = if (state.isDone) stringResource(Res.string.review_end) else title,
-                closeIcon = "›",
-                onClose = { viewModel.onIntent(ReviewIntent.Close) },
-                trailingText = if (!state.isDone && state.queue.isNotEmpty()) {
-                    stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.queue.size.toFa())
-                } else null,
+            val standard = mode == "leitner"
+            val canChoose = !state.isDone && !state.isSaving && state.currentItem != null &&
+                mode != "handsfree" && !(mode == "reverse" && state.queue.size > 1)
+            com.kazemieh.vajehban.designsystem.components.DetailHeading(
+                title = when {
+                    state.isDone -> stringResource(Res.string.review_end)
+                    standard && state.isFlipped -> stringResource(Res.string.rv_back_side)
+                    else -> title
+                },
+                onBack = { viewModel.onIntent(ReviewIntent.Close) },
+                action = if (canChoose) stringResource(Res.string.rv_more) else null,
+                onAction = { viewModel.onIntent(ReviewIntent.ToggleOptions) },
             )
 
             Column(
@@ -122,9 +129,13 @@ fun ReviewScreen(
             ) {
                 if (state.isLoading) {
                     androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                } else if (state.loadFailed) {
+                    Text(stringResource(Res.string.rv_load_error), color = colors.error)
+                    VajehbanPrimaryButton(stringResource(Res.string.rv_retry),
+                        { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds)) }, Modifier.fillMaxWidth())
                 } else if (state.isDone) {
                     val empty = state.queue.isEmpty()
-                    VajehbanCard(modifier = Modifier.weight(1f).fillMaxWidth(), borderColor = colors.surface) {
+                    VajehbanCard(modifier = Modifier.weight(1f).fillMaxWidth(), borderColor = colors.surface, contentPadding = PaddingValues(20.dp)) {
                         Column(
                             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -132,18 +143,24 @@ fun ReviewScreen(
                         ) {
                             SceneImage(Res.drawable.vb_scene_01, 216.dp)
                             Text(
-                                stringResource(if (empty) Res.string.review_empty else Res.string.review_completed),
-                                color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
+                                stringResource(when {
+                                    empty -> Res.string.review_empty
+                                    standard -> Res.string.review_completed
+                                    else -> Res.string.rv_session_done
+                                }),
+                                color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                             )
                             if (!empty) Text(
-                                if (mode == "handsfree") stringResource(Res.string.rv_played)
+                                if (standard) stringResource(Res.string.rv_movement, state.movedUp.toFa(),
+                                    state.movedBack.toFa(), state.unchanged.toFa())
+                                else if (mode == "handsfree" && state.promotedCount + state.againCount == 0) stringResource(Res.string.rv_played)
                                 else stringResource(Res.string.review_summary, state.promotedCount.toFa(), state.againCount.toFa()),
-                                color = colors.muted, textAlign = TextAlign.Center,
+                                color = colors.muted, textAlign = TextAlign.Center, fontSize = 16.sp, lineHeight = 24.sp,
                             )
                         }
                     }
                     VajehbanPrimaryButton(
-                        text = stringResource(if (empty) Res.string.review_back else Res.string.review_home),
+                        text = stringResource(if (empty) Res.string.review_back else Res.string.rv_home),
                         onClick = if (empty) onNavigateBack else onHome,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -152,9 +169,16 @@ fun ReviewScreen(
                 } else if (mode == "reverse" && state.queue.size > 1) {
                     ReversePanel(state, viewModel::onIntent)
                 } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        state.currentItem?.let {
+                            Text(stringResource(Res.string.leitner_box_number, it.card.box.toFa()), Modifier.weight(1f),
+                                color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.queue.size.toFa()),
+                            color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                     ExamProgressBar(progress = state.progress)
-                    // Direction Toggle (2-way recall + Audio-only)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (state.optionsOpen || !standard || state.direction != ReviewDirection.DE_TO_FA) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
                             ReviewDirection.DE_TO_FA to stringResource(Res.string.review_forward),
                             ReviewDirection.FA_TO_DE to stringResource(Res.string.review_reverse),
@@ -189,6 +213,8 @@ fun ReviewScreen(
                                 val cardHeight = maxHeight
                                 VajehbanCard(
                                     radius = 20.dp,
+                                    contentPadding = PaddingValues(20.dp),
+                                    borderColor = colors.surface,
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .clickable { viewModel.onIntent(ReviewIntent.Flip) },
@@ -198,23 +224,15 @@ fun ReviewScreen(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center,
                                     ) {
-                                        Text(
-                                            text = stringResource(Res.string.leitner_box_number, item.card.box.toFa()),
-                                            color = colors.brand,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                        Spacer(Modifier.height(14.dp))
-
                                         when (state.direction) {
                                             ReviewDirection.DE_TO_FA -> {
                                                 if (cardHeight >= 330.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f) {
-                                                    SceneImage(if (mode == "smart") Res.drawable.vb_scene_02 else Res.drawable.vb_scene_05, 186.dp)
+                                                    SceneImage(if (mode == "smart") Res.drawable.vb_scene_02 else Res.drawable.vb_scene_05, 185.dp)
                                                 }
                                                 Spacer(Modifier.height(16.dp))
                                                 BidiText(
                                                     listOfNotNull(item.word.article, item.word.de).joinToString(" "),
-                                                    color = colors.ink, fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                                                    color = colors.ink, fontSize = 33.sp, fontWeight = FontWeight.Bold,
                                                     textAlign = TextAlign.Center,
                                                 )
                                             }
@@ -230,17 +248,17 @@ fun ReviewScreen(
 
                                         Spacer(Modifier.height(16.dp))
                                         IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
-                                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.brand)
+                                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), tint = colors.brand)
                                         }
 
                                         if (state.isFlipped) {
-                                            Spacer(Modifier.height(22.dp))
+                                            Spacer(Modifier.height(10.dp))
                                             Box(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .clip(RoundedCornerShape(14.dp))
                                                     .background(colors.surface)
-                                                    .padding(16.dp),
+                                                    .padding(horizontal = 4.dp),
                                                 contentAlignment = Alignment.Center,
                                             ) {
                                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -254,10 +272,10 @@ fun ReviewScreen(
                                                         }
                                                     }
                                                     item.word.exampleDe?.let { ex ->
-                                                        BidiText(ex, color = colors.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
+                                                        BidiText(ex, color = colors.ink, fontWeight = FontWeight.SemiBold, fontSize = 19.sp, textAlign = TextAlign.Center)
                                                     }
                                                     item.word.exampleFa?.let { example ->
-                                                        Text(example, color = colors.muted, fontSize = 14.sp, textAlign = TextAlign.Center)
+                                                        Text(example, color = colors.muted, fontSize = 15.sp, textAlign = TextAlign.Center)
                                                     }
                                                     item.word.mnemonic?.let { mn ->
                                                         Text("🧠 $mn", color = colors.aiViolet, fontSize = 12.sp, textAlign = TextAlign.Center)
@@ -266,7 +284,7 @@ fun ReviewScreen(
                                             }
                                         } else {
                                             Spacer(Modifier.height(24.dp))
-                                            Text(stringResource(Res.string.review_hint), color = colors.textMuted, fontSize = 12.sp)
+                                            Text(stringResource(Res.string.review_hint), color = colors.muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                                         }
                                     }
                                 }
@@ -298,7 +316,7 @@ fun ReviewScreen(
                                     modifier = Modifier.weight(1f), height = 54.dp,
                                 )
                             }
-                            if (state.mode != "bag") {
+                            if (state.mode != "bag" && (!standard || state.optionsOpen)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     GradeButton(gradeLabel(Res.string.review_hard, ReviewRating.HARD, mode, item, viewModel), colors.onAmber, colors.amber, Modifier.weight(1f)) {
                                         viewModel.onIntent(ReviewIntent.Grade(ReviewRating.HARD))
@@ -311,7 +329,6 @@ fun ReviewScreen(
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
             }
         }
     }

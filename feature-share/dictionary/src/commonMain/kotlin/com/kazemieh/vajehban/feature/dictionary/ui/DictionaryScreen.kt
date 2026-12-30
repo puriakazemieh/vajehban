@@ -75,6 +75,7 @@ fun DictionaryScreen(
         val selected = state.selectedEntry
         if (selected != null) {
             WordDetailView(
+                state = state,
                 entry = selected,
                 panel = state.panel,
                 isBookmarked = selected.id in state.bookmarkedIds,
@@ -262,7 +263,7 @@ private fun EntryRow(entry: DictEntryModel, inflection: String?, onIntent: (Dict
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(entry.meaningsFa.joinToString("، "), Modifier.weight(1f), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(entry.meaningsFa.firstOrNull().orEmpty(), Modifier.weight(1f), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             BidiText(listOfNotNull(entry.article, entry.lemma).joinToString(" "), Modifier.weight(1.2f),
                 color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
             androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(entry.lemma)) }) {
@@ -275,6 +276,7 @@ private fun EntryRow(entry: DictEntryModel, inflection: String?, onIntent: (Dict
 
 @Composable
 private fun WordDetailView(
+    state: DictionaryState,
     entry: DictEntryModel,
     panel: EntryPanel,
     isBookmarked: Boolean,
@@ -284,20 +286,20 @@ private fun WordDetailView(
 ) {
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
-        OverlayTopBar(
+        com.kazemieh.vajehban.designsystem.components.DetailHeading(
             title = stringResource(when (panel) {
                 EntryPanel.Meaning -> Res.string.dict_details
                 EntryPanel.Conjugation -> Res.string.dict_conjugate
                 EntryPanel.Context -> Res.string.dict_examples
             }),
-            onClose = { onIntent(DictionaryIntent.CloseDetail) },
-            trailingText = entry.cefrLevel,
-            closeIcon = "›",
+            onBack = { onIntent(DictionaryIntent.CloseDetail) },
+            action = stringResource(if (isBookmarked) Res.string.dict_unmark else Res.string.dict_bookmark),
+            icon = if (isBookmarked) VajehbanIcons.Checked else VajehbanIcons.Bookmark,
+            onAction = { onIntent(DictionaryIntent.ToggleBookmark(entry.id)) },
         )
         androidx.compose.runtime.key(entry.id, panel) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
+            modifier = Modifier.weight(1f).fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -307,189 +309,166 @@ private fun WordDetailView(
                 Text(entry.meaningsFa.joinToString("، "), color = colors.muted)
             }
             if (panel == EntryPanel.Meaning) {
-            VajehbanCard(radius = 20.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            entry.article?.let { GenderBadge(it) }
-                            BidiText(entry.lemma, color = colors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            BidiText("/${entry.ipa}/", color = colors.textSecondary, fontSize = 13.sp)
-                            entry.syllables?.let { BidiText("· $it", color = colors.textMuted, fontSize = 12.sp) }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            TagChip(entry.cefrLevel, colors.brandTint, colors.brand)
-                            TagChip(entry.pos, colors.surfaceNeutral, colors.textSecondary)
-                            TagChip("بسامد #${entry.freqRank.toFa()}", colors.successTint, colors.successText)
-                        }
-                        entry.plural?.let { pl ->
-                            Text("جمع: $pl", color = colors.textSecondary, fontSize = 12.sp)
-                        }
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .size(50.dp)
-                                .clip(CircleShape)
-                                .background(colors.brandTint)
-                                .clickable { onIntent(DictionaryIntent.Speak(entry.lemma)) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = VajehbanIcons.Speaker,
-                                contentDescription = "پخش تلفظ",
-                                tint = colors.brand,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                        androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.ToggleBookmark(entry.id)) }) {
-                            Icon(if (isBookmarked) VajehbanIcons.Check else VajehbanIcons.Add,
-                                stringResource(if (isBookmarked) Res.string.dict_unmark else Res.string.dict_bookmark), tint = colors.brand)
-                        }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BidiText(listOfNotNull(entry.article, entry.lemma).joinToString(" "), Modifier.weight(1f),
+                        color = colors.ink, fontSize = 31.sp, fontWeight = FontWeight.Bold,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+                    androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(entry.lemma)) }) {
+                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_speech), Modifier.size(30.dp), colors.brand)
                     }
                 }
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VajehbanPrimaryButton(
-                        text = stringResource(Res.string.dict_add),
-                        onClick = { onIntent(DictionaryIntent.AddToLeitner(entry)) },
-                        height = 44.dp,
-                        radius = 12.dp,
-                        modifier = Modifier.weight(1f),
-                    )
-                    VajehbanSecondaryButton(
-                        text = stringResource(Res.string.home_wordbag_title),
-                        onClick = { onIntent(DictionaryIntent.AddToBag(entry)) },
-                        height = 44.dp,
-                        radius = 12.dp,
-                        modifier = Modifier.weight(1f),
-                    )
+                val plural = entry.plural
+                Text(listOfNotNull(entry.pos, stringResource(Res.string.dict_level, entry.cefrLevel),
+                    if (plural != null) stringResource(Res.string.dict_plural, plural) else null).joinToString("   •   "),
+                    color = colors.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                val scene = when (entry.lemma.lowercase()) {
+                    "zug", "bahnhof", "bahn", "gleis" -> Res.drawable.vb_scene_05
+                    "haus", "wohnung", "stadt", "gehen" -> Res.drawable.vb_scene_01
+                    "essen", "trinken", "kaffee" -> Res.drawable.vb_scene_03
+                    else -> null
                 }
-            }
-
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (entry.conjugation != null) VajehbanSecondaryButton(stringResource(Res.string.dict_conjugate),
-                    { onIntent(DictionaryIntent.Panel(EntryPanel.Conjugation)) }, Modifier.weight(1f))
-                if (entry.examples.isNotEmpty()) VajehbanSecondaryButton(stringResource(Res.string.dict_examples),
-                    { onIntent(DictionaryIntent.Panel(EntryPanel.Context)) }, Modifier.weight(1f))
-            }
-            entry.examples.firstOrNull()?.let { example ->
-                VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender,
-                    onClick = { onIntent(DictionaryIntent.Speak(example.de)) }) {
-                    BidiText(example.de, color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                    Text(example.fa, color = colors.muted)
-                }
-            }
-            // Meanings
-            VajehbanCard {
-                Text(stringResource(Res.string.dict_meaning), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                Spacer(Modifier.height(8.dp))
-                entry.meaningsFa.forEachIndexed { idx, m ->
-                    Text("${(idx + 1).toFa()}. $m", color = colors.textPrimary, fontSize = 14.sp, modifier = Modifier.padding(vertical = 2.dp))
-                }
-                GermanLinguistics.inferGenderRule(entry.lemma)?.let { rule ->
-                    Spacer(Modifier.height(8.dp))
-                    Text("💡 ${rule.explanationFa}", color = colors.brand, fontSize = 12.sp)
-                }
-            }
-
-            // Etymology
-            entry.etymologyFa?.let { ety ->
-                VajehbanCard {
-                    Text("ریشه‌شناسی", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(4.dp))
-                    Text(ety, color = colors.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
-                }
-            }
-
-            // Synonyms & Antonyms (Phase 13)
-            if (entry.synonyms.isNotEmpty() || entry.antonyms.isNotEmpty()) {
-                VajehbanCard {
-                    if (entry.synonyms.isNotEmpty()) {
-                        Text("مترادف‌ها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                        Spacer(Modifier.height(6.dp))
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            entry.synonyms.forEach { syn ->
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(colors.brandTint)
-                                        .clickable { onIntent(DictionaryIntent.OpenByLemma(syn)) }
-                                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                                ) {
-                                    BidiText(syn, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                }
-                            }
-                        }
-                    }
-                    if (entry.antonyms.isNotEmpty()) {
+                if (scene != null) SceneImage(scene, 174.dp)
+                Text(entry.meaningsFa.joinToString("، "), color = colors.ink,
+                    fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
+                entry.examples.firstOrNull()?.let { example ->
+                    VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender, borderColor = colors.lavender,
+                        onClick = { onIntent(DictionaryIntent.Speak(example.de)) }) {
+                        BidiText(example.de, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 21.sp,
+                            fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
                         Spacer(Modifier.height(10.dp))
-                        Text("متضادها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                        Spacer(Modifier.height(6.dp))
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            entry.antonyms.forEach { ant ->
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(colors.errorTint)
-                                        .clickable { onIntent(DictionaryIntent.OpenByLemma(ant)) }
-                                        .padding(horizontal = 12.dp, vertical = 6.dp),
-                                ) {
-                                    BidiText(ant, color = colors.error, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text(example.fa, color = colors.muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                if (state.related.isNotEmpty()) {
+                    Text(stringResource(Res.string.dict_related), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    state.related.forEach { EntryRow(it, null, onIntent) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (entry.conjugation != null) VajehbanSecondaryButton(stringResource(Res.string.dict_conjugate),
+                        { onIntent(DictionaryIntent.Panel(EntryPanel.Conjugation)) }, Modifier.weight(1f))
+                    if (entry.examples.isNotEmpty()) VajehbanSecondaryButton(stringResource(Res.string.dict_examples),
+                        { onIntent(DictionaryIntent.Panel(EntryPanel.Context)) }, Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VajehbanSecondaryButton(stringResource(if (state.expandedDetails) Res.string.dict_less else Res.string.dict_more),
+                        { onIntent(DictionaryIntent.ToggleDetails) }, Modifier.weight(1f))
+                    VajehbanSecondaryButton(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.home_wordbag_title),
+                        { onIntent(DictionaryIntent.AddToBag(entry)) }, Modifier.weight(1f), enabled = !state.saving && state.savedToBag != true)
+                }
+                if (state.expandedDetails) {
+                    VajehbanCard(Modifier.fillMaxWidth()) {
+                        entry.article?.let { GenderBadge(it) }
+                        BidiText("/${entry.ipa}/", color = colors.ink, fontSize = 16.sp)
+                        entry.syllables?.let { BidiText(it, color = colors.muted, fontSize = 14.sp) }
+                        Text(stringResource(Res.string.dict_rank, entry.freqRank.toFa()), color = colors.muted)
+                    }
+                    // Meanings
+                    VajehbanCard(Modifier.fillMaxWidth()) {
+                        Text(stringResource(Res.string.dict_meaning), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        Spacer(Modifier.height(8.dp))
+                        entry.meaningsFa.forEachIndexed { idx, m ->
+                            Text("${(idx + 1).toFa()}. $m", color = colors.textPrimary, fontSize = 14.sp, modifier = Modifier.padding(vertical = 2.dp))
+                        }
+                        GermanLinguistics.inferGenderRule(entry.lemma)?.let { rule ->
+                            Spacer(Modifier.height(8.dp))
+                            Text("💡 ${rule.explanationFa}", color = colors.brand, fontSize = 12.sp)
+                        }
+                    }
+
+                    // Etymology
+                    entry.etymologyFa?.let { ety ->
+                        VajehbanCard(Modifier.fillMaxWidth()) {
+                            Text("ریشه‌شناسی", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(4.dp))
+                            Text(ety, color = colors.textSecondary, fontSize = 13.sp, lineHeight = 20.sp)
+                        }
+                    }
+
+                    // Synonyms & Antonyms (Phase 13)
+                    if (entry.synonyms.isNotEmpty() || entry.antonyms.isNotEmpty()) {
+                        VajehbanCard(Modifier.fillMaxWidth()) {
+                            if (entry.synonyms.isNotEmpty()) {
+                                Text("مترادف‌ها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.height(6.dp))
+                                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    entry.synonyms.forEach { syn ->
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(colors.brandTint)
+                                                .clickable { onIntent(DictionaryIntent.OpenByLemma(syn)) }
+                                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        ) {
+                                            BidiText(syn, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
+                                }
+                            }
+                            if (entry.antonyms.isNotEmpty()) {
+                                Spacer(Modifier.height(10.dp))
+                                Text("متضادها", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Spacer(Modifier.height(6.dp))
+                                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    entry.antonyms.forEach { ant ->
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(10.dp))
+                                                .background(colors.errorTint)
+                                                .clickable { onIntent(DictionaryIntent.OpenByLemma(ant)) }
+                                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                                        ) {
+                                            BidiText(ant, color = colors.error, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                }
-            }
 
-            // Collocations (Phase 13)
-            if (entry.collocations.isNotEmpty()) {
-                VajehbanCard {
-                    Text("هم‌آیندها و ترکیب‌های رایج", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(6.dp))
-                    entry.collocations.forEach { (de, fa) ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            BidiText(de, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                            Text(fa, color = colors.textSecondary, fontSize = 12.sp)
+                    // Collocations (Phase 13)
+                    if (entry.collocations.isNotEmpty()) {
+                        VajehbanCard(Modifier.fillMaxWidth()) {
+                            Text("هم‌آیندها و ترکیب‌های رایج", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(6.dp))
+                            entry.collocations.forEach { (de, fa) ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    BidiText(de, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text(fa, color = colors.textSecondary, fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
-                }
-            }
 
-            // Noun 4-Case Declension Table (Phase 13)
-            entry.declension?.let { decl ->
-                VajehbanCard {
-                    Text("جدول صرف اسم در ۴ حالت (Kasus)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(8.dp))
-                    listOf(
-                        "Nominativ" to decl.nominativ,
-                        "Akkusativ" to decl.akkusativ,
-                        "Dativ" to decl.dativ,
-                        "Genitiv" to decl.genitiv,
-                    ).forEachIndexed { idx, (caseName, pair) ->
-                        if (idx > 0) HorizontalDivider(color = colors.divider)
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            BidiText(caseName, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            BidiText(pair.first, color = colors.textPrimary, fontSize = 13.sp)
-                            BidiText(pair.second, color = colors.textSecondary, fontSize = 13.sp)
+                    // Noun 4-Case Declension Table (Phase 13)
+                    entry.declension?.let { decl ->
+                        VajehbanCard(Modifier.fillMaxWidth()) {
+                            Text("جدول صرف اسم در ۴ حالت (Kasus)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(8.dp))
+                            listOf(
+                                "Nominativ" to decl.nominativ,
+                                "Akkusativ" to decl.akkusativ,
+                                "Dativ" to decl.dativ,
+                                "Genitiv" to decl.genitiv,
+                            ).forEachIndexed { idx, (caseName, pair) ->
+                                if (idx > 0) HorizontalDivider(color = colors.divider)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    BidiText(caseName, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                    BidiText(pair.first, color = colors.textPrimary, fontSize = 13.sp)
+                                    BidiText(pair.second, color = colors.textSecondary, fontSize = 13.sp)
+                                }
+                            }
                         }
                     }
-                }
-            }
 
-            // Leveled Example Sentences (Phase 12)
+                    // Leveled Example Sentences (Phase 12)
+                    }
             }
             if (panel == EntryPanel.Conjugation) {
             // Verb Conjugation Table (Phase 13 — Verbformen style)
@@ -501,7 +480,7 @@ private fun WordDetailView(
                     "Konjunktiv II" to conj.konjunktiv2,
                 )
                 val activeRows = tenses.getOrElse(selectedTenseIndex) { tenses.first() }.second
-                VajehbanCard {
+                VajehbanCard(Modifier.fillMaxWidth()) {
                     Text("جدول صرف فعل", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(8.dp))
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -535,7 +514,7 @@ private fun WordDetailView(
             }
             if (panel == EntryPanel.Context) {
             if (entry.examples.isNotEmpty()) {
-                VajehbanCard {
+                VajehbanCard(Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("جمله‌های نمونه", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -572,6 +551,15 @@ private fun WordDetailView(
             }
             Spacer(Modifier.height(20.dp))
         }
+        }
+        if (panel == EntryPanel.Meaning) {
+            if (state.saveFailed) Text(stringResource(Res.string.dict_failed), Modifier.padding(horizontal = 18.dp), color = colors.error)
+            VajehbanPrimaryButton(
+                stringResource(if (state.savedToBag == false) Res.string.dict_added else Res.string.dict_add),
+                { onIntent(DictionaryIntent.AddToLeitner(entry)) },
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                enabled = !state.saving && state.savedToBag != false,
+            )
         }
     }
 }

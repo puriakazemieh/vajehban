@@ -26,6 +26,11 @@ enum class DictionaryMode(val labelFa: String) {
 }
 
 data class DictionaryState(
+    val saving: Boolean = false,
+    val saveFailed: Boolean = false,
+    val savedToBag: Boolean? = null,
+    val expandedDetails: Boolean = false,
+    val related: List<DictEntryModel> = emptyList(),
     val historyOnly: Boolean = false,
     val filtersVisible: Boolean = false,
     val query: String = "",
@@ -45,6 +50,7 @@ data class DictionaryState(
 enum class EntryPanel { Meaning, Conjugation, Context }
 
 sealed interface DictionaryIntent {
+    data object ToggleDetails : DictionaryIntent
     data object ToggleHistory : DictionaryIntent
     data object ToggleFilters : DictionaryIntent
     data object ClearHistory : DictionaryIntent
@@ -85,6 +91,7 @@ class DictionaryViewModel(
 
     fun onIntent(intent: DictionaryIntent) {
         when (intent) {
+            DictionaryIntent.ToggleDetails -> _state.update { it.copy(expandedDetails = !it.expandedDetails) }
             DictionaryIntent.ToggleHistory -> _state.update { it.copy(historyOnly = !it.historyOnly) }
             DictionaryIntent.ToggleFilters -> _state.update { it.copy(filtersVisible = !it.filtersVisible) }
             is DictionaryIntent.QueryChanged -> updateQuery(intent.value)
@@ -102,7 +109,11 @@ class DictionaryViewModel(
             is DictionaryIntent.Panel -> _state.update { it.copy(panel = intent.panel) }
             is DictionaryIntent.OpenEntry -> {
                 val recent = preferences.recordEntry(intent.entry.id).mapNotNull(entriesById::get)
-                _state.update { it.copy(selectedEntry = intent.entry, selectedExampleLevel = "همه",
+                val related = (intent.entry.synonyms + intent.entry.antonyms)
+                    .mapNotNull { OfflineDictionaryEngine.lookupExactOrInflected(it)?.entry }
+                    .filter { it.id != intent.entry.id }.distinctBy { it.id }.take(3)
+                _state.update { it.copy(selectedEntry = intent.entry, expandedDetails = false, related = related,
+                    savedToBag = null, saveFailed = false, selectedExampleLevel = "همه",
                     panel = EntryPanel.Meaning, selectedTenseIndex = 0, recentEntries = recent) }
             }
             is DictionaryIntent.OpenByLemma -> {
@@ -142,26 +153,35 @@ class DictionaryViewModel(
     }
 
     private fun saveEntry(entry: DictEntryModel, toBag: Boolean) {
+        if (_state.value.saving) return
+        _state.update { it.copy(saving = true, saveFailed = false, savedToBag = null) }
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            val firstExample = entry.examples.firstOrNull()
-            leitnerUseCases.addWord(
-                word = Word(
-                    de = entry.lemma,
-                    fa = entry.meaningsFa.firstOrNull().orEmpty(),
-                    article = entry.article,
-                    plural = entry.plural,
-                    ipa = entry.ipa,
-                    exampleDe = firstExample?.de,
-                    exampleFa = firstExample?.fa,
-                    tags = listOf(entry.cefrLevel, "دیکشنری"),
-                    sourceRef = "dict:${entry.id}",
-                ),
-                toBag = toBag,
-                nowMillis = now,
-            )
-            val dest = if (toBag) "کیف لغت" else "جعبه ۱ لایتنر"
-            _effect.send(DictionaryEffect.ShowToast("«${entry.lemma}» به $dest اضافه شد"))
+            try {
+                val now = Clock.System.now().toEpochMilliseconds()
+                val firstExample = entry.examples.firstOrNull()
+                leitnerUseCases.addWord(
+                    word = Word(
+                        de = entry.lemma,
+                        fa = entry.meaningsFa.firstOrNull().orEmpty(),
+                        article = entry.article,
+                        plural = entry.plural,
+                        ipa = entry.ipa,
+                        exampleDe = firstExample?.de,
+                        exampleFa = firstExample?.fa,
+                        tags = listOf(entry.cefrLevel, "دیکشنری"),
+                        sourceRef = "dict:${entry.id}",
+                    ),
+                    toBag = toBag,
+                    nowMillis = now,
+                )
+                _state.update { if (it.selectedEntry?.id == entry.id) it.copy(savedToBag = toBag) else it }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { if (it.selectedEntry?.id == entry.id) it.copy(saveFailed = true) else it }
+            } finally {
+                _state.update { it.copy(saving = false) }
+            }
         }
     }
 }

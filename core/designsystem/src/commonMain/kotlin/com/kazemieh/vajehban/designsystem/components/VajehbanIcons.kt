@@ -509,4 +509,8 @@ object VajehbanIcons {
     val ArrowLeft by lazy { outline("ArrowLeft", "M21 12H3 M11 4L3 12L11 20") }
     val Notebook by lazy { outline("Notebook", "M18 15V21H5V3H13 M2 7H7 M2 12H7 M2 17H7 M11 11L19 3L22 6L14 14L10 15Z") }
     val FileText by lazy { outline("FileText", "M5 2H14L20 8V22H5Z M14 2V8H20 M9 12H16 M9 16H16 M9 8H10") }
+    val More by lazy { outline("More", "M4 12h0.5 M12 12h0.5 M20 12h0.5") }
+    val ArrowRight by lazy { outline("ArrowRight", "M3 12H21 M13 4L21 12L13 20") }
+    val Folder by lazy { outline("Folder", "M3 19V5Q3 3 5 3H10L13 6H19Q21 6 21 8V10 M3 20L6 10H22L19 20Z") }
+    val Medal by lazy { outline("Medal", "M19 9a7 7 0 1 1 -14 0a7 7 0 1 1 14 0 M8 15L7 22L12 19L17 22L16 15") }
 }

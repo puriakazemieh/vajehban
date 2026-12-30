@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 data class LeitnerState(
+    val optionsOpen: Boolean = false,
     val isLoading: Boolean = true,
     val boxCounts: Map<Int, Int> = (1..5).associateWith { 0 },
     val dueCounts: Map<Int, Int> = (1..5).associateWith { 0 },
@@ -25,6 +26,7 @@ data class LeitnerState(
 )
 
 sealed interface LeitnerIntent {
+    data object ToggleOptions : LeitnerIntent
     data object StartTodayReview : LeitnerIntent
     data object StartNightReview : LeitnerIntent
     data object StartHandsFreeReview : LeitnerIntent
@@ -67,13 +69,14 @@ class LeitnerViewModel(
                     box5Count = summary.box5Count,
                     srsAlgorithm = prefs.srsAlgorithm,
                 )
-            }.collect { _state.value = it }
+            }.collect { _state.value = it.copy(optionsOpen = _state.value.optionsOpen) }
         }
     }
 
     fun onIntent(intent: LeitnerIntent) {
         viewModelScope.launch {
             when (intent) {
+                LeitnerIntent.ToggleOptions -> _state.value = _state.value.copy(optionsOpen = !_state.value.optionsOpen)
                 LeitnerIntent.StartTodayReview -> _effect.send(LeitnerEffect.NavigateToReview("leitner"))
                 LeitnerIntent.StartNightReview -> _effect.send(LeitnerEffect.NavigateToReview("night"))
                 LeitnerIntent.StartHandsFreeReview -> _effect.send(LeitnerEffect.NavigateToReview("handsfree"))

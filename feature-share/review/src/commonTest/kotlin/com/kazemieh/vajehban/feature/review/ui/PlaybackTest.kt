@@ -10,6 +10,15 @@ import kotlin.test.assertTrue
 
 class PlaybackTest {
     @Test
+    fun onlyCountsActualBoxChangesAndExcludesBagCards() {
+        val result = ReviewState().countMove(1, 2).countMove(4, 1)
+            .countMove(5, 5).countMove(1, 1).countMove(1, null)
+        assertEquals(1, result.movedUp)
+        assertEquals(1, result.movedBack)
+        assertEquals(2, result.unchanged)
+    }
+
+    @Test
     fun listeningDoesNotCountAsAnAnswerAndStopsAtTheEnd() {
         val queue = (1L..2L).map { WordWithCard(Word(it, "Tag", "روز"), LeitnerCardSnapshot(it)) }
         val start = ReviewState(queue = queue, handsFreePlaying = true, isFlipped = true)

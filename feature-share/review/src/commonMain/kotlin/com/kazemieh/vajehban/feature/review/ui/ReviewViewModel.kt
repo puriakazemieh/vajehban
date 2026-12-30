@@ -25,6 +25,11 @@ import kotlinx.datetime.toLocalDateTime
 data class ReviewState(
     val isSaving: Boolean = false,
     val writeFailed: Boolean = false,
+    val loadFailed: Boolean = false,
+    val optionsOpen: Boolean = false,
+    val movedUp: Int = 0,
+    val movedBack: Int = 0,
+    val unchanged: Int = 0,
     val isLoading: Boolean = true,
     val mode: String = "leitner",
     val queue: List<WordWithCard> = emptyList(),
@@ -46,6 +51,7 @@ data class ReviewState(
 }
 
 sealed interface ReviewIntent {
+    data object ToggleOptions : ReviewIntent
     data class Load(val mode: String, val boxNum: Int?, val reverse: Boolean, val selectedIds: List<Long>) : ReviewIntent
     data class Move(val delta: Int) : ReviewIntent
     data class Speed(val speed: Int) : ReviewIntent
@@ -82,6 +88,7 @@ class ReviewViewModel(
 
     fun onIntent(intent: ReviewIntent) {
         when (intent) {
+            ReviewIntent.ToggleOptions -> _state.update { it.copy(optionsOpen = !it.optionsOpen) }
             is ReviewIntent.Load -> loadQueue(intent)
             is ReviewIntent.Move -> {
                 if (state.value.isSaving) return
@@ -96,7 +103,7 @@ class ReviewViewModel(
             ReviewIntent.Check -> _state.update { if (it.reverseChoice == null) it else it.copy(reverseChecked = true, isFlipped = true) }
             ReviewIntent.Flip -> _state.update { it.copy(isFlipped = !it.isFlipped) }
             is ReviewIntent.Grade -> gradeCurrent(intent.rating)
-            is ReviewIntent.SetDirection -> _state.update { it.copy(direction = intent.direction, isFlipped = false) }
+            is ReviewIntent.SetDirection -> _state.update { it.copy(direction = intent.direction, isFlipped = false, optionsOpen = false) }
             ReviewIntent.StopPlayback -> {
                 loading?.cancel()
                 handsFreeJob?.cancel()
@@ -124,19 +131,26 @@ class ReviewViewModel(
         loading?.cancel()
         handsFreeJob?.cancel()
         loading = viewModelScope.launch {
-            _state.update { it.copy(isLoading = true, mode = mode) }
+            _state.value = ReviewState(isLoading = true, mode = mode)
             val now = Clock.System.now().toEpochMilliseconds()
-            val queue = when (mode) {
-                "bag" -> wordBagRepository.observeBagWords().first().map { b ->
-                    WordWithCard(b.word, com.kazemieh.vajehban.common.model.LeitnerCardSnapshot(wordId = b.word.id))
+            val queue = try {
+                when (mode) {
+                    "bag" -> wordBagRepository.observeBagWords().first().map { b ->
+                        WordWithCard(b.word, com.kazemieh.vajehban.common.model.LeitnerCardSnapshot(wordId = b.word.id))
+                    }
+                    "manage" -> {
+                        val ids = intent.selectedIds.toSet()
+                        repository.observeAllCards().first().filter { it.word.id in ids }
+                    }
+                    "night" -> leitnerUseCases.buildTodayQueue(nowMillis = now, nightModeLimit = 5)
+                    "box" -> leitnerUseCases.buildTodayQueue(nowMillis = now, boxNum = boxNum)
+                    else -> leitnerUseCases.buildTodayQueue(nowMillis = now)
                 }
-                "manage" -> {
-                    val ids = intent.selectedIds.toSet()
-                    repository.observeAllCards().first().filter { it.word.id in ids }
-                }
-                "night" -> leitnerUseCases.buildTodayQueue(nowMillis = now, nightModeLimit = 5)
-                "box" -> leitnerUseCases.buildTodayQueue(nowMillis = now, boxNum = boxNum)
-                else -> leitnerUseCases.buildTodayQueue(nowMillis = now)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(isLoading = false, loadFailed = true) }
+                return@launch
             }
             val startHandsFree = mode == "handsfree" && queue.isNotEmpty()
             _state.value = ReviewState(
@@ -164,7 +178,7 @@ class ReviewViewModel(
         _state.value = s.copy(isSaving = true)
         viewModelScope.launch {
             val now = Clock.System.now()
-            try {
+            val updated = try {
                 if (s.mode != "bag") {
                     leitnerUseCases.gradeCard(
                         item = item,
@@ -173,20 +187,22 @@ class ReviewViewModel(
                         nowMillis = now.toEpochMilliseconds(),
                         todayDate = now.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString(),
                     )
-                }
+                } else null
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 // A repository may already have written the log. Never repeat the write automatically.
                 handsFreeJob?.cancel()
+                if (_state.value.queue !== s.queue) return@launch
                 _state.update { it.copy(isSaving = false, writeFailed = true, handsFreePlaying = false) }
                 return@launch
             }
+            if (_state.value.queue !== s.queue) return@launch
             val nextIndex = s.currentIndex + 1
             val isCorrect = rating != ReviewRating.AGAIN
             _state.update {
-                it.copy(
-                    isSaving = false,
+                it.countMove(item.card.box, updated?.box).copy(
+                    isSaving = false, optionsOpen = false,
                     currentIndex = nextIndex,
                     reverseChoice = null, reverseChecked = false,
                     isFlipped = false,
@@ -235,4 +251,11 @@ internal fun ReviewState.advancePlayback(): ReviewState {
     val next = currentIndex + 1
     val done = next >= queue.size
     return copy(currentIndex = next, isFlipped = false, isDone = done, handsFreePlaying = !done)
+}
+
+internal fun ReviewState.countMove(from: Int, to: Int?): ReviewState = when {
+    to == null -> this
+    to > from -> copy(movedUp = movedUp + 1)
+    to < from -> copy(movedBack = movedBack + 1)
+    else -> copy(unchanged = unchanged + 1)
 }

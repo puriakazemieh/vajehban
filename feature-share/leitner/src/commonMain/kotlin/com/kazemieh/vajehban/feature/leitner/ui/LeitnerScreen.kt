@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -79,30 +81,54 @@ fun LeitnerScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(
-                title = stringResource(Res.string.home_leitner_title),
-                onClose = { viewModel.onIntent(LeitnerIntent.Close) },
-                closeIcon = "›",
-                trailingText = if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5) "FSRS" else "۵ خانه",
+            com.kazemieh.vajehban.designsystem.components.DetailHeading(
+                stringResource(Res.string.home_leitner_title),
+                { viewModel.onIntent(LeitnerIntent.Close) },
+                stringResource(Res.string.rv_menu),
+                { viewModel.onIntent(LeitnerIntent.ToggleOptions) },
             )
 
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
                     .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                VajehbanCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    backgroundColor = colors.primary,
-                    borderColor = colors.primary,
-                    contentPadding = PaddingValues(22.dp),
-                ) {
-                    Text(stringResource(Res.string.leitner_review_today), color = colors.inverse, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
-                    Text(stringResource(Res.string.leitner_due, state.totalDue.toFa()), color = colors.inverse, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(16.dp))
+                if (state.optionsOpen) {
+                    VajehbanSecondaryButton(stringResource(Res.string.rv_manage),
+                        { onStartReview("manage", null) }, Modifier.fillMaxWidth())
+                    VajehbanSecondaryButton(stringResource(Res.string.rv_smart),
+                        { onStartReview("smart", null) }, Modifier.fillMaxWidth())
+                    VajehbanSecondaryButton(stringResource(Res.string.review_night_title),
+                        { viewModel.onIntent(LeitnerIntent.StartNightReview) }, Modifier.fillMaxWidth())
+                    VajehbanSecondaryButton(stringResource(Res.string.review_auto_title),
+                        { viewModel.onIntent(LeitnerIntent.StartHandsFreeReview) }, Modifier.fillMaxWidth())
+                    VajehbanSecondaryButton(stringResource(Res.string.rv_reverse),
+                        { onStartReview("reverse", null) }, Modifier.fillMaxWidth())
+                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LeitnerIntent.ToggleAlgorithm) }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(Res.string.rv_system), color = colors.ink, fontWeight = FontWeight.Bold)
+                                Text(stringResource(if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5)
+                                    Res.string.rv_adaptive else Res.string.rv_five), color = colors.muted)
+                            }
+                            Text(stringResource(Res.string.rv_switch), color = colors.brand)
+                        }
+                    }
+                }
+                VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.primary,
+                    borderColor = colors.primary, contentPadding = PaddingValues(22.dp)) {
+                    Text(stringResource(Res.string.leitner_review_today), color = colors.inverse,
+                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(Res.string.leitner_due, state.totalDue.toFa()), color = colors.inverse,
+                        fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(10.dp))
+                    Text(when {
+                        state.totalWords == 0 -> stringResource(Res.string.rv_add_first)
+                        state.totalDue == 0 -> stringResource(Res.string.rv_extra)
+                        else -> stringResource(Res.string.rv_estimate, ((state.totalDue + 3) / 4).toFa())
+                    }, color = colors.inverse, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(10.dp))
                     androidx.compose.material3.Button(
                         onClick = { viewModel.onIntent(LeitnerIntent.StartTodayReview) },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
@@ -110,125 +136,61 @@ fun LeitnerScreen(
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = colors.surface, contentColor = colors.brand),
                         enabled = !state.isLoading && state.totalWords > 0,
                     ) {
-                        Text(stringResource(Res.string.leitner_begin), fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.leitner_begin), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
-
-                Text(stringResource(Res.string.leitner_boxes), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(9.dp),
-                ) {
-                    colors.leitnerBoxStyles.forEachIndexed { index, style ->
-                        val box = index + 1
-                        Column(
-                            modifier = Modifier.widthIn(min = 63.dp).clip(RoundedCornerShape(18.dp))
-                                .background(style.background)
-                                .clickable { viewModel.onIntent(LeitnerIntent.ReviewBox(box)) }
-                                .padding(horizontal = 5.dp, vertical = 16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Text(stringResource(Res.string.leitner_box_number, box.toFa()), color = style.content, fontSize = 12.sp)
-                            Text((state.boxCounts[box] ?: 0).toFa(), color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(style.frequencyLabel, color = colors.ink, fontSize = 11.sp)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(Res.string.rv_boxes), Modifier.weight(1f), color = colors.ink,
+                        fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text(stringResource(Res.string.leitner_due, state.totalWords.toFa()), color = colors.brand,
+                        fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                }
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val cell = ((maxWidth - 40.dp) / 5).coerceAtLeast(60.dp)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        colors.leitnerBoxStyles.forEachIndexed { index, style ->
+                            val box = index + 1
+                            Column(
+                                Modifier.widthIn(min = cell).clip(RoundedCornerShape(20.dp)).background(style.background)
+                                    .clickable { viewModel.onIntent(LeitnerIntent.ReviewBox(box)) }
+                                    .padding(horizontal = 4.dp, vertical = 14.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(VajehbanIcons.Folder, stringResource(Res.string.leitner_box_number, box.toFa()),
+                                    Modifier.size(26.dp), style.content)
+                                Text((state.boxCounts[box] ?: 0).toFa(), color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5) stringResource(Res.string.leitner_box_number, box.toFa())
+                                    else style.frequencyLabel, color = colors.ink, fontSize = 11.sp)
+                            }
                         }
                     }
                 }
-
-                Column {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        VajehbanSecondaryButton(
-                            text = "🌙 مرور شبانه (۵ کارت)",
-                            onClick = { viewModel.onIntent(LeitnerIntent.StartNightReview) },
-                            height = 38.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                        VajehbanSecondaryButton(
-                            text = "🎧 هندزفری صوتی",
-                            onClick = { viewModel.onIntent(LeitnerIntent.StartHandsFreeReview) },
-                            height = 38.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    VajehbanSecondaryButton(stringResource(Res.string.rv_smart),
-                        { onStartReview("smart", null) }, Modifier.weight(1f))
-                    VajehbanSecondaryButton(stringResource(Res.string.rv_manage),
-                        { onStartReview("manage", null) }, Modifier.weight(1f))
-                }
-                VajehbanSecondaryButton(stringResource(Res.string.rv_reverse),
-                    { onStartReview("reverse", null) }, Modifier.fillMaxWidth())
-
-                // Two Stat Cards
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
-                    VajehbanCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                        Text(state.box5Count.toFa(), color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(Res.string.leitner_box5_count), color = colors.textSecondary, fontSize = 11.sp)
-                    }
-                    VajehbanCard(modifier = Modifier.weight(1f), contentPadding = PaddingValues(14.dp)) {
-                        Text(state.totalWords.toFa(), color = colors.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(Res.string.leitner_total_words), color = colors.textSecondary, fontSize = 11.sp)
-                    }
-                }
-
-                // SRS Algorithm Switch Card
-                VajehbanCard(onClick = { viewModel.onIntent(LeitnerIntent.ToggleAlgorithm) }) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "موتور تکرار فاصله‌دار",
-                                color = colors.textPrimary,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                text = if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5) {
-                                    "هوشمند FSRS (کاهش مرورهای تکراری با حافظه‌ی علمی)"
-                                } else {
-                                    "لایتنر کلاسیک ۵ خانه (۱، ۲، ۷، ۱۴، ۳۰ روز)"
-                                },
-                                color = colors.textSecondary,
-                                fontSize = 12.sp,
-                            )
+                VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface,
+                    contentPadding = PaddingValues(12.dp), onClick = { viewModel.onIntent(LeitnerIntent.ReviewBox(5)) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colors.mint), contentAlignment = Alignment.Center) {
+                            Icon(VajehbanIcons.Medal, null, Modifier.size(23.dp), colors.success)
                         }
-                        Text("تغییر", color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(Res.string.rv_box5, state.box5Count.toFa()), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.rv_last_box), color = colors.muted, fontSize = 13.sp)
+                        }
+                        Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
                     }
                 }
-
-                // How it works card
-                VajehbanCard {
-                    Text(
-                        text = stringResource(Res.string.leitner_how_it_works),
-                        color = colors.textPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "هر پاسخ درست لغت را به جعبه‌ی بالاتر می‌برد و فاصله‌ی مرور را بیشتر می‌کند. پاسخ غلط لغت را به جعبه‌ی ۱ برمی‌گرداند تا در حافظه‌ی بلندمدت تثبیت شود.",
-                        color = colors.textSecondary,
-                        fontSize = 12.sp,
-                        lineHeight = 20.sp,
-                    )
+                VajehbanCard(Modifier.fillMaxWidth(), borderColor = colors.surface) {
+                    Text(stringResource(Res.string.rv_info), color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5)
+                        Res.string.rv_fsrs_note else Res.string.rv_note), color = colors.ink, fontSize = 15.sp, lineHeight = 24.sp)
                 }
-
-                Spacer(Modifier.height(72.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
+                Text(stringResource(Res.string.rv_new), color = colors.brand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                VajehbanFab(onClick = { viewModel.onIntent(LeitnerIntent.OpenAddWord) })
             }
         }
-
-        // Bottom-LEFT in RTL (Alignment.BottomEnd in RTL = bottom-left!)
-        VajehbanFab(
-            onClick = { viewModel.onIntent(LeitnerIntent.OpenAddWord) },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(20.dp),
-        )
     }
 }

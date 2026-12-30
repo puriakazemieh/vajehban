@@ -1,6 +1,7 @@
 package com.kazemieh.vajehban.designsystem.components
 
 import androidx.compose.foundation.layout.*
+import com.kazemieh.vajehban.designsystem.generated.resources.review_back
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -54,5 +55,28 @@ fun CategoryTile(
         Text(title, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(4.dp))
         Text(detail, color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+fun DetailHeading(
+    title: String,
+    onBack: () -> Unit,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+    icon: ImageVector = VajehbanIcons.More,
+) {
+    val c = VajehbanTheme.colors
+    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onBack) {
+            Icon(VajehbanIcons.ArrowRight, org.jetbrains.compose.resources.stringResource(
+                com.kazemieh.vajehban.designsystem.generated.resources.Res.string.review_back
+            ), Modifier.size(23.dp), c.ink)
+        }
+        Text(title, Modifier.weight(1f), color = c.ink, fontSize = 24.sp,
+            fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp)
+        if (action != null && onAction != null) {
+            IconButton(onAction) { Icon(icon, action, Modifier.size(23.dp), c.ink) }
+        }
     }
 }
