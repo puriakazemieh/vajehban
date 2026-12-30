@@ -238,39 +238,42 @@ private fun LessonRunnerView(state: LessonsState, onIntent: (LessonsIntent) -> U
             onClose = { onIntent(LessonsIntent.CloseLesson) },
             trailingText = if (!state.lessonDone && !state.showGrammarTip) "${(state.stepIndex + 1).toFa()}/${lesson.steps.size.toFa()}" else null,
         )
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val scroll = androidx.compose.runtime.key(lesson.id, state.showGrammarTip, state.stepIndex, state.lessonDone) {
+            rememberScrollState()
+        }
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(scroll).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             when {
                 state.showGrammarTip -> {
                     VajehbanSecondaryButton(stringResource(if (lesson.id in state.saved) Res.string.path_remove else Res.string.path_save),
                         { onIntent(LessonsIntent.SaveCurrent) }, Modifier.fillMaxWidth())
                     VajehbanCard(radius = 20.dp, backgroundColor = colors.brandTint, borderColor = colors.brand.copy(alpha = 0.3f)) {
-                        Text("💡 نکته‌ی گرامری قبل از درس", color = colors.brand, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(Res.string.path_grammar), color = colors.brand, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.height(8.dp))
                         Text(lesson.grammarTipFa, color = colors.textPrimary, fontSize = 14.sp, lineHeight = 22.sp)
                     }
-                    VajehbanPrimaryButton(text = "شروع تمرین‌های درس", onClick = { onIntent(LessonsIntent.DismissGrammarTip) }, modifier = Modifier.fillMaxWidth())
+                    VajehbanPrimaryButton(text = stringResource(Res.string.path_practise), onClick = { onIntent(LessonsIntent.DismissGrammarTip) }, modifier = Modifier.fillMaxWidth())
                 }
                 state.lessonDone -> {
                     VajehbanCard(radius = 20.dp) {
                         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("🏆", fontSize = 44.sp)
-                            Text("درس با موفقیت کامل شد!", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("امتیاز: ${state.lessonScore.toFa()} از ${lesson.steps.size.toFa()} · +۲۰ XP", color = colors.brand, fontWeight = FontWeight.Bold)
-                            VajehbanSecondaryButton(text = "＋ افزودن واژگان این درس به لایتنر", onClick = { onIntent(LessonsIntent.AddLessonVocabToLeitner(lesson)) }, modifier = Modifier.fillMaxWidth())
-                            VajehbanPrimaryButton(text = "بازگشت به مسیر", onClick = { onIntent(LessonsIntent.CloseLesson) }, modifier = Modifier.fillMaxWidth())
+                            Text(stringResource(Res.string.path_complete), color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.path_score, state.lessonScore.toFa(), lesson.steps.size.toFa()), color = colors.brand, fontWeight = FontWeight.Bold)
+                            VajehbanSecondaryButton(text = stringResource(Res.string.path_add_words), onClick = { onIntent(LessonsIntent.AddLessonVocabToLeitner(lesson)) }, modifier = Modifier.fillMaxWidth())
+                            VajehbanPrimaryButton(text = stringResource(Res.string.path_return), onClick = { onIntent(LessonsIntent.CloseLesson) }, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 }
                 else -> {
                     val step = lesson.steps[state.stepIndex]
-                    ExamProgressBar(state.stepIndex.toFloat() / lesson.steps.size.coerceAtLeast(1))
+                    ExamProgressBar((state.stepIndex + 1f) / lesson.steps.size.coerceAtLeast(1))
                     VajehbanCard(radius = 20.dp) {
                         BidiText(step.prompt, color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.height(6.dp))
                         Text(step.subtitle, color = colors.textSecondary, fontSize = 13.sp)
                         step.audioDe?.let { aud ->
                             Spacer(Modifier.height(10.dp))
-                            VajehbanSecondaryButton(text = "🔊 گوش دادن", onClick = { onIntent(LessonsIntent.Speak(aud)) }, height = 36.dp)
+                            VajehbanSecondaryButton(text = stringResource(Res.string.path_listen), onClick = { onIntent(LessonsIntent.Speak(aud)) }, height = 48.dp)
                         }
                     }
                     step.options.forEachIndexed { idx, opt ->
@@ -278,19 +281,30 @@ private fun LessonRunnerView(state: LessonsState, onIntent: (LessonsIntent) -> U
                         val sel = idx == state.selectedOption
                         val bg = when { !state.stepAnswered -> colors.card; ok -> colors.successTint; sel -> colors.errorTint; else -> colors.card }
                         val border = when { !state.stepAnswered -> colors.border; ok -> colors.success; sel -> colors.error; else -> colors.border }
+                        val response = when {
+                            !state.stepAnswered -> null
+                            ok -> stringResource(Res.string.path_right)
+                            sel -> stringResource(Res.string.path_wrong)
+                            else -> null
+                        }
                         Box(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).border(2.dp, border, RoundedCornerShape(14.dp))
-                                .clickable(enabled = !state.stepAnswered) { onIntent(LessonsIntent.AnswerLessonStep(idx)) }.padding(14.dp),
+                                .selectable(sel, enabled = !state.stepAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                                    onIntent(LessonsIntent.AnswerLessonStep(idx))
+                                }.padding(14.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            BidiText(opt, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                BidiText(opt, color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp, forceLtr = false)
+                                if (response != null) Text(response, color = colors.ink, fontSize = 13.sp)
+                            }
                         }
                     }
                     if (state.stepAnswered) {
                         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.brandTint).padding(12.dp)) {
-                            Text("💡 ${step.tipFa}", color = colors.brand, fontSize = 12.sp)
+                            Text(step.tipFa, color = colors.brand, fontSize = 12.sp)
                         }
-                        VajehbanDarkButton(text = "مرحله‌ی بعدی", onClick = { onIntent(LessonsIntent.NextLessonStep) }, modifier = Modifier.fillMaxWidth())
+                        VajehbanDarkButton(text = stringResource(Res.string.path_next), onClick = { onIntent(LessonsIntent.NextLessonStep) }, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }

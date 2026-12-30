@@ -385,6 +385,7 @@ class LessonsViewModel(
         val lesson = s.activeLesson ?: return
         if (s.stepAnswered) return
         val step = lesson.steps.getOrNull(s.stepIndex) ?: return
+        if (index !in step.options.indices) return
         val ok = index == step.correctIndex
         _state.update { it.copy(selectedOption = index, stepAnswered = true, lessonScore = it.lessonScore + if (ok) 1 else 0) }
     }

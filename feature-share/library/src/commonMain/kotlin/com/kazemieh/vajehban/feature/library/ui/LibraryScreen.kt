@@ -413,13 +413,15 @@ fun LibraryScreen(
                         state.resourceQuery,
                         { viewModel.onIntent(LibraryIntent.ResourceQueryChanged(it)) },
                         stringResource(Res.string.lib_find),
-                        search = true,
+                        search = true, clearLabel = stringResource(Res.string.dict_reset),
                     )
-                    val visible = tiles.filter {
-                        it.title.contains(state.resourceQuery.trim(), ignoreCase = true) ||
-                            it.subtitle.contains(state.resourceQuery.trim(), ignoreCase = true)
-                    }
-                    if (visible.isEmpty()) Text(stringResource(Res.string.library_no_match), color = colors.muted)
+                    val needle = resourceKey(state.resourceQuery)
+                    fun matches(text: String) = resourceKey(text).contains(needle, ignoreCase = true)
+                    val visible = tiles.filter { matches(it.title) || matches(it.subtitle) }
+                    val personal = matches(stringResource(Res.string.reader_saved)) ||
+                        matches(stringResource(Res.string.lib_personal))
+                    val media = matches(stringResource(Res.string.lib_media))
+                    if (visible.isEmpty() && !personal && !media) Text(stringResource(Res.string.library_no_match), color = colors.muted)
                     visible.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -431,7 +433,7 @@ fun LibraryScreen(
                             if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
-                    VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface,
+                    if (personal) VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface,
                         contentPadding = PaddingValues(12.dp), onClick = { viewModel.onIntent(LibraryIntent.OpenPersonal) }) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colors.lavender), contentAlignment = Alignment.Center) {
@@ -444,15 +446,20 @@ fun LibraryScreen(
                             Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    VajehbanSecondaryButton(stringResource(Res.string.lib_media),
-                        { viewModel.onIntent(LibraryIntent.OpenCategory(LibraryCategory.MEDIA)) }, Modifier.fillMaxWidth())
+                    if (media) {
+                        Spacer(Modifier.height(12.dp))
+                        VajehbanSecondaryButton(stringResource(Res.string.lib_media),
+                            { viewModel.onIntent(LibraryIntent.OpenCategory(LibraryCategory.MEDIA)) }, Modifier.fillMaxWidth())
+                    }
                     Spacer(Modifier.height(16.dp))
                 }
             }
         }
     }
 }
+
+private fun resourceKey(text: String) =
+    com.kazemieh.vajehban.linguistics.GermanLinguistics.normalizePersian(text.replace('\u200c', ' ')).replace(" ", "")
 
 private data class TileSpec(
     val category: LibraryCategory,

@@ -100,7 +100,7 @@ fun DictionaryScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(resultsScroll)
-                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                    .padding(start = 18.dp, end = 18.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 com.kazemieh.vajehban.designsystem.components.TabHeading(

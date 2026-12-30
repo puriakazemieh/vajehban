@@ -1029,4 +1029,14 @@
     <string name="dict_voice_entry">پخش تلفظ %1$s</string>
     <string name="dict_filter_level">فیلتر سطح</string>
     <string name="dict_filter_active">فیلتر سطح %1$s</string>
+    <string name="path_grammar">نکتهٔ دستوری پیش از درس</string>
+    <string name="path_practise">شروع تمرین‌های درس</string>
+    <string name="path_complete">درس کامل شد</string>
+    <string name="path_score">%1$s پاسخ درست از %2$s سؤال · +۲۰ XP</string>
+    <string name="path_add_words">افزودن واژه‌های این درس به لایتنر</string>
+    <string name="path_return">بازگشت به مسیر</string>
+    <string name="path_listen">گوش دادن</string>
+    <string name="path_next">مرحلهٔ بعد</string>
+    <string name="path_right">پاسخ درست</string>
+    <string name="path_wrong">پاسخ انتخابی نادرست</string>
 </resources>

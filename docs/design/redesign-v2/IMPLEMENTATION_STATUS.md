@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۲**. تکمیل بررسی درس، فیلتر کتابخانه و دوره.
+**ادامه از ردیف ۱۱۲**. هم‌پوشانی خروجی مشاهده‌شده با ۳۴ و دو جفت ۴۵ و ۸۲، ۲۱ و ۸۶ را بررسی کن.
 
 دور چهارم به ردیف ۱۳۲ رسید. برای ردیف‌های ۸۱ تا ۱۳۲، ۵۲ مقایسهٔ محلی Android با دو تم ثبت شده است. ۳۵ ردیف از این بخش در انتظار اصلاح و بررسی تکمیلی و ۱۷ ردیف مسدود هستند. در ردیف‌های وابسته به سرویس، تصویر مربوط به نزدیک‌ترین مسیر محلی است و اجرای عملیات آنلاین را تأیید نمی‌کند. وضعیت کل پروژه در بالای گزارش و اختلاف‌ها در ستون آخر هر ردیف آمده‌اند.
 
@@ -627,6 +627,14 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۳۷ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
 
+### دور هفتم، مسیر درس و فیلترهای کتابخانه و دوره‌ها
+
+[مسیر آموزش](evidence/pass80LESSONS.jpg)، [کتابخانه](evidence/pass80LIBRARY.jpg)، [دوره‌های آموزشی](evidence/pass80COURSES.jpg)، [دیکشنری](evidence/pass80DICTIONARY.jpg)
+
+در تست Compose دسکتاپ [گزینهٔ نادرست و پاسخ صحیح](evidence/pass80lessonAnswer.jpg) با متن و حالت انتخابی مشخص شدند، نوار پیشرفت از شمارهٔ گام فعلی محاسبه و اسکرول هر پرسش مستقل شد. ثبت شناسهٔ ۱۰۲ در تنظیمات موقت و باز شدن درس بعد بررسی شد. [فیلتر کتابخانه](evidence/pass80libraryFilter.jpg) روی همهٔ ورودی‌ها از جمله متن شخصی و رسانه اعمال شد. [فیلتر دوره](evidence/pass80courseLevel.jpg) و بازنشانی به فهرست کامل اجرا شد. سربرگ‌های تب‌ها وزن ۸۵۰ دارند. حاشیهٔ بالای دوره و دیکشنری حذف شد. تعداد درس‌ها، فهرست دوره‌های خریداری‌شده، دادهٔ تاریخچه و نوار سیستم با طرح تفاوت دارند. تصاویر در ۳۹۰×۸۴۴ با دادهٔ موقت ثبت شدند.
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۳۷ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -634,10 +642,10 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 |شماره|طرح|فریم‌ها|نوع|فایل|ورودی|روشن|تیره|آزمون رابط|مانع یا کار بعدی|
 |---|---|---|---|---|---|---|---|---|---|
 |1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، متن ۱۵۰٪، مرور و Back، بازگشت با Escape، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass78HOME.jpg)|سربرگ ۲۵ با وزن ۸۵۰ و تصویر ۱۴۸، سطح لمس هدف و نوار یکپارچه شد. فاصلهٔ آیکن‌ها، شنیدن خروجی واقعی و خوانش صفحه باز است|
-|2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، نشان، Back، Alt+2، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73LESSONS.jpg)|پیشرفت در درخت Android تأیید شد. پایان واحد، قفل و خوانش واقعی باز است|
-|3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، متن شخصی و Back، Alt+3، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73LIBRARY.jpg)|کادر جست‌وجو و عنوان اصلاح شد. مقایسهٔ حالت فیلتر و خوانش واقعی باز است|
-|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، فیلتر B1، نشان و Back، Alt+4، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73COURSES.jpg)|فهرست محلی، پیشرفت مالکیت وابسته به سرویس. خوانش واقعی باز است|
-|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|جست‌وجوی Bahn، تأیید کلید جست‌وجو و خروج از فوکوس، فیلتر A1 و بازنشانی، باز و بسته کردن نتایج و Back در دو تم JVM · [مقایسه](evidence/pass79DICTIONARY.jpg)|چهار نتیجهٔ اول مطابق ترتیب طرح، سطح انتخابی بعد از بستن فیلتر دیده می‌شود. فاصلهٔ نتایج، متن بلند و خوانش واقعی باز است|
+|2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|قفل درس ۱۰۳، پاسخ نادرست، امتیاز ۲ از ۳، ثبت پایان ۱۰۲ و باز شدن ۱۰۳ روی JVM، تصاویر دو تم · [مقایسه](evidence/pass80LESSONS.jpg)|پایان واحد و خوانش روی دستگاه باز است. تعداد درس تابع دادهٔ محلی است|
+|3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|فیلتر با ي عربی و فاصله، حذف نتایج نامرتبط و پاک‌کردن، هر دو تم و Back · [مقایسه](evidence/pass80LIBRARY.jpg)|خوانش با صفحه‌خوان و آزمون فیلتر با صفحه‌کلید دستگاه باز است|
+|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|فیلتر B1 و بازنشانی، نشان، دو تم و Back، فوکوس با Alt+4 · [مقایسه](evidence/pass80COURSES.jpg)|پیشرفت دورهٔ خریداری‌شده وابسته به سرویس و خوانش واقعی باز است|
+|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|جست‌وجوی Bahn، تأیید کلید جست‌وجو و خروج از فوکوس، فیلتر A1 و بازنشانی، باز و بسته کردن نتایج و Back در دو تم JVM · [مقایسه](evidence/pass80DICTIONARY.jpg)|چهار نتیجهٔ اول مطابق ترتیب طرح، سطح انتخابی بعد از بستن فیلتر دیده می‌شود. فاصلهٔ نتایج، متن بلند و خوانش واقعی باز است|
 |6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|باز کردن Bahnhof، رفتن به Zug و بازگشت در دو تم، حفظ صفحه با Alt+1، بازگشت از Zug به Bahnhof و جست‌وجو در دو تم دسکتاپ · [مقایسه](evidence/pass79meaning.jpg)|اقدام‌ها به منوی سه‌نقطه منتقل شد. فاصلهٔ ردیف‌های مرتبط، متن بلند و شکست ذخیره باز است|
 |7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|منوی FSRS در دو تم، ۳۲۰، ۷۲۰ و متن ۱۵۰٪، ۹ موعد از ۱۵ کارت اولیه در دو تم دسکتاپ · [مقایسه](evidence/pass73leitner.jpg)|گزینهٔ تغییر الگوریتم نقش کلید دارد. مرور از جعبه ۲ انجام شد. خوانش و آزمون زمان‌بندی در تغییر الگوریتم باقی است|
 |8|مرور لایتنر|`guSEK` / `VCQIH`|موجود و نیازمند بازطراحی|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|نمای جلو، جهت معکوس و حالت صوتی در دو تم، باز کردن مرور و برگرداندن کارت در دو تم دسکتاپ · [مقایسه](evidence/pass73front.jpg)|تصویر وابسته به واژه، نقش دکمه، کنترل‌های انتخابی جهت و حذف پخش تکراری. شنیدن واقعی و خطای بارگذاری باقی است|
