@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.feature.home.ui
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import com.kazemieh.vajehban.designsystem.components.CategoryTile
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -121,7 +124,7 @@ fun HomeScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.home_greeting, state.userName),
-                    Modifier.weight(1f), color = colors.ink, fontSize = 25.sp,
+                    Modifier.weight(1f).semantics { heading() }, color = colors.ink, fontSize = 24.sp,
                     fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp,
                 )
                 Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
@@ -134,7 +137,7 @@ fun HomeScreen(
                     Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
                 }
             }
-            Row(Modifier.fillMaxWidth().clickable { viewModel.onIntent(HomeIntent.OpenStats) },
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { viewModel.onIntent(HomeIntent.OpenStats) },
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(Res.string.home_daily_goal), color = colors.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text(stringResource(Res.string.home_points, state.dailyXp.toFa(), state.dailyGoal.toFa()),
@@ -142,7 +145,7 @@ fun HomeScreen(
             }
             ExamProgressBar(state.dailyProgress)
             VajehbanCard(contentPadding = PaddingValues(10.dp), borderColor = colors.surface) {
-                SceneImage(Res.drawable.vb_scene_01, 148.dp)
+                SceneImage(Res.drawable.vb_scene_01, 142.dp)
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
@@ -432,8 +435,8 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
 private fun HomeHeading(title: String, action: String, onClick: () -> Unit) {
     val colors = VajehbanTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-        Text(action, Modifier.clickable(onClick = onClick), color = colors.brand,
+        Text(title, Modifier.weight(1f).semantics { heading() }, color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(action, Modifier.clickable(role = Role.Button, onClick = onClick), color = colors.brand,
             fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }

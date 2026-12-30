@@ -1,5 +1,7 @@
 package com.kazemieh.vajehban.feature.lessons.ui
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import com.kazemieh.vajehban.designsystem.components.DetailHeading
@@ -110,7 +112,7 @@ fun LessonsScreen(
                                 if (lessons.isEmpty()) return@forEachIndexed
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically) {
-                                    Text(unit.title, Modifier.weight(1f), color = colors.ink,
+                                    Text(unit.title, Modifier.weight(1f).semantics { heading() }, color = colors.ink,
                                         fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                                     Text(stringResource(Res.string.path_level, unit.level), color = colors.brand,
                                         fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -123,11 +125,12 @@ fun LessonsScreen(
                                         LessonStatus.CURRENT -> VajehbanIcons.Play
                                         LessonStatus.LOCKED -> VajehbanIcons.Lock
                                     }
-                                    val (bg, fg) = when (position % 4) {
+                                    val (bg, fg) = when (position % 5) {
                                         0 -> colors.lavender to colors.brand
                                         1 -> colors.mint to colors.success
                                         2 -> colors.amber to colors.orange
-                                        else -> colors.rose to colors.pink
+                                        3 -> colors.rose to colors.pink
+                                        else -> colors.lavender to colors.brand
                                     }
                                     val label = when (lesson.status) {
                                         LessonStatus.DONE -> stringResource(Res.string.path_done)

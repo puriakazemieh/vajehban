@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.feature.dictionary.ui
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -112,7 +115,7 @@ fun DictionaryScreen(
                 if (expanded) {
                     // Mode Tabs (Words / Parallel Examples / Bookmarks)
                     Row(
-                        modifier = Modifier
+                        modifier = Modifier.selectableGroup()
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(colors.surfaceNeutral)
@@ -126,7 +129,7 @@ fun DictionaryScreen(
                                     .weight(1f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(if (active) colors.textPrimary else Color.Transparent)
-                                    .clickable { viewModel.onIntent(DictionaryIntent.ModeSelected(m)) }
+                                    .selectable(active, role = Role.Tab) { viewModel.onIntent(DictionaryIntent.ModeSelected(m)) }
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center,
                             ) {

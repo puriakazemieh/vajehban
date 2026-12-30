@@ -1,5 +1,11 @@
 package com.kazemieh.vajehban.designsystem.components
 
+import androidx.compose.foundation.progressSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -68,7 +74,7 @@ fun VajehbanCard(
         .clip(shape)
         .background(backgroundColor, shape)
         .border(BorderStroke(1.dp, borderColor), shape)
-        .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+        .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it }
     Column(
         modifier = baseModifier.padding(contentPadding),
         content = content,
@@ -167,13 +173,13 @@ fun VajehbanFab(
             .shadow(10.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.25f))
             .clip(CircleShape)
             .background(colors.fab)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         if (label == "+") {
             Icon(
                 imageVector = VajehbanIcons.Add,
-                contentDescription = "افزودن واژه",
+                contentDescription = stringResource(Res.string.rv_new),
                 tint = colors.inverse,
                 modifier = Modifier.size(26.dp),
             )
@@ -194,13 +200,15 @@ fun ExamProgressBar(
     modifier: Modifier = Modifier,
 ) {
     val colors = VajehbanTheme.colors
+    val fraction = progress.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     val animatedProgress = animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
+        targetValue = fraction,
         animationSpec = tween(durationMillis = if (LocalReducedMotion.current) 0 else 280),
         label = "exam_progress",
     ).value
     Box(
         modifier = modifier
+            .progressSemantics(fraction)
             .fillMaxWidth()
             .height(7.dp)
             .clip(RoundedCornerShape(999.dp))
@@ -226,13 +234,14 @@ fun ConicProgressRing(
     progressColor: Color = Color.White,
     centerContent: @Composable BoxScope.() -> Unit,
 ) {
+    val fraction = progress.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     val animatedProgress = animateFloatAsState(
-        targetValue = progress.coerceIn(0f, 1f),
+        targetValue = fraction,
         animationSpec = tween(durationMillis = if (LocalReducedMotion.current) 0 else 420),
         label = "ring_progress",
     ).value
     Box(
-        modifier = modifier.size(size),
+        modifier = modifier.size(size).progressSemantics(fraction),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.size(size)) {
@@ -347,7 +356,7 @@ fun OverlayTopBar(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onClose),
+                .clickable(role = Role.Button, onClick = onClose),
             contentAlignment = Alignment.Center,
         ) {
             Box(
@@ -360,7 +369,7 @@ fun OverlayTopBar(
                 val isBack = closeIcon == "›" || closeIcon == "<" || closeIcon == ">"
                 Icon(
                     imageVector = if (isBack) VajehbanIcons.ChevronBack else VajehbanIcons.Close,
-                    contentDescription = if (isBack) "بازگشت" else "بستن",
+                    contentDescription = stringResource(if (isBack) Res.string.review_back else Res.string.close),
                     tint = colors.textPrimary,
                     modifier = Modifier.size(18.dp),
                 )
@@ -372,7 +381,7 @@ fun OverlayTopBar(
             color = colors.textPrimary,
             fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).semantics { heading() },
         )
         if (trailingText != null) {
             Text(

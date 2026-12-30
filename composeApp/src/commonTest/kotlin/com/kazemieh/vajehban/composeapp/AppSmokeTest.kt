@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.composeapp
 
+import androidx.compose.ui.input.key.Key
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.Screen
 import kotlinx.serialization.encodeToString
@@ -8,6 +9,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AppSmokeTest {
+    @Test
+    fun tabShortcutsFollowTheNavigationBarOrder() {
+        val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five)
+        assertEquals(MainTab.entries.toList(), keys.mapNotNull(::tabForShortcut))
+        assertEquals(null, tabForShortcut(Key.Six))
+        assertEquals(null, tabForShortcut(Key.Escape))
+    }
+
     @Test
     fun mainTabsMatchExactFiveDesignTabs() {
         assertEquals(

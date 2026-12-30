@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.composeapp
 
+import androidx.compose.ui.input.key.*
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.background
@@ -241,7 +242,8 @@ fun App(
     val notes = org.koin.compose.viewmodel.koinViewModel<NotesViewModel>()
     val noteState by notes.state.collectAsStateWithLifecycle()
     val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
-    PlatformBackHandler(enabled = shouldHandleBack) {
+    val showTabs = activeOverlay == null && !inWord && !inLibrary && !inLesson && !inCourse
+    val navigateBack: () -> Unit = {
         when {
             popupWordToken != null -> popupWordToken = null
             overlayStack.lastOrNull() == Screen.Notes && noteState.preview != null -> notes.onIntent(NotesIntent.CancelCards)
@@ -278,6 +280,13 @@ fun App(
         }
     }
 
+    PlatformBackHandler(enabled = shouldHandleBack, onBack = navigateBack)
+
+    fun selectTab(tab: MainTab) {
+        currentTab = tab
+        clearOverlays()
+    }
+
     LaunchedEffect(toastMessage) {
         if (toastMessage != null) {
             delay(2200)
@@ -301,7 +310,20 @@ fun App(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.outerBackground),
+                .background(colors.outerBackground)
+                .onKeyEvent { event ->
+                    if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    if (event.key == Key.Escape && shouldHandleBack) {
+                        navigateBack()
+                        return@onKeyEvent true
+                    }
+                    if (!showTabs || popupWordToken != null || !event.isAltPressed ||
+                        event.isCtrlPressed || event.isMetaPressed || event.isShiftPressed
+                    ) return@onKeyEvent false
+                    val target = tabForShortcut(event.key) ?: return@onKeyEvent false
+                    selectTab(target)
+                    true
+                },
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(
@@ -380,13 +402,10 @@ fun App(
                 }
 
                 // 5-Tab Bottom Bar (hidden when any overlay is open)
-                if (activeOverlay == null && !inWord && !inLibrary && !inLesson && !inCourse) {
+                if (showTabs) {
                     VajehbanNavigationBar(
                         currentTab = currentTab,
-                        onSelectTab = { tab ->
-                            currentTab = tab
-                            clearOverlays()
-                        },
+                        onSelectTab = ::selectTab,
                     )
                 }
             }
@@ -684,6 +703,15 @@ fun App(
             }
         }
     }
+}
+
+internal fun tabForShortcut(key: Key): MainTab? = when (key) {
+    Key.One -> MainTab.HOME
+    Key.Two -> MainTab.LESSONS
+    Key.Three -> MainTab.LIBRARY
+    Key.Four -> MainTab.COURSES
+    Key.Five -> MainTab.DICTIONARY
+    else -> null
 }
 
 @Composable

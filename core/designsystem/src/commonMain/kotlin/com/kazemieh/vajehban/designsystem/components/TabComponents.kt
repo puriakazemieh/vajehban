@@ -1,5 +1,7 @@
 package com.kazemieh.vajehban.designsystem.components
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import com.kazemieh.vajehban.designsystem.generated.resources.review_back
 import androidx.compose.material3.Icon
@@ -25,7 +27,7 @@ fun TabHeading(
 ) {
     val c = VajehbanTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), color = c.ink, fontSize = 24.sp,
+        Text(title, Modifier.weight(1f).semantics { heading() }, color = c.ink, fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp)
         IconButton(onAction) {
             Icon(icon, action, Modifier.size(23.dp), tint = if (active) c.brand else c.ink)
@@ -73,7 +75,7 @@ fun DetailHeading(
                 com.kazemieh.vajehban.designsystem.generated.resources.Res.string.review_back
             ), Modifier.size(23.dp), c.ink)
         }
-        Text(title, Modifier.weight(1f), color = c.ink, fontSize = 24.sp,
+        Text(title, Modifier.weight(1f).semantics { heading() }, color = c.ink, fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp)
         if (action != null && onAction != null) {
             IconButton(onAction) { Icon(icon, action, Modifier.size(23.dp), c.ink) }
