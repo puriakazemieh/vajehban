@@ -88,6 +88,9 @@ data class LibraryState(
 )
 
 sealed interface LibraryIntent {
+    sealed interface ResourceDetail : LibraryIntent
+    data class OpenResource(val category: LibraryCategory, val detail: ResourceDetail?,
+        val bilingual: Boolean? = null, val exercise: Boolean = false) : LibraryIntent
     data object OpenPersonal : LibraryIntent
     data class ReviewWord(val index: Int?) : LibraryIntent
     data object RevealWord : LibraryIntent
@@ -102,11 +105,11 @@ sealed interface LibraryIntent {
     data class ListQueryChanged(val value: String) : LibraryIntent
     data class ResourceQueryChanged(val value: String) : LibraryIntent
     data class GrammarQueryChanged(val value: String) : LibraryIntent
-    data class OpenGrammar(val topic: GrammarTopicUi) : LibraryIntent
+    data class OpenGrammar(val topic: GrammarTopicUi) : ResourceDetail
     data object CloseDetail : LibraryIntent
     data class ReadSection(val index: Int) : LibraryIntent
     data class SavePosition(val id: Long, val offset: Int) : LibraryIntent
-    data class OpenStory(val story: ReadingStoryUi) : LibraryIntent
+    data class OpenStory(val story: ReadingStoryUi) : ResourceDetail
     data object ToggleBilingual : LibraryIntent
     data object SavePersonalStory : LibraryIntent
     data object TogglePersonal : LibraryIntent
@@ -116,7 +119,7 @@ sealed interface LibraryIntent {
     data class ImportBodyChanged(val value: String) : LibraryIntent
     data object SaveImportedStory : LibraryIntent
     data class CycleLexemeMastery(val token: String) : LibraryIntent
-    data class OpenAudio(val item: AudioSongOrPodcastUi) : LibraryIntent
+    data class OpenAudio(val item: AudioSongOrPodcastUi) : ResourceDetail
     data class SetAudioSpeed(val speed: Float) : LibraryIntent
     data object ToggleLoopAb : LibraryIntent
     data class LyricsInputChanged(val value: String) : LibraryIntent
@@ -124,7 +127,7 @@ sealed interface LibraryIntent {
     data class VideoSection(val index: Int) : LibraryIntent
     data class VideoDraft(val value: String) : LibraryIntent
     data object SaveVideoNote : LibraryIntent
-    data class OpenVideo(val video: VideoLessonUi) : LibraryIntent
+    data class OpenVideo(val video: VideoLessonUi) : ResourceDetail
 }
 
 sealed interface LibraryEffect {
@@ -182,6 +185,17 @@ class LibraryViewModel(
             LibraryIntent.OpenPersonal -> _state.update {
                 it.copy(activeCategory = LibraryCategory.READING, personalOnly = true, fromMedia = false,
                     level = null, listQuery = "", showImportBox = false)
+            }
+            is LibraryIntent.OpenResource -> {
+                _state.update {
+                    it.copy(activeCategory = intent.category, selectedGrammar = null, selectedStory = null,
+                        selectedAudio = null, selectedVideo = null, fromMedia = false, listQuery = "",
+                        grammarQuery = "", level = null, personalOnly = false, wordIndex = null,
+                        audioOptions = false, listeningExercise = false, wordRevealed = false,
+                        bilingualParallel = intent.bilingual ?: it.bilingualParallel)
+                }
+                intent.detail?.let(::onIntent)
+                if (intent.exercise && intent.detail is LibraryIntent.OpenAudio) onIntent(LibraryIntent.ListeningExercise)
             }
             is LibraryIntent.OpenCategory -> when (intent.cat) {
                 LibraryCategory.BOOKS -> viewModelScope.launch { _effect.send(LibraryEffect.NavigateToBooks) }

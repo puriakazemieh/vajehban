@@ -85,7 +85,7 @@ private fun BookRow(index: Int, title: String, subtitle: String, selected: Boole
     val shape = RoundedCornerShape(18.dp)
     Row(Modifier.fillMaxWidth().clip(shape).background(c.surface)
         .then(if (selected) Modifier.border(1.dp, c.brand, shape) else Modifier)
-        .clickable(role = Role.Button, onClick = open).padding(12.dp),
+        .selectable(selected, role = Role.Button, onClick = open).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).background(bg, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
             Icon(if (done) VajehbanIcons.Checked else VajehbanIcons.Shelves, null, Modifier.size(23.dp), ink)
@@ -148,7 +148,7 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                                 }
                                 chapter.words.forEach { (de, fa, article) ->
                                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
-                                        .clickable { send(LessonsIntent.Speak(de)) }.padding(14.dp),
+                                        .clickable(role = Role.Button) { send(LessonsIntent.Speak(de)) }.padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         Text(fa, Modifier.weight(1f), color = c.muted)
                                         BidiText(listOfNotNull(article, de).joinToString(" "), Modifier.weight(1.3f),
@@ -220,15 +220,15 @@ private fun ChapterQuestion(s: LessonsState, chapter: TextbookChapterUi, send: C
         if (prompt != null) Text(fa, color = c.muted, fontSize = 15.sp)
         if (study) {
             Text(fa, color = c.brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Box(Modifier.size(76.dp).clip(CircleShape).background(c.primary).clickable { send(LessonsIntent.Speak(term)) },
+            Box(Modifier.size(76.dp).clip(CircleShape).background(c.primary).clickable(role = Role.Button) { send(LessonsIntent.Speak(term)) },
                 contentAlignment = Alignment.Center) {
                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(34.dp), c.inverse)
             }
-            if (example != null) BidiText(example, Modifier.clickable { send(LessonsIntent.Speak(example)) },
+            if (example != null) BidiText(example, Modifier.clickable(role = Role.Button) { send(LessonsIntent.Speak(example)) },
                 color = c.ink, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         } else if (prompt == null || s.chapterChoice != null) {
             Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak),
-                Modifier.size(44.dp).clickable { send(LessonsIntent.Speak(term)) }.padding(8.dp), c.brand)
+                Modifier.size(44.dp).clickable(role = Role.Button) { send(LessonsIntent.Speak(term)) }.padding(8.dp), c.brand)
         }
     }
     if (!study) {

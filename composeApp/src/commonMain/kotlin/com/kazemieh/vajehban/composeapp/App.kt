@@ -109,6 +109,10 @@ import com.kazemieh.vajehban.feature.lessons.ui.LessonsViewModel
 import com.kazemieh.vajehban.feature.library.di.libraryPresentationModule
 import com.kazemieh.vajehban.feature.library.ui.LibraryScreen
 import com.kazemieh.vajehban.feature.library.ui.LibraryIntent
+import com.kazemieh.vajehban.feature.library.ui.LibraryCategory
+import com.kazemieh.vajehban.feature.library.ui.LibraryCatalog
+import com.kazemieh.vajehban.feature.lessons.ui.LessonsCatalog
+import com.kazemieh.vajehban.designsystem.generated.resources.resource_missing
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsTrackTab
 import com.kazemieh.vajehban.feature.notes.di.notesPresentationModule
 import com.kazemieh.vajehban.feature.notes.ui.NotesScreen
@@ -219,6 +223,7 @@ fun App(
 
     fun pushOverlay(screen: Screen) {
         if (overlayStack.lastOrNull() != screen) {
+            toastMessage = null
             overlayStack = overlayStack + screen
         }
     }
@@ -604,15 +609,23 @@ fun App(
                             clearOverlays()
                         }
                     }
-                    is Screen.GrammarDetail,
-                    is Screen.ReadingDetail,
-                    is Screen.PodcastDetail,
-                    is Screen.SongDetail,
-                    is Screen.BookDetail,
-                    is Screen.VideoPlayer,
-                    -> {
+                    is Screen.GrammarDetail, is Screen.ReadingDetail, is Screen.PodcastDetail,
+                    is Screen.SongDetail, is Screen.VideoPlayer, is Screen.BookDetail -> {
+                        val missing = stringResource(Res.string.resource_missing)
                         LaunchedEffect(overlay) {
-                            currentTab = MainTab.LIBRARY
+                            tts.stop()
+                            if (overlay is Screen.BookDetail) {
+                                lessons.onIntent(LessonsIntent.CompanionBooks)
+                                val chapter = LessonsCatalog.bookChapter(overlay.bookId, lessons.state.value.lastChapterId)
+                                if (chapter == null) toastMessage = missing
+                                else lessons.onIntent(LessonsIntent.OpenChapter(chapter))
+                                currentTab = MainTab.LESSONS
+                            } else {
+                                val request = overlay.libraryResource()
+                                library.onIntent(request)
+                                if (request.detail == null) toastMessage = missing
+                                currentTab = MainTab.LIBRARY
+                            }
                             clearOverlays()
                         }
                     }
@@ -753,6 +766,20 @@ fun App(
             }
         }
     }
+}
+
+internal fun Screen.libraryResource(): LibraryIntent.OpenResource = when (this) {
+    is Screen.GrammarDetail -> LibraryIntent.OpenResource(LibraryCategory.GRAMMAR,
+        LibraryCatalog.grammarTopics.find { it.id == topicId }?.let(LibraryIntent::OpenGrammar))
+    is Screen.ReadingDetail -> LibraryIntent.OpenResource(LibraryCategory.READING,
+        LibraryCatalog.stories.find { it.id == textId }?.let(LibraryIntent::OpenStory), bilingual = bilingual)
+    is Screen.PodcastDetail -> LibraryIntent.OpenResource(LibraryCategory.AUDIO,
+        LibraryCatalog.audioItems.find { it.id == episodeId }?.let(LibraryIntent::OpenAudio))
+    is Screen.SongDetail -> LibraryIntent.OpenResource(LibraryCategory.AUDIO,
+        LibraryCatalog.audioItems.find { it.id == songId }?.let(LibraryIntent::OpenAudio), exercise = lyricsGame)
+    is Screen.VideoPlayer -> LibraryIntent.OpenResource(LibraryCategory.VIDEO,
+        LibraryCatalog.videos.find { it.id == videoId }?.let(LibraryIntent::OpenVideo))
+    else -> error("Expected a library destination")
 }
 
 internal fun tabForShortcut(key: Key): MainTab? = when (key) {

@@ -143,6 +143,17 @@ object LessonsCatalog {
     )
 
     private const val berlin = "داستان‌های برلین"
+    // Stable destination IDs independent of chapter ordering and translated book titles.
+    private val firstChapterIds = mapOf(
+        1L to "vb_berlin_1", 2L to "sw_a1_1", 3L to "men_a1_2",
+        4L to "sch_a2_1", 5L to "sich_b1_1",
+    )
+
+    fun bookChapter(bookId: Long, lastChapterId: String?): TextbookChapterUi? {
+        val first = textbooks.find { it.id == firstChapterIds[bookId] } ?: return null
+        return textbooks.find { it.id == lastChapterId && it.bookTitle == first.bookTitle } ?: first
+    }
+
     val textbooks = listOf(
         TextbookChapterUi("vb_berlin_1", berlin, "A1", "فصل اول · شروع سفر", listOf(
             Triple("Reise", "سفر", "die"), Triple("Koffer", "چمدان", "der"),

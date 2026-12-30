@@ -279,7 +279,7 @@ class LessonsViewModel(
                 val word = s.chapter?.words?.getOrNull(s.chapterIndex) ?: return
                 saveVocab(listOf(word), true, "به کیف لغت اضافه شد")
             }
-            LessonsIntent.CompanionBooks -> _state.update { it.copy(companionMode = true, activeTab = LessonsTrackTab.TEXTBOOKS,
+            LessonsIntent.CompanionBooks -> _state.update { it.copy(companionMode = true, activeTab = LessonsTrackTab.TEXTBOOKS, chapter = null,
                 bookQuery = "", bookLevel = null, lastChapterId = preferences.lastChapterId) }
             is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab, companionMode = false, onlySaved = false) }
             is LessonsIntent.OpenLesson -> {
