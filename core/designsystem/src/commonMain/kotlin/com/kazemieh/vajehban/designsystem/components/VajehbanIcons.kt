@@ -490,6 +490,12 @@ object VajehbanIcons {
             )
         }.build()
 
+    val Puzzle by lazy { outline("Puzzle", "M3 4H9A3 3 0 1 1 15 4H20V9A3 3 0 1 1 20 15V21H15A3 3 0 1 0 9 21H3V15A3 3 0 1 0 3 9Z") }
+    val AudioLines by lazy { outline("AudioLines", "M2 10V14 M6 6V18 M10 3V21 M14 7V17 M18 5V19 M22 10V14") }
+    val Timer by lazy { outline("Timer", "M10 2H14 M18 7L20 5 M12 9V14 M20 14A8 8 0 1 1 4 14A8 8 0 1 1 20 14Z") }
+    val Link by lazy { outline("Link", "M9 15L15 9 M8 10L5 13A4.24 4.24 0 1 0 11 19L14 16 M10 8L13 5A4.24 4.24 0 1 1 19 11L16 14") }
+    val Brain by lazy { outline("Brain", "M12 5C12 1 6 1 6 6Q2 7 4 12Q0 17 6 19C6 23 12 23 12 19V5C12 1 18 1 18 6Q22 7 20 12Q24 17 18 19C18 23 12 23 12 19 M6 6L8 8 M18 6L16 8 M4 12L7 13 M20 12L17 13 M12 14L9 17 M12 14L15 17") }
+    val Repeat by lazy { outline("Repeat", "M3 11V9Q3 6 6 6H21L18 3 M21 6L18 9 M21 13V15Q21 18 18 18H3L6 21 M3 18L6 15") }
     val Headphones by lazy { outline("Headphones", "M3 16v-4a9 9 0 0 1 18 0v4 M3 14h4v7H5a2 2 0 0 1 -2 -2z M21 14h-4v7h2a2 2 0 0 0 2 -2z") }
     val Microphone by lazy { outline("Microphone", "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1 -6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3") }
     val Streak by lazy { outline("Streak", "M12 22C2 22 2 12 7 8Q7 11 10 12Q8 7 13 2C13 8 20 9 20 15Q20 21 12 22Z") }

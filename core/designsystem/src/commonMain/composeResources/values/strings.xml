@@ -660,4 +660,22 @@
     <string name="ex37_listen">چه واژه‌ای شنیدی؟</string>
     <string name="ex37_gender">حرف تعریف را انتخاب کن</string>
     <string name="ex37_translate">معنی واژه چیست؟</string>
+    <string name="h38_selected">منتخب از %1$s تمرین</string>
+    <string name="h38_sentence">جمله</string>
+    <string name="h38_flash">فلش‌کارت</string>
+    <string name="h38_meaning">مرور معنی</string>
+    <string name="h38_record">ضبط صدا</string>
+    <string name="h38_build">جمله‌سازی</string>
+    <string name="h38_sort">چیدن کلمات</string>
+    <string name="h38_shadow">سایه‌خوانی</string>
+    <string name="h38_echo">تکرار هم‌زمان</string>
+    <string name="h38_speed">سرعتی</string>
+    <string name="h38_time">چالش ۶۰ ثانیه‌ای</string>
+    <string name="h38_memory">حافظه</string>
+    <string name="h38_pairs">پیدا کردن جفت‌ها</string>
+    <string name="h38_match">تطبیق</string>
+    <string name="h38_join">وصل کردن معنی‌ها</string>
+    <string name="h38_errors">تمرین اشتباهات</string>
+    <string name="h38_previous">مرور پاسخ‌های اشتباه</string>
+    <string name="h38_pron">تلفظ</string>
 </resources>

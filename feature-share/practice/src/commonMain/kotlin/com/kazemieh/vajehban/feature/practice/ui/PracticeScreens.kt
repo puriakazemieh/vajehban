@@ -1,5 +1,10 @@
 package com.kazemieh.vajehban.feature.practice.ui
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,24 +72,19 @@ fun PracticeHubScreen(
 ) {
     val colors = VajehbanTheme.colors
     val hub by viewModel.state.collectAsStateWithLifecycle()
-    val groupPalette = listOf(
-        colors.brand to colors.brandTint,
-        colors.successText to colors.successTint,
-        colors.onAmber to colors.amberTint,
-        colors.pink to colors.rose,
-        colors.onAmber to colors.orangeTint,
-    )
-
-    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(title = stringResource(Res.string.explore_practice), onClose = onClose, closeIcon = "›")
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 18.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
+    val selected = hub.groupIndex
+    val scroll = rememberScrollState()
+    val select = { index: Int -> viewModel.onIntent(PracticeIntent.SelectGroup(index)) }
+    LaunchedEffect(selected) { scroll.scrollTo(0) }
+    Box(Modifier.fillMaxSize().background(colors.canvas)) {
+        Column(Modifier.fillMaxSize()) {
+            com.kazemieh.vajehban.designsystem.components.DetailHeading(
+                stringResource(Res.string.explore_practice), onClose,
+                stringResource(if (selected == -2) Res.string.drill_popular else Res.string.drill_all),
+                { select(if (selected == -2) -1 else -2) },
+            )
+            Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val listening = PracticeFeatureItem("listeningCard", "", stringResource(Res.string.drill_listen),
                     stringResource(Res.string.drill_listen_sub))
                 val groups = PracticeCatalog.groups.mapIndexed { index, group ->
@@ -98,67 +98,90 @@ fun PracticeHubScreen(
                     }
                 }
                 val all = groups.flatMap { it.items }.associateBy { it.id }
-                val featured = listOf("reverse", "listeningCard", "sentenceBuild", "pronun", "shadow", "speed", "memory", "match", "dictation", "mistakes")
-                val tabs = listOf(
-                    -1 to Res.string.drill_popular, 0 to Res.string.drill_cards, 1 to Res.string.drill_grammar,
-                    3 to Res.string.drill_voice, 2 to Res.string.drill_games, 4 to Res.string.drill_daily, -2 to Res.string.drill_all,
-                )
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val featured = listOf("reverse", "listeningCard", "sentenceBuild", "pronun", "shadow", "speed", "memory", "match")
+                val tabs = listOf(-1 to Res.string.drill_popular, 0 to Res.string.drill_cards,
+                    1 to Res.string.h38_sentence, 3 to Res.string.drill_voice)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     tabs.forEach { (index, label) ->
-                        val active = hub.groupIndex == index
-                        Text(stringResource(label), color = if (active) Color.White else colors.muted,
-                            fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(14.dp))
-                                .background(if (active) colors.primary else colors.secondary)
-                                .clickable { viewModel.onIntent(PracticeIntent.SelectGroup(index)) }
-                                .padding(horizontal = 16.dp, vertical = 13.dp))
+                        val active = selected == index
+                        Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(13.dp))
+                            .background(if (active) colors.primary else colors.secondary)
+                            .selectable(active, role = Role.Tab) { select(index) }.padding(4.dp),
+                            contentAlignment = Alignment.Center) {
+                            Text(stringResource(label), color = if (active) colors.inverse else colors.muted,
+                                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
-                val selected = when (hub.groupIndex) {
-                    -1 -> listOf(PracticeFeatureGroup(stringResource(Res.string.drill_popular), 0, featured.mapNotNull(all::get)))
-                    -2 -> groups
-                    else -> listOfNotNull(groups.getOrNull(hub.groupIndex))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(when (selected) {
+                        -1 -> stringResource(Res.string.h38_selected, all.size.toFa())
+                        -2 -> stringResource(Res.string.drill_all)
+                        else -> groups[selected].title
+                    }, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(if (selected == -2) Res.string.drill_popular else Res.string.drill_all),
+                        Modifier.clickable { select(if (selected == -2) -1 else -2) }.padding(6.dp),
+                        color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
-                selected.forEach { group ->
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(10.dp).clip(RoundedCornerShape(3.dp)).background(groupPalette[group.colorIndex % groupPalette.size].first))
-                            Text(group.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        }
-                        group.items.chunked(2).forEachIndexed { row, pair ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                pair.forEachIndexed { index, item ->
-                                    val (fg, bg) = groupPalette[(group.colorIndex + index + row * 2) % groupPalette.size]
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(16.dp))
-                                            .background(bg)
-                                            .clickable {
-                                                when (item.id) {
-                                                    "reverse" -> onStartReviewMode("reverse")
-                                                    "night" -> onStartReviewMode("night")
-                                                    "audioOnly" -> onStartReviewMode("handsfree")
-                                                    else -> onOpenDrill(item.id)
-                                                }
-                                            }
-                                            .padding(14.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        val icon = when (item.id) {
-                                            "listeningCard", "shadow", "pronun", "listenArrange", "audioOnly" -> VajehbanIcons.Speaker
-                                            "speed", "mistakes" -> VajehbanIcons.Bolt
-                                            "dictation", "sentenceBuild", "cloze" -> VajehbanIcons.Pencil
-                                            "match" -> VajehbanIcons.Compass
-                                            else -> VajehbanIcons.Cards
-                                        }
-                                        Icon(icon, null, tint = fg)
-                                        Text(item.title, color = fg, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text(item.sub, color = colors.textSecondary, fontSize = 11.sp)
-                                    }
+                val display = when (selected) {
+                    -1 -> listOf(PracticeFeatureGroup("", 0, featured.mapNotNull(all::get)))
+                    -2 -> groups
+                    else -> listOfNotNull(groups.getOrNull(selected))
+                }
+                val palette = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
+                    colors.orange to colors.amber, colors.pink to colors.rose)
+                display.forEach { group ->
+                    if (selected == -2) Text(group.title, Modifier.clickable { select(groups.indexOf(group)) }.padding(vertical = 6.dp),
+                        color = colors.brand, fontWeight = FontWeight.Bold)
+                    group.items.chunked(if (LocalDensity.current.fontScale >= 1.4f) 1 else 2).forEachIndexed { row, pair ->
+                        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            pair.forEachIndexed { index, item ->
+                                val (fg, bg) = palette[(row * 2 + index) % palette.size]
+                                val (icon, title, sub) = when (item.id) {
+                                    "reverse" -> Triple(VajehbanIcons.Layers, Res.string.h38_flash, Res.string.h38_meaning)
+                                    "listeningCard" -> Triple(VajehbanIcons.Headphones, Res.string.drill_listen, Res.string.drill_listen_sub)
+                                    "sentenceBuild" -> Triple(VajehbanIcons.Puzzle, Res.string.h38_build, Res.string.h38_sort)
+                                    "pronun" -> Triple(VajehbanIcons.Microphone, Res.string.h38_pron, Res.string.h38_record)
+                                    "shadow" -> Triple(VajehbanIcons.AudioLines, Res.string.h38_shadow, Res.string.h38_echo)
+                                    "speed" -> Triple(VajehbanIcons.Timer, Res.string.h38_speed, Res.string.h38_time)
+                                    "memory" -> Triple(VajehbanIcons.Brain, Res.string.h38_memory, Res.string.h38_pairs)
+                                    "match" -> Triple(VajehbanIcons.Link, Res.string.h38_match, Res.string.h38_join)
+                                    else -> Triple(VajehbanIcons.Cards, null, null)
                                 }
-                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(bg)
+                                    .clickable(role = Role.Button) {
+                                        when (item.id) {
+                                            "reverse", "night" -> onStartReviewMode(item.id)
+                                            "audioOnly" -> onStartReviewMode("handsfree")
+                                            else -> onOpenDrill(item.id)
+                                        }
+                                    }.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(icon, null, Modifier.size(26.dp), tint = fg)
+                                        Spacer(Modifier.weight(1f))
+                                        Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), tint = colors.muted)
+                                    }
+                                    Text(if (selected == -1 && title != null) stringResource(title) else item.title,
+                                        fontSize = 16.sp, lineHeight = 23.sp, color = colors.ink, fontWeight = FontWeight.ExtraBold)
+                                    Text(if (selected == -1 && sub != null) stringResource(sub) else item.sub,
+                                        fontSize = 13.sp, lineHeight = 19.sp, color = colors.muted)
+                                }
                             }
                         }
+                    }
+                }
+                if (selected == -1) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(colors.surface)
+                        .clickable(role = Role.Button) { onOpenDrill("mistakes") }.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.size(44.dp).background(colors.lavender, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                            Icon(VajehbanIcons.Repeat, null, Modifier.size(23.dp), colors.brand)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(Res.string.h38_errors), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.h38_previous), color = colors.muted, fontSize = 13.sp)
+                        }
+                        Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), tint = colors.muted)
                     }
                 }
                 Spacer(Modifier.height(16.dp))
