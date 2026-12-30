@@ -51,6 +51,12 @@ import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import com.kazemieh.vajehban.drill.ExamSkill
+import com.kazemieh.vajehban.drill.SpellingHint
+import com.kazemieh.vajehban.drill.SpellingIssue
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -126,12 +132,16 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val questionHeight = (maxHeight - (if (spelling) 292.dp else 121.dp + 68.dp * q.options.size)).coerceAtLeast(156.dp)
+            val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val controlsHeight = if (spelling) 292.dp else 121.dp + 68.dp * q.options.size
+            val extraTextSpace = 84.dp * (scale - 1f).coerceAtLeast(0f)
+            val compact = maxHeight < 600.dp
+            val questionHeight = (maxHeight - controlsHeight - extraTextSpace).coerceAtLeast(92.dp)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     ExamSkill.entries.forEach { skill ->
                         val active = skill == q.skill
-                        Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                        Box(Modifier.weight(1f).semantics { selected = active }.clip(RoundedCornerShape(12.dp))
                             .background(if (active) c.primary else c.secondary).padding(vertical = 10.dp),
                             contentAlignment = Alignment.Center) {
                             Text(skill.labelFa, color = if (active) c.inverse else c.ink, fontSize = 13.sp,
@@ -151,12 +161,12 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                 }
                 ExamProgressBar((state.currentIndex + 1f) / state.questions.size)
                 Column(Modifier.fillMaxWidth().heightIn(min = questionHeight).background(c.lavender, RoundedCornerShape(20.dp))
-                    .padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
+                    .padding(if (compact) 10.dp else 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 18.dp, Alignment.CenterVertically)) {
                     when (q.skill) {
                         ExamSkill.LISTENING -> {
                             androidx.compose.material3.IconButton({ send(BagExamIntent.PlayAudio) },
-                                Modifier.size(76.dp).background(c.primary, CircleShape)) {
+                                Modifier.size(if (compact) 54.dp else 76.dp).background(c.primary, CircleShape)) {
                                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), c.inverse)
                             }
                             Text(stringResource(Res.string.ex37_replay), color = c.muted, fontSize = 14.sp)
@@ -169,14 +179,22 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                 if (spelling) {
                     OutlinedTextField(value = state.spellingInput, onValueChange = { send(BagExamIntent.SpellingChanged(it)) },
                         modifier = Modifier.fillMaxWidth(), readOnly = state.isAnswered, singleLine = true,
+                        trailingIcon = if (state.spellingInput.isNotEmpty() && !state.isAnswered) {
+                            {
+                                androidx.compose.material3.IconButton({ send(BagExamIntent.SpellingChanged("")) }) {
+                                    Icon(VajehbanIcons.Close, stringResource(Res.string.clear_spelling), tint = c.muted)
+                                }
+                            }
+                        } else null,
                         shape = RoundedCornerShape(16.dp), placeholder = { Text(stringResource(Res.string.ex37_answer)) },
                         textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                         colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = c.surface, unfocusedContainerColor = c.surface,
                             focusedBorderColor = c.brand, unfocusedBorderColor = c.border, focusedTextColor = c.ink, unfocusedTextColor = c.ink))
                     if (state.isAnswered) {
                         val ok = state.isLastCorrect
-                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = if (ok) c.positive else c.danger, borderColor = Color.Transparent) {
-                            Text(stringResource(if (ok) Res.string.exam_hit else Res.string.exam_miss),
+                        VajehbanCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, backgroundColor = if (ok) c.positive else c.danger, borderColor = Color.Transparent) {
+                            Text(state.spellingHints[state.currentIndex]?.let { spellingMessage(it) }
+                                ?: stringResource(if (ok) Res.string.exam_hit else Res.string.exam_miss),
                                 color = if (ok) c.success else c.error, fontWeight = FontWeight.Bold)
                             BidiText(q.expectedInput ?: q.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.success, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         }
@@ -233,6 +251,17 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
 }
 
 @Composable
+private fun spellingMessage(hint: SpellingHint): String {
+    val position = hint.position.toFa()
+    return when (hint.issue) {
+        SpellingIssue.MISSING -> stringResource(Res.string.spelling_missing, position, hint.expected)
+        SpellingIssue.EXTRA -> stringResource(Res.string.spelling_extra, position)
+        SpellingIssue.REPLACED -> stringResource(Res.string.spelling_replace, position, hint.expected)
+        SpellingIssue.SWAPPED -> stringResource(Res.string.spelling_swap, position, hint.expected)
+    }
+}
+
+@Composable
 private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
     val c = VajehbanTheme.colors
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
@@ -253,6 +282,9 @@ private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                             Text(stringResource(Res.string.ex37_selected, answer), color = c.error)
                             Spacer(Modifier.height(6.dp))
                             Text(stringResource(Res.string.ex37_right, correct), color = c.success)
+                            state.spellingHints[index]?.let {
+                                Text(spellingMessage(it), color = c.muted, fontSize = 14.sp)
+                            }
                         }
                     }
                     Text(stringResource(Res.string.ex37_source), color = c.muted, fontSize = 13.sp)

@@ -934,4 +934,9 @@
     <string name="speak_term">تلفظ ⁦%1$s⁩</string>
     <string name="bulk_partial">%1$s واژه ذخیره شد. فقط موارد باقی‌مانده را دوباره ذخیره کن.</string>
     <string name="bulk_invalid_lines">ردیف‌های نیازمند اصلاح (تا ۸ مورد) %1$s</string>
+    <string name="clear_spelling">پاک کردن پاسخ</string>
+    <string name="spelling_missing">حرف ⁦%2$s⁩ در جایگاه %1$s جا افتاده است.</string>
+    <string name="spelling_extra">حرف شمارهٔ %1$s اضافه است.</string>
+    <string name="spelling_replace">حرف شمارهٔ %1$s باید ⁦%2$s⁩ باشد.</string>
+    <string name="spelling_swap">از جایگاه %1$s ترتیب درست دو حرف ⁦%2$s⁩ است.</string>
 </resources>

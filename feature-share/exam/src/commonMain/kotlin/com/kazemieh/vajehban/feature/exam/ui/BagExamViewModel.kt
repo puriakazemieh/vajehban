@@ -25,6 +25,7 @@ import kotlinx.datetime.toLocalDateTime
 data class BagExamState(
     val reviewing: Boolean = false,
     val correctionRound: Boolean = false,
+    val spellingHints: Map<Int, com.kazemieh.vajehban.drill.SpellingHint> = emptyMap(),
     val wrongAnswers: Map<Int, String> = emptyMap(),
     val loadFailed: Boolean = false,
     val saveFailed: Boolean = false,
@@ -174,8 +175,10 @@ class BagExamViewModel(
         if (q.skill != ExamSkill.SPELLING) return
         val expected = q.expectedInput ?: q.germanWord
         val correct = DrillEngine.isSpellingCorrect(s.spellingInput, expected)
+        val hint = com.kazemieh.vajehban.drill.spellingHint(s.spellingInput, expected)
         _state.update {
             it.copy(
+                spellingHints = if (hint == null) it.spellingHints else it.spellingHints + (it.currentIndex to hint),
                 wrongAnswers = if (correct) it.wrongAnswers else it.wrongAnswers + (it.currentIndex to s.spellingInput),
                 isAnswered = true,
                 isLastCorrect = correct,

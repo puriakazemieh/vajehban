@@ -9,6 +9,19 @@ import kotlin.test.assertTrue
 
 class DrillEngineTest {
     @Test
+    fun spellingHintsLocateExactlyOneEditAndRespectAcceptedAnswers() {
+        assertEquals(SpellingHint(SpellingIssue.MISSING, 3, "h"), spellingHint("BanHof", "Bahnhof"))
+        assertEquals(SpellingHint(SpellingIssue.MISSING, 4, "s"), spellingHint("Hau", "Haus"))
+        assertEquals(SpellingHint(SpellingIssue.EXTRA, 5, ""), spellingHint("Hausx", "Haus"))
+        assertEquals(SpellingHint(SpellingIssue.REPLACED, 2, "ü"), spellingHint("Tur", "Tür"))
+        assertEquals(SpellingHint(SpellingIssue.SWAPPED, 2, "au"), spellingHint(" Huas ", "Haus"))
+        assertEquals(null, spellingHint("schoen", "Schön"))
+        assertEquals(null, spellingHint("strasse", "Straße"))
+        assertEquals(null, spellingHint("Zug", "Tag"))
+        assertEquals(null, spellingHint("", "A"))
+    }
+
+    @Test
     fun practiceSetsPreserveAnswersAndIncludeCalendarDates() {
         val pool = with(GermanDrillPools) {
             prepositionPool + casePool + collocationPool + numbersPool + clozePool
