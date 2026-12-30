@@ -40,6 +40,7 @@ data class ChallengeDraft(val name: String = "", val goal: String = "", val days
 }
 
 data class StatsDashboardState(
+    val bagResult: Map<com.kazemieh.vajehban.preferences.BagTask, com.kazemieh.vajehban.preferences.AnswerCount> = emptyMap(),
     val challenge: ChallengeDraft? = null,
     val editing: ChallengeDraft? = null,
     val correction: String = "",
@@ -86,6 +87,7 @@ sealed interface StatsEffect {
 }
 
 class StatsViewModel(
+    private val preferences: com.kazemieh.vajehban.preferences.VajehbanPreferences,
     private val statsRepository: StatsRepository,
     private val leitnerRepository: LeitnerRepository,
 ) : ViewModel() {
@@ -97,6 +99,9 @@ class StatsViewModel(
     val effect = _effect.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            preferences.bagResult.collect { result -> _state.update { it.copy(bagResult = result) } }
+        }
         viewModelScope.launch {
             combine(
                 statsRepository.observeStreak(),

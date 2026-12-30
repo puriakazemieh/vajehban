@@ -1084,4 +1084,9 @@
     <string name="receipt_help">درگاه پرداخت این خرید را تأیید نکرد. پیش از تلاش دوباره وضعیت تراکنش را بررسی کن.</string>
     <string name="receipt_first">درس اول · %1$s</string>
     <string name="receipt_start">شروع دوره</string>
+    <string name="bag_result_label">پاسخ‌های درست در آخرین آزمون کیف لغت</string>
+    <string name="bag_translate">ترجمه</string>
+    <string name="bag_accuracy">%1$s · %2$s از %3$s</string>
+    <string name="custom_goal">هدف دلخواه به امتیاز</string>
+    <string name="goal_invalid">تعداد امتیاز را با یک عدد صحیح مثبت وارد کن.</string>
 </resources>

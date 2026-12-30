@@ -27,6 +27,7 @@ data class SettingsState(
     val settings: UserSettingsSnapshot = UserSettingsSnapshot(),
     val preview: ThemeMode = settings.themeMode,
     val goal: Int = settings.dailyGoal,
+    val customGoal: String? = null,
     val scale: Float = settings.fontScale,
     val highContrast: Boolean = settings.highContrast,
     val reducedMotion: Boolean = settings.reducedMotion,
@@ -50,6 +51,8 @@ data class SettingsState(
 sealed interface SettingsIntent {
     data class UpdateName(val name: String) : SettingsIntent
     data class SetDailyGoal(val goal: Int) : SettingsIntent
+    data class CustomGoal(val input: String) : SettingsIntent
+    data object ResetGoalDraft : SettingsIntent
     data class SetSrsAlgorithm(val algo: SrsAlgorithm) : SettingsIntent
     data object OpenAppearance : SettingsIntent
     data object OpenAccessibility : SettingsIntent
@@ -169,9 +172,13 @@ class SettingsViewModel(
                 _effect.trySend(SettingsEffect.NavigateBack)
             }
             SettingsIntent.Consent -> _state.update { it.copy(consent = !it.consent) }
-            is SettingsIntent.SetDailyGoal -> _state.update { it.copy(goal = intent.goal) }
+            is SettingsIntent.SetDailyGoal -> if (intent.goal > 0) _state.update { it.copy(goal = intent.goal, customGoal = null) }
+            is SettingsIntent.CustomGoal -> _state.update {
+                it.copy(customGoal = intent.input, goal = intent.input.trim().toIntOrNull()?.takeIf { n -> n > 0 } ?: 0)
+            }
+            SettingsIntent.ResetGoalDraft -> _state.update { it.copy(goal = preferences.snapshot.value.dailyGoal, customGoal = null) }
             SettingsIntent.OpenDailyGoal -> {
-                _state.update { it.copy(goal = preferences.snapshot.value.dailyGoal) }
+                _state.update { it.copy(goal = preferences.snapshot.value.dailyGoal, customGoal = null) }
                 _effect.trySend(SettingsEffect.NavigateToGoal)
             }
             SettingsIntent.OpenAccessibility, SettingsIntent.ResetAccessDraft -> {
@@ -183,7 +190,9 @@ class SettingsViewModel(
             SettingsIntent.ToggleMotion -> _state.update { it.copy(reducedMotion = !it.reducedMotion) }
             SettingsIntent.ToggleContrast -> _state.update { it.copy(highContrast = !it.highContrast) }
             SettingsIntent.SaveGoal -> {
-                preferences.update { it.copy(dailyGoal = _state.value.goal) }
+                val target = state.value.goal
+                if (target <= 0) return
+                preferences.update { it.copy(dailyGoal = target) }
                 _effect.trySend(SettingsEffect.NavigateBack)
             }
             SettingsIntent.SaveAccessibility -> {

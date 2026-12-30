@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.feature.exam.ui
 
+import com.kazemieh.vajehban.preferences.AnswerCount
+import com.kazemieh.vajehban.preferences.BagTask
+import com.kazemieh.vajehban.preferences.VajehbanPreferences
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.Mistake
@@ -74,6 +77,7 @@ class BagExamViewModel(
     private val wordBagRepository: WordBagRepository,
     private val mistakeRepository: MistakeRepository,
     private val statsRepository: StatsRepository,
+    private val preferences: VajehbanPreferences,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(BagExamState())
@@ -222,6 +226,17 @@ class BagExamViewModel(
             _state.update { it.copy(isDone = true, showExplanation = false) }
             if (s.correctionRound) return
             persist {
+                val tasks = s.questions.indices.groupBy { index ->
+                    when (s.questions[index].skill) {
+                        ExamSkill.TRANSLATION -> BagTask.TRANSLATION
+                        ExamSkill.SPELLING -> BagTask.SPELLING
+                        ExamSkill.LISTENING -> BagTask.LISTENING
+                        ExamSkill.GENDER -> BagTask.GENDER
+                    }
+                }
+                preferences.saveBagResult(tasks.mapValues { (_, indices) ->
+                    AnswerCount(indices.count { it in s.correctIndices }, indices.size)
+                })
                 val xp = s.score * 5 + 10
                 val coins = s.score * 2
                 val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date

@@ -22,6 +22,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:common"))
+            implementation(project(":core:preferences"))
             implementation(project(":core:domain"))
             implementation(project(":core:drill"))
             implementation(project(":core:designsystem"))
@@ -43,6 +44,8 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.russhwolf.settings)
+            implementation(libs.russhwolf.settings.test)
         }
     }
 }

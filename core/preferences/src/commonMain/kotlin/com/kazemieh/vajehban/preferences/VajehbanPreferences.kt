@@ -38,11 +38,39 @@ data class UserSettingsSnapshot(
     val isProSubscriber: Boolean = false,
 )
 
+enum class BagTask { TRANSLATION, SPELLING, LISTENING, GENDER }
+
+data class AnswerCount(val correct: Int, val total: Int) {
+    init { require(total > 0 && correct in 0..total) }
+}
+
 class VajehbanPreferences(
     private val settings: Settings = Settings(),
 ) {
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
+
+    // Store only aggregate counts, never prompts or user answers.
+    private val _bagResult = MutableStateFlow(readBagResult())
+    val bagResult = _bagResult.asStateFlow()
+
+    private fun readBagResult(): Map<BagTask, AnswerCount> = buildMap {
+        for (part in settings.getString("bag_result_v1", "").split(';')) {
+            val fields = part.split(':')
+            if (fields.size != 3) continue
+            val task = BagTask.entries.firstOrNull { it.name == fields[0] } ?: continue
+            val correct = fields[1].toIntOrNull() ?: continue
+            val total = fields[2].toIntOrNull() ?: continue
+            if (total > 0 && correct in 0..total) put(task, AnswerCount(correct, total))
+        }
+    }
+
+    fun saveBagResult(result: Map<BagTask, AnswerCount>) {
+        settings.putString("bag_result_v1", result.entries.joinToString(";") { (task, count) ->
+            "${task.name}:${count.correct}:${count.total}"
+        })
+        _bagResult.value = result.toMap()
+    }
 
     fun savedCourseIds(): Set<String> = settings.getString("saved_courses", "")
         .split(',').filter { it.isNotBlank() }.toSet()

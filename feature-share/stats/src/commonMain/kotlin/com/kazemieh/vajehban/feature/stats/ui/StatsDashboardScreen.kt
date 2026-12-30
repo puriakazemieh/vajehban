@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import com.kazemieh.vajehban.preferences.BagTask
 import androidx.compose.runtime.Composable
 import com.kazemieh.vajehban.designsystem.components.SceneImage
 import com.kazemieh.vajehban.designsystem.generated.resources.*
@@ -168,7 +169,10 @@ fun StatsDashboardScreen(
                         SceneImage(Res.drawable.vb_scene_01, 158.dp)
                         val assessed = state.skills.updatedAt > 0 &&
                             state.skills.copy(updatedAt = 0L) != com.kazemieh.vajehban.common.model.SkillProfile()
-                        if (!assessed) Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
+                        if (!assessed && state.bagResult.isEmpty()) Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
+                        if (!assessed && state.bagResult.isNotEmpty()) {
+                            Text(stringResource(Res.string.bag_result_label), color = colors.muted)
+                        }
                         listOf(
                             Triple(Res.string.s52_vocab, state.skills.vocab, "wordday"),
                             Triple(Res.string.s52_read, state.skills.reading, "cloze"),
@@ -177,15 +181,36 @@ fun StatsDashboardScreen(
                             Triple(Res.string.s52_speak, state.skills.speaking, "shadow"),
                             Triple(Res.string.s52_grammar, state.skills.grammar, "cases"),
                         ).forEach { (name, score, drill) ->
+                            val task = when (name) {
+                                Res.string.s52_vocab -> BagTask.TRANSLATION
+                                Res.string.s52_listen -> BagTask.LISTENING
+                                Res.string.s52_write -> BagTask.SPELLING
+                                Res.string.s52_grammar -> BagTask.GENDER
+                                else -> null
+                            }
+                            val result = task?.let { state.bagResult[it] }?.takeUnless { assessed }
+                            val label = when (task) {
+                                BagTask.TRANSLATION -> Res.string.bag_translate
+                                BagTask.SPELLING -> Res.string.quick_dictation
+                                BagTask.LISTENING -> Res.string.quick_listen
+                                BagTask.GENDER -> Res.string.quick_gender
+                                null -> null
+                            }
                             VajehbanCard(Modifier.fillMaxWidth(), onClick = { onPractice(drill) }) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(name), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
-                                    Text(if (assessed) score.coerceIn(0, 100).toFa() + "٪" else stringResource(Res.string.s52_train),
+                                    Text(when {
+                                        result != null && label != null -> stringResource(Res.string.bag_accuracy,
+                                            stringResource(label), result.correct.toFa(), result.total.toFa())
+                                        assessed -> score.coerceIn(0, 100).toFa() + "٪"
+                                        else -> stringResource(Res.string.s52_train)
+                                    },
                                         color = colors.brand, fontSize = 13.sp)
                                 }
-                                if (assessed) {
+                                if (assessed || result != null) {
                                     Spacer(Modifier.height(8.dp))
-                                    ExamProgressBar(score.coerceIn(0, 100) / 100f)
+                                    ExamProgressBar(if (result != null) result.correct.toFloat() / result.total
+                                        else score.coerceIn(0, 100) / 100f)
                                 }
                             }
                         }

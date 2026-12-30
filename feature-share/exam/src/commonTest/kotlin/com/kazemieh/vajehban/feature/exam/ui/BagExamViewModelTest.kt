@@ -77,7 +77,7 @@ class BagExamViewModelTest {
             override suspend fun setLexemeStatus(lexeme: KnownLexeme) {}
         }
 
-        val vm = BagExamViewModel(bagRepo, mistakeRepo, statsRepo)
+        val vm = BagExamViewModel(bagRepo, mistakeRepo, statsRepo, com.kazemieh.vajehban.preferences.VajehbanPreferences(com.russhwolf.settings.MapSettings()))
         vm.onIntent(BagExamIntent.Init)
         advanceUntilIdle()
 

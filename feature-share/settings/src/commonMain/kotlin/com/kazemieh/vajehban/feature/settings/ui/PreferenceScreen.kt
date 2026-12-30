@@ -27,7 +27,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
-    LaunchedEffect(isGoal) { if (!isGoal) viewModel.onIntent(SettingsIntent.ResetAccessDraft) }
+    LaunchedEffect(isGoal) { viewModel.onIntent(if (isGoal) SettingsIntent.ResetGoalDraft else SettingsIntent.ResetAccessDraft) }
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { if (it == SettingsEffect.NavigateBack) onBack() }
     }
@@ -48,10 +48,10 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         val defaults = listOf(50, 100, 150, 200)
                         var extra by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-                        val goals = (defaults + state.settings.dailyGoal + state.goal +
+                        val goals = (defaults + state.settings.dailyGoal + listOfNotNull(state.goal.takeIf { state.customGoal == null }) +
                             if (extra) listOf(30, 80, 120) else emptyList()).distinct().sorted()
                         goals.forEach { goal ->
-                            val active = state.goal == goal
+                            val active = state.customGoal == null && state.goal == goal
                             VajehbanCard(
                                 Modifier.fillMaxWidth().selectable(active, role = Role.RadioButton) {
                                     viewModel.onIntent(SettingsIntent.SetDailyGoal(goal))
@@ -67,8 +67,23 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                                 }
                             }
                         }
-                        TextButton({ extra = !extra }) {
+                        TextButton({
+                            extra = !extra
+                            if (!extra && state.customGoal != null) viewModel.onIntent(SettingsIntent.ResetGoalDraft)
+                        }) {
                             Text(stringResource(if (extra) Res.string.o55_less else Res.string.o55_more), color = colors.brand)
+                        }
+                        if (extra) {
+                            OutlinedTextField(
+                                value = state.customGoal.orEmpty(),
+                                onValueChange = { viewModel.onIntent(SettingsIntent.CustomGoal(it)) },
+                                label = { Text(stringResource(Res.string.custom_goal)) },
+                                isError = state.goal <= 0, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                                ),
+                            )
+                            if (state.goal <= 0) Text(stringResource(Res.string.goal_invalid), color = colors.error)
                         }
                     }
                 } else {
@@ -109,7 +124,7 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
             VajehbanPrimaryButton(
                 stringResource(if (isGoal) Res.string.o55_save else Res.string.access_apply),
                 { viewModel.onIntent(if (isGoal) SettingsIntent.SaveGoal else SettingsIntent.SaveAccessibility) },
-                Modifier.fillMaxWidth().padding(18.dp),
+                Modifier.fillMaxWidth().padding(18.dp), enabled = !isGoal || state.goal > 0,
             )
         }
     }
