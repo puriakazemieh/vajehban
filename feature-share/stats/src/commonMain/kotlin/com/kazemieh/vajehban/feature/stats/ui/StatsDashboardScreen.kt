@@ -17,6 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -59,7 +62,7 @@ fun StatsDashboardScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(title = "آمار، مهارت‌ها و کامیونیتی", onClose = { viewModel.onIntent(StatsIntent.Close) })
+            OverlayTopBar(title = stringResource(Res.string.stats_overview), onClose = { viewModel.onIntent(StatsIntent.Close) })
 
             Row(
                 modifier = Modifier
@@ -76,12 +79,12 @@ fun StatsDashboardScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(10.dp))
-                            .background(if (active) colors.textPrimary else Color.Transparent)
+                            .background(if (active) colors.primary else Color.Transparent)
                             .clickable { viewModel.onIntent(StatsIntent.SelectTab(tab)) }
                             .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(tab.labelFa, color = if (active) colors.card else colors.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Text(tab.labelFa, color = if (active) colors.inverse else colors.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -92,6 +95,31 @@ fun StatsDashboardScreen(
             ) {
                 when (state.activeTab) {
                     StatsTab.OVERVIEW -> {
+                        val week = state.history.takeLast(7)
+                        VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
+                            Text(stringResource(Res.string.stats_week), color = colors.ink, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val maximum = (week.maxOfOrNull { it.xp } ?: 0).coerceAtLeast(1)
+                                week.forEach { day ->
+                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(day.xp.toFa(), color = colors.ink, fontSize = 11.sp)
+                                        Box(Modifier.fillMaxWidth().height((day.xp * 85f / maximum).dp)
+                                            .clip(RoundedCornerShape(8.dp)).background(colors.brand))
+                                        Text(day.date.takeLast(2).toFa(), color = colors.muted, fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(12.dp))
+                            Text(
+                                stringResource(
+                                    Res.string.stats_summary, week.sumOf { it.xp }.toFa(),
+                                    week.sumOf { it.reviewCount }.toFa(), week.sumOf { it.correctCount }.toFa(),
+                                ),
+                                color = colors.ink,
+                            )
+                        }
+                        SceneImage(Res.drawable.vb_scene_01, 154.dp)
                         // 6-axis Skill Map (Phase 40)
                         VajehbanCard {
                             Text("🗺️ نقشه‌ی مهارت‌های زبان آلمانی", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -118,16 +146,19 @@ fun StatsDashboardScreen(
                         VajehbanCard {
                             Text("🔥 تقویم حرارتی فعالیت (۲۸ روز اخیر)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(10.dp))
-                            state.heatmapLevels.chunked(7).forEach { week ->
+                            state.history.chunked(7).forEach { week ->
                                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    week.forEach { lvl ->
+                                    week.forEach { day ->
+                                        val lvl = when { day.xp >= 50 -> 3; day.xp >= 20 -> 2; day.xp > 0 -> 1; else -> 0 }
                                         val bg = when (lvl) {
                                             0 -> colors.surfaceNeutral
                                             1 -> colors.brandTint
                                             2 -> colors.brand.copy(alpha = 0.55f)
                                             else -> colors.brand
                                         }
-                                        Box(modifier = Modifier.weight(1f).height(26.dp).clip(RoundedCornerShape(6.dp)).background(bg))
+                                        Box(Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(10.dp)).background(bg), contentAlignment = Alignment.Center) {
+                                            Text(day.date.takeLast(2).toFa(), color = if (lvl == 3) colors.surface else colors.ink, fontSize = 11.sp)
+                                        }
                                     }
                                 }
                             }
@@ -141,14 +172,19 @@ fun StatsDashboardScreen(
                     }
 
                     StatsTab.QUESTS -> {
+                        SceneImage(Res.drawable.vb_scene_08, 158.dp)
                         VajehbanCard {
                             Text("🎯 مأموریت‌های روزانه", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(10.dp))
-                            state.quests.forEach { q ->
+                            val today = state.history.lastOrNull()
+                            listOf(
+                                DailyQuestUi(stringResource(Res.string.stats_today_xp), today?.xp ?: 0, 50, 20),
+                                DailyQuestUi(stringResource(Res.string.stats_today_reviews), today?.reviewCount ?: 0, 10, 15),
+                            ).forEach { q ->
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(vertical = 6.dp)) {
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                         Text(q.title, color = colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                        Text("+${q.rewardCoins.toFa()} سکه", color = colors.amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(Res.string.stats_quest_progress, q.current.toFa(), q.target.toFa()), color = colors.orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
                                     ExamProgressBar(q.current.toFloat() / q.target.coerceAtLeast(1))
                                 }
@@ -177,6 +213,7 @@ fun StatsDashboardScreen(
                     }
 
                     StatsTab.COMMUNITY -> {
+                        Text(stringResource(Res.string.stats_local), color = colors.muted)
                         VajehbanCard {
                             Text("🤝 تالار رفع اشکال و تصحیح همتا (الهام از Busuu / زبان‌شناس)", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(8.dp))
@@ -186,7 +223,7 @@ fun StatsDashboardScreen(
                                 placeholder = "جمله‌ی آلمانی‌ات را بنویس تا همتایان بررسی کنند...",
                             )
                             Spacer(Modifier.height(8.dp))
-                            VajehbanPrimaryButton("ارسال برای تصحیح", { viewModel.onIntent(StatsIntent.SubmitCommunityPost) }, enabled = state.newPostInput.isNotBlank(), modifier = Modifier.fillMaxWidth())
+                            VajehbanPrimaryButton(stringResource(Res.string.stats_draft), { viewModel.onIntent(StatsIntent.SubmitCommunityPost) }, enabled = state.newPostInput.isNotBlank(), modifier = Modifier.fillMaxWidth())
                         }
                         state.communityPosts.forEach { post ->
                             VajehbanCard {

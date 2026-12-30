@@ -52,10 +52,11 @@ class BagExamViewModelTest {
             override suspend fun recordMistake(mistake: Mistake) { mistakes += mistake }
             override suspend fun recordCorrectAttempt(de: String, nowMillis: Long) {}
         }
+        var progressWrites = 0
         val statsRepo = object : StatsRepository {
             val gam = MutableStateFlow(GamificationProfile())
             override fun observeRecentDailyStats(limit: Int) = MutableStateFlow<List<DailyStats>>(emptyList())
-            override suspend fun recordDailyProgress(date: String, xpDelta: Int, reviewDelta: Int, correctDelta: Int, coinsDelta: Int) {}
+            override suspend fun recordDailyProgress(date: String, xpDelta: Int, reviewDelta: Int, correctDelta: Int, coinsDelta: Int) { progressWrites++ }
             override fun observeStreak() = MutableStateFlow(StreakInfo())
             override suspend fun saveStreak(streak: StreakInfo) {}
             override fun observeGamification() = gam
@@ -82,6 +83,11 @@ class BagExamViewModelTest {
             } else {
                 vm.onIntent(BagExamIntent.SelectOption(q.correctIndex))
             }
+            val locked = vm.state.value
+            vm.onIntent(BagExamIntent.SelectOption(0))
+            vm.onIntent(BagExamIntent.SpellingChanged("changed"))
+            assertEquals(locked, vm.state.value)
+            vm.onIntent(BagExamIntent.Next)
             vm.onIntent(BagExamIntent.Next)
             advanceUntilIdle()
         }
@@ -89,5 +95,7 @@ class BagExamViewModelTest {
         assertTrue(vm.state.value.isDone)
         assertEquals(8, vm.state.value.score)
         assertEquals(100, vm.state.value.scorePercent)
+        assertEquals(1, progressWrites)
+        assertEquals((0..7).toSet(), vm.state.value.correctIndices)
     }
 }

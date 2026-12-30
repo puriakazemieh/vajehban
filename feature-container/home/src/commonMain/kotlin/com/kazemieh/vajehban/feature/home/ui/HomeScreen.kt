@@ -37,7 +37,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
-import com.kazemieh.vajehban.designsystem.components.ConicProgressRing
+import com.kazemieh.vajehban.designsystem.components.ExamProgressBar
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
 import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
@@ -68,6 +70,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun HomeScreen(
+    lessonTitle: String?,
+    onOpenExplore: () -> Unit,
     onOpenLeitner: () -> Unit,
     onOpenWordBag: () -> Unit,
     onStartReview: () -> Unit,
@@ -86,6 +90,7 @@ fun HomeScreen(
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
+                HomeEffect.NavigateToExplore -> onOpenExplore()
                 HomeEffect.NavigateToLeitner -> onOpenLeitner()
                 HomeEffect.NavigateToWordBag -> onOpenWordBag()
                 HomeEffect.NavigateToReview -> onStartReview()
@@ -105,7 +110,7 @@ fun HomeScreen(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // Identity header
             Row(
@@ -113,36 +118,21 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(colors.brand),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = state.userInitial,
-                        color = Color.White,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
+                Text(
+                    stringResource(Res.string.home_greeting, state.userName),
+                    modifier = Modifier.weight(1f),
+                    color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold,
+                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(Res.string.home_streak_days, state.streak.toFa()), color = colors.onAmber, fontSize = 13.sp)
+                    if (state.heartsEnabled) Text(stringResource(Res.string.home_hearts, state.hearts.toFa()), color = colors.error, fontSize = 12.sp)
                 }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = state.userName,
-                        color = colors.textPrimary,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Text(
-                        text = "سطح ${state.userLevel} · یادگیرنده آلمانی",
-                        color = colors.textSecondary,
-                        fontSize = 12.sp,
-                    )
+                androidx.compose.material3.IconButton(onClick = { viewModel.onIntent(HomeIntent.OpenExplore) }) {
+                    Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), tint = colors.brand)
                 }
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(colors.card)
                         .border(1.dp, colors.border, RoundedCornerShape(12.dp))
@@ -151,85 +141,44 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = VajehbanIcons.Settings,
-                        contentDescription = "تنظیمات",
+                        contentDescription = stringResource(Res.string.settings_title),
                         tint = colors.textSecondary,
                         modifier = Modifier.size(20.dp),
                     )
                 }
             }
 
-            // Daily Goal Hero Card
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(spacing.heroRadius))
-                    .background(colors.brand)
-                    .clickable { viewModel.onIntent(HomeIntent.OpenStats) }
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                ConicProgressRing(
-                    progress = state.dailyProgress,
-                    size = 56.dp,
-                    strokeWidth = 6.dp,
-                ) {
-                    BidiText(
-                        text = "${state.dailyXp.toFa()}/${state.dailyGoal.toFa()}",
-                        color = Color.White,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
+                Row(Modifier.fillMaxWidth().clickable { viewModel.onIntent(HomeIntent.OpenStats) }, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(Res.string.home_daily_goal), color = colors.ink, fontWeight = FontWeight.Bold)
+                    Text(stringResource(Res.string.home_points, state.dailyXp.toFa(), state.dailyGoal.toFa()), color = colors.muted)
                 }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(Res.string.home_daily_goal),
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = "🔥 ${state.streak.toFa()} روز پیاپی · ${state.coins.toFa()} سکه · ❄ ${state.streakFreezeCount.toFa()}",
-                        color = Color.White.copy(alpha = 0.88f),
-                        fontSize = 12.sp,
-                    )
+                ExamProgressBar(state.dailyProgress)
+                VajehbanCard(contentPadding = PaddingValues(10.dp), borderColor = colors.surface) {
+                    SceneImage(Res.drawable.vb_scene_01, 148.dp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(lessonTitle ?: stringResource(Res.string.home_continue_learning), color = colors.ink, fontWeight = FontWeight.ExtraBold)
+                            BidiText(state.userLevel, color = colors.muted, fontSize = 13.sp)
+                        }
+                        VajehbanPrimaryButton(
+                            text = stringResource(Res.string.home_continue_lesson),
+                            onClick = { viewModel.onIntent(HomeIntent.OpenCurrentLesson) },
+                        )
+                    }
                 }
             }
 
-            // Continue Learning Card
-            VajehbanCard(radius = spacing.heroRadius) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.home_words), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                 Text(
-                    text = stringResource(Res.string.home_continue_learning),
-                    color = colors.textSecondary,
-                    fontSize = 12.sp,
+                    stringResource(Res.string.home_review_leitner), color = colors.brand,
+                    modifier = Modifier.clickable { viewModel.onIntent(HomeIntent.StartReviewFromHome) }.padding(vertical = 12.dp),
                 )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = state.currentLessonTitle,
-                    color = colors.textPrimary,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    VajehbanPrimaryButton(
-                        text = stringResource(Res.string.home_continue_lesson),
-                        onClick = { viewModel.onIntent(HomeIntent.OpenCurrentLesson) },
-                        height = 44.dp,
-                        radius = 12.dp,
-                        modifier = Modifier.weight(1f),
-                    )
-                    VajehbanSecondaryButton(
-                        text = "${stringResource(Res.string.home_review_leitner)} (${state.dueToday.toFa()})",
-                        onClick = { viewModel.onIntent(HomeIntent.StartReviewFromHome) },
-                        height = 44.dp,
-                        radius = 12.dp,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
             }
 
             // Leitner & WordBag 2-column Entry Cards
@@ -240,6 +189,8 @@ fun HomeScreen(
                 VajehbanCard(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(14.dp),
+                    backgroundColor = colors.lavender,
+                    borderColor = colors.lavender,
                     onClick = { viewModel.onIntent(HomeIntent.OpenLeitner) },
                 ) {
                     Box(
@@ -249,7 +200,7 @@ fun HomeScreen(
                             .background(colors.brandTint),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("🗂️", fontSize = 20.sp)
+                        Icon(VajehbanIcons.Cards, null, tint = colors.brand)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -259,7 +210,7 @@ fun HomeScreen(
                         fontWeight = FontWeight.ExtraBold,
                     )
                     Text(
-                        text = "${state.dueToday.toFa()} لغت آماده مرور",
+                        text = stringResource(Res.string.home_ready, state.dueToday.toFa()),
                         color = colors.textSecondary,
                         fontSize = 11.sp,
                     )
@@ -267,6 +218,8 @@ fun HomeScreen(
                 VajehbanCard(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(14.dp),
+                    backgroundColor = colors.mint,
+                    borderColor = colors.mint,
                     onClick = { viewModel.onIntent(HomeIntent.OpenWordBag) },
                 ) {
                     Box(
@@ -276,7 +229,7 @@ fun HomeScreen(
                             .background(colors.successTint),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("🎒", fontSize = 20.sp)
+                        Icon(VajehbanIcons.Bag, null, tint = colors.success)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -286,22 +239,10 @@ fun HomeScreen(
                         fontWeight = FontWeight.ExtraBold,
                     )
                     Text(
-                        text = "${state.bagWordCount.toFa()} لغت برای مطالعه",
+                        text = stringResource(Res.string.home_bag_count, state.bagWordCount.toFa()),
                         color = colors.textSecondary,
                         fontSize = 11.sp,
                     )
-                }
-            }
-
-            // 2x2 Stats Grid
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
-                    StatTile(state.streak.toFa(), stringResource(Res.string.stat_streak), Modifier.weight(1f))
-                    StatTile(state.totalWords.toFa(), stringResource(Res.string.stat_words), Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
-                    StatTile(state.coins.toFa(), stringResource(Res.string.stat_coins), Modifier.weight(1f))
-                    StatTile("${state.accuracyPercent.toFa()}٪", stringResource(Res.string.stat_accuracy), Modifier.weight(1f))
                 }
             }
 
@@ -330,28 +271,61 @@ fun HomeScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    val palettePairs = listOf(
-                        colors.brandTint to colors.brand,
-                        colors.successTint to colors.successText,
-                        colors.orangeTint to colors.orange,
-                        colors.slateTint to colors.slate,
-                        colors.errorTint to colors.error,
-                    )
-                    state.quickPractices.forEach { item ->
-                        val (bg, fg) = palettePairs[item.colorIndex % palettePairs.size]
-                        Column(
-                            modifier = Modifier
-                                .width(124.dp)
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(bg)
-                                .clickable { viewModel.onIntent(HomeIntent.OpenQuickPractice(item.id)) }
-                                .padding(14.dp),
+                    listOf(
+                        Triple("listenArrange", Res.string.quick_listen, VajehbanIcons.Speaker),
+                        Triple("memory", Res.string.quick_memory, VajehbanIcons.Cards),
+                        Triple("dictation", Res.string.quick_dictation, VajehbanIcons.Pencil),
+                        Triple("gender", Res.string.quick_gender, VajehbanIcons.TabDictionary),
+                        Triple("cloze", Res.string.quick_cloze, VajehbanIcons.TabLessons),
+                        Triple("speed", Res.string.quick_speed, VajehbanIcons.Bolt),
+                        Triple("prep", Res.string.quick_prep, VajehbanIcons.TabLibrary),
+                        Triple("mistakes", Res.string.quick_mistakes, VajehbanIcons.Check),
+                    ).forEach { (id, label, icon) ->
+                        Row(
+                            Modifier.width(110.dp).clip(RoundedCornerShape(16.dp))
+                                .background(colors.surface)
+                                .clickable { viewModel.onIntent(HomeIntent.OpenQuickPractice(id)) }
+                                .padding(vertical = 14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(item.title, color = fg, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(4.dp))
-                            Text(item.sub, color = colors.textSecondary, fontSize = 11.sp)
+                            Icon(icon, null, Modifier.size(19.dp), tint = colors.brand)
+                            Text(stringResource(label), color = colors.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
+                }
+            }
+
+            state.dailyWord?.let { word ->
+                VajehbanCard(
+                    contentPadding = PaddingValues(12.dp),
+                    onClick = { viewModel.onIntent(HomeIntent.OpenQuickPractice("wordday")) },
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(Res.string.daily_word), color = colors.muted, fontSize = 12.sp)
+                        Text(word.fa, Modifier.weight(1f), color = colors.ink, fontSize = 14.sp)
+                        BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1.2f),
+                            color = colors.ink, fontWeight = FontWeight.Bold)
+                        Icon(VajehbanIcons.ChevronBack, null, Modifier.size(18.dp), tint = colors.brand)
+                    }
+                }
+            }
+
+            VajehbanSecondaryButton(
+                text = stringResource(Res.string.home_stats_link, state.streakFreezeCount.toFa()),
+                onClick = { viewModel.onIntent(HomeIntent.OpenStats) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            // 2x2 Stats Grid
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
+                    StatTile(state.streak.toFa(), stringResource(Res.string.stat_streak), Modifier.weight(1f))
+                    StatTile(state.totalWords.toFa(), stringResource(Res.string.stat_words), Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
+                    StatTile(state.coins.toFa(), stringResource(Res.string.stat_coins), Modifier.weight(1f))
+                    StatTile("${state.accuracyPercent.toFa()}٪", stringResource(Res.string.stat_accuracy), Modifier.weight(1f))
                 }
             }
 
@@ -378,7 +352,7 @@ fun HomeScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .fillMaxHeight(bar.heightFraction)
+                                        .fillMaxHeight(bar.heightFraction * 0.7f)
                                         .clip(RoundedCornerShape(6.dp))
                                         .background(if (bar.isToday) colors.textFaint else colors.brand),
                                 )
@@ -389,7 +363,7 @@ fun HomeScreen(
                     }
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        text = "این هفته ${state.weeklyXp.toFa()} امتیاز کسب کردی",
+                        text = stringResource(Res.string.home_week_total, state.weeklyXp.toFa()),
                         color = colors.textSecondary,
                         fontSize = 12.sp,
                         modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -406,7 +380,7 @@ fun HomeScreen(
                     fontWeight = FontWeight.ExtraBold,
                 )
                 EmptyStateDashed(
-                    message = "هنوز دوره‌ای نخریده‌ای — از تب دوره‌ها، دوره‌های آلمانی را ببین",
+                    message = stringResource(Res.string.home_browse_courses),
                 )
             }
 
@@ -419,6 +393,7 @@ fun HomeScreen(
                     fontWeight = FontWeight.ExtraBold,
                 )
                 VajehbanCard(contentPadding = PaddingValues(0.dp)) {
+                    if (state.leaderboard.isEmpty()) Text(stringResource(Res.string.stats_league_offline), color = colors.muted)
                     state.leaderboard.forEachIndexed { idx, row ->
                         if (idx > 0) HorizontalDivider(color = colors.divider)
                         Row(

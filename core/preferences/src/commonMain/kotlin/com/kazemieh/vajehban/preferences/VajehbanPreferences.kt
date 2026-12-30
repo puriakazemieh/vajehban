@@ -7,14 +7,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.koin.dsl.module
 
+enum class ThemeMode {
+    Light, Dark, System;
+
+    fun isDark(systemDark: Boolean): Boolean = when (this) {
+        Light -> false
+        Dark -> true
+        System -> systemDark
+    }
+}
+
 data class UserSettingsSnapshot(
     val userName: String = "زبان‌آموز",
     val userEmail: String = "",
     val userLevel: String = "A2",
     val dailyGoal: Int = 50,
     val srsAlgorithm: SrsAlgorithm = SrsAlgorithm.LEITNER_5_BOX,
-    val darkTheme: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.System,
     val fontScale: Float = 1.0f,
+    val highContrast: Boolean = false,
+    val reducedMotion: Boolean = false,
     val soundEnabled: Boolean = true,
     val notificationsEnabled: Boolean = true,
     val heartsEnabled: Boolean = true,
@@ -28,6 +40,15 @@ class VajehbanPreferences(
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
 
+    private fun readThemeMode(): ThemeMode {
+        val saved = settings.getStringOrNull("theme_mode")
+        if (saved != null) return ThemeMode.entries.find { it.name == saved } ?: ThemeMode.System
+        val legacy = settings.getBooleanOrNull("dark_theme") ?: return ThemeMode.System
+        val mode = if (legacy) ThemeMode.Dark else ThemeMode.Light
+        settings.putString("theme_mode", mode.name)
+        return mode
+    }
+
     private fun readSnapshot() = UserSettingsSnapshot(
         userName = settings.getString("user_name", "زبان‌آموز"),
         userEmail = settings.getString("user_email", ""),
@@ -36,7 +57,9 @@ class VajehbanPreferences(
         srsAlgorithm = runCatching {
             SrsAlgorithm.valueOf(settings.getString("srs_algorithm", SrsAlgorithm.LEITNER_5_BOX.name))
         }.getOrDefault(SrsAlgorithm.LEITNER_5_BOX),
-        darkTheme = settings.getBoolean("dark_theme", false),
+        themeMode = readThemeMode(),
+        highContrast = settings.getBoolean("high_contrast", false),
+        reducedMotion = settings.getBoolean("reduced_motion", false),
         fontScale = settings.getFloat("font_scale", 1.0f),
         soundEnabled = settings.getBoolean("sound_enabled", true),
         notificationsEnabled = settings.getBoolean("notif_enabled", true),
@@ -52,8 +75,10 @@ class VajehbanPreferences(
         settings.putString("user_level", next.userLevel)
         settings.putInt("daily_goal", next.dailyGoal)
         settings.putString("srs_algorithm", next.srsAlgorithm.name)
-        settings.putBoolean("dark_theme", next.darkTheme)
+        settings.putString("theme_mode", next.themeMode.name)
         settings.putFloat("font_scale", next.fontScale)
+        settings.putBoolean("high_contrast", next.highContrast)
+        settings.putBoolean("reduced_motion", next.reducedMotion)
         settings.putBoolean("sound_enabled", next.soundEnabled)
         settings.putBoolean("notif_enabled", next.notificationsEnabled)
         settings.putBoolean("hearts_enabled", next.heartsEnabled)

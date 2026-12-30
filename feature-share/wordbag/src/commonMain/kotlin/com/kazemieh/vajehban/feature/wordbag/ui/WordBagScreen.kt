@@ -34,7 +34,10 @@ import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
 import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
-import com.kazemieh.vajehban.designsystem.components.VajehbanDarkButton
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.vb_scene_05
+import com.kazemieh.vajehban.designsystem.generated.resources.vb_scene_06
+import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
 import com.kazemieh.vajehban.designsystem.generated.resources.home_wordbag_title
@@ -92,10 +95,12 @@ fun WordBagScreen(
                             .clickable { viewModel.onIntent(WordBagIntent.FlipStudyCard) },
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
+                            SceneImage(Res.drawable.vb_scene_05, 186.dp)
+                            Spacer(Modifier.height(16.dp))
                             current.word.article?.let {
                                 GenderBadge(it)
                                 Spacer(Modifier.height(8.dp))
@@ -109,7 +114,7 @@ fun WordBagScreen(
                             }
                         }
                     }
-                    VajehbanDarkButton(
+                    VajehbanPrimaryButton(
                         text = if (state.studyIndex + 1 < state.items.size) "کارت بعدی" else "پایان مطالعه",
                         onClick = { viewModel.onIntent(WordBagIntent.NextStudyCard) },
                         modifier = Modifier.fillMaxWidth(),
@@ -137,23 +142,23 @@ fun WordBagScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(18.dp))
-                            .background(colors.brand)
+                            .background(colors.lavender)
                             .padding(16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column {
-                            Text("${state.items.size.toFa()} لغت", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("در کیف لغت تو", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                            Text("${state.items.size.toFa()} لغت", color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                            Text("در کیف لغت تو", color = colors.muted, fontSize = 12.sp)
                         }
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.18f))
+                                .background(colors.surface)
                                 .clickable { viewModel.onIntent(WordBagIntent.OpenAddToBag) }
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                         ) {
-                            Text("＋ افزودن لغت", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("＋ افزودن لغت", color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
 
@@ -169,7 +174,7 @@ fun WordBagScreen(
                             }
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            BagModeTile("مطالعه", "کارت دوطرفه", "📖", colors.amberTint, colors.amber, Modifier.weight(1f)) {
+                            BagModeTile("مطالعه", "کارت دوطرفه", "📖", colors.amberTint, colors.orange, Modifier.weight(1f)) {
                                 viewModel.onIntent(WordBagIntent.StartFreeStudy)
                             }
                             BagModeTile("تمرین بیشتر", "همه بازی‌ها", "🎯", colors.violetTint, colors.violet, Modifier.weight(1f)) {
@@ -188,6 +193,7 @@ fun WordBagScreen(
 
                     // Bag words list or dashed empty state
                     if (state.items.isEmpty()) {
+                        SceneImage(Res.drawable.vb_scene_06, 210.dp)
                         EmptyStateDashed(
                             message = "کیف لغت خالی است — آزمون و تمرین‌ها در این حالت از بانک نمونه‌ی پایه استفاده می‌کنند",
                             actionLabel = "افزودن لغت جدید",
@@ -239,6 +245,7 @@ private fun BagModeTile(
     val colors = VajehbanTheme.colors
     VajehbanCard(
         modifier = modifier,
+        backgroundColor = tintBg, borderColor = tintBg,
         contentPadding = PaddingValues(14.dp),
         onClick = onClick,
     ) {

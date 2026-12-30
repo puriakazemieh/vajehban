@@ -36,6 +36,9 @@ data class AddWordState(
     val selectedCategory: String = "افعال",
     val bulkCandidates: List<BulkCandidate> = defaultBulkCandidates(),
     val selectedBulkDe: Set<String> = emptySet(),
+    val pasted: String = "",
+    val preview: com.kazemieh.vajehban.domain.usecase.WordImportPreview = com.kazemieh.vajehban.domain.usecase.WordImportPreview(),
+    val saveFailed: Boolean = false,
     val isSaving: Boolean = false,
 ) {
     val canSaveManual: Boolean
@@ -56,6 +59,7 @@ sealed interface AddWordIntent {
     data class CategorySelected(val category: String) : AddWordIntent
     data class ToggleBulkItem(val de: String) : AddWordIntent
     data object SaveManual : AddWordIntent
+    data class Paste(val text: String) : AddWordIntent
     data object SaveBulk : AddWordIntent
     data object Close : AddWordIntent
 }
@@ -98,6 +102,10 @@ class AddWordViewModel(
                 s.copy(selectedBulkDe = next)
             }
             AddWordIntent.SaveManual -> saveManual()
+            is AddWordIntent.Paste -> if (!_state.value.isSaving) {
+                val preview = useCases.previewImport(intent.text)
+                _state.update { it.copy(pasted = intent.text, preview = preview, saveFailed = false) }
+            }
             AddWordIntent.SaveBulk -> saveBulk()
             AddWordIntent.Close -> viewModelScope.launch { _effect.send(AddWordEffect.NavigateBack) }
         }
@@ -131,25 +139,31 @@ class AddWordViewModel(
 
     private fun saveBulk() {
         val s = _state.value
-        if (s.selectedBulkDe.isEmpty() || s.isSaving) return
+        if (s.isSaving) return
+        val toAdd = if (s.pasted.isNotBlank()) {
+            if (s.preview.invalidLines.isNotEmpty()) return
+            s.preview.words
+        } else {
+            s.bulkCandidates.filter { it.de in s.selectedBulkDe }.map {
+                Word(de = it.de, fa = it.fa, article = it.article, tags = listOf(it.category))
+            }
+        }
+        if (toAdd.isEmpty()) return
+        _state.update { it.copy(isSaving = true, saveFailed = false) }
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true) }
             val now = Clock.System.now().toEpochMilliseconds()
-            val toAdd = s.bulkCandidates.filter { it.de in s.selectedBulkDe }
-            toAdd.forEach { item ->
-                useCases.addWord(
-                    word = Word(
-                        de = item.de,
-                        fa = item.fa,
-                        article = item.article,
-                        tags = listOf(item.category),
-                    ),
-                    toBag = s.destination == WordDestination.BAG,
-                    nowMillis = now,
-                )
+            try {
+                toAdd.forEach { word ->
+                    useCases.addWord(word, toBag = s.destination == WordDestination.BAG, nowMillis = now)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(isSaving = false, saveFailed = true) }
+                return@launch
             }
             val destLabel = if (s.destination == WordDestination.BAG) "کیف لغت" else "جعبه لایتنر"
-            _state.update { it.copy(isSaving = false, selectedBulkDe = emptySet()) }
+            _state.update { it.copy(isSaving = false, selectedBulkDe = emptySet(), pasted = "", preview = useCases.previewImport("")) }
             _effect.send(AddWordEffect.ShowToast("${toAdd.size.toFa()} لغت به $destLabel اضافه شد"))
             _effect.send(AddWordEffect.NavigateBack)
         }

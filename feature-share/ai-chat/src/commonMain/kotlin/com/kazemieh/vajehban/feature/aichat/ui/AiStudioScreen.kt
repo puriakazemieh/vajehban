@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -49,6 +53,9 @@ fun AiStudioScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
 
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.onIntent(AiStudioIntent.CancelRequest) }
+    }
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { eff ->
             when (eff) {
@@ -62,9 +69,9 @@ fun AiStudioScreen(
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             OverlayTopBar(
-                title = "دستیار هوش مصنوعی ✦",
+                title = stringResource(Res.string.explore_trainer),
                 onClose = { viewModel.onIntent(AiStudioIntent.Close) },
-                trailingText = "سهمیه: ${state.dailyQuotaRemaining.toFa()}",
+                closeIcon = "›",
             )
 
             // AI Mode Tabs
@@ -79,7 +86,7 @@ fun AiStudioScreen(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (active) colors.aiViolet else colors.card)
+                            .background(if (active) colors.primary else colors.card)
                             .border(1.dp, if (active) colors.aiViolet else colors.border, RoundedCornerShape(12.dp))
                             .clickable { viewModel.onIntent(AiStudioIntent.SelectTab(tab)) }
                             .padding(horizontal = 12.dp, vertical = 8.dp),
@@ -96,6 +103,25 @@ fun AiStudioScreen(
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                val scene = when (state.activeTab) {
+                    AiStudioTab.ROLEPLAY -> Res.drawable.vb_scene_10
+                    AiStudioTab.WRITING, AiStudioTab.SCANNER -> Res.drawable.vb_scene_07
+                    AiStudioTab.STORY -> if (state.generatedStoryDe == null) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_02
+                    AiStudioTab.TOOLS -> Res.drawable.vb_scene_11
+                }
+                SceneImage(scene, 158.dp)
+                if (state.activeTab == AiStudioTab.ROLEPLAY || state.activeTab == AiStudioTab.STORY) {
+                    if (state.isBusy) {
+                        VajehbanSecondaryButton(stringResource(Res.string.ai_cancel), { viewModel.onIntent(AiStudioIntent.CancelRequest) })
+                    } else {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Checkbox(state.consent, { viewModel.onIntent(AiStudioIntent.Consent(it)) })
+                            Text(stringResource(Res.string.ai_permission), color = colors.muted, fontSize = 13.sp)
+                        }
+                    }
+                    if (state.requestFailed) Text(stringResource(Res.string.ai_error), color = colors.error)
+                    if (state.noWords) Text(stringResource(Res.string.ai_no_words), color = colors.muted)
+                }
                 when (state.activeTab) {
                     AiStudioTab.ROLEPLAY -> {
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -159,7 +185,7 @@ fun AiStudioScreen(
                             VajehbanPrimaryButton(
                                 text = if (state.isBusy) "..." else "ارسال",
                                 onClick = { viewModel.onIntent(AiStudioIntent.SendChat) },
-                                enabled = state.chatInput.isNotBlank() && !state.isBusy,
+                                enabled = state.consent && state.chatInput.isNotBlank() && !state.isBusy,
                                 height = 44.dp,
                                 radius = 12.dp,
                                 modifier = Modifier.weight(1f),
@@ -193,14 +219,15 @@ fun AiStudioScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                        state.writingScore?.let { sc ->
+                        if (state.writingRewrite != null) {
                             VajehbanCard(backgroundColor = colors.successTint, borderColor = colors.success.copy(alpha = 0.3f)) {
-                                Text("نمره‌ی نگارش: ${sc.toFa()} از ۱۰۰", color = colors.successText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(stringResource(Res.string.ai_local), color = colors.successText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.height(6.dp))
+                                if (state.writingIssues.isEmpty()) Text(stringResource(Res.string.ai_no_issues), color = colors.ink)
                                 state.writingIssues.forEach { Text(it, color = colors.textPrimary, fontSize = 12.sp, lineHeight = 20.sp) }
                                 state.writingRewrite?.let { rw ->
                                     Spacer(Modifier.height(10.dp))
-                                    Text("نسخه‌ی بازنویسی‌شده‌ی طبیعی:", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.ai_rewrite), color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                     BidiText(rw, color = colors.textPrimary, fontSize = 13.sp)
                                 }
                             }
@@ -215,6 +242,7 @@ fun AiStudioScreen(
                             Spacer(Modifier.height(10.dp))
                             VajehbanPrimaryButton(
                                 text = if (state.isBusy) "در حال ساخت..." else "✨ بساز با لغات من",
+                                enabled = state.consent && !state.isBusy,
                                 onClick = { viewModel.onIntent(AiStudioIntent.GeneratePersonalizedStory) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -234,7 +262,7 @@ fun AiStudioScreen(
 
                     AiStudioTab.SCANNER -> {
                         VajehbanCard {
-                            Text("📷 اسکنر هوشمند کتاب / PDF / متن", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.ai_scan), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(6.dp))
                             Text("متن صفحه‌ی کتاب (مثل Menschen یا Starten Wir) را بچسبان تا لغات + آرتیکل + ترجمه استخراج شود:", color = colors.textSecondary, fontSize = 12.sp)
                             Spacer(Modifier.height(8.dp))
@@ -259,12 +287,16 @@ fun AiStudioScreen(
                                         Text(if (w.selected) "☑" else "☐", color = colors.brand)
                                         w.article?.let { GenderBadge(it) }
                                         BidiText(w.de, color = colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                        Text(w.fa, color = colors.textSecondary, fontSize = 12.sp)
                                     }
+                                    VajehbanTextField(
+                                        w.fa, { viewModel.onIntent(AiStudioIntent.Meaning(w.de, it)) },
+                                        stringResource(Res.string.ai_meaning),
+                                    )
                                 }
                             }
                             VajehbanPrimaryButton(
                                 text = "افزودن لغات انتخاب‌شده به کیف لغت",
+                                enabled = state.scannedWords.any { it.selected } && state.scannedWords.none { it.selected && it.fa.isBlank() },
                                 onClick = { viewModel.onIntent(AiStudioIntent.SaveScannedWordsToBag) },
                                 modifier = Modifier.fillMaxWidth(),
                             )

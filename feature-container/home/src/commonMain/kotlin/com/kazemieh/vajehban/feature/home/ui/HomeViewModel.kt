@@ -19,28 +19,27 @@ import kotlin.time.Clock
 data class WeeklyBarUi(val label: String, val heightFraction: Float, val isToday: Boolean = false)
 data class LeagueRowUi(val rank: Int, val name: String, val xp: Int, val isMe: Boolean = false)
 data class BadgeUi(val title: String, val desc: String, val unlocked: Boolean)
-data class QuickPracticeChipUi(val id: String, val title: String, val sub: String, val colorIndex: Int)
 
 data class HomeState(
     val isLoading: Boolean = true,
     val userName: String = "زبان‌آموز",
     val userLevel: String = "A2",
-    val streak: Int = 12,
-    val streakFreezeCount: Int = 1,
-    val hearts: Int = 5,
-    val coins: Int = 340,
-    val dailyXp: Int = 25,
+    val streak: Int = 0,
+    val streakFreezeCount: Int = 0,
+    val hearts: Int = 0,
+    val heartsEnabled: Boolean = true,
+    val coins: Int = 0,
+    val dailyXp: Int = 0,
     val dailyGoal: Int = 50,
-    val weeklyXp: Int = 210,
+    val weeklyXp: Int = 0,
     val dueToday: Int = 0,
     val totalWords: Int = 0,
     val bagWordCount: Int = 0,
-    val accuracyPercent: Int = 92,
-    val currentLessonTitle: String = "واحد ۱ · سلام و معرفی",
-    val weeklyBars: List<WeeklyBarUi> = defaultWeeklyBars(),
-    val quickPractices: List<QuickPracticeChipUi> = defaultQuickPractices(),
-    val leaderboard: List<LeagueRowUi> = defaultLeaderboard("زبان‌آموز", 210),
-    val badges: List<BadgeUi> = defaultBadges(),
+    val accuracyPercent: Int = 0,
+    val weeklyBars: List<WeeklyBarUi> = emptyList(),
+    val dailyWord: com.kazemieh.vajehban.common.model.Word? = null,
+    val leaderboard: List<LeagueRowUi> = emptyList(),
+    val badges: List<BadgeUi> = emptyList(),
 ) {
     val dailyProgress: Float
         get() = if (dailyGoal <= 0) 0f else (dailyXp.toFloat() / dailyGoal.toFloat()).coerceIn(0f, 1f)
@@ -49,6 +48,7 @@ data class HomeState(
 }
 
 sealed interface HomeIntent {
+    data object OpenExplore : HomeIntent
     data object OpenLeitner : HomeIntent
     data object OpenWordBag : HomeIntent
     data object StartReviewFromHome : HomeIntent
@@ -61,6 +61,7 @@ sealed interface HomeIntent {
 }
 
 sealed interface HomeEffect {
+    data object NavigateToExplore : HomeEffect
     data object NavigateToLeitner : HomeEffect
     data object NavigateToWordBag : HomeEffect
     data object NavigateToReview : HomeEffect
@@ -76,6 +77,7 @@ class HomeViewModel(
     private val leitnerRepository: LeitnerRepository,
     private val wordBagRepository: WordBagRepository,
     private val statsRepository: StatsRepository,
+    private val dailyWord: com.kazemieh.vajehban.domain.usecase.DailyWordUseCase,
     private val preferences: VajehbanPreferences,
 ) : ViewModel() {
 
@@ -96,7 +98,9 @@ class HomeViewModel(
             ) { cards, bag, streak, gam, accuracy ->
                 HomeDbSnapshot(cards, bag.size, streak, gam, accuracy)
             }
-            combine(coreFlow, preferences.snapshot) { dbSnap, prefs ->
+            combine(coreFlow, preferences.snapshot, statsRepository.observeRecentDailyStats(7)) { dbSnap, prefs, recent ->
+                val week = com.kazemieh.vajehban.domain.usecase.activityWindow(recent, 7)
+                val peak = week.maxOf { it.xp }.coerceAtLeast(1)
                 val now = Clock.System.now().toEpochMilliseconds()
                 val dueCount = dbSnap.cards.count { it.card.dueAtMillis <= now }
                 _state.value.copy(
@@ -106,15 +110,21 @@ class HomeViewModel(
                     streak = dbSnap.streak.current,
                     streakFreezeCount = dbSnap.streak.freezeCount,
                     hearts = dbSnap.gam.hearts,
+                    heartsEnabled = prefs.heartsEnabled,
                     coins = dbSnap.gam.coins,
                     dailyXp = dbSnap.gam.dailyXp,
                     dailyGoal = prefs.dailyGoal,
-                    weeklyXp = dbSnap.gam.weeklyXp,
+                    weeklyXp = week.sumOf { it.xp },
+                    weeklyBars = week.map { day ->
+                        WeeklyBarUi(day.date.takeLast(2).toFa(), day.xp.toFloat() / peak, day == week.last())
+                    },
                     dueToday = dueCount,
                     totalWords = dbSnap.cards.size,
+                    dailyWord = dailyWord(dbSnap.cards.map { it.word }),
                     bagWordCount = dbSnap.bagCount,
                     accuracyPercent = dbSnap.accuracy,
-                    leaderboard = defaultLeaderboard(prefs.userName, dbSnap.gam.weeklyXp),
+                    badges = badgesFor(dbSnap),
+
                 )
             }.collect { updated ->
                 _state.value = updated
@@ -125,6 +135,7 @@ class HomeViewModel(
     fun onIntent(intent: HomeIntent) {
         viewModelScope.launch {
             when (intent) {
+                HomeIntent.OpenExplore -> _effect.send(HomeEffect.NavigateToExplore)
                 HomeIntent.OpenLeitner -> _effect.send(HomeEffect.NavigateToLeitner)
                 HomeIntent.OpenWordBag -> _effect.send(HomeEffect.NavigateToWordBag)
                 HomeIntent.StartReviewFromHome -> _effect.send(HomeEffect.NavigateToReview)
@@ -139,24 +150,6 @@ class HomeViewModel(
     }
 }
 
-private fun defaultWeeklyBars() = listOf(
-    WeeklyBarUi("ش", 0.55f),
-    WeeklyBarUi("ی", 0.80f),
-    WeeklyBarUi("د", 0.45f),
-    WeeklyBarUi("س", 0.90f),
-    WeeklyBarUi("چ", 0.70f),
-    WeeklyBarUi("پ", 0.65f),
-    WeeklyBarUi("ج", 0.35f, isToday = true),
-)
-
-private fun defaultQuickPractices() = listOf(
-    QuickPracticeChipUi("gender", "جنسیت اسم‌ها", "der / die / das", 0),
-    QuickPracticeChipUi("cloze", "خالی‌جای‌پرکن", "در بافت جمله", 1),
-    QuickPracticeChipUi("speed", "سرعت ۶۰ ثانیه", "رکورد بزن", 2),
-    QuickPracticeChipUi("prep", "حروف اضافه", "کاربرد واقعی", 3),
-    QuickPracticeChipUi("mistakes", "نقاط ضعف", "مرور خطاها", 4),
-)
-
 private data class HomeDbSnapshot(
     val cards: List<com.kazemieh.vajehban.common.model.WordWithCard>,
     val bagCount: Int,
@@ -165,17 +158,9 @@ private data class HomeDbSnapshot(
     val accuracy: Int,
 )
 
-private fun defaultLeaderboard(userName: String, myWeeklyXp: Int) = listOf(
-    LeagueRowUi(1, "سارا", 420),
-    LeagueRowUi(2, "مهدی", 365),
-    LeagueRowUi(3, "$userName (شما)", myWeeklyXp, isMe = true),
-    LeagueRowUi(4, "نگار", 180),
-    LeagueRowUi(5, "رضا", 145),
-).sortedByDescending { it.xp }.mapIndexed { idx, row -> row.copy(rank = idx + 1) }
-
-private fun defaultBadges() = listOf(
-    BadgeUi("شروع قدرتمند", "۷ روز پیاپی مطالعه", true),
-    BadgeUi("واژه‌ساز", "۱۵ لغت در لایتنر", true),
-    BadgeUi("تک‌تیرانداز", "دقت بالای ۹۰٪ در آزمون", false),
-    BadgeUi("قهرمان جعبه ۵", "۲۰ لغت تثبیت‌شده", false),
+private fun badgesFor(snapshot: HomeDbSnapshot) = listOf(
+    BadgeUi("شروع قدرتمند", "۷ روز پیاپی مطالعه", snapshot.streak.longest >= 7),
+    BadgeUi("واژه‌ساز", "۱۵ لغت در لایتنر", snapshot.cards.size >= 15),
+    BadgeUi("تک‌تیرانداز", "دقت بالای ۹۰٪ در مرور", snapshot.accuracy > 90),
+    BadgeUi("قهرمان جعبه ۵", "۲۰ لغت تثبیت‌شده", snapshot.cards.count { it.card.box == 5 } >= 20),
 )

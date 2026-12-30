@@ -18,7 +18,11 @@ class MainActivity : AppCompatActivity() {
         )
         val sharedText = extractSharedText(intent)
         setContent {
-            App(initialSharedText = sharedText)
+            App(initialSharedText = sharedText) { dark ->
+                val bars = androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                bars.isAppearanceLightStatusBars = !dark
+                bars.isAppearanceLightNavigationBars = !dark
+            }
         }
     }
 

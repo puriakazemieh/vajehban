@@ -9,6 +9,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import com.kazemieh.vajehban.designsystem.generated.resources.Res
+import com.kazemieh.vajehban.designsystem.generated.resources.outfit_medium
+import com.kazemieh.vajehban.designsystem.generated.resources.outfit_bold
+import com.kazemieh.vajehban.designsystem.generated.resources.outfit_extrabold
+import org.jetbrains.compose.resources.Font
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -36,6 +42,14 @@ fun BidiText(
     forceLtr: Boolean = true,
     style: TextStyle = LocalTextStyle.current,
 ) {
+    val latin = text.any { it in 'A'..'Z' || it in 'a'..'z' } && text.none { it in '؀'..'ۿ' }
+    val resolvedStyle = if (latin) {
+        style.copy(fontFamily = FontFamily(
+            Font(Res.font.outfit_medium, FontWeight.Medium),
+            Font(Res.font.outfit_bold, FontWeight.Bold),
+            Font(Res.font.outfit_extrabold, FontWeight.ExtraBold),
+        ))
+    } else style
     if (forceLtr) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Text(
@@ -47,7 +61,7 @@ fun BidiText(
                 textAlign = textAlign,
                 maxLines = maxLines,
                 overflow = overflow,
-                style = style,
+                style = resolvedStyle,
             )
         }
     } else {
@@ -60,7 +74,7 @@ fun BidiText(
             textAlign = textAlign,
             maxLines = maxLines,
             overflow = overflow,
-            style = style,
+            style = resolvedStyle,
         )
     }
 }

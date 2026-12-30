@@ -35,11 +35,18 @@ import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import com.kazemieh.vajehban.designsystem.generated.resources.appearance_title
+import com.kazemieh.vajehban.designsystem.generated.resources.settings_title
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
+    onOpenDailyGoal: () -> Unit,
+    onOpenAccessibility: () -> Unit,
+    onOpenAppearance: () -> Unit,
     onOpenOnboarding: () -> Unit,
     onShowToast: (String) -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
@@ -53,6 +60,9 @@ fun SettingsScreen(
             when (eff) {
                 is SettingsEffect.ShowToast -> onShowToast(eff.message)
                 SettingsEffect.NavigateToOnboarding -> onOpenOnboarding()
+                SettingsEffect.NavigateToAccessibility -> onOpenAccessibility()
+                SettingsEffect.NavigateToGoal -> onOpenDailyGoal()
+                SettingsEffect.NavigateToAppearance -> onOpenAppearance()
                 SettingsEffect.NavigateBack -> onNavigateBack()
             }
         }
@@ -60,7 +70,7 @@ fun SettingsScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(title = "تنظیمات و حساب کاربری", onClose = { viewModel.onIntent(SettingsIntent.Close) })
+            OverlayTopBar(title = stringResource(Res.string.settings_title), onClose = { viewModel.onIntent(SettingsIntent.Close) })
 
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
@@ -70,46 +80,25 @@ fun SettingsScreen(
                 VajehbanCard {
                     Text("🎨 ظاهر و دسترس‌پذیری", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(8.dp))
-                    ToggleRow("تم تیره (Dark Mode)", s.darkTheme) { viewModel.onIntent(SettingsIntent.ToggleDarkTheme) }
+                    VajehbanSecondaryButton(
+                        text = stringResource(Res.string.appearance_title),
+                        onClick = { viewModel.onIntent(SettingsIntent.OpenAppearance) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Spacer(Modifier.height(8.dp))
-                    Text("اندازه‌ی فونت (خوانش آسان)", color = colors.textSecondary, fontSize = 12.sp)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(0.9f to "کوچک", 1.0f to "عادی", 1.15f to "درشت", 1.3f to "خیلی درشت").forEach { (scale, lbl) ->
-                            val active = s.fontScale == scale
-                            Box(
-                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                    .background(if (active) colors.brand else colors.surfaceNeutral)
-                                    .clickable { viewModel.onIntent(SettingsIntent.SetFontScale(scale)) }
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(lbl, color = if (active) Color.White else colors.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
+                    VajehbanSecondaryButton(
+                        text = stringResource(Res.string.access_title),
+                        onClick = { viewModel.onIntent(SettingsIntent.OpenAccessibility) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
 
-                // Learning Preferences (Goal, SRS, Hearts, Notifications)
                 VajehbanCard {
-                    Text("🎯 تنظیمات یادگیری و هدف تطبیقی", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(8.dp))
-                    Text("هدف روزانه (XP):", color = colors.textSecondary, fontSize = 12.sp)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(30, 50, 80, 120).forEach { goal ->
-                            val active = s.dailyGoal == goal
-                            Box(
-                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                                    .background(if (active) colors.brand else colors.surfaceNeutral)
-                                    .clickable { viewModel.onIntent(SettingsIntent.SetDailyGoal(goal)) }
-                                    .padding(vertical = 8.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(goal.toFa(), color = if (active) Color.White else colors.textSecondary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            }
-                        }
-                    }
+                    VajehbanSecondaryButton(
+                        text = stringResource(Res.string.goal_title) + " · " + s.dailyGoal.toFa(),
+                        onClick = { viewModel.onIntent(SettingsIntent.OpenDailyGoal) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                     Spacer(Modifier.height(10.dp))
                     Text("موتور تکرار فاصله‌دار:", color = colors.textSecondary, fontSize = 12.sp)
                     Spacer(Modifier.height(6.dp))
@@ -167,7 +156,7 @@ fun SettingsScreen(
                     if (state.showAttribution) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "• Kaikki.org / Wiktionary (CC BY-SA 4.0)\n• Wikidata Lexemes (CC0 Public Domain)\n• FreeDict & WikDict (GPL / CC BY-SA)\n• Tatoeba Parallel Sentences (CC BY 2.0 FR)\n• OpenThesaurus & OdeNet (LGPL / CC BY-SA)\n• Lingua Libre Audio (CC BY-SA / CC0)\n• LanguageTool German (LGPL 2.1)\n• فونت وزیرمتن (SIL OFL 1.1)",
+                            text = "• Kaikki.org / Wiktionary (CC BY-SA 4.0)\n• Wikidata Lexemes (CC0 Public Domain)\n• FreeDict & WikDict (GPL / CC BY-SA)\n• Tatoeba Parallel Sentences (CC BY 2.0 FR)\n• OpenThesaurus & OdeNet (LGPL / CC BY-SA)\n• Lingua Libre Audio (CC BY-SA / CC0)\n• LanguageTool German (LGPL 2.1)\n• فونت وزیرمتن و Outfit (SIL OFL 1.1)",
                             color = colors.textSecondary,
                             fontSize = 11.sp,
                             lineHeight = 19.sp,
@@ -182,13 +171,13 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit) {
+internal fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = VajehbanTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Text(label, modifier = Modifier.weight(1f), color = VajehbanTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
         Switch(checked = checked, onCheckedChange = { onToggle() })
     }
 }

@@ -33,7 +33,7 @@ import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
-import com.kazemieh.vajehban.designsystem.generated.resources.Res
+import com.kazemieh.vajehban.designsystem.generated.resources.*
 import com.kazemieh.vajehban.designsystem.generated.resources.add_word_title
 import com.kazemieh.vajehban.designsystem.generated.resources.save
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
@@ -138,6 +138,7 @@ fun AddWordScreen(
                 if (state.activeTab == AddWordTab.MANUAL) {
                     VajehbanTextField(
                         value = state.german,
+                        inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                         onValueChange = { viewModel.onIntent(AddWordIntent.GermanChanged(it)) },
                         placeholder = "واژه‌ی آلمانی (مثلاً Schmetterling)",
                     )
@@ -169,6 +170,7 @@ fun AddWordScreen(
 
                     VajehbanTextField(
                         value = state.exampleDe,
+                        inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                         onValueChange = { viewModel.onIntent(AddWordIntent.ExampleChanged(it)) },
                         placeholder = "جمله‌ی نمونه آلمانی (اختیاری)",
                     )
@@ -190,49 +192,78 @@ fun AddWordScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 } else {
-                    // Category chips
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("افعال", "سفر", "غذا", "مهاجرت").forEach { cat ->
-                            val selected = state.selectedCategory == cat
-                            Box(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) colors.brand else colors.card)
-                                    .border(1.dp, if (selected) colors.brand else colors.border, RoundedCornerShape(10.dp))
-                                    .clickable { viewModel.onIntent(AddWordIntent.CategorySelected(cat)) }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                            ) {
-                                Text(cat, color = if (selected) Color.White else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    VajehbanTextField(
+                        state.pasted, { viewModel.onIntent(AddWordIntent.Paste(it)) },
+                        stringResource(Res.string.bulk_hint), singleLine = false,
+                        inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                    )
+                    if (state.saveFailed) Text(stringResource(Res.string.bulk_failed), color = colors.error)
+                    if (state.pasted.isNotBlank()) {
+                        val preview = state.preview
+                        Text(
+                            stringResource(
+                                Res.string.bulk_report, preview.words.size.toFa(),
+                                preview.duplicateLines.size.toFa(), preview.invalidLines.size.toFa(),
+                            ),
+                            color = if (preview.invalidLines.isEmpty()) colors.success else colors.error,
+                        )
+                        preview.words.take(10).forEach { word ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(word.fa, Modifier.weight(1f), color = colors.ink)
+                                BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1f), color = colors.brand)
                             }
                         }
-                    }
-
-                    state.filteredCandidates.forEach { item ->
-                        val checked = item.de in state.selectedBulkDe
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (checked) colors.brandTint else colors.card)
-                                .border(1.dp, if (checked) colors.brand else colors.border, RoundedCornerShape(14.dp))
-                                .clickable { viewModel.onIntent(AddWordIntent.ToggleBulkItem(item.de)) }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Text(if (checked) "☑" else "☐", color = if (checked) colors.brand else colors.textMuted, fontSize = 16.sp)
-                            item.article?.let { GenderBadge(it) }
-                            BidiText(item.de, color = colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            Text(item.fa, color = colors.textSecondary, fontSize = 13.sp)
+                        VajehbanPrimaryButton(
+                            text = stringResource(Res.string.bulk_submit, preview.words.size.toFa()),
+                            onClick = { viewModel.onIntent(AddWordIntent.SaveBulk) },
+                            enabled = !state.isSaving && preview.words.isNotEmpty() && preview.invalidLines.isEmpty(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    } else {
+                        Text(stringResource(Res.string.bulk_catalog), color = colors.ink)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf("افعال", "سفر", "غذا", "مهاجرت").forEach { cat ->
+                                val selected = state.selectedCategory == cat
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (selected) colors.primary else colors.card)
+                                        .border(1.dp, if (selected) colors.brand else colors.border, RoundedCornerShape(10.dp))
+                                        .clickable { viewModel.onIntent(AddWordIntent.CategorySelected(cat)) }
+                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                ) {
+                                    Text(cat, color = if (selected) Color.White else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
-                    }
 
-                    VajehbanPrimaryButton(
-                        text = "افزودن (${state.selectedBulkDe.size.toFa()} لغت)",
-                        onClick = { viewModel.onIntent(AddWordIntent.SaveBulk) },
-                        enabled = state.selectedBulkDe.isNotEmpty() && !state.isSaving,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                        state.filteredCandidates.forEach { item ->
+                            val checked = item.de in state.selectedBulkDe
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(if (checked) colors.brandTint else colors.card)
+                                    .border(1.dp, if (checked) colors.brand else colors.border, RoundedCornerShape(14.dp))
+                                    .clickable { viewModel.onIntent(AddWordIntent.ToggleBulkItem(item.de)) }
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Text(if (checked) "☑" else "☐", color = if (checked) colors.brand else colors.textMuted, fontSize = 16.sp)
+                                item.article?.let { GenderBadge(it) }
+                                BidiText(item.de, color = colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                Text(item.fa, color = colors.textSecondary, fontSize = 13.sp)
+                            }
+                        }
+
+                        VajehbanPrimaryButton(
+                            text = "افزودن (${state.selectedBulkDe.size.toFa()} لغت)",
+                            onClick = { viewModel.onIntent(AddWordIntent.SaveBulk) },
+                            enabled = state.selectedBulkDe.isNotEmpty() && !state.isSaving,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(24.dp))

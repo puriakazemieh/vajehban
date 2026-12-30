@@ -18,6 +18,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -56,15 +59,12 @@ data class CourseUi(
     val priceThousandToman: Int,
     val meta: String,
     val longDesc: String,
-    val colorStart: Long,
-    val colorEnd: Long,
     val syllabus: List<Pair<String, Boolean>>, // title to unlockedPreview
 )
 
 data class CoursesState(
     val courses: List<CourseUi> = defaultCourses(),
     val purchasedIds: Set<String> = emptySet(),
-    val downloadedIds: Set<String> = emptySet(),
     val selectedCourse: CourseUi? = null,
     val checkoutCourse: CourseUi? = null,
     val selectedGateway: String = "زرین‌پال",
@@ -76,10 +76,7 @@ sealed interface CoursesIntent {
     data object CloseDetail : CoursesIntent
     data class StartCheckout(val course: CourseUi) : CoursesIntent
     data class SelectGateway(val gateway: String) : CoursesIntent
-    data object ConfirmSandboxPayment : CoursesIntent
     data object CloseCheckout : CoursesIntent
-    data class ToggleDownload(val courseId: String) : CoursesIntent
-    data object ActivateProSandbox : CoursesIntent
 }
 
 sealed interface CoursesEffect {
@@ -101,25 +98,7 @@ class CoursesViewModel(
             CoursesIntent.CloseDetail -> _state.update { it.copy(selectedCourse = null) }
             is CoursesIntent.StartCheckout -> _state.update { it.copy(checkoutCourse = intent.course) }
             is CoursesIntent.SelectGateway -> _state.update { it.copy(selectedGateway = intent.gateway) }
-            CoursesIntent.ConfirmSandboxPayment -> {
-                val c = _state.value.checkoutCourse ?: return
-                _state.update { it.copy(purchasedIds = it.purchasedIds + c.id, checkoutCourse = null, selectedCourse = c) }
-                viewModelScope.launch { _effect.send(CoursesEffect.ShowToast("پرداخت آزمایشی (${_state.value.selectedGateway}) موفق بود! دوره باز شد 🎉")) }
-            }
             CoursesIntent.CloseCheckout -> _state.update { it.copy(checkoutCourse = null) }
-            is CoursesIntent.ToggleDownload -> {
-                val added = intent.courseId !in _state.value.downloadedIds
-                _state.update { s ->
-                    val next = if (added) s.downloadedIds + intent.courseId else s.downloadedIds - intent.courseId
-                    s.copy(downloadedIds = next)
-                }
-                viewModelScope.launch { _effect.send(CoursesEffect.ShowToast(if (added) "فایل‌های دوره برای مطالعه‌ی آفلاین ذخیره شدند ✓" else "فایل آفلاین حذف شد")) }
-            }
-            CoursesIntent.ActivateProSandbox -> {
-                preferences.update { it.copy(isProSubscriber = true) }
-                _state.update { it.copy(isPro = true, purchasedIds = it.courses.map { c -> c.id }.toSet()) }
-                viewModelScope.launch { _effect.send(CoursesEffect.ShowToast("اشتراک واژه‌بان Pro (آزمایشی) فعال شد ✨")) }
-            }
         }
     }
 }
@@ -145,8 +124,9 @@ fun CoursesScreen(
             state.checkoutCourse != null -> {
                 val c = state.checkoutCourse!!
                 Column(modifier = Modifier.fillMaxSize()) {
-                    OverlayTopBar("تسویه حساب امن", onClose = { viewModel.onIntent(CoursesIntent.CloseCheckout) })
-                    Column(modifier = Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    OverlayTopBar(stringResource(Res.string.checkout_title), onClose = { viewModel.onIntent(CoursesIntent.CloseCheckout) })
+                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        SceneImage(c.cover(), 156.dp)
                         VajehbanCard {
                             Text(c.title, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                             Text("مبلغ قابل پرداخت: ${c.priceThousandToman.toFa()} هزار تومان", color = colors.brand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
@@ -167,9 +147,10 @@ fun CoursesScreen(
                                 }
                             }
                         }
+                        Text(stringResource(Res.string.checkout_unavailable), color = colors.muted)
                         VajehbanPrimaryButton(
-                            text = "پرداخت آزمایشی (${state.selectedGateway})",
-                            onClick = { viewModel.onIntent(CoursesIntent.ConfirmSandboxPayment) },
+                            text = stringResource(Res.string.course_back),
+                            onClick = { viewModel.onIntent(CoursesIntent.CloseCheckout) },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -179,28 +160,15 @@ fun CoursesScreen(
             state.selectedCourse != null -> {
                 val c = state.selectedCourse!!
                 val owned = c.id in state.purchasedIds
-                val downloaded = c.id in state.downloadedIds
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(c.title, onClose = { viewModel.onIntent(CoursesIntent.CloseDetail) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(18.dp))
-                                .background(Brush.linearGradient(listOf(Color(c.colorStart), Color(c.colorEnd))))
-                                .padding(16.dp),
-                            contentAlignment = Alignment.BottomStart,
-                        ) {
-                            Column {
-                                Text(c.level, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                Text(c.title, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                            }
-                        }
+                        SceneImage(c.cover(), 190.dp)
+                        com.kazemieh.vajehban.designsystem.components.BidiText(c.level, color = colors.brand)
+                        Text(c.meta, color = colors.muted)
                         Text(c.longDesc, color = colors.textSecondary, fontSize = 13.sp, lineHeight = 21.sp)
                         if (owned) {
-                            VajehbanSecondaryButton(
-                                text = if (downloaded) "✓ دانلودشده برای حالت آفلاین" else "⬇ دانلود آفلاین ویدیو و جزوه",
-                                onClick = { viewModel.onIntent(CoursesIntent.ToggleDownload(c.id)) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                            Text(stringResource(Res.string.download_unavailable), color = colors.muted)
                         } else {
                             VajehbanPrimaryButton(
                                 text = "خرید دوره · ${c.priceThousandToman.toFa()} هزار تومان",
@@ -227,15 +195,16 @@ fun CoursesScreen(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text("دوره‌های آموزشی", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(Res.string.course_catalog), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
 
                     // Pro Subscription Card
                     if (!state.isPro) {
-                        VajehbanCard(backgroundColor = colors.aiVioletTint, borderColor = colors.aiViolet.copy(alpha = 0.3f)) {
+                        VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
+                            SceneImage(Res.drawable.vb_scene_08, 146.dp)
                             Text("✨ اشتراک واژه‌بان Pro", color = colors.aiViolet, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                             Text("دسترسی نامحدود به ۱۴ ابزار هوش مصنوعی، همه‌ی دوره‌ها، شبیه‌ساز آزمون گوته/تلک و بسته‌ی کامل دیکشنری آفلاین.", color = colors.textSecondary, fontSize = 12.sp)
                             Spacer(Modifier.height(10.dp))
-                            VajehbanPrimaryButton("فعال‌سازی اشتراک آزمایشی Pro", { viewModel.onIntent(CoursesIntent.ActivateProSandbox) }, height = 42.dp, radius = 12.dp, modifier = Modifier.fillMaxWidth())
+                            Text(stringResource(Res.string.pro_unavailable), color = colors.muted)
                         }
                     }
 
@@ -246,7 +215,7 @@ fun CoursesScreen(
                         mine.forEach { c ->
                             VajehbanCard(onClick = { viewModel.onIntent(CoursesIntent.OpenCourse(c)) }) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(c.colorStart), Color(c.colorEnd)))))
+                                    SceneImage(c.cover(), 64.dp, Modifier.size(64.dp))
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(c.title, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                         Text("خریداری‌شده ✓", color = colors.success, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -260,35 +229,9 @@ fun CoursesScreen(
                     Text("همه دوره‌ها", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     state.courses.forEach { c ->
                         VajehbanCard(onClick = { viewModel.onIntent(CoursesIntent.OpenCourse(c)) }) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(14.dp))
-                                    .background(Brush.linearGradient(listOf(Color(c.colorStart), Color(c.colorEnd))))
-                                    .padding(14.dp),
-                            ) {
-                                Text(
-                                    text = c.level,
-                                    color = Color.White.copy(alpha = 0.14f),
-                                    fontSize = 54.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    modifier = Modifier.align(Alignment.BottomEnd),
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .align(Alignment.TopStart)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color.Black.copy(alpha = 0.24f))
-                                        .padding(horizontal = 9.dp, vertical = 3.dp),
-                                ) {
-                                    Text(c.level, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                                Text(
-                                    text = c.meta,
-                                    color = Color.White.copy(alpha = 0.90f),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    modifier = Modifier.align(Alignment.BottomStart),
-                                )
-                            }
+                            SceneImage(c.cover(), 156.dp)
+                            Spacer(Modifier.height(8.dp))
+                            com.kazemieh.vajehban.designsystem.components.BidiText(c.level, color = colors.brand, fontSize = 13.sp)
                             Spacer(Modifier.height(10.dp))
                             Text(c.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Text(c.longDesc, color = colors.textSecondary, fontSize = 12.sp, maxLines = 2)
@@ -311,26 +254,29 @@ fun CoursesScreen(
     }
 }
 
+private fun CourseUi.cover() = when (id) {
+    "c1" -> Res.drawable.vb_scene_03
+    "c2" -> Res.drawable.vb_scene_02
+    else -> Res.drawable.vb_scene_04
+}
+
 private fun defaultCourses() = listOf(
     CourseUi(
         id = "c1", title = "دوره جامع آلمانی A1 تا A2", level = "A1–A2", priceThousandToman = 480,
         meta = "۳۰ درس · ۶ ساعت ویدیو + جزوه",
         longDesc = "یک دوره کامل برای شروع آلمانی از صفر تا سطح A2؛ شامل ویدیوهای آموزشی، جزوه قابل دانلود، تمرین و آزمون پایان هر فصل.",
-        colorStart = 0xFF4F46E5, colorEnd = 0xFF7C6FE8,
         syllabus = listOf("الفبا و تلفظ" to true, "ضمایر و فعل sein" to true, "اسم‌ها و حروف تعریف" to false, "زمان حال و گذشته Perfekt" to false, "مکالمه روزمره" to false),
     ),
     CourseUi(
         id = "c2", title = "جزوه گرامر کامل آلمانی به فارسی", level = "A1–B1", priceThousandToman = 150,
         meta = "جزوه PDF · ۸۰ صفحه آفلاین",
         longDesc = "مرجع کامل دستور زبان آلمانی از پایه تا متوسط با جدول‌های صرف، مثال و تمرین. مناسب مرور و مطالعه آفلاین.",
-        colorStart = 0xFF12806A, colorEnd = 0xFF2FB89A,
         syllabus = listOf("حالت‌های دستوری چهارگانه" to true, "صرف افعال باقاعده و بی‌قاعده" to true, "حروف اضافه" to false, "جملات وابسته" to false),
     ),
     CourseUi(
         id = "c3", title = "دوره مکالمه و آمادگی آزمون گوته/تلک B1", level = "B1", priceThousandToman = 620,
         meta = "۲۰ درس ویدیویی · شبیه‌ساز Sprechen",
         longDesc = "تقویت مهارت مکالمه، نامه‌نگاری رسمی و آمادگی کامل آزمون‌های سفارت آلمان و اتریش.",
-        colorStart = 0xFFB4790E, colorEnd = 0xFFE0A93A,
         syllabus = listOf("معرفی و برنامه‌ریزی مشترک" to true, "ارائه‌ی موضوع (Präsentation)" to true, "نامه‌ی رسمی و نیمه‌رسمی" to false, "مصاحبه‌ی کاری و مهاجرت" to false),
     ),
 )

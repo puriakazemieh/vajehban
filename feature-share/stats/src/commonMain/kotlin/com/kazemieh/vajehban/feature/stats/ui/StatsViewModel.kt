@@ -36,21 +36,13 @@ data class PeerPostUi(
 
 data class StatsDashboardState(
     val activeTab: StatsTab = StatsTab.OVERVIEW,
-    val streak: StreakInfo = StreakInfo(current = 12, longest = 14, freezeCount = 1),
+    val streak: StreakInfo = StreakInfo(),
     val gamification: GamificationProfile = GamificationProfile(),
     val skills: SkillProfile = SkillProfile(),
     val totalWords: Int = 0,
     val knownLexemesCount: Int = 0,
-    val heatmapLevels: List<Int> = listOf(1, 2, 3, 2, 0, 3, 2, 1, 3, 3, 2, 1, 2, 3, 2, 3, 1, 0, 2, 3, 3, 2, 3, 2, 3, 2, 3, 1),
-    val quests: List<DailyQuestUi> = listOf(
-        DailyQuestUi("کسب ۵۰ امتیاز XP امروز", 25, 50, 20),
-        DailyQuestUi("مرور ۱۰ کارت لایتنر", 7, 10, 15),
-        DailyQuestUi("تکمیل ۱ آزمون چهارمهارته", 0, 1, 30),
-    ),
-    val communityPosts: List<PeerPostUi> = listOf(
-        PeerPostUi(1, "سارا (A2)", "Ich gehe zu Hause, weil ich bin müde.", "Ich gehe nach Hause, weil ich müde bin.", "برای رفتن به خانه «nach Hause» و پس از weil فعل در آخر جمله می‌آید.", 14),
-        PeerPostUi(2, "مهدی (B1)", "Ich warte für den Bus seit 10 Minuten.", "Ich warte seit 10 Minuten auf den Bus.", "فعل warten با حرف اضافه‌ی auf + Akkusativ می‌آید.", 9),
-    ),
+    val history: List<com.kazemieh.vajehban.common.model.DailyStats> = emptyList(),
+    val communityPosts: List<PeerPostUi> = emptyList(),
     val newPostInput: String = "",
 )
 
@@ -96,7 +88,20 @@ class StatsViewModel(
                     totalWords = cards.size,
                     knownLexemesCount = lexemes.size,
                 )
-            }.collect { _state.value = it }
+            }.collect { snapshot ->
+                _state.update { current ->
+                    current.copy(
+                        streak = snapshot.streak, gamification = snapshot.gamification, skills = snapshot.skills,
+                        totalWords = snapshot.totalWords, knownLexemesCount = snapshot.knownLexemesCount,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            statsRepository.observeRecentDailyStats(28).collect { rows ->
+                val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 28)
+                _state.update { it.copy(history = history) }
+            }
         }
     }
 
@@ -148,10 +153,10 @@ class StatsViewModel(
             author = "شما",
             originalDe = text,
             correctedDe = text.replaceFirstChar { it.uppercaseChar() },
-            noteFa = "در صف بررسی همتایان و مربیان — نکته‌ی خودکار: حرف اول جمله بررسی شد.",
-            likes = 1,
+            noteFa = "پیش‌نویس محلی",
+            likes = 0,
         )
         _state.update { it.copy(communityPosts = listOf(next) + it.communityPosts, newPostInput = "") }
-        viewModelScope.launch { _effect.send(StatsEffect.ShowToast("جمله برای تصحیح در تالار ثبت شد")) }
+
     }
 }

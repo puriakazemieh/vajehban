@@ -14,6 +14,41 @@ import androidx.compose.ui.unit.dp
  */
 object VajehbanIcons {
 
+    val Cards: ImageVector by lazy {
+        ImageVector.Builder("Cards", 24.dp, 24.dp, 24f, 24f).apply {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineJoin = StrokeJoin.Round, strokeLineCap = StrokeCap.Round) {
+                moveTo(3f, 8f); lineTo(21f, 8f); lineTo(21f, 21f); lineTo(3f, 21f); close()
+                moveTo(6f, 5f); lineTo(18f, 5f)
+                moveTo(9f, 2f); lineTo(15f, 2f)
+                moveTo(9f, 12f); lineTo(15f, 12f)
+            }
+        }.build()
+    }
+
+    val Bag: ImageVector by lazy {
+        ImageVector.Builder("Bag", 24.dp, 24.dp, 24f, 24f).apply {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineJoin = StrokeJoin.Round, strokeLineCap = StrokeCap.Round) {
+                moveTo(4f, 8f); lineTo(20f, 8f); lineTo(21f, 21f); lineTo(3f, 21f); close()
+                moveTo(8f, 11f); lineTo(8f, 6f); curveTo(8f, 1f, 16f, 1f, 16f, 6f); lineTo(16f, 11f)
+            }
+        }.build()
+    }
+
+    val Compass: ImageVector by lazy {
+        ImageVector.Builder("Compass", 24.dp, 24.dp, 24f, 24f).apply {
+            path(stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f, strokeLineJoin = StrokeJoin.Round) {
+                moveTo(12f, 2f)
+                arcTo(10f, 10f, 0f, true, true, 12f, 22f)
+                arcTo(10f, 10f, 0f, true, true, 12f, 2f)
+                moveTo(16.5f, 7.5f)
+                lineTo(14f, 14f)
+                lineTo(7.5f, 16.5f)
+                lineTo(10f, 10f)
+                close()
+            }
+        }.build()
+    }
+
     val TabHome: ImageVector by lazy {
         ImageVector.Builder(
             name = "TabHome",

@@ -1,6 +1,16 @@
 package com.kazemieh.vajehban.feature.review.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,11 +55,16 @@ fun ReviewScreen(
     mode: String = "leitner",
     boxNum: Int? = null,
     onNavigateBack: () -> Unit,
+    onHome: () -> Unit,
     onSpeakGerman: (String) -> Unit,
     viewModel: ReviewViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
+
+    DisposableEffect(viewModel) {
+        onDispose { viewModel.onIntent(ReviewIntent.StopPlayback) }
+    }
 
     LaunchedEffect(mode, boxNum) {
         viewModel.onIntent(ReviewIntent.Load(mode, boxNum))
@@ -65,20 +80,21 @@ fun ReviewScreen(
     }
 
     val title = when (mode) {
-        "night" -> "مرور شبانه (۵ کارت)"
-        "handsfree" -> "مرور صوتی هندزفری"
-        "bag" -> "مرور کیف لغت"
-        "box" -> "مرور جعبه ${(boxNum ?: 1).toFa()}"
-        else -> "مرور لایتنر"
+        "night" -> stringResource(Res.string.review_night_title)
+        "handsfree" -> stringResource(Res.string.review_auto_title)
+        "bag" -> stringResource(Res.string.review_bag_title)
+        "box" -> stringResource(Res.string.review_box_title, (boxNum ?: 1).toFa())
+        else -> stringResource(Res.string.review_leitner_title)
     }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             OverlayTopBar(
-                title = title,
+                title = if (state.isDone) stringResource(Res.string.review_end) else title,
+                closeIcon = "›",
                 onClose = { viewModel.onIntent(ReviewIntent.Close) },
                 trailingText = if (!state.isDone && state.queue.isNotEmpty()) {
-                    "${(state.currentIndex + 1).toFa()} از ${state.queue.size.toFa()}"
+                    stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.queue.size.toFa())
                 } else null,
             )
 
@@ -88,38 +104,40 @@ fun ReviewScreen(
                     .padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                ExamProgressBar(progress = if (state.isDone) 1f else state.progress)
-
-                if (state.isDone) {
-                    Spacer(Modifier.height(24.dp))
-                    VajehbanCard(radius = 20.dp) {
+                if (state.isLoading) {
+                    androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                } else if (state.isDone) {
+                    val empty = state.queue.isEmpty()
+                    VajehbanCard(modifier = Modifier.weight(1f).fillMaxWidth(), borderColor = colors.surface) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
+                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                         ) {
-                            Text("🎉", fontSize = 44.sp)
-                            Text("جلسه‌ی مرور تمام شد!", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                            SceneImage(Res.drawable.vb_scene_01, 216.dp)
                             Text(
-                                text = "${state.promotedCount.toFa()} پاسخ درست · ${state.againCount.toFa()} نیاز به تکرار",
-                                color = colors.textSecondary,
-                                fontSize = 13.sp,
+                                stringResource(if (empty) Res.string.review_empty else Res.string.review_completed),
+                                color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold,
                             )
-                            Spacer(Modifier.height(8.dp))
-                            VajehbanPrimaryButton(
-                                text = "بازگشت",
-                                onClick = { viewModel.onIntent(ReviewIntent.Close) },
-                                modifier = Modifier.fillMaxWidth(),
+                            if (!empty) Text(
+                                stringResource(Res.string.review_summary, state.promotedCount.toFa(), state.againCount.toFa()),
+                                color = colors.muted, textAlign = TextAlign.Center,
                             )
                         }
                     }
+                    VajehbanPrimaryButton(
+                        text = stringResource(if (empty) Res.string.review_back else Res.string.review_home),
+                        onClick = if (empty) onNavigateBack else onHome,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 } else {
+                    ExamProgressBar(progress = state.progress)
                     // Direction Toggle (2-way recall + Audio-only)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
-                            ReviewDirection.DE_TO_FA to "آلمانی ← فارسی",
-                            ReviewDirection.FA_TO_DE to "فارسی ← آلمانی",
-                            ReviewDirection.AUDIO_ONLY to "🎧 صوتی",
+                            ReviewDirection.DE_TO_FA to stringResource(Res.string.review_forward),
+                            ReviewDirection.FA_TO_DE to stringResource(Res.string.review_reverse),
+                            ReviewDirection.AUDIO_ONLY to stringResource(Res.string.review_audio),
                         ).forEach { (dir, label) ->
                             val selected = state.direction == dir
                             Box(
@@ -133,6 +151,8 @@ fun ReviewScreen(
                             ) {
                                 Text(
                                     text = label,
+                                    textAlign = TextAlign.Center,
+                                    lineHeight = 17.sp,
                                     color = if (selected) colors.card else colors.textSecondary,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
@@ -143,96 +163,107 @@ fun ReviewScreen(
 
                     val item = state.currentItem
                     if (item != null) {
-                        // Flashcard
-                        VajehbanCard(
-                            radius = 20.dp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f)
-                                .clickable { viewModel.onIntent(ReviewIntent.Flip) },
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                Text(
-                                    text = "جعبه ${item.card.box.toFa()}",
-                                    color = colors.brand,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Spacer(Modifier.height(14.dp))
-
-                                when (state.direction) {
-                                    ReviewDirection.DE_TO_FA -> {
-                                        item.word.article?.let {
-                                            GenderBadge(it)
-                                            Spacer(Modifier.height(8.dp))
-                                        }
-                                        BidiText(item.word.de, color = colors.textPrimary, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                                    }
-                                    ReviewDirection.FA_TO_DE -> {
-                                        Text(item.word.fa, color = colors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                                    }
-                                    ReviewDirection.AUDIO_ONLY -> {
-                                        Text("🔊", fontSize = 48.sp, modifier = Modifier.clickable { viewModel.onIntent(ReviewIntent.SpeakCurrent) })
-                                        Spacer(Modifier.height(6.dp))
-                                        Text("گوش بده و معنی را حدس بزن", color = colors.textSecondary, fontSize = 13.sp)
-                                    }
-                                }
-
-                                Spacer(Modifier.height(16.dp))
-                                VajehbanSecondaryButton(
-                                    text = "🔊 تلفظ آلمانی",
-                                    onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) },
-                                    height = 36.dp,
-                                )
-
-                                if (state.isFlipped) {
-                                    Spacer(Modifier.height(22.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .background(colors.brandTint)
-                                            .padding(16.dp),
-                                        contentAlignment = Alignment.Center,
+                        key(item.word.id) {
+                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                                val cardHeight = maxHeight
+                                VajehbanCard(
+                                    radius = 20.dp,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clickable { viewModel.onIntent(ReviewIntent.Flip) },
+                                ) {
+                                    Column(
+                                        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
                                     ) {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                            if (state.direction == ReviewDirection.DE_TO_FA) {
-                                                Text(item.word.fa, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                                            } else {
-                                                val fullDe = listOfNotNull(item.word.article, item.word.de).joinToString(" ")
-                                                BidiText(fullDe, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                                                if (state.direction == ReviewDirection.AUDIO_ONLY) {
-                                                    Text(item.word.fa, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            text = stringResource(Res.string.leitner_box_number, item.card.box.toFa()),
+                                            color = colors.brand,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                        )
+                                        Spacer(Modifier.height(14.dp))
+
+                                        when (state.direction) {
+                                            ReviewDirection.DE_TO_FA -> {
+                                                if (cardHeight >= 330.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f) {
+                                                    SceneImage(Res.drawable.vb_scene_05, 186.dp)
+                                                }
+                                                Spacer(Modifier.height(16.dp))
+                                                BidiText(
+                                                    listOfNotNull(item.word.article, item.word.de).joinToString(" "),
+                                                    color = colors.ink, fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                                                    textAlign = TextAlign.Center,
+                                                )
+                                            }
+                                            ReviewDirection.FA_TO_DE -> {
+                                                Text(item.word.fa, color = colors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                                            }
+                                            ReviewDirection.AUDIO_ONLY -> {
+                                                Text("🔊", fontSize = 48.sp, modifier = Modifier.clickable { viewModel.onIntent(ReviewIntent.SpeakCurrent) })
+                                                Spacer(Modifier.height(6.dp))
+                                                Text(stringResource(Res.string.review_audio_hint), color = colors.textSecondary, fontSize = 13.sp)
+                                            }
+                                        }
+
+                                        Spacer(Modifier.height(16.dp))
+                                        IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
+                                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.brand)
+                                        }
+
+                                        if (state.isFlipped) {
+                                            Spacer(Modifier.height(22.dp))
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .clip(RoundedCornerShape(14.dp))
+                                                    .background(colors.surface)
+                                                    .padding(16.dp),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    if (state.direction == ReviewDirection.DE_TO_FA) {
+                                                        Text(item.word.fa, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                                    } else {
+                                                        val fullDe = listOfNotNull(item.word.article, item.word.de).joinToString(" ")
+                                                        BidiText(fullDe, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                                        if (state.direction == ReviewDirection.AUDIO_ONLY) {
+                                                            Text(item.word.fa, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                    }
+                                                    item.word.exampleDe?.let { ex ->
+                                                        BidiText(ex, color = colors.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
+                                                    }
+                                                    item.word.exampleFa?.let { example ->
+                                                        Text(example, color = colors.muted, fontSize = 14.sp, textAlign = TextAlign.Center)
+                                                    }
+                                                    item.word.mnemonic?.let { mn ->
+                                                        Text("🧠 $mn", color = colors.aiViolet, fontSize = 12.sp, textAlign = TextAlign.Center)
+                                                    }
                                                 }
                                             }
-                                            item.word.exampleDe?.let { ex ->
-                                                BidiText(ex, color = colors.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
-                                            }
-                                            item.word.mnemonic?.let { mn ->
-                                                Text("🧠 $mn", color = colors.aiViolet, fontSize = 12.sp, textAlign = TextAlign.Center)
-                                            }
+                                        } else {
+                                            Spacer(Modifier.height(24.dp))
+                                            Text(stringResource(Res.string.review_hint), color = colors.textMuted, fontSize = 12.sp)
                                         }
                                     }
-                                } else {
-                                    Spacer(Modifier.height(24.dp))
-                                    Text("برای دیدن پاسخ روی کارت بزن", color = colors.textMuted, fontSize = 12.sp)
                                 }
                             }
                         }
-
-                        if (mode == "handsfree") {
+                        if (state.writeFailed) {
+                            Text(stringResource(Res.string.review_error), color = colors.error)
+                        } else if (state.isSaving) {
+                            androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                        } else if (mode == "handsfree") {
                             VajehbanDarkButton(
-                                text = if (state.handsFreePlaying) "⏸ توقف هندزفری" else "▶ ادامه هندزفری",
+                                text = if (state.handsFreePlaying) stringResource(Res.string.review_pause) else stringResource(Res.string.review_resume),
                                 onClick = { viewModel.onIntent(ReviewIntent.ToggleHandsFree) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         } else if (!state.isFlipped) {
-                            VajehbanDarkButton(
-                                text = "نمایش پاسخ",
+                            VajehbanPrimaryButton(
+                                text = stringResource(Res.string.review_flip),
                                 onClick = { viewModel.onIntent(ReviewIntent.Flip) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -241,17 +272,25 @@ fun ReviewScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                GradeButton("دوباره", colors.error, colors.errorTint, Modifier.weight(1f)) {
-                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.AGAIN))
-                                }
-                                GradeButton("سخت", colors.amber, colors.amberTint, Modifier.weight(1f)) {
-                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.HARD))
-                                }
-                                GradeButton("خوب", colors.successText, colors.successTint, Modifier.weight(1f)) {
-                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.GOOD))
-                                }
-                                GradeButton("عالی", colors.brand, colors.brandTint, Modifier.weight(1f)) {
-                                    viewModel.onIntent(ReviewIntent.Grade(ReviewRating.EASY))
+                                VajehbanPrimaryButton(
+                                    text = stringResource(Res.string.review_known),
+                                    onClick = { viewModel.onIntent(ReviewIntent.Grade(ReviewRating.GOOD)) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                VajehbanSecondaryButton(
+                                    text = stringResource(Res.string.review_unknown),
+                                    onClick = { viewModel.onIntent(ReviewIntent.Grade(ReviewRating.AGAIN)) },
+                                    modifier = Modifier.weight(1f), height = 54.dp,
+                                )
+                            }
+                            if (state.mode != "bag") {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    GradeButton(stringResource(Res.string.review_hard), colors.onAmber, colors.amber, Modifier.weight(1f)) {
+                                        viewModel.onIntent(ReviewIntent.Grade(ReviewRating.HARD))
+                                    }
+                                    GradeButton(stringResource(Res.string.review_easy), colors.brand, colors.lavender, Modifier.weight(1f)) {
+                                        viewModel.onIntent(ReviewIntent.Grade(ReviewRating.EASY))
+                                    }
                                 }
                             }
                         }

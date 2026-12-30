@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
@@ -66,7 +67,9 @@ data class AiStudioState(
     // Writing coach
     val writingText: String = "",
     val formalRegister: Boolean = true,
-    val writingScore: Int? = null,
+    val consent: Boolean = false,
+    val requestFailed: Boolean = false,
+    val noWords: Boolean = false,
     val writingIssues: List<String> = emptyList(),
     val writingRewrite: String? = null,
     // Story generator
@@ -79,7 +82,6 @@ data class AiStudioState(
     // Tools (Mnemonic / Syntax breakdown / Pronunciation / Picture challenge)
     val toolWordInput: String = "",
     val toolResultFa: String? = null,
-    val dailyQuotaRemaining: Int = 15,
 )
 
 sealed interface AiStudioIntent {
@@ -87,6 +89,9 @@ sealed interface AiStudioIntent {
     data class SelectScenario(val scenario: RoleplayScenario) : AiStudioIntent
     data class ChatInputChanged(val value: String) : AiStudioIntent
     data object UseHint : AiStudioIntent
+    data class Consent(val allowed: Boolean) : AiStudioIntent
+    data object CancelRequest : AiStudioIntent
+    data class Meaning(val de: String, val fa: String) : AiStudioIntent
     data object SendChat : AiStudioIntent
     data class WritingChanged(val value: String) : AiStudioIntent
     data object ToggleRegister : AiStudioIntent
@@ -125,7 +130,16 @@ class AiStudioViewModel(
 
     private val responseCache = mutableMapOf<String, String>()
 
+    private var request: kotlinx.coroutines.Job? = null
+
+    private fun cancelRequest() {
+        request?.cancel()
+        _state.update { it.copy(isBusy = false, consent = false, requestFailed = false, noWords = false) }
+    }
+
     fun onIntent(intent: AiStudioIntent) {
+        if (intent is AiStudioIntent.SelectTab || intent is AiStudioIntent.SelectScenario ||
+            intent == AiStudioIntent.Close) cancelRequest()
         when (intent) {
             is AiStudioIntent.SelectTab -> _state.update { it.copy(activeTab = intent.tab) }
             is AiStudioIntent.SelectScenario -> _state.update {
@@ -137,12 +151,19 @@ class AiStudioViewModel(
             }
             is AiStudioIntent.ChatInputChanged -> _state.update { it.copy(chatInput = intent.value) }
             AiStudioIntent.UseHint -> _state.update { it.copy(chatInput = it.selectedScenario.hintDe) }
+            is AiStudioIntent.Consent -> _state.update { it.copy(consent = intent.allowed) }
+            AiStudioIntent.CancelRequest -> cancelRequest()
+            is AiStudioIntent.Meaning -> _state.update { state ->
+                state.copy(scannedWords = state.scannedWords.map {
+                    if (it.de == intent.de) it.copy(fa = intent.fa) else it
+                })
+            }
             AiStudioIntent.SendChat -> sendRoleplayMessage()
-            is AiStudioIntent.WritingChanged -> _state.update { it.copy(writingText = intent.value) }
+            is AiStudioIntent.WritingChanged -> _state.update { it.copy(writingText = intent.value, writingRewrite = null, writingIssues = emptyList()) }
             AiStudioIntent.ToggleRegister -> _state.update { it.copy(formalRegister = !it.formalRegister) }
             AiStudioIntent.AnalyzeWriting -> analyzeWriting()
             AiStudioIntent.GeneratePersonalizedStory -> generateStory()
-            is AiStudioIntent.ScannerTextChanged -> _state.update { it.copy(scannerRawText = intent.value) }
+            is AiStudioIntent.ScannerTextChanged -> _state.update { it.copy(scannerRawText = intent.value, scannedWords = emptyList()) }
             AiStudioIntent.ExtractWordsFromScan -> extractWords()
             is AiStudioIntent.ToggleScannedWord -> _state.update { s ->
                 s.copy(scannedWords = s.scannedWords.map { if (it.de == intent.de) it.copy(selected = !it.selected) else it })
@@ -159,33 +180,20 @@ class AiStudioViewModel(
 
     private fun sendRoleplayMessage() {
         val text = _state.value.chatInput.trim()
-        if (text.isEmpty() || _state.value.isBusy) return
+        if (text.isEmpty() || _state.value.isBusy || !_state.value.consent) return
         val level = preferences.snapshot.value.userLevel
-        val offlineIssues = GermanLinguistics.checkGermanTextOffline(text)
-        val userCorrection = offlineIssues.firstOrNull()?.messageFa
-        _state.update { s ->
-            val nextGoalIdx = s.completedGoals.size.coerceAtMost(s.selectedScenario.goals.lastIndex)
-            s.copy(
-                messages = s.messages + AiChatMessage(true, text, correctionFa = userCorrection),
-                chatInput = "",
-                isBusy = true,
-                completedGoals = s.completedGoals + nextGoalIdx,
-                dailyQuotaRemaining = (s.dailyQuotaRemaining - 1).coerceAtLeast(0),
-            )
-        }
-        viewModelScope.launch {
-            val remote = apiClient.requestAi(AiRequestDto(mode = "roleplay", level = level, prompt = text)).getOrNull()
-            val replyDe = remote?.replyDe ?: when (_state.value.selectedScenario.id) {
-                "auslaender" -> "Vielen Dank! Ich prüfe Ihre Unterlagen. Wann sind Sie in diese Wohnung eingezogen?"
-                "doctor" -> "Seit wann haben Sie diese Schmerzen? Haben Sie auch Fieber?"
-                "job" -> "Sehr interessant! Welche Erfahrungen bringen Sie für diese Position mit?"
-                else -> "Sehr gern! Möchten Sie noch etwas bestellen oder die Rechnung haben?"
-            }
-            val replyFa = remote?.replyFa ?: "پاسخ مربی هوش مصنوعی (حالت آفلاین هوشمند فعال است)"
+        val correction = GermanLinguistics.checkGermanTextOffline(text).firstOrNull()?.messageFa
+        _state.update { it.copy(isBusy = true, consent = false, requestFailed = false) }
+        request = viewModelScope.launch {
+            val reply = apiClient.requestAi(AiRequestDto(mode = "roleplay", level = level, prompt = text)).getOrNull()
+            if (!isActive) return@launch
             _state.update { s ->
-                s.copy(
+                if (reply == null) s.copy(isBusy = false, requestFailed = true)
+                else s.copy(
                     isBusy = false,
-                    messages = s.messages + AiChatMessage(false, replyDe, replyFa, remote?.correctionFa),
+                    chatInput = if (s.chatInput.trim() == text) "" else s.chatInput,
+                    messages = s.messages + AiChatMessage(true, text, correctionFa = correction) +
+                        AiChatMessage(false, reply.replyDe, reply.replyFa, reply.correctionFa),
                 )
             }
         }
@@ -198,7 +206,6 @@ class AiStudioViewModel(
         if (_state.value.formalRegister && Regex("\\b(du|dein|dir|dich)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) {
             issues += "⚠️ لحن رسمی (Sie) انتخاب شده اما از ضمیر دوستانه‌ی «du» استفاده کرده‌ای."
         }
-        val score = (95 - issues.size * 14).coerceIn(45, 98)
         val rewrite = if (_state.value.formalRegister && !text.startsWith("Sehr geehrte")) {
             "Sehr geehrte Damen und Herren,\n${text.replaceFirstChar { it.uppercaseChar() }}\nMit freundlichen Grüßen"
         } else {
@@ -206,30 +213,31 @@ class AiStudioViewModel(
         }
         _state.update {
             it.copy(
-                writingScore = score,
-                writingIssues = issues.ifEmpty { listOf("✅ هیچ خطای ساختاری یافت نشد! نمره در سطح استاندارد گوته/تلک عالی است.") },
+                writingIssues = issues,
                 writingRewrite = rewrite,
             )
         }
     }
 
     private fun generateStory() {
-        viewModelScope.launch {
-            _state.update { it.copy(isBusy = true) }
+        if (_state.value.isBusy || !_state.value.consent) return
+        _state.update { it.copy(isBusy = true, consent = false, requestFailed = false, noWords = false) }
+        request = viewModelScope.launch {
             val cards = leitnerRepository.observeAllCards().first()
             val picked = cards.sortedBy { it.card.box }.take(6).map { it.word.de }
-                .ifEmpty { listOf("Haus", "Wasser", "Freund", "Zeit", "Arbeit", "Buch") }
+            if (picked.isEmpty()) {
+                _state.update { it.copy(isBusy = false, noWords = true) }
+                return@launch
+            }
             val level = preferences.snapshot.value.userLevel
-            val remote = apiClient.requestAi(AiRequestDto(mode = "story", level = level, prompt = "story", contextWords = picked)).getOrNull()
-            val de = remote?.replyDe
-                ?: "Am Morgen wacht Ali in seinem ${picked.getOrElse(0) { "Haus" }} auf und trinkt ein Glas ${picked.getOrElse(1) { "Wasser" }}. Danach geht er zur ${picked.getOrElse(4) { "Arbeit" }}. Am Nachmittag hat er genug ${picked.getOrElse(3) { "Zeit" }} und trifft seinen ${picked.getOrElse(2) { "Freund" }}. Zusammen lesen sie ein interessantes ${picked.getOrElse(5) { "Buch" }}."
-            val fa = remote?.replyFa
-                ?: "این داستان کوتاه سطح $level دقیقاً با ${picked.size.toFa()} واژه‌ی موعددار جعبه‌ی لایتنر تو ساخته شد تا لغت‌ها در بافت واقعی تثبیت شوند."
+            val reply = apiClient.requestAi(AiRequestDto(mode = "story", level = level, prompt = "story", contextWords = picked)).getOrNull()
+            if (!isActive) return@launch
             _state.update {
-                it.copy(
+                if (reply == null) it.copy(isBusy = false, requestFailed = true)
+                else it.copy(
                     isBusy = false,
-                    generatedStoryDe = de,
-                    generatedStoryFa = fa,
+                    generatedStoryDe = reply.replyDe,
+                    generatedStoryFa = reply.replyFa,
                     storyWordsUsed = picked,
                 )
             }
@@ -247,7 +255,7 @@ class AiStudioViewModel(
             when {
                 hit != null -> ScannedWordCandidate(hit.entry.lemma, hit.entry.meaningsFa.first(), hit.entry.article)
                 compound != null -> ScannedWordCandidate(tok, compound.parts.joinToString(" + ") { it.meaningFa }, compound.inferredArticle)
-                tok.first().isUpperCase() -> ScannedWordCandidate(tok, "اسم استخراج‌شده از متن", rule?.article)
+                tok.first().isUpperCase() -> ScannedWordCandidate(tok, "", rule?.article, selected = false)
                 else -> null
             }
         }.distinctBy { it.de.lowercase() }
@@ -259,6 +267,7 @@ class AiStudioViewModel(
 
     private fun saveScannedWords() {
         val chosen = _state.value.scannedWords.filter { it.selected }
+        if (chosen.isEmpty() || chosen.any { it.fa.isBlank() }) return
         if (chosen.isEmpty()) return
         viewModelScope.launch {
             val now = Clock.System.now().toEpochMilliseconds()

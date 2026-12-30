@@ -18,8 +18,13 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlinx.coroutines.CancellationException
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 data class ReviewState(
+    val isSaving: Boolean = false,
+    val writeFailed: Boolean = false,
     val isLoading: Boolean = true,
     val mode: String = "leitner",
     val queue: List<WordWithCard> = emptyList(),
@@ -41,6 +46,7 @@ sealed interface ReviewIntent {
     data object Flip : ReviewIntent
     data class Grade(val rating: ReviewRating) : ReviewIntent
     data class SetDirection(val direction: ReviewDirection) : ReviewIntent
+    data object StopPlayback : ReviewIntent
     data object ToggleHandsFree : ReviewIntent
     data object SpeakCurrent : ReviewIntent
     data object Close : ReviewIntent
@@ -70,6 +76,10 @@ class ReviewViewModel(
             ReviewIntent.Flip -> _state.update { it.copy(isFlipped = !it.isFlipped) }
             is ReviewIntent.Grade -> gradeCurrent(intent.rating)
             is ReviewIntent.SetDirection -> _state.update { it.copy(direction = intent.direction, isFlipped = false) }
+            ReviewIntent.StopPlayback -> {
+                handsFreeJob?.cancel()
+                _state.update { it.copy(handsFreePlaying = false) }
+            }
             ReviewIntent.ToggleHandsFree -> toggleHandsFree()
             ReviewIntent.SpeakCurrent -> {
                 val de = _state.value.currentItem?.word?.de ?: return
@@ -102,7 +112,11 @@ class ReviewViewModel(
                 queue = queue,
                 currentIndex = 0,
                 isFlipped = false,
-                direction = if (mode == "handsfree") ReviewDirection.AUDIO_ONLY else ReviewDirection.DE_TO_FA,
+                direction = when (mode) {
+                    "handsfree" -> ReviewDirection.AUDIO_ONLY
+                    "reverse" -> ReviewDirection.FA_TO_DE
+                    else -> ReviewDirection.DE_TO_FA
+                },
                 isDone = queue.isEmpty(),
                 handsFreePlaying = startHandsFree,
             )
@@ -113,21 +127,33 @@ class ReviewViewModel(
     private fun gradeCurrent(rating: ReviewRating) {
         val s = _state.value
         val item = s.currentItem ?: return
+        if (!s.isFlipped || s.isSaving || s.writeFailed) return
+        _state.value = s.copy(isSaving = true)
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            if (s.mode != "bag") {
-                leitnerUseCases.gradeCard(
-                    item = item,
-                    rating = rating,
-                    direction = s.direction,
-                    nowMillis = now,
-                    todayDate = "2026-12-28",
-                )
+            val now = Clock.System.now()
+            try {
+                if (s.mode != "bag") {
+                    leitnerUseCases.gradeCard(
+                        item = item,
+                        rating = rating,
+                        direction = s.direction,
+                        nowMillis = now.toEpochMilliseconds(),
+                        todayDate = now.toLocalDateTime(TimeZone.currentSystemDefault()).date.toString(),
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // A repository may already have written the log. Never repeat the write automatically.
+                handsFreeJob?.cancel()
+                _state.update { it.copy(isSaving = false, writeFailed = true, handsFreePlaying = false) }
+                return@launch
             }
             val nextIndex = s.currentIndex + 1
             val isCorrect = rating != ReviewRating.AGAIN
             _state.update {
                 it.copy(
+                    isSaving = false,
                     currentIndex = nextIndex,
                     isFlipped = false,
                     promotedCount = it.promotedCount + if (isCorrect) 1 else 0,

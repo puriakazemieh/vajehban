@@ -1,0 +1,99 @@
+package com.kazemieh.vajehban.feature.settings.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.designsystem.components.*
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val colors = VajehbanTheme.colors
+    LaunchedEffect(viewModel) {
+        viewModel.effect.collect { if (it == SettingsEffect.NavigateBack) onBack() }
+    }
+    Box(Modifier.fillMaxSize().background(colors.canvas)) {
+        Column(Modifier.fillMaxSize()) {
+            OverlayTopBar(
+                stringResource(if (isGoal) Res.string.goal_title else Res.string.access_title),
+                onClose = onBack, closeIcon = "›",
+            )
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (isGoal) {
+                    SceneImage(Res.drawable.vb_scene_06, 190.dp)
+                    Text(stringResource(Res.string.goal_prompt), style = MaterialTheme.typography.titleLarge, color = colors.ink)
+                    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        (listOf(30, 50, 80, 100, 120, 150, 200) + state.settings.dailyGoal).distinct().sorted().forEach { goal ->
+                            val active = state.goal == goal
+                            VajehbanCard(
+                                Modifier.fillMaxWidth().selectable(active, role = Role.RadioButton) {
+                                    viewModel.onIntent(SettingsIntent.SetDailyGoal(goal))
+                                },
+                                backgroundColor = if (active) colors.positive else colors.surface,
+                                borderColor = if (active) colors.success else colors.border,
+                            ) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(Res.string.goal_option, goal.toFa()), Modifier.weight(1f), color = colors.ink)
+                                    RadioButton(active, onClick = null)
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Text(stringResource(Res.string.access_sample), color = colors.ink)
+                    VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                        val size = (16 * state.scale / state.settings.fontScale.coerceAtLeast(0.5f)).sp
+                        BidiText(stringResource(Res.string.access_german), fontSize = size, color = colors.ink)
+                        Text(stringResource(Res.string.access_persian), fontSize = size, color = if (state.highContrast) colors.ink else colors.muted)
+                    }
+                    Text(stringResource(Res.string.access_size), color = colors.ink)
+                    Column(Modifier.selectableGroup()) {
+                        listOf(90, 100, 115, 130, 150).forEach { percent ->
+                            val scale = percent / 100f
+                            val selected = state.scale == scale
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected, role = Role.RadioButton) {
+                                    viewModel.onIntent(SettingsIntent.SetFontScale(scale))
+                                },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected, onClick = null)
+                                Text(percent.toFa() + "٪", Modifier.padding(horizontal = 12.dp), color = colors.ink)
+                            }
+                        }
+                    }
+                    ToggleRow(stringResource(Res.string.access_contrast), state.highContrast) {
+                        viewModel.onIntent(SettingsIntent.ToggleContrast)
+                    }
+                    ToggleRow(stringResource(Res.string.access_motion), state.reducedMotion) {
+                        viewModel.onIntent(SettingsIntent.ToggleMotion)
+                    }
+                }
+            }
+            VajehbanPrimaryButton(
+                stringResource(if (isGoal) Res.string.appearance_save else Res.string.access_apply),
+                { viewModel.onIntent(if (isGoal) SettingsIntent.SaveGoal else SettingsIntent.SaveAccessibility) },
+                Modifier.fillMaxWidth().padding(18.dp),
+            )
+        }
+    }
+}

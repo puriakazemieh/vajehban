@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kazemieh.vajehban.designsystem.theme.LocalReducedMotion
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 
 @Composable
@@ -86,13 +88,13 @@ fun VajehbanPrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(height),
+        modifier = modifier.heightIn(min = height.coerceAtLeast(48.dp)),
         shape = RoundedCornerShape(radius),
         colors = ButtonDefaults.buttonColors(
-            containerColor = colors.brand,
-            contentColor = Color.White,
+            containerColor = colors.primary,
+            contentColor = colors.inverse,
             disabledContainerColor = colors.disabled,
-            disabledContentColor = Color.White,
+            disabledContentColor = colors.muted,
         ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
     ) {
@@ -113,7 +115,7 @@ fun VajehbanSecondaryButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(height),
+        modifier = modifier.heightIn(min = height.coerceAtLeast(48.dp)),
         shape = RoundedCornerShape(radius),
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.brandTint,
@@ -139,7 +141,7 @@ fun VajehbanDarkButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(height),
+        modifier = modifier.heightIn(min = height.coerceAtLeast(48.dp)),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.textPrimary,
@@ -164,7 +166,7 @@ fun VajehbanFab(
             .size(VajehbanTheme.spacing.fabSize)
             .shadow(10.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.25f))
             .clip(CircleShape)
-            .background(colors.textPrimary)
+            .background(colors.fab)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -172,13 +174,13 @@ fun VajehbanFab(
             Icon(
                 imageVector = VajehbanIcons.Add,
                 contentDescription = "افزودن واژه",
-                tint = colors.card,
+                tint = colors.inverse,
                 modifier = Modifier.size(26.dp),
             )
         } else {
             Text(
                 text = label,
-                color = colors.card,
+                color = colors.inverse,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -194,20 +196,20 @@ fun ExamProgressBar(
     val colors = VajehbanTheme.colors
     val animatedProgress = animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 280),
+        animationSpec = tween(durationMillis = if (LocalReducedMotion.current) 0 else 280),
         label = "exam_progress",
     ).value
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(6.dp)
+            .height(7.dp)
             .clip(RoundedCornerShape(999.dp))
-            .background(colors.brandTint),
+            .background(colors.rail),
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(animatedProgress)
-                .height(6.dp)
+                .height(7.dp)
                 .clip(RoundedCornerShape(999.dp))
                 .background(colors.brand),
         )
@@ -226,7 +228,7 @@ fun ConicProgressRing(
 ) {
     val animatedProgress = animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 420),
+        animationSpec = tween(durationMillis = if (LocalReducedMotion.current) 0 else 420),
         label = "ring_progress",
     ).value
     Box(
@@ -343,7 +345,7 @@ fun OverlayTopBar(
     ) {
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(RoundedCornerShape(12.dp))
                 .clickable(onClick = onClose),
             contentAlignment = Alignment.Center,
@@ -368,7 +370,7 @@ fun OverlayTopBar(
         Text(
             text = title,
             color = colors.textPrimary,
-            fontSize = 17.sp,
+            fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.weight(1f),
         )
@@ -417,6 +419,7 @@ fun VajehbanTextField(
     placeholder: String,
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
+    inputDirection: androidx.compose.ui.text.style.TextDirection = androidx.compose.ui.text.style.TextDirection.Content,
 ) {
     val colors = VajehbanTheme.colors
     OutlinedTextField(
@@ -424,6 +427,7 @@ fun VajehbanTextField(
         onValueChange = onValueChange,
         placeholder = { Text(placeholder, color = colors.textMuted, fontSize = 14.sp) },
         singleLine = singleLine,
+        textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(textDirection = inputDirection),
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = colors.brand,

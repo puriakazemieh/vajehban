@@ -11,6 +11,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -99,6 +105,7 @@ fun BagExamScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
+                            SceneImage(Res.drawable.vb_scene_06, 184.dp)
                             ConicProgressRing(
                                 progress = pct / 100f,
                                 size = 104.dp,
@@ -112,6 +119,14 @@ fun BagExamScreen(
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                 )
+                            }
+                            ExamSkill.entries.forEach { skill ->
+                                val indices = state.questions.indices.filter { state.questions[it].skill == skill }
+                                val correct = indices.count { it in state.correctIndices }
+                                if (indices.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(skill.labelFa, color = colors.ink)
+                                    BidiText("${correct.toFa()}/${indices.size.toFa()}", color = colors.brand)
+                                }
                             }
                             Text(headline, color = colors.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                             Text(
@@ -145,13 +160,13 @@ fun BagExamScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(11.dp))
-                                    .background(if (active) colors.textPrimary else colors.surfaceNeutral)
+                                    .background(if (active) colors.primary else colors.secondary)
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     text = skill.labelFa,
-                                    color = if (active) colors.card else colors.textSecondary,
+                                    color = if (active) colors.inverse else colors.muted,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                 )
@@ -163,8 +178,7 @@ fun BagExamScreen(
 
                     val q = state.currentQuestion
                     if (q != null) {
-                        // Question Card (radius 20dp)
-                        VajehbanCard(radius = 20.dp) {
+                        VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -173,13 +187,13 @@ fun BagExamScreen(
                                 if (q.skill == ExamSkill.LISTENING) {
                                     Box(
                                         modifier = Modifier
-                                            .size(72.dp)
+                                            .size(76.dp)
                                             .clip(CircleShape)
-                                            .background(colors.brandTint)
+                                            .background(colors.primary)
                                             .clickable { viewModel.onIntent(BagExamIntent.PlayAudio) },
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        Text("🔊", fontSize = 30.sp)
+                                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.inverse)
                                     }
                                     Text(q.subtitle, color = colors.textSecondary, fontSize = 13.sp)
                                 } else {
@@ -210,7 +224,8 @@ fun BagExamScreen(
                                 onValueChange = { if (!state.isAnswered) viewModel.onIntent(BagExamIntent.SpellingChanged(it)) },
                                 placeholder = { Text("املای آلمانی...", color = colors.textMuted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
                                 singleLine = true,
-                                textStyle = TextStyle(textAlign = TextAlign.Center, fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                                readOnly = state.isAnswered,
+                                textStyle = TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr, textAlign = TextAlign.Center, fontSize = 18.sp, fontWeight = FontWeight.Bold),
                                 shape = RoundedCornerShape(14.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedBorderColor = borderColor,
@@ -218,7 +233,7 @@ fun BagExamScreen(
                                     focusedContainerColor = bgColor,
                                     unfocusedContainerColor = bgColor,
                                 ),
-                                modifier = Modifier.fillMaxWidth().height(56.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                             )
                             if (state.isAnswered && !state.isLastCorrect) {
                                 Text(
@@ -261,6 +276,7 @@ fun BagExamScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
+                                        .heightIn(min = 56.dp)
                                         .clip(RoundedCornerShape(14.dp))
                                         .background(bg)
                                         .border(2.dp, border, RoundedCornerShape(14.dp))
@@ -270,10 +286,17 @@ fun BagExamScreen(
                                         .padding(horizontal = 16.dp, vertical = 14.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
+                                    if (state.isAnswered && (isSelected || isCorrectOpt)) {
+                                        Icon(
+                                            if (isCorrectOpt) VajehbanIcons.Check else VajehbanIcons.Close,
+                                            stringResource(if (isCorrectOpt) Res.string.exam_hit else Res.string.exam_miss),
+                                            Modifier.align(Alignment.CenterEnd).size(20.dp), tint = fg,
+                                        )
+                                    }
                                     if (q.skill == ExamSkill.TRANSLATION) {
-                                        Text(opt, color = fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                                        Text(opt, Modifier.padding(horizontal = 24.dp), color = fg, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                                     } else {
-                                        BidiText(opt, color = fg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                        BidiText(opt, Modifier.padding(horizontal = 24.dp), color = fg, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -298,7 +321,7 @@ fun BagExamScreen(
                                     Text("✨ ${q.explanationFa}", color = colors.aiViolet, fontSize = 13.sp, lineHeight = 20.sp)
                                 }
                             }
-                            VajehbanDarkButton(
+                            VajehbanPrimaryButton(
                                 text = "بعدی",
                                 onClick = { viewModel.onIntent(BagExamIntent.Next) },
                                 modifier = Modifier.fillMaxWidth(),

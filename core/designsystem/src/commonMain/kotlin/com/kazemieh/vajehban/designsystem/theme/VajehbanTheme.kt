@@ -10,6 +10,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -28,20 +30,21 @@ import org.jetbrains.compose.resources.Font
 @Immutable
 data class VajehbanSpacing(
     val pagePadding: Dp = 18.dp,
-    val sectionGap: Dp = 18.dp,
+    val sectionGap: Dp = 20.dp,
     val gridGap: Dp = 10.dp,
     val itemGap: Dp = 8.dp,
     val cardPadding: Dp = 16.dp,
-    val heroRadius: Dp = 18.dp,
-    val cardRadius: Dp = 16.dp,
+    val heroRadius: Dp = 20.dp,
+    val cardRadius: Dp = 20.dp,
     val statRadius: Dp = 14.dp,
     val chipRadius: Dp = 12.dp,
     val inputHeight: Dp = 48.dp,
-    val ctaHeight: Dp = 52.dp,
+    val ctaHeight: Dp = 54.dp,
     val searchHeight: Dp = 46.dp,
     val fabSize: Dp = 56.dp,
 )
 
+val LocalReducedMotion = staticCompositionLocalOf { false }
 val LocalSpacing = staticCompositionLocalOf { VajehbanSpacing() }
 
 @Composable
@@ -64,10 +67,10 @@ fun vajehbanTypography(fontScale: Float = 1f): Typography {
         headlineLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(24), lineHeight = s(34)),
         headlineMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(20), lineHeight = s(28)),
         headlineSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = s(18), lineHeight = s(26)),
-        titleLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(19), lineHeight = s(26)),
+        titleLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(18), lineHeight = s(26)),
         titleMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s(16), lineHeight = s(24)),
         titleSmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = s(14), lineHeight = s(22)),
-        bodyLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = s(15), lineHeight = s(24)),
+        bodyLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Medium, fontSize = s(16), lineHeight = s(24)),
         bodyMedium = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = s(14), lineHeight = s(22)),
         bodySmall = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = s(12), lineHeight = s(19)),
         labelLarge = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = s(14), lineHeight = s(20)),
@@ -88,38 +91,39 @@ object VajehbanTheme {
 fun VajehbanTheme(
     darkTheme: Boolean = false,
     fontScale: Float = 1f,
+    highContrast: Boolean = false,
+    reducedMotion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val palette = if (darkTheme) DarkVajehbanColors else LightVajehbanColors
-    val m3Scheme = if (darkTheme) {
-        darkColorScheme(
-            primary = palette.brand,
-            onPrimary = palette.card,
-            background = palette.background,
-            onBackground = palette.textPrimary,
-            surface = palette.card,
-            onSurface = palette.textPrimary,
-            error = palette.error,
-            outline = palette.border,
-        )
-    } else {
-        lightColorScheme(
-            primary = palette.brand,
-            onPrimary = palette.card,
-            background = palette.background,
-            onBackground = palette.textPrimary,
-            surface = palette.card,
-            onSurface = palette.textPrimary,
-            error = palette.error,
-            outline = palette.border,
-        )
-    }
+    val base = if (darkTheme) DarkVajehbanColors else LightVajehbanColors
+    val palette = if (highContrast) base.copy(muted = base.ink, subdued = base.ink, border = base.muted) else base
+    val m3Scheme = (if (darkTheme) darkColorScheme() else lightColorScheme()).copy(
+        primary = palette.primary,
+        onPrimary = palette.inverse,
+        primaryContainer = palette.lavender,
+        onPrimaryContainer = palette.brand,
+        secondaryContainer = palette.secondary,
+        onSecondaryContainer = palette.ink,
+        background = palette.canvas,
+        onBackground = palette.ink,
+        surface = palette.surface,
+        onSurface = palette.ink,
+        surfaceVariant = palette.secondary,
+        onSurfaceVariant = palette.muted,
+        error = palette.error,
+        errorContainer = palette.danger,
+        onErrorContainer = palette.error,
+        outline = palette.border,
+    )
 
-    val typography = vajehbanTypography(fontScale)
+    val typography = vajehbanTypography()
+    val density = LocalDensity.current
 
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalDensity provides Density(density.density, density.fontScale * fontScale),
         LocalVajehbanColors provides palette,
+        LocalReducedMotion provides reducedMotion,
         LocalSpacing provides VajehbanSpacing(),
         LocalTextStyle provides typography.bodyMedium,
     ) {

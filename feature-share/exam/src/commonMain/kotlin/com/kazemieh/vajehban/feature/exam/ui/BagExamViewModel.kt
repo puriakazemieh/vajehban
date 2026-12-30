@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 data class BagExamState(
     val isLoading: Boolean = true,
@@ -29,6 +31,7 @@ data class BagExamState(
     val isAnswered: Boolean = false,
     val isLastCorrect: Boolean = false,
     val score: Int = 0,
+    val correctIndices: Set<Int> = emptySet(),
     val isDone: Boolean = false,
     val showExplanation: Boolean = false,
 ) {
@@ -73,7 +76,7 @@ class BagExamViewModel(
         when (intent) {
             BagExamIntent.Init, BagExamIntent.Retry -> startExam()
             is BagExamIntent.SelectOption -> handleOptionSelect(intent.index)
-            is BagExamIntent.SpellingChanged -> _state.update { it.copy(spellingInput = intent.value) }
+            is BagExamIntent.SpellingChanged -> _state.update { if (it.isAnswered) it else it.copy(spellingInput = intent.value) }
             BagExamIntent.CheckSpelling -> handleCheckSpelling()
             BagExamIntent.PlayAudio -> {
                 val audio = _state.value.currentQuestion?.audioText ?: _state.value.currentQuestion?.germanWord ?: return
@@ -103,12 +106,14 @@ class BagExamViewModel(
         val s = _state.value
         if (s.isAnswered || s.isDone) return
         val q = s.currentQuestion ?: return
+        if (index !in q.options.indices) return
         val correct = index == q.correctIndex
         _state.update {
             it.copy(
                 selectedOptionIndex = index,
                 isAnswered = true,
                 isLastCorrect = correct,
+                correctIndices = if (correct) it.correctIndices + it.currentIndex else it.correctIndices,
                 score = it.score + if (correct) 1 else 0,
             )
         }
@@ -125,6 +130,7 @@ class BagExamViewModel(
             it.copy(
                 isAnswered = true,
                 isLastCorrect = correct,
+                correctIndices = if (correct) it.correctIndices + it.currentIndex else it.correctIndices,
                 score = it.score + if (correct) 1 else 0,
             )
         }
@@ -158,13 +164,15 @@ class BagExamViewModel(
 
     private fun handleNext() {
         val s = _state.value
+        if (!s.isAnswered || s.isDone) return
         val nextIdx = s.currentIndex + 1
         if (nextIdx >= s.questions.size) {
             _state.update { it.copy(isDone = true, showExplanation = false) }
             viewModelScope.launch {
                 val xp = s.score * 5 + 10
                 val coins = s.score * 2
-                statsRepository.recordDailyProgress("2026-12-28", xp, s.questions.size, s.score, coins)
+                val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                statsRepository.recordDailyProgress(today.toString(), xp, s.questions.size, s.score, coins)
                 val gam = statsRepository.observeGamification().first()
                 statsRepository.saveGamification(
                     gam.copy(

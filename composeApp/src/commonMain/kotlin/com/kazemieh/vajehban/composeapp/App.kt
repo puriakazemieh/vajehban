@@ -1,5 +1,7 @@
 package com.kazemieh.vajehban.composeapp
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -70,12 +72,16 @@ import com.kazemieh.vajehban.feature.exam.di.examPresentationModule
 import com.kazemieh.vajehban.feature.exam.ui.BagExamScreen
 import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
+import com.kazemieh.vajehban.feature.home.ui.ExploreScreen
+import com.kazemieh.vajehban.feature.home.ui.ExploreTarget
 import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingScreen
 import com.kazemieh.vajehban.feature.onboarding.ui.onboardingPresentationModule
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
 import com.kazemieh.vajehban.feature.lessons.di.lessonsPresentationModule
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsScreen
+import com.kazemieh.vajehban.feature.lessons.ui.LessonsIntent
+import com.kazemieh.vajehban.feature.lessons.ui.LessonsViewModel
 import com.kazemieh.vajehban.feature.library.di.libraryPresentationModule
 import com.kazemieh.vajehban.feature.library.ui.LibraryScreen
 import com.kazemieh.vajehban.feature.notes.di.notesPresentationModule
@@ -151,7 +157,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 }
 
 @Composable
-fun App(initialSharedText: String? = null) {
+fun App(initialSharedText: String? = null, onThemeChanged: (Boolean) -> Unit = {}) {
     val preferences = koinInject<VajehbanPreferences>()
     val seeder = koinInject<DatabaseSeeder>()
     val statsRepo = koinInject<StatsRepository>()
@@ -207,9 +213,19 @@ fun App(initialSharedText: String? = null) {
         }
     }
 
+    val lessons = org.koin.compose.viewmodel.koinViewModel<LessonsViewModel>()
+    val lessonState by lessons.state.collectAsStateWithLifecycle()
+    val mode = if (activeOverlay == Screen.Appearance) {
+        val settings = org.koin.compose.viewmodel.koinViewModel<com.kazemieh.vajehban.feature.settings.ui.SettingsViewModel>()
+        settings.state.collectAsStateWithLifecycle().value.preview
+    } else userSettings.themeMode
+    val dark = mode.isDark(isSystemInDarkTheme())
+    LaunchedEffect(dark) { onThemeChanged(dark) }
     VajehbanTheme(
-        darkTheme = userSettings.darkTheme,
+        darkTheme = dark,
         fontScale = userSettings.fontScale,
+        highContrast = userSettings.highContrast,
+        reducedMotion = userSettings.reducedMotion,
     ) {
         val colors = VajehbanTheme.colors
         Box(
@@ -220,15 +236,16 @@ fun App(initialSharedText: String? = null) {
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
                     .widthIn(max = 520.dp)
+                    .fillMaxSize()
                     .background(colors.background)
                     .statusBarsPadding()
-                    .navigationBarsPadding(),
+                    .navigationBarsPadding()
+                    .imePadding(),
             ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Gamification Top Strip (hidden when overlay is open)
-                if (activeOverlay == null) {
+                if (activeOverlay == null && currentTab != MainTab.HOME) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -257,10 +274,18 @@ fun App(initialSharedText: String? = null) {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     when (currentTab) {
                         MainTab.HOME -> HomeScreen(
+                            lessonTitle = lessonState.currentLesson?.title,
+                            onOpenExplore = { pushOverlay(Screen.Explore) },
                             onOpenLeitner = { pushOverlay(Screen.LeitnerHome) },
                             onOpenWordBag = { pushOverlay(Screen.WordBag) },
                             onStartReview = { pushOverlay(Screen.ReviewSession()) },
-                            onOpenLessons = { currentTab = MainTab.LESSONS },
+                            onOpenLessons = {
+                                val state = lessons.state.value
+                                if (state.activeLesson == null && !state.placementRunning && !state.activeExamRunning) {
+                                    state.currentLesson?.let { lessons.onIntent(LessonsIntent.OpenLesson(it)) }
+                                }
+                                currentTab = MainTab.LESSONS
+                            },
                             onOpenPracticeHub = { pushOverlay(Screen.PracticeHub) },
                             onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
                             onOpenSettings = { pushOverlay(Screen.Settings) },
@@ -268,6 +293,7 @@ fun App(initialSharedText: String? = null) {
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LESSONS -> LessonsScreen(
+                            viewModel = lessons,
                             onPlayTts = { tts.speak(it) },
                             onShowToast = { toastMessage = it },
                         )
@@ -327,6 +353,7 @@ fun App(initialSharedText: String? = null) {
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.ReviewSession -> ReviewScreen(
+                        onHome = { clearOverlays(); currentTab = MainTab.HOME },
                         mode = overlay.mode,
                         boxNum = overlay.boxNum,
                         onNavigateBack = { popOverlay() },
@@ -412,7 +439,39 @@ fun App(initialSharedText: String? = null) {
                             clearOverlays()
                         }
                     }
+                    is Screen.Explore -> ExploreScreen(
+                        onBack = { popOverlay() },
+                        onOpen = { target ->
+                            when (target) {
+                                ExploreTarget.Lessons -> {
+                                    clearOverlays()
+                                    currentTab = MainTab.LESSONS
+                                }
+                                ExploreTarget.Library -> {
+                                    clearOverlays()
+                                    currentTab = MainTab.LIBRARY
+                                }
+                                ExploreTarget.Practice -> pushOverlay(Screen.PracticeHub)
+                                ExploreTarget.Notes -> pushOverlay(Screen.Notes)
+                                ExploreTarget.Leitner -> pushOverlay(Screen.LeitnerHome)
+                                ExploreTarget.Stats -> pushOverlay(Screen.StatsDashboard)
+                                ExploreTarget.Coach -> pushOverlay(Screen.AiStudio())
+                                ExploreTarget.Settings -> pushOverlay(Screen.Settings)
+                            }
+                        },
+                    )
+                    is Screen.Accessibility, is Screen.DailyGoal ->
+                        com.kazemieh.vajehban.feature.settings.ui.PreferenceScreen(
+                            isGoal = overlay == Screen.DailyGoal,
+                            onBack = { popOverlay() },
+                        )
+                    is Screen.Appearance -> com.kazemieh.vajehban.feature.settings.ui.AppearanceScreen(
+                        onBack = { popOverlay() },
+                    )
                     is Screen.Settings -> SettingsScreen(
+                        onOpenAppearance = { pushOverlay(Screen.Appearance) },
+                        onOpenAccessibility = { pushOverlay(Screen.Accessibility) },
+                        onOpenDailyGoal = { pushOverlay(Screen.DailyGoal) },
                         onNavigateBack = { popOverlay() },
                         onOpenOnboarding = { pushOverlay(Screen.Welcome) },
                         onShowToast = { toastMessage = it },
@@ -503,7 +562,8 @@ fun VajehbanNavigationBar(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (selected) colors.lavender else colors.surface)
                         .clickable { onSelectTab(tab) }
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

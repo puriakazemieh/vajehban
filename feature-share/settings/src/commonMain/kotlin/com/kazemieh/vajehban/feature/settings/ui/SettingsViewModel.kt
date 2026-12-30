@@ -7,6 +7,7 @@ import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.domain.repository.WordRepository
 import com.kazemieh.vajehban.network.SyncSnapshotRequest
 import com.kazemieh.vajehban.network.VajehbanApiClient
+import com.kazemieh.vajehban.preferences.ThemeMode
 import com.kazemieh.vajehban.preferences.UserSettingsSnapshot
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
 import com.kazemieh.vajehban.storage.PlatformFileStorage
@@ -24,6 +25,11 @@ import kotlin.time.Clock
 
 data class SettingsState(
     val settings: UserSettingsSnapshot = UserSettingsSnapshot(),
+    val preview: ThemeMode = settings.themeMode,
+    val goal: Int = settings.dailyGoal,
+    val scale: Float = settings.fontScale,
+    val highContrast: Boolean = settings.highContrast,
+    val reducedMotion: Boolean = settings.reducedMotion,
     val showAttribution: Boolean = false,
     val lastSyncStatus: String = "آفلاین آماده (همگام‌سازی نشده)",
     val lastOtaVersion: String = "نسخه‌ی پایه ۱.۰",
@@ -33,7 +39,15 @@ sealed interface SettingsIntent {
     data class UpdateName(val name: String) : SettingsIntent
     data class SetDailyGoal(val goal: Int) : SettingsIntent
     data class SetSrsAlgorithm(val algo: SrsAlgorithm) : SettingsIntent
-    data object ToggleDarkTheme : SettingsIntent
+    data object OpenAppearance : SettingsIntent
+    data object OpenAccessibility : SettingsIntent
+    data object OpenDailyGoal : SettingsIntent
+    data object SaveGoal : SettingsIntent
+    data object SaveAccessibility : SettingsIntent
+    data object ToggleMotion : SettingsIntent
+    data object ToggleContrast : SettingsIntent
+    data class Preview(val mode: ThemeMode) : SettingsIntent
+    data object SaveAppearance : SettingsIntent
     data class SetFontScale(val scale: Float) : SettingsIntent
     data object ToggleSound : SettingsIntent
     data object ToggleNotifications : SettingsIntent
@@ -50,6 +64,9 @@ sealed interface SettingsIntent {
 sealed interface SettingsEffect {
     data class ShowToast(val message: String) : SettingsEffect
     data object NavigateToOnboarding : SettingsEffect
+    data object NavigateToAppearance : SettingsEffect
+    data object NavigateToAccessibility : SettingsEffect
+    data object NavigateToGoal : SettingsEffect
     data object NavigateBack : SettingsEffect
 }
 
@@ -77,10 +94,40 @@ class SettingsViewModel(
     fun onIntent(intent: SettingsIntent) {
         when (intent) {
             is SettingsIntent.UpdateName -> preferences.update { it.copy(userName = intent.name.ifBlank { "کاربر" }) }
-            is SettingsIntent.SetDailyGoal -> preferences.update { it.copy(dailyGoal = intent.goal) }
+            is SettingsIntent.SetDailyGoal -> _state.update { it.copy(goal = intent.goal) }
+            SettingsIntent.OpenDailyGoal -> {
+                _state.update { it.copy(goal = preferences.snapshot.value.dailyGoal) }
+                _effect.trySend(SettingsEffect.NavigateToGoal)
+            }
+            SettingsIntent.OpenAccessibility -> {
+                val prefs = preferences.snapshot.value
+                _state.update { it.copy(scale = prefs.fontScale, highContrast = prefs.highContrast, reducedMotion = prefs.reducedMotion) }
+                _effect.trySend(SettingsEffect.NavigateToAccessibility)
+            }
+            SettingsIntent.ToggleMotion -> _state.update { it.copy(reducedMotion = !it.reducedMotion) }
+            SettingsIntent.ToggleContrast -> _state.update { it.copy(highContrast = !it.highContrast) }
+            SettingsIntent.SaveGoal -> {
+                preferences.update { it.copy(dailyGoal = _state.value.goal) }
+                _effect.trySend(SettingsEffect.NavigateBack)
+            }
+            SettingsIntent.SaveAccessibility -> {
+                val draft = _state.value
+                preferences.update {
+                    it.copy(fontScale = draft.scale, highContrast = draft.highContrast, reducedMotion = draft.reducedMotion)
+                }
+                _effect.trySend(SettingsEffect.NavigateBack)
+            }
             is SettingsIntent.SetSrsAlgorithm -> preferences.update { it.copy(srsAlgorithm = intent.algo) }
-            SettingsIntent.ToggleDarkTheme -> preferences.update { it.copy(darkTheme = !it.darkTheme) }
-            is SettingsIntent.SetFontScale -> preferences.update { it.copy(fontScale = intent.scale) }
+            SettingsIntent.OpenAppearance -> {
+                _state.update { it.copy(preview = preferences.snapshot.value.themeMode) }
+                _effect.trySend(SettingsEffect.NavigateToAppearance)
+            }
+            is SettingsIntent.Preview -> _state.update { it.copy(preview = intent.mode) }
+            SettingsIntent.SaveAppearance -> {
+                preferences.update { it.copy(themeMode = _state.value.preview) }
+                _effect.trySend(SettingsEffect.NavigateBack)
+            }
+            is SettingsIntent.SetFontScale -> _state.update { it.copy(scale = intent.scale) }
             SettingsIntent.ToggleSound -> preferences.update { it.copy(soundEnabled = !it.soundEnabled) }
             SettingsIntent.ToggleNotifications -> preferences.update { it.copy(notificationsEnabled = !it.notificationsEnabled) }
             SettingsIntent.ToggleHearts -> preferences.update { it.copy(heartsEnabled = !it.heartsEnabled) }

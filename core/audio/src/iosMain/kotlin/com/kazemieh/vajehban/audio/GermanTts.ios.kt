@@ -22,10 +22,11 @@ private class IosGermanTts : GermanTts {
 }
 
 private class IosVoiceRecorder : VoiceRecorder {
-    override val isSupported: Boolean = true
-    override fun startRecording(): Boolean = true
-    override fun stopRecording(): RecordedClip = RecordedClip(id = "ios_rec", durationMs = 1500L)
-    override fun playClip(clip: RecordedClip) {}
+    // No platform recorder or permission flow is wired yet. Do not return synthetic clips.
+    override val isSupported: Boolean = false
+    override fun startRecording(): Boolean = false
+    override fun stopRecording(): RecordedClip? = null
+    override fun playClip(clip: RecordedClip) = Unit
 }
 
 actual fun Scope.createGermanTts(): GermanTts = IosGermanTts()

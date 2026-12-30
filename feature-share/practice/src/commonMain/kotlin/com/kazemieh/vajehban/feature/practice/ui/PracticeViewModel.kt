@@ -63,6 +63,7 @@ data class PracticeDrillState(
     val recorderSupported: Boolean = true,
     val lastClip: RecordedClip? = null,
     // Word of Day sentence builder
+    val dailyWord: Word? = null,
     val userSentence: String = "",
     val sentenceFeedback: String? = null,
 )
@@ -86,6 +87,7 @@ sealed interface PracticeIntent {
     data class UserSentenceChanged(val value: String) : PracticeIntent
     data object CheckUserSentence : PracticeIntent
     data class Speak(val text: String) : PracticeIntent
+    data object Leave : PracticeIntent
     data object Close : PracticeIntent
 }
 
@@ -108,6 +110,7 @@ class PracticeViewModel(
     private val _effect = Channel<PracticeEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
+    private var wordJob: Job? = null
     private var timerJob: Job? = null
 
     init {
@@ -138,15 +141,25 @@ class PracticeViewModel(
             is PracticeIntent.UserSentenceChanged -> _state.update { it.copy(userSentence = intent.value) }
             PracticeIntent.CheckUserSentence -> evaluateSentence()
             is PracticeIntent.Speak -> viewModelScope.launch { _effect.send(PracticeEffect.PlayTts(intent.text)) }
+            PracticeIntent.Leave -> stopSession()
             PracticeIntent.Close -> {
-                timerJob?.cancel()
+                stopSession()
                 viewModelScope.launch { _effect.send(PracticeEffect.NavigateBack) }
             }
         }
     }
 
-    private fun startDrill(type: String) {
+    private fun stopSession() {
+        wordJob?.cancel()
         timerJob?.cancel()
+        if (_state.value.isRecording) {
+            voiceRecorder.stopRecording()
+            _state.update { it.copy(isRecording = false) }
+        }
+    }
+
+    private fun startDrill(type: String) {
+        stopSession()
         val base = PracticeDrillState(
             drillType = type,
             recorderSupported = voiceRecorder.isSupported,
@@ -231,7 +244,13 @@ class PracticeViewModel(
             )
             "families" -> _state.value = base.copy(title = "کارت‌های هم‌خانواده 🌳")
             "situations" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
-            "wordday" -> _state.value = base.copy(title = "واژه و جمله‌ی روز 📅")
+            "wordday" -> {
+                _state.value = base
+                wordJob = viewModelScope.launch {
+                    val word = leitnerUseCases.dailyWord()
+                    _state.update { it.copy(dailyWord = word) }
+                }
+            }
             else -> _state.value = base.copy(title = "تمرین سریع", mcItems = DrillEngine.buildGenderDrill(6))
         }
     }
@@ -417,8 +436,8 @@ class PracticeViewModel(
             val clip = voiceRecorder.stopRecording()
             _state.update { it.copy(isRecording = false, lastClip = clip) }
         } else {
-            voiceRecorder.startRecording()
-            _state.update { it.copy(isRecording = true, lastClip = null) }
+            val started = voiceRecorder.startRecording()
+            _state.update { it.copy(isRecording = started, lastClip = null) }
         }
     }
 
@@ -457,14 +476,14 @@ class PracticeViewModel(
 
     private fun awardXp(xp: Int) {
         viewModelScope.launch {
-            statsRepository.recordDailyProgress("2026-12-28", xp, 1, 1, xp / 3)
+            statsRepository.recordDailyProgress(com.kazemieh.vajehban.domain.usecase.activityDate().toString(), xp, 1, 1, xp / 3)
             val gam = statsRepository.observeGamification().first()
             statsRepository.saveGamification(gam.copy(dailyXp = gam.dailyXp + xp, weeklyXp = gam.weeklyXp + xp, coins = gam.coins + xp / 3))
         }
     }
 
     override fun onCleared() {
-        timerJob?.cancel()
+        stopSession()
         super.onCleared()
     }
 }

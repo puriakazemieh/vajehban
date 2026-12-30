@@ -17,6 +17,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -53,17 +56,15 @@ data class OnboardingState(
     val step: OnboardingStep = OnboardingStep.WELCOME,
     val name: String = "",
     val email: String = "",
-    val password: String = "",
 ) {
     val canSubmitSignup: Boolean get() = name.isNotBlank() && email.isNotBlank()
-    val canSubmitLogin: Boolean get() = email.isNotBlank() && password.length >= 4
+    val canSubmitLogin: Boolean get() = email.isNotBlank()
 }
 
 sealed interface OnboardingIntent {
     data class GoTo(val step: OnboardingStep) : OnboardingIntent
     data class NameChanged(val value: String) : OnboardingIntent
     data class EmailChanged(val value: String) : OnboardingIntent
-    data class PasswordChanged(val value: String) : OnboardingIntent
     data object SubmitAuth : OnboardingIntent
     data object ContinueAsGuest : OnboardingIntent
     data object Close : OnboardingIntent
@@ -89,7 +90,6 @@ class OnboardingViewModel(
             is OnboardingIntent.GoTo -> _state.update { it.copy(step = intent.step) }
             is OnboardingIntent.NameChanged -> _state.update { it.copy(name = intent.value) }
             is OnboardingIntent.EmailChanged -> _state.update { it.copy(email = intent.value) }
-            is OnboardingIntent.PasswordChanged -> _state.update { it.copy(password = intent.value) }
             OnboardingIntent.SubmitAuth -> {
                 val s = _state.value
                 val finalName = s.name.trim().ifBlank { s.email.substringBefore("@").ifBlank { "زبان‌آموز" } }
@@ -134,21 +134,16 @@ fun OnboardingScreen(
         when (state.step) {
             OnboardingStep.WELCOME -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 32.dp),
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Box(
-                        modifier = Modifier.size(96.dp).clip(RoundedCornerShape(24.dp)).background(colors.brand),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("و", color = Color.White, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
-                    }
+                    Text(stringResource(Res.string.app_name), color = colors.brand, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(20.dp))
-                    Text("واژه‌بان", color = colors.textPrimary, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+                    SceneImage(Res.drawable.vb_scene_06, 276.dp)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "آلمانی یاد بگیر با واژگان، دستور زبان، متن، شنیدن، هوش مصنوعی — به‌همراه جعبه لایتنر و دیکشنری آفلاین کامل",
+                        text = stringResource(Res.string.app_tagline),
                         color = colors.textSecondary,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -156,20 +151,20 @@ fun OnboardingScreen(
                     )
                     Spacer(Modifier.height(28.dp))
                     VajehbanPrimaryButton(
-                        text = "ساخت حساب کاربری (رایگان)",
+                        text = stringResource(Res.string.welcome_register),
                         onClick = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.SIGNUP)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(10.dp))
                     VajehbanSecondaryButton(
-                        text = "ادامه بدون ثبت‌نام (آفلاین)",
+                        text = stringResource(Res.string.guest_start),
                         onClick = { viewModel.onIntent(OnboardingIntent.ContinueAsGuest) },
                         height = 48.dp,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        text = "قبلاً حساب داری؟ وارد شو",
+                        text = stringResource(Res.string.welcome_login),
                         color = colors.brand,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
@@ -178,62 +173,35 @@ fun OnboardingScreen(
                 }
             }
 
-            OnboardingStep.LOGIN -> {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    OverlayTopBar("ورود به حساب", onClose = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.WELCOME)) }, closeIcon = "→")
-                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("خوش برگشتی 👋", color = colors.textSecondary, fontSize = 14.sp)
-                        VajehbanTextField(state.email, { viewModel.onIntent(OnboardingIntent.EmailChanged(it)) }, "ایمیل یا شماره موبایل")
-                        VajehbanTextField(state.password, { viewModel.onIntent(OnboardingIntent.PasswordChanged(it)) }, "رمز عبور")
-                        Spacer(Modifier.height(6.dp))
-                        VajehbanPrimaryButton(
-                            text = "ورود",
-                            onClick = { viewModel.onIntent(OnboardingIntent.SubmitAuth) },
-                            enabled = state.canSubmitLogin,
-                            modifier = Modifier.fillMaxWidth(),
+            OnboardingStep.LOGIN, OnboardingStep.SIGNUP -> {
+                Column(Modifier.fillMaxSize()) {
+                    OverlayTopBar(
+                        stringResource(Res.string.profile_local_title),
+                        onClose = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.WELCOME)) },
+                        closeIcon = "›",
+                    )
+                    Column(
+                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        SceneImage(Res.drawable.vb_scene_01, 174.dp)
+                        Text(stringResource(Res.string.auth_local), color = colors.muted)
+                        VajehbanTextField(state.name, { viewModel.onIntent(OnboardingIntent.NameChanged(it)) }, stringResource(Res.string.profile_name))
+                        VajehbanTextField(
+                            state.email, { viewModel.onIntent(OnboardingIntent.EmailChanged(it)) },
+                            stringResource(Res.string.profile_email),
+                            inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                         )
-                        SocialLoginButton("ورود با گوگل") { viewModel.onIntent(OnboardingIntent.SubmitAuth) }
-                        SocialLoginButton("ورود با اپل") { viewModel.onIntent(OnboardingIntent.SubmitAuth) }
-                    }
-                }
-            }
-
-            OnboardingStep.SIGNUP -> {
-                Column(modifier = Modifier.fillMaxSize()) {
-                    OverlayTopBar("ساخت حساب", onClose = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.WELCOME)) }, closeIcon = "→")
-                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("یادگیری آلمانی رو رایگان شروع کن", color = colors.textSecondary, fontSize = 14.sp)
-                        VajehbanTextField(state.name, { viewModel.onIntent(OnboardingIntent.NameChanged(it)) }, "نام (مثلاً علی)")
-                        VajehbanTextField(state.email, { viewModel.onIntent(OnboardingIntent.EmailChanged(it)) }, "ایمیل (you@example.com)")
-                        VajehbanTextField(state.password, { viewModel.onIntent(OnboardingIntent.PasswordChanged(it)) }, "رمز عبور (حداقل ۶ کاراکتر)")
-                        Spacer(Modifier.height(6.dp))
                         VajehbanPrimaryButton(
-                            text = "ادامه",
+                            text = stringResource(Res.string.profile_local),
                             onClick = { viewModel.onIntent(OnboardingIntent.SubmitAuth) },
-                            enabled = state.canSubmitSignup,
+                            enabled = if (state.step == OnboardingStep.LOGIN) state.canSubmitLogin else state.canSubmitSignup,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SocialLoginButton(label: String, onClick: () -> Unit) {
-    val colors = VajehbanTheme.colors
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(colors.card)
-            .border(1.dp, colors.border, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 }
 

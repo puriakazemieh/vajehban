@@ -15,6 +15,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.heightIn
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -53,8 +56,8 @@ fun NotesScreen(
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             OverlayTopBar(
-                title = "یادداشت‌ها",
-                onClose = { viewModel.onIntent(NotesIntent.Close) },
+                title = stringResource(if (state.isEditing) Res.string.note_new else Res.string.explore_notes),
+                onClose = { viewModel.onIntent(if (state.isEditing) NotesIntent.CancelEdit else NotesIntent.Close) },
                 closeIcon = "›",
             )
             Column(
@@ -67,11 +70,11 @@ fun NotesScreen(
                             VajehbanTextField(
                                 value = state.searchQuery,
                                 onValueChange = { viewModel.onIntent(NotesIntent.SearchChanged(it)) },
-                                placeholder = "جستجو در یادداشت‌ها...",
+                                placeholder = stringResource(Res.string.note_search),
                             )
                         }
                         VajehbanPrimaryButton(
-                            text = "＋ جدید",
+                            text = stringResource(Res.string.note_new),
                             onClick = { viewModel.onIntent(NotesIntent.StartNew) },
                             height = 48.dp,
                             radius = 12.dp,
@@ -79,12 +82,12 @@ fun NotesScreen(
                     }
                 } else {
                     VajehbanCard {
-                        Text("یادداشت جدید", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         Spacer(Modifier.height(8.dp))
-                        VajehbanTextField(state.titleInput, { viewModel.onIntent(NotesIntent.TitleChanged(it)) }, "عنوان یادداشت")
+                        VajehbanTextField(state.titleInput, { viewModel.onIntent(NotesIntent.TitleChanged(it)) }, stringResource(Res.string.note_title))
                         Spacer(Modifier.height(8.dp))
                         VajehbanTextField(
                             value = state.bodyInput,
+                            modifier = Modifier.heightIn(min = 260.dp),
                             onValueChange = { viewModel.onIntent(NotesIntent.BodyChanged(it)) },
                             placeholder = "متن یادداشت... (برای ساخت خودکار کارت بنویس: Reise :: سفر)",
                             singleLine = false,
@@ -108,7 +111,10 @@ fun NotesScreen(
                     }
                 }
 
-                if (state.filteredNotes.isEmpty()) {
+                if (state.isEditing) return@Column
+                if (state.filteredNotes.isEmpty() && state.searchQuery.isNotBlank()) {
+                    Text(stringResource(Res.string.note_no_match), color = colors.muted)
+                } else if (state.filteredNotes.isEmpty()) {
                     EmptyStateDashed(
                         message = "هنوز یادداشتی نساخته‌ای",
                         actionLabel = "＋ ساخت اولین یادداشت",

@@ -18,6 +18,10 @@ kotlin {
     jvm()
 
     sourceSets {
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.russhwolf.settings.test)
+        }
         commonMain.dependencies {
             implementation(project(":core:common"))
             implementation(libs.russhwolf.settings)

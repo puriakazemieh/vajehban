@@ -27,6 +27,8 @@ enum class LibraryCategory {
 
 data class LibraryState(
     val activeCategory: LibraryCategory? = null,
+    val listQuery: String = "",
+    val resourceQuery: String = "",
     val grammarQuery: String = "",
     val selectedGrammar: GrammarTopicUi? = null,
     val stories: List<ReadingStoryUi> = LibraryCatalog.stories,
@@ -47,6 +49,8 @@ data class LibraryState(
 sealed interface LibraryIntent {
     data class OpenCategory(val cat: LibraryCategory) : LibraryIntent
     data object BackToGrid : LibraryIntent
+    data class ListQueryChanged(val value: String) : LibraryIntent
+    data class ResourceQueryChanged(val value: String) : LibraryIntent
     data class GrammarQueryChanged(val value: String) : LibraryIntent
     data class OpenGrammar(val topic: GrammarTopicUi) : LibraryIntent
     data object CloseDetail : LibraryIntent
@@ -101,8 +105,10 @@ class LibraryViewModel(
                 else -> _state.update { it.copy(activeCategory = intent.cat) }
             }
             LibraryIntent.BackToGrid -> _state.update {
-                it.copy(activeCategory = null, selectedGrammar = null, selectedStory = null, selectedAudio = null, selectedVideo = null)
+                it.copy(activeCategory = null, listQuery = "", selectedGrammar = null, selectedStory = null, selectedAudio = null, selectedVideo = null)
             }
+            is LibraryIntent.ListQueryChanged -> _state.update { it.copy(listQuery = intent.value) }
+            is LibraryIntent.ResourceQueryChanged -> _state.update { it.copy(resourceQuery = intent.value) }
             is LibraryIntent.GrammarQueryChanged -> _state.update { it.copy(grammarQuery = intent.value) }
             is LibraryIntent.OpenGrammar -> _state.update { it.copy(selectedGrammar = intent.topic) }
             LibraryIntent.CloseDetail -> _state.update {

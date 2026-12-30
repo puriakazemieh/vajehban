@@ -22,6 +22,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -76,7 +79,7 @@ fun LessonsScreen(
                         .padding(horizontal = 18.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text("آموزش گام‌به‌گام آلمانی", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(Res.string.learning_path), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
 
                     // Track selector chips
                     Row(
@@ -88,7 +91,7 @@ fun LessonsScreen(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (active) colors.brand else colors.card)
+                                    .background(if (active) colors.primary else colors.card)
                                     .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(12.dp))
                                     .clickable { viewModel.onIntent(LessonsIntent.SelectTrack(tab)) }
                                     .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -100,6 +103,7 @@ fun LessonsScreen(
 
                     when (state.activeTab) {
                         LessonsTrackTab.PATH -> {
+                            SceneImage(Res.drawable.vb_scene_01, 142.dp)
                             // Placement test banner
                             VajehbanCard(backgroundColor = colors.brandTint, borderColor = colors.brand.copy(alpha = 0.25f)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -119,7 +123,7 @@ fun LessonsScreen(
                             state.units.forEach { unit ->
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.brand).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                                        Box(Modifier.clip(RoundedCornerShape(8.dp)).background(colors.primary).padding(horizontal = 8.dp, vertical = 3.dp)) {
                                             Text(unit.level, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         }
                                         Column {
@@ -127,6 +131,9 @@ fun LessonsScreen(
                                             Text(unit.subtitle, color = colors.textSecondary, fontSize = 11.sp)
                                         }
                                     }
+                                    com.kazemieh.vajehban.designsystem.components.ExamProgressBar(
+                                        unit.lessons.count { it.status == LessonStatus.DONE }.toFloat() / unit.lessons.size.coerceAtLeast(1),
+                                    )
                                     unit.lessons.forEach { lesson ->
                                         val (iconVec, iconBg, iconFg) = when (lesson.status) {
                                             LessonStatus.DONE -> Triple(VajehbanIcons.Check, colors.successTint, colors.successText)
@@ -187,6 +194,7 @@ fun LessonsScreen(
                         }
 
                         LessonsTrackTab.TEXTBOOKS -> {
+                            SceneImage(Res.drawable.vb_scene_07, 160.dp)
                             Text("واژگان درس‌به‌درس کتاب‌های مرجع آلمانی در ایران (الهام از بیاموز)", color = colors.textSecondary, fontSize = 12.sp)
                             LessonsCatalog.textbooks.forEach { ch ->
                                 VajehbanCard {
@@ -215,8 +223,9 @@ fun LessonsScreen(
                         }
 
                         LessonsTrackTab.EXAMS -> {
-                            VajehbanCard(backgroundColor = colors.amberTint, borderColor = colors.amber.copy(alpha = 0.3f)) {
-                                Text("🏛️ شبیه‌ساز آزمون‌های رسمی آلمان", color = colors.amber, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                            SceneImage(Res.drawable.vb_scene_11, 164.dp)
+                            VajehbanCard(backgroundColor = colors.amberTint, borderColor = colors.orange.copy(alpha = 0.3f)) {
+                                Text("🏛️ شبیه‌ساز آزمون‌های رسمی آلمان", color = colors.orange, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.height(6.dp))
                                 Text(
                                     text = "شامل نمونه سؤالات استاندارد Goethe-Zertifikat، Telc B1/B2 و بانک سؤالات آزمون شهروندی آلمان (Einbürgerungstest / Leben in Deutschland) با حد نصاب قبولی ۶۰٪.",
@@ -313,11 +322,11 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
         OverlayTopBar(title = "تعیین سطح آلمانی", onClose = { onIntent(LessonsIntent.ClosePlacement) })
-        Column(modifier = Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (state.placementResultLevel != null) {
                 VajehbanCard(radius = 20.dp) {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("🎓", fontSize = 44.sp)
+                        SceneImage(Res.drawable.vb_scene_08, 162.dp)
                         Text("سطح پیشنهادی تو: ${state.placementResultLevel}", color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text("واحدهای متناسب در مسیر آموزش برای تو باز شدند.", color = colors.textSecondary, fontSize = 13.sp)
                         VajehbanPrimaryButton(text = "شروع یادگیری", onClick = { onIntent(LessonsIntent.ClosePlacement) }, modifier = Modifier.fillMaxWidth())
@@ -326,7 +335,9 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
             } else {
                 val q = LessonsCatalog.placementQuestions[state.placementIdx]
                 ExamProgressBar(state.placementIdx.toFloat() / LessonsCatalog.placementQuestions.size)
-                VajehbanCard(radius = 20.dp) {
+                VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
+                    SceneImage(Res.drawable.vb_scene_02, 146.dp)
+                    Spacer(Modifier.height(12.dp))
                     Text(q.subtitle, color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     BidiText(q.prompt, color = colors.textPrimary, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
@@ -350,12 +361,13 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
         OverlayTopBar(title = "شبیه‌ساز آزمون رسمی", onClose = { onIntent(LessonsIntent.CloseOfficialExam) })
-        Column(modifier = Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (state.examDone) {
                 val pct = (state.examScore * 100) / LessonsCatalog.officialExams.size
                 val passed = pct >= 60
                 VajehbanCard(radius = 20.dp) {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        SceneImage(Res.drawable.vb_scene_08, 146.dp)
                         Text(if (passed) "🎉 قبول شدی!" else "📚 نیاز به تمرین بیشتر", color = if (passed) colors.successText else colors.error, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text("نمره: ${pct.toFa()}٪ (حد نصاب قبولی ۶۰٪)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                         VajehbanPrimaryButton(text = "بستن", onClick = { onIntent(LessonsIntent.CloseOfficialExam) }, modifier = Modifier.fillMaxWidth())

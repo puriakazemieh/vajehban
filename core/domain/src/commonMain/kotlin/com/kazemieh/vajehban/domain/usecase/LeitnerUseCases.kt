@@ -168,6 +168,8 @@ class LeitnerUseCaseGroup(
     val buildTodayQueue: BuildTodayReviewQueueUseCase,
     val gradeCard: GradeLeitnerCardUseCase,
     val addWord: AddWordToDestinationUseCase,
+    val dailyWord: DailyWordUseCase,
+    val previewImport: PreviewWordImportUseCase = PreviewWordImportUseCase(),
 )
 
 val domainModule = module {
@@ -176,5 +178,6 @@ val domainModule = module {
     single { BuildTodayReviewQueueUseCase(get()) }
     single { GradeLeitnerCardUseCase(get(), get(), get(), { get<LeitnerScheduler>() }) }
     single { AddWordToDestinationUseCase(get(), get(), get()) }
-    single { LeitnerUseCaseGroup(get(), get(), get(), get()) }
+    single { DailyWordUseCase(get()) }
+    single { LeitnerUseCaseGroup(get(), get(), get(), get(), get()) }
 }

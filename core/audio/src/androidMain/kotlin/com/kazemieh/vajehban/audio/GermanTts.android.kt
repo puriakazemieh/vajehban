@@ -56,22 +56,11 @@ private class AndroidGermanTts(context: Context) : GermanTts {
 }
 
 private class AndroidVoiceRecorder : VoiceRecorder {
-    override val isSupported: Boolean = true
-    private var startMs: Long = 0L
-
-    override fun startRecording(): Boolean {
-        startMs = System.currentTimeMillis()
-        return true
-    }
-
-    override fun stopRecording(): RecordedClip {
-        val elapsed = (System.currentTimeMillis() - startMs).coerceAtLeast(500L)
-        return RecordedClip(id = "rec_$startMs", durationMs = elapsed)
-    }
-
-    override fun playClip(clip: RecordedClip) {
-        Logger.d("VajehbanRecorder") { "Playing clip ${clip.id} (${clip.durationMs}ms)" }
-    }
+    // No platform recorder or permission flow is wired yet. Do not return synthetic clips.
+    override val isSupported: Boolean = false
+    override fun startRecording(): Boolean = false
+    override fun stopRecording(): RecordedClip? = null
+    override fun playClip(clip: RecordedClip) = Unit
 }
 
 actual fun Scope.createGermanTts(): GermanTts {

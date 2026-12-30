@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import com.kazemieh.vajehban.designsystem.generated.resources.*
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -78,6 +81,7 @@ fun LeitnerScreen(
             OverlayTopBar(
                 title = stringResource(Res.string.home_leitner_title),
                 onClose = { viewModel.onIntent(LeitnerIntent.Close) },
+                closeIcon = "›",
                 trailingText = if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5) "FSRS" else "۵ خانه",
             )
 
@@ -88,97 +92,50 @@ fun LeitnerScreen(
                     .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(
-                    text = stringResource(Res.string.leitner_subtitle),
-                    color = colors.textSecondary,
-                    fontSize = 13.sp,
-                )
-
-                // 5 Boxes Row (matching design handoff)
-                Row(
+                VajehbanCard(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    backgroundColor = colors.primary,
+                    borderColor = colors.primary,
+                    contentPadding = PaddingValues(22.dp),
                 ) {
-                    colors.leitnerBoxStyles.forEachIndexed { idx, style ->
-                        val boxNum = idx + 1
-                        val count = state.boxCounts[boxNum] ?: 0
+                    Text(stringResource(Res.string.leitner_review_today), color = colors.inverse, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(Res.string.leitner_due, state.totalDue.toFa()), color = colors.inverse, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                    Spacer(Modifier.height(16.dp))
+                    androidx.compose.material3.Button(
+                        onClick = { viewModel.onIntent(LeitnerIntent.StartTodayReview) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = colors.surface, contentColor = colors.brand),
+                        enabled = !state.isLoading && state.totalWords > 0,
+                    ) {
+                        Text(stringResource(Res.string.leitner_begin), fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Text(stringResource(Res.string.leitner_boxes), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    colors.leitnerBoxStyles.forEachIndexed { index, style ->
+                        val box = index + 1
                         Column(
+                            modifier = Modifier.widthIn(min = 63.dp).clip(RoundedCornerShape(18.dp))
+                                .background(style.background)
+                                .clickable { viewModel.onIntent(LeitnerIntent.ReviewBox(box)) }
+                                .padding(horizontal = 5.dp, vertical = 16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.clickable { viewModel.onIntent(LeitnerIntent.ReviewBox(boxNum)) },
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Box {
-                                Box(
-                                    modifier = Modifier
-                                        .size(width = 56.dp, height = 50.dp)
-                                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp, bottomStart = 4.dp, bottomEnd = 4.dp))
-                                        .background(style.background),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = boxNum.toFa(),
-                                        color = style.content,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                    )
-                                }
-                                if (count > 0) {
-                                    Box(
-                                        modifier = Modifier
-                                            .align(Alignment.TopEnd)
-                                            .offset(x = 4.dp, y = (-6).dp)
-                                            .size(22.dp)
-                                            .clip(CircleShape)
-                                            .background(colors.success),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        Text(
-                                            text = count.toFa(),
-                                            color = Color.White,
-                                            fontSize = 10.sp,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                    }
-                                }
-                            }
-                            Text(
-                                text = style.frequencyLabel,
-                                color = colors.textSecondary,
-                                fontSize = 10.sp,
-                                textAlign = TextAlign.Center,
-                            )
+                            Text(stringResource(Res.string.leitner_box_number, box.toFa()), color = style.content, fontSize = 12.sp)
+                            Text((state.boxCounts[box] ?: 0).toFa(), color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(style.frequencyLabel, color = colors.ink, fontSize = 11.sp)
                         }
                     }
                 }
 
-                // Today's Review Card
-                VajehbanCard(radius = spacing.heroRadius) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(Res.string.leitner_review_today),
-                                color = colors.textPrimary,
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                            Text(
-                                text = "${state.totalDue.toFa()} لغت آماده مرور است",
-                                color = colors.textSecondary,
-                                fontSize = 13.sp,
-                            )
-                        }
-                        VajehbanPrimaryButton(
-                            text = stringResource(Res.string.leitner_start),
-                            onClick = { viewModel.onIntent(LeitnerIntent.StartTodayReview) },
-                            height = 44.dp,
-                            radius = 12.dp,
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
+                Column {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         VajehbanSecondaryButton(
                             text = "🌙 مرور شبانه (۵ کارت)",

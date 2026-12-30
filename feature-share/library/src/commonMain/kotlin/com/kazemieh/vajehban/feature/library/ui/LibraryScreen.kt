@@ -23,6 +23,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -80,7 +83,7 @@ fun LibraryScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(title = g.title, onClose = { viewModel.onIntent(LibraryIntent.CloseDetail) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        VajehbanCard {
+                        VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
                             Text("سطح ${g.level}", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(6.dp))
                             Text(g.summaryFa, color = colors.textPrimary, fontSize = 14.sp, lineHeight = 23.sp)
@@ -116,7 +119,12 @@ fun LibraryScreen(
                         trailingText = story.level,
                         closeIcon = "›",
                     )
-                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    val readerScroll = androidx.compose.runtime.saveable.rememberSaveable(
+                        story.id, saver = androidx.compose.foundation.ScrollState.Saver,
+                    ) { androidx.compose.foundation.ScrollState(0) }
+                    Column(modifier = Modifier.fillMaxSize().verticalScroll(readerScroll).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        SceneImage(Res.drawable.vb_scene_01, 166.dp)
+                        BidiText(story.titleDe, color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             VajehbanSecondaryButton(
                                 text = if (state.bilingualParallel) "دوزبانه: روشن ✓" else "دوزبانه: خاموش",
@@ -134,6 +142,7 @@ fun LibraryScreen(
                         Text("روی هر واژه‌ی آلمانی بزن تا دیکشنری آنی باز شود (الگوی ۴ رنگ تسلط LingQ)", color = colors.textSecondary, fontSize = 11.sp)
                         story.paragraphs.forEach { (de, fa) ->
                             VajehbanCard {
+                                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     de.split(" ").forEach { token ->
                                         val clean = token.trim('.', ',', '!', '?', ';', ':').lowercase()
@@ -158,6 +167,7 @@ fun LibraryScreen(
                                         }
                                     }
                                 }
+                                }
                                 if (state.bilingualParallel && fa.isNotBlank()) {
                                     Spacer(Modifier.height(8.dp))
                                     Text(fa, color = colors.textSecondary, fontSize = 13.sp)
@@ -173,8 +183,9 @@ fun LibraryScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(title = item.title, onClose = { viewModel.onIntent(LibraryIntent.CloseDetail) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        VajehbanCard(backgroundColor = colors.amberTint, borderColor = colors.amber.copy(alpha = 0.3f)) {
-                            Text("${item.kind} · ${item.artistOrSource} (${item.level})", color = colors.amber, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                        SceneImage(Res.drawable.vb_scene_04, 220.dp)
+                        VajehbanCard(backgroundColor = colors.amberTint, borderColor = colors.orange.copy(alpha = 0.3f)) {
+                            Text("${item.kind} · ${item.artistOrSource} (${item.level})", color = colors.orange, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 listOf(0.75f to "۰.۷۵x", 1.0f to "۱x", 1.25f to "۱.۲۵x").forEach { (spd, lbl) ->
@@ -187,7 +198,7 @@ fun LibraryScreen(
                                     }
                                 }
                                 Box(
-                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (state.loopAbActive) colors.brand else colors.card)
+                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (state.loopAbActive) colors.primary else colors.card)
                                         .clickable { viewModel.onIntent(LibraryIntent.ToggleLoopAb) }.padding(horizontal = 10.dp, vertical = 6.dp),
                                 ) {
                                     Text("🔁 حلقه A-B", color = if (state.loopAbActive) Color.White else colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -246,16 +257,13 @@ fun LibraryScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(title = v.title, onClose = { viewModel.onIntent(LibraryIntent.CloseDetail) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(18.dp)).background(colors.textPrimary)
-                                .clickable { onPlayTts(v.subtitles.joinToString(" ") { it.first }, 1.0f) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("▶", color = Color.White, fontSize = 42.sp)
-                                Text("پخش ویدیو · ${v.duration} (${v.level})", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
-                            }
-                        }
+                        SceneImage(Res.drawable.vb_scene_03, 194.dp)
+                        Text(stringResource(Res.string.video_missing), color = colors.muted)
+                        VajehbanSecondaryButton(
+                            stringResource(Res.string.subtitles_audio),
+                            { onPlayTts(v.subtitles.joinToString(" ") { it.first }, 1.0f) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                         Text(v.descFa, color = colors.textSecondary, fontSize = 13.sp)
                         Text("زیرنویس دوزبانه‌ی کلیک‌پذیر (روی هر کلمه بزن):", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         v.subtitles.forEach { (de, fa) ->
@@ -289,6 +297,13 @@ fun LibraryScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(title = catTitle, onClose = { viewModel.onIntent(LibraryIntent.BackToGrid) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (state.activeCategory != LibraryCategory.GRAMMAR) {
+                            VajehbanTextField(
+                                state.listQuery, { viewModel.onIntent(LibraryIntent.ListQueryChanged(it)) },
+                                stringResource(Res.string.resource_list_search),
+                            )
+                        }
+                        val query = state.listQuery.trim()
                         when (state.activeCategory) {
                             LibraryCategory.GRAMMAR -> {
                                 VajehbanTextField(
@@ -296,6 +311,7 @@ fun LibraryScreen(
                                     onValueChange = { viewModel.onIntent(LibraryIntent.GrammarQueryChanged(it)) },
                                     placeholder = "جستجو در مباحث گرامر...",
                                 )
+                                SceneImage(Res.drawable.vb_scene_03, 148.dp)
                                 LibraryCatalog.grammarTopics
                                     .filter { state.grammarQuery.isBlank() || it.title.contains(state.grammarQuery, true) || it.summaryFa.contains(state.grammarQuery, true) }
                                     .forEach { topic ->
@@ -320,7 +336,8 @@ fun LibraryScreen(
                                         VajehbanPrimaryButton("باز کردن در خواننده‌ی ۴ رنگ", { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, modifier = Modifier.fillMaxWidth())
                                     }
                                 }
-                                state.stories.forEach { st ->
+                                SceneImage(Res.drawable.vb_scene_01, 148.dp)
+                                state.stories.filter { it.titleDe.contains(query, true) || it.titleFa.contains(query) }.forEach { st ->
                                     VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenStory(st)) }) {
                                         Text(st.level, color = colors.successText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         BidiText(st.titleDe, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
@@ -329,16 +346,18 @@ fun LibraryScreen(
                                 }
                             }
                             LibraryCategory.AUDIO -> {
-                                LibraryCatalog.audioItems.forEach { item ->
+                                SceneImage(Res.drawable.vb_scene_04, 148.dp)
+                                LibraryCatalog.audioItems.filter { it.title.contains(query, true) || it.artistOrSource.contains(query, true) }.forEach { item ->
                                     VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenAudio(item)) }) {
-                                        Text("${item.kind} · ${item.level}", color = colors.amber, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text("${item.kind} · ${item.level}", color = colors.orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         Text(item.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                         Text(item.artistOrSource, color = colors.textSecondary, fontSize = 12.sp)
                                     }
                                 }
                             }
                             LibraryCategory.VIDEO -> {
-                                LibraryCatalog.videos.forEach { v ->
+                                SceneImage(Res.drawable.vb_scene_03, 148.dp)
+                                LibraryCatalog.videos.filter { it.title.contains(query, true) || it.descFa.contains(query) }.forEach { v ->
                                     VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenVideo(v)) }) {
                                         Text("${v.level} · ${v.duration}", color = colors.violet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         Text(v.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
@@ -355,25 +374,35 @@ fun LibraryScreen(
             else -> {
                 // Exact 8-category 2-column grid from design handoff!
                 val tiles = listOf(
-                    TileSpec(LibraryCategory.GRAMMAR, "گرامر", "${LibraryCatalog.grammarTopics.size.toFa()} مبحث", "د", colors.slateTint, colors.slate),
+                    TileSpec(LibraryCategory.GRAMMAR, "گرامر", "${LibraryCatalog.grammarTopics.size.toFa()} مبحث", "د", colors.lavender, colors.brand),
                     TileSpec(LibraryCategory.READING, "متن‌های خواندن", "${state.stories.size.toFa()} داستان + ایمپورت", "م", colors.successTint, colors.successText),
-                    TileSpec(LibraryCategory.AUDIO, "شنیداری و آهنگ", "${LibraryCatalog.audioItems.size.toFa()} فایل صوتی", "♪", colors.amberTint, colors.amber),
-                    TileSpec(LibraryCategory.BOOKS, "لغت کتاب‌ها", "Starten Wir / Menschen", "ک", colors.brandTint, colors.brand),
+                    TileSpec(LibraryCategory.AUDIO, "شنیداری و آهنگ", "${LibraryCatalog.audioItems.size.toFa()} فایل صوتی", "♪", colors.amberTint, colors.orange),
+                    TileSpec(LibraryCategory.BOOKS, "لغت کتاب‌ها", "Starten Wir / Menschen", "ک", colors.rose, colors.pink),
                     TileSpec(LibraryCategory.VIDEO, "ویدیوهای آموزشی", "${LibraryCatalog.videos.size.toFa()} ویدیو + زیرنویس", "►", colors.violetTint, colors.violet),
-                    TileSpec(LibraryCategory.NOTES, "یادداشت‌ها", "تبدیل به فلش‌کارت", "✎", colors.errorTint, colors.error),
+                    TileSpec(LibraryCategory.NOTES, "یادداشت‌ها", "تبدیل به فلش‌کارت", "✎", colors.mint, colors.success),
                     TileSpec(LibraryCategory.PRACTICE, "تمرین سریع", "۳۶+ تمرین و بازی", "⚡", colors.orangeTint, colors.orange),
-                    TileSpec(LibraryCategory.AI, "چت با هوش مصنوعی", "۱۴ ابزار هوشمند AI", "✦", colors.aiVioletTint, colors.aiViolet),
+                    TileSpec(LibraryCategory.AI, "چت با هوش مصنوعی", "۱۴ ابزار هوشمند AI", "✦", colors.rose, colors.pink),
                 )
                 Column(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("کتابخانه", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    tiles.chunked(2).forEach { pair ->
+                    Text(stringResource(Res.string.tab_library), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                    VajehbanTextField(
+                        state.resourceQuery,
+                        { viewModel.onIntent(LibraryIntent.ResourceQueryChanged(it)) },
+                        stringResource(Res.string.library_search),
+                    )
+                    val visible = tiles.filter {
+                        it.title.contains(state.resourceQuery.trim(), ignoreCase = true) ||
+                            it.subtitle.contains(state.resourceQuery.trim(), ignoreCase = true)
+                    }
+                    if (visible.isEmpty()) Text(stringResource(Res.string.library_no_match), color = colors.muted)
+                    visible.chunked(2).forEach { pair ->
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             pair.forEach { t ->
                                 VajehbanCard(
-                                    radius = 18.dp,
+                                    backgroundColor = t.tintBg, borderColor = t.tintBg,
                                     contentPadding = PaddingValues(14.dp),
                                     modifier = Modifier.weight(1f).heightIn(min = 122.dp),
                                     onClick = { viewModel.onIntent(LibraryIntent.OpenCategory(t.category)) },

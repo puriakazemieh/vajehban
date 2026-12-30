@@ -46,7 +46,12 @@ data class LessonsState(
     val examAnswered: Boolean = false,
     val examScore: Int = 0,
     val examDone: Boolean = false,
-)
+) {
+    val currentLesson: LessonNodeUi?
+        get() = activeLesson ?: units.firstNotNullOfOrNull { unit ->
+            unit.lessons.firstOrNull { it.status == LessonStatus.CURRENT }
+        }
+}
 
 sealed interface LessonsIntent {
     data class SelectTrack(val tab: LessonsTrackTab) : LessonsIntent
@@ -225,7 +230,7 @@ class LessonsViewModel(
 
     private fun awardXp(xp: Int) {
         viewModelScope.launch {
-            statsRepository.recordDailyProgress("2026-12-28", xp, 1, 1, xp / 2)
+            statsRepository.recordDailyProgress(com.kazemieh.vajehban.domain.usecase.activityDate().toString(), xp, 1, 1, xp / 2)
             val gam = statsRepository.observeGamification().first()
             statsRepository.saveGamification(gam.copy(dailyXp = gam.dailyXp + xp, weeklyXp = gam.weeklyXp + xp, coins = gam.coins + xp / 2))
         }

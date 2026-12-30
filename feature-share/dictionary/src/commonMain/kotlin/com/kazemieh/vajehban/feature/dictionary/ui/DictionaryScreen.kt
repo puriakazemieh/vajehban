@@ -23,6 +23,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.kazemieh.vajehban.designsystem.components.SceneImage
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -84,12 +87,13 @@ fun DictionaryScreen(
                     .padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text("دیکشنری آلمانی ↔ فارسی", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(Res.string.tab_dictionary), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
 
                 VajehbanTextField(
                     value = state.query,
                     onValueChange = { viewModel.onIntent(DictionaryIntent.QueryChanged(it)) },
-                    placeholder = "جستجو به آلمانی یا فارسی (حتی بدون اوملائوت یا صرف‌شده)...",
+                    placeholder = stringResource(Res.string.dictionary_search),
+                    inputDirection = androidx.compose.ui.text.style.TextDirection.Content,
                 )
 
                 // Mode Tabs (Words / Parallel Examples / Bookmarks)
@@ -152,7 +156,7 @@ fun DictionaryScreen(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(if (active) colors.brand else colors.card)
+                                        .background(if (active) colors.primary else colors.card)
                                         .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(10.dp))
                                         .clickable { viewModel.onIntent(DictionaryIntent.CefrSelected(lvl)) }
                                         .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -501,7 +505,7 @@ private fun WordDetailView(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(if (active) colors.brand else colors.surfaceNeutral)
+                                        .background(if (active) colors.primary else colors.surfaceNeutral)
                                         .clickable { onIntent(DictionaryIntent.ExampleLevelSelected(lvl)) }
                                         .padding(horizontal = 8.dp, vertical = 4.dp),
                                 ) {
