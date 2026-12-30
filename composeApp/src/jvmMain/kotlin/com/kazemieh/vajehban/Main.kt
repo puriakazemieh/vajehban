@@ -6,6 +6,14 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.kazemieh.vajehban.composeapp.App
 import com.kazemieh.vajehban.composeapp.initKoin
+import com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES
+import com.kazemieh.vajehban.common.decodeTextImport
+import com.kazemieh.vajehban.designsystem.generated.resources.Res
+import com.kazemieh.vajehban.designsystem.generated.resources.import_text_failed
+import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import java.awt.Dimension
 
 fun main() = application {
@@ -16,7 +24,27 @@ fun main() = application {
         state = rememberWindowState(width = 430.dp, height = 880.dp),
     ) {
         window.minimumSize = Dimension(390, 700)
-        App(onExport = { name, body ->
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val invalidText = stringResource(Res.string.import_text_failed)
+        App(onPickWords = { callback ->
+            val dialog = java.awt.FileDialog(window, window.title, java.awt.FileDialog.LOAD)
+            val selected = try {
+                dialog.isVisible = true
+                dialog.files.singleOrNull()
+            } finally {
+                dialog.dispose()
+            }
+            if (selected != null) scope.launch {
+                val text = withContext(Dispatchers.IO) {
+                    runCatching {
+                        require(selected.isFile)
+                        selected.inputStream().use { decodeTextImport(it.readNBytes(MAX_TEXT_IMPORT_BYTES + 1)) }
+                    }.getOrNull()
+                }
+                if (text == null) javax.swing.JOptionPane.showMessageDialog(window, invalidText)
+                else callback(text)
+            }
+        }, onExport = { name, body ->
             val dialog = java.awt.FileDialog(window, window.title, java.awt.FileDialog.SAVE)
             try {
                 dialog.file = name

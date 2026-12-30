@@ -2,12 +2,49 @@ package com.kazemieh.vajehban.composeapp
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
+import com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES
+import com.kazemieh.vajehban.common.decodeTextImport
+import com.kazemieh.vajehban.designsystem.generated.resources.Res
+import com.kazemieh.vajehban.designsystem.generated.resources.import_text_failed
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.browser.document
+import kotlinx.browser.window
+import org.w3c.dom.HTMLInputElement
+import org.w3c.files.FileReader
+import org.w3c.files.get
+import org.khronos.webgl.ArrayBuffer
+import org.khronos.webgl.Int8Array
+import org.khronos.webgl.get
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     initKoin()
     ComposeViewport(document.body!!) {
-        App()
+        val invalidText = stringResource(Res.string.import_text_failed)
+        App(onPickWords = { callback ->
+            val picker = document.createElement("input") as HTMLInputElement
+            picker.type = "file"
+            picker.accept = "text/*,.tsv,.csv,.txt"
+            picker.onchange = {
+                val file = picker.files?.get(0)
+                if (file != null) {
+                    if (file.size.toDouble() > MAX_TEXT_IMPORT_BYTES) window.alert(invalidText)
+                    else {
+                        val reader = FileReader()
+                        reader.onerror = { window.alert(invalidText) }
+                        reader.onload = {
+                            val text = runCatching {
+                                val data = Int8Array(reader.result as ArrayBuffer)
+                                decodeTextImport(ByteArray(data.length) { index -> data[index] })
+                            }.getOrNull()
+                            if (text == null) window.alert(invalidText) else callback(text)
+                        }
+                        reader.readAsArrayBuffer(file)
+                    }
+                }
+                Unit
+            }
+            picker.click()
+        })
     }
 }

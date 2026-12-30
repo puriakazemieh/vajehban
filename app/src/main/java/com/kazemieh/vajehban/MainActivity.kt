@@ -30,12 +30,10 @@ class MainActivity : AppCompatActivity() {
                         while (true) {
                             val count = input.read(buffer)
                             if (count < 0) break
-                            require(bytes.size() + count <= 1024 * 1024)
+                            require(bytes.size() + count <= com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES)
                             bytes.write(buffer, 0, count)
                         }
-                        bytes.toByteArray().decodeToString(throwOnInvalidSequence = true).also {
-                            require(it.isNotBlank() && '\u0000' !in it && it.count { c -> c == '\n' } < 10000)
-                        }
+                        com.kazemieh.vajehban.common.decodeTextImport(bytes.toByteArray())
                     }
                 }.getOrNull()
             }
