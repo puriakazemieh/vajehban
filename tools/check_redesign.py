@@ -42,7 +42,10 @@ privacy recovery
 """.split()
 
 
-def check_captures(directory, blocked):
+VIEWPORTS = {"reference": (390, 844), "compact": (320, 640), "wide": (1024, 900), "largeText": (390, 844)}
+
+
+def check_captures(directory, blocked, viewport="reference"):
     """Detect missing theme pairs and identical PNGs, without asserting visual fidelity."""
     require(len(CAPTURES) == len(set(CAPTURES)) == COUNT, "Capture map must have 132 distinct names")
     seen = {}
@@ -56,7 +59,7 @@ def check_captures(directory, blocked):
             require(path.is_file(), f"Row {row} missing {path}")
             data = path.read_bytes()
             require(data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) > 24 and
-                    struct.unpack(">II", data[16:24]) == (390, 844), f"Unexpected capture size for {path}")
+                    struct.unpack(">II", data[16:24]) == VIEWPORTS[viewport], f"Unexpected capture size for {path}")
             digest = hashlib.sha256(data).digest()
             require(digest not in seen, f"Duplicate captures {seen.get(digest)} and {path.name}")
             seen[digest] = path.name
@@ -68,7 +71,9 @@ def main():
     parser.add_argument("--require-accepted", action="store_true",
                         help="Fail if either theme has outstanding rows.")
     parser.add_argument("--captures", type=Path, metavar="DIR",
-                        help="Check the 390x844 PNG pairs produced by :composeApp:jvmTest.")
+                        help="Check the PNG pairs produced by :composeApp:jvmTest.")
+    parser.add_argument("--viewport", choices=VIEWPORTS, default="reference",
+                        help="Match -PredesignViewport on the Gradle test task.")
     args = parser.parse_args()
     tracker = (DESIGN / "IMPLEMENTATION_STATUS.md").read_text(encoding="utf-8")
     reference = rows((DESIGN / "SCREENS.md").read_text(encoding="utf-8"))
@@ -110,7 +115,7 @@ def main():
     print("Blocked rows", blocked)
     print("Other pending rows", len(pending))
     if args.captures:
-        check_captures(args.captures, blocked)
+        check_captures(args.captures, blocked, args.viewport)
     if args.require_accepted:
         require(not blocked and not pending, "Final acceptance is incomplete")
 

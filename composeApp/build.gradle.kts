@@ -133,6 +133,7 @@ compose.desktop {
 // The desktop driver and multiplatform-settings use these roots at process startup.
 // Keep UI test data separate from the running desktop app and from earlier runs.
 tasks.withType<Test>().configureEach {
+    systemProperty("vajehban.viewport", providers.gradleProperty("redesignViewport").getOrElse("reference"))
     // The outer coroutine test wraps all theme changes and image captures in one run.
     systemProperty("kotlinx.coroutines.test.default_timeout", "360s")
     doFirst {

@@ -66,7 +66,16 @@ class NavigationUiTest {
         GlobalContext.get().declare<VoiceRecorder>(recorder, allowOverride = true)
         val screens = Channel<Screen>(Channel.BUFFERED)
         val incoming = screens.receiveAsFlow()
-        runDesktopComposeUiTest(width = 390, height = 844, testTimeout = 360.seconds) {
+        val viewport = System.getProperty("vajehban.viewport", "reference")
+        val (width, height) = when (viewport) {
+            "reference", "largeText" -> 390 to 844
+            "compact" -> 320 to 640
+            "wide" -> 1024 to 900
+            else -> error("Unknown test viewport: $viewport")
+        }
+        val normalScale = if (viewport == "largeText") 1.5f else 1f
+        prefs.update { it.copy(fontScale = normalScale) }
+        runDesktopComposeUiTest(width = width, height = height, testTimeout = 360.seconds) {
             val rows = "der Bahnhof,ایستگاه قطار\nder Zug,قطار\ndas Gleis,خط راه‌آهن"
             val narrow = androidx.compose.runtime.mutableStateOf(false)
             setContent {
@@ -276,7 +285,7 @@ class NavigationUiTest {
                 captureThemes(name)
                 runOnIdle {
                     narrow.value = false
-                    prefs.update { it.copy(fontScale = 1f) }
+                    prefs.update { it.copy(fontScale = normalScale) }
                 }
                 onNodeWithText(button).assertIsDisplayed()
             }
@@ -602,7 +611,7 @@ class NavigationUiTest {
                     onNodeWithContentDescription("پاک کردن").performClick()
                     runOnIdle { narrow.value = true; prefs.update { it.copy(fontScale = 1.5f) } }
                     captureThemes("smallBooks")
-                    runOnIdle { narrow.value = false; prefs.update { it.copy(fontScale = 1f) } }
+                    runOnIdle { narrow.value = false; prefs.update { it.copy(fontScale = normalScale) } }
                 }
                 val query = when (name) {
                     "grammar" -> "حرف تعريف اسم ها" to "حرف تعریف اسم‌ها"
@@ -650,6 +659,22 @@ class NavigationUiTest {
             captureThemes("lessonResult")
             mediaItem("بازگشت به مسیر")
             mediaItem(nouns)
+            awaitText("شروع تمرین‌های درس")
+            fun finishShortLesson(first: String, second: String) {
+                mediaItem("شروع تمرین‌های درس")
+                choose(first)
+                mediaItem("مرحلهٔ بعد")
+                choose(second)
+                mediaItem("مرحلهٔ بعد")
+                awaitText("۲ پاسخ درست از ۲ سؤال")
+                mediaItem("بازگشت به مسیر")
+            }
+            finishShortLesson("Das", "Die")
+            mediaItem("سلام و احوال‌پرسی")
+            finishShortLesson("صبح بخیر!", "dir")
+            assertTrue(prefs.completedLessons().containsAll(listOf(101L, 102L, 103L)))
+            captureThemes("unitComplete")
+            mediaItem("زمان گذشته‌ی Perfekt")
             awaitText("شروع تمرین‌های درس")
             escape()
             tab(MainTab.COURSES).performClick()

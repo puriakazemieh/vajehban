@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۲**. پایان واحد و بازبینی اندازه‌ها در مسیر اصلی.
+**ادامه از ردیف ۷**. لایتنر، تمرین و موارد باز جدول.
 
 ### مقایسهٔ تصویری دور هفتم
 
@@ -862,6 +862,26 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۴۷ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
 
+### دور نهم، پایان واحد و چهار اندازه و مقیاس نمایش
+
+[مسیر آموزش](evidence/pass99LESSONS.jpg)، [کتابخانه](evidence/pass99LIBRARY.jpg)، [دوره‌های آموزشی](evidence/pass99COURSES.jpg)
+
+در [پایان واحد اول](evidence/pass99unitComplete.jpg) هر سه درس به وضعیت کامل رسیدند و دسترسی به درس اول واحد دوم بررسی شد. فیلتر کتابخانه و سطح دوره هم اجرا شد. دادهٔ آموزشی، درس‌های اضافه و وضعیت خرید از نمونهٔ تصویری متفاوت‌اند.
+
+تست مسیرهای واقعی Compose با اندازهٔ مرجع و سه اجرای مجزای `:composeApp:jvmTest` با `-PredesignViewport=compact`، `wide` و `largeText` گذشت. برای هر اجرا دستور `python3 tools/check_redesign.py --captures composeApp/build/tmp/jvmTest/app-home --viewport compact` با نام حالت مربوط ۲۶۰ تصویر یکتای همان اجرا را کنترل کرد. ۱۳۰ ردیف دارای خروجی محلی از جمله حالت عدم دسترسی هستند. ۵۱ و ۶۶ خالی‌اند. این کنترل، ابعاد و یکتایی را می‌سنجد و پذیرش بصری نیست.
+
+در هر گروه از چپ به راست ۳۲۰×۶۴۰، ستون مرکزی ۵۲۰ از نمای ۱۰۲۴×۹۰۰ و ۳۹۰×۸۴۴ با قلم ۱۵۰٪ آمده است. تم روشن بالا و تیره پایین است. تصویرها مربوط به این مرحله‌اند و شامل تغییرهای بعدی نمی‌شوند.
+
+[۱–۶](evidence/view99-001.jpg) · [۷–۱۲](evidence/view99-007.jpg) · [۱۳–۱۸](evidence/view99-013.jpg) · [۱۹–۲۴](evidence/view99-019.jpg) · [۲۵–۳۰](evidence/view99-025.jpg) · [۳۱–۳۶](evidence/view99-031.jpg)
+
+[۳۷–۴۲](evidence/view99-037.jpg) · [۴۳–۴۸](evidence/view99-043.jpg) · [۴۹–۵۴](evidence/view99-049.jpg) · [۵۵–۶۰](evidence/view99-055.jpg) · [۶۱–۶۶](evidence/view99-061.jpg) · [۶۷–۷۲](evidence/view99-067.jpg)
+
+[۷۳–۷۸](evidence/view99-073.jpg) · [۷۹–۸۴](evidence/view99-079.jpg) · [۸۵–۹۰](evidence/view99-085.jpg) · [۹۱–۹۶](evidence/view99-091.jpg) · [۹۷–۱۰۲](evidence/view99-097.jpg) · [۱۰۳–۱۰۸](evidence/view99-103.jpg)
+
+[۱۰۹–۱۱۴](evidence/view99-109.jpg) · [۱۱۵–۱۲۰](evidence/view99-115.jpg) · [۱۲۱–۱۲۶](evidence/view99-121.jpg) · [۱۲۷–۱۳۲](evidence/view99-127.jpg)
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۴۷ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -869,9 +889,9 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 |شماره|طرح|فریم‌ها|نوع|فایل|ورودی|روشن|تیره|آزمون رابط|مانع یا کار بعدی|
 |---|---|---|---|---|---|---|---|---|---|
 |1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، متن ۱۵۰٪، مرور و Back، بازگشت با Escape، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass97HOME.jpg)|نام و ابزارها در عرض کم یا قلم درشت جدا شدند. فاصلهٔ استریک و اندازهٔ بلندگو اصلاح شد. شنیدن صدا و خوانش با صفحه‌خوان واقعی باز است|
-|2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|قفل درس ۱۰۳، پاسخ نادرست، امتیاز ۲ از ۳، ثبت پایان ۱۰۲ و باز شدن ۱۰۳ روی JVM، تصاویر دو تم · [مقایسه](evidence/pass80LESSONS.jpg)|پایان واحد و خوانش روی دستگاه باز است. تعداد درس تابع دادهٔ محلی است|
-|3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|فیلتر با ي عربی و فاصله، حذف نتایج نامرتبط و پاک‌کردن، هر دو تم و Back · [مقایسه](evidence/pass80LIBRARY.jpg)|خوانش با صفحه‌خوان و آزمون فیلتر با صفحه‌کلید دستگاه باز است|
-|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|فیلتر B1 و بازنشانی، نشان، دو تم و Back، فوکوس با Alt+4 · [مقایسه](evidence/pass80COURSES.jpg)|پیشرفت دورهٔ خریداری‌شده وابسته به سرویس و خوانش واقعی باز است|
+|2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|قفل اولیهٔ ۱۰۳، ثبت پایان ۱۰۲، ۱۰۳ و ۱۰۱ و شروع درس واحد دوم · [مقایسه](evidence/pass99LESSONS.jpg)|کل واحد اول و ورود به درس Perfekt در چهار حالت JVM آزموده شد. تعداد درس محلی است و خوانش دستگاه باز است|
+|3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|فیلتر با ي عربی و فاصله، حذف نتایج نامرتبط و پاک‌کردن، هر دو تم و Back · [مقایسه](evidence/pass99LIBRARY.jpg)|خوانش با صفحه‌خوان و آزمون فیلتر با صفحه‌کلید دستگاه باز است|
+|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|فیلتر B1 و بازنشانی، نشان، دو تم و Back، فوکوس با Alt+4 · [مقایسه](evidence/pass99COURSES.jpg)|پیشرفت دورهٔ خریداری‌شده وابسته به سرویس و خوانش واقعی باز است|
 |5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|جست‌وجوی Bahn، تأیید کلید جست‌وجو و خروج از فوکوس، فیلتر A1 و بازنشانی، باز و بسته کردن نتایج و Back در دو تم JVM · [مقایسه](evidence/pass98DICTIONARY.jpg)|فاصلهٔ داخلی ۱۰، چینش عمودی واژه و معنی برای قلم بزرگ و متن طولانی. دسترسی به پخش در عرض ۳۲۰ آزموده شد. صفحه‌خوان واقعی باز است|
 |6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|باز کردن Bahnhof، رفتن به Zug و بازگشت در دو تم، حفظ صفحه با Alt+1، بازگشت از Zug به Bahnhof و جست‌وجو در دو تم دسکتاپ · [مقایسه](evidence/pass98meaning.jpg)|ردیف‌های مرتبط از همان چیدمان تطبیقی جست‌وجو استفاده می‌کنند. درج تکی یکپارچه شد. مسیر خطای مثال در ۹۹ بررسی شد. آزمون خرابی مقصد لایتنر در جزئیات باز است|
 |7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|تغییر از پنج جعبه به FSRS، مقایسه بازه‌ها و بازگشت به زمان‌بندی اولیه در هر دو تم JVM · [مقایسه](evidence/pass83leitner.jpg)|خوانش صفحه و آزمون گذشت روز روی دستگاه باقی است|
