@@ -15,6 +15,7 @@ import com.kazemieh.vajehban.drill.DrillEngine
 import com.kazemieh.vajehban.drill.GermanDrillPools
 import com.kazemieh.vajehban.drill.MultipleChoiceDrillItem
 import com.kazemieh.vajehban.drill.SentenceArrangeItem
+import com.kazemieh.vajehban.drill.grammarPractice
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -50,17 +51,20 @@ data class PracticeDrillState(
     val score: Int = 0,
     val isDone: Boolean = false,
     // Arrange
-    val arrangeSelected: List<String> = emptyList(),
+    val chosenSlots: List<Int> = emptyList(),
     val arrangeBank: List<String> = emptyList(),
     // Dictation
     val dictationInput: String = "",
     // Speed 60s
     val secondsLeft: Int = 60,
     val speedBestScore: Int = 0,
+    val sprintBestScore: Int = 0,
+    val pairSeconds: Int = 0,
     // Match game
     val matchLeft: List<MatchCard> = emptyList(),
     val matchRight: List<MatchCard> = emptyList(),
     val selectedLeftKey: String? = null,
+    val selectedRightKey: String? = null,
     // Memory game
     val memoryCards: List<MemoryCard> = emptyList(),
     val openMemoryIds: List<Int> = emptyList(),
@@ -84,7 +88,9 @@ data class PracticeDrillState(
     val familyIndex: Int = 0,
     val userSentence: String = "",
     val sentenceFeedback: String? = null,
-)
+) {
+    val arrangeSelected: List<String> get() = chosenSlots.map(arrangeBank::get)
+}
 
 sealed interface PracticeIntent {
     data class SelectGroup(val index: Int) : PracticeIntent
@@ -177,12 +183,8 @@ class PracticeViewModel(
             PracticeIntent.CheckArrange -> checkArrange()
             is PracticeIntent.DictationChanged -> _state.update { if (it.isAnswered) it else it.copy(dictationInput = intent.value) }
             PracticeIntent.CheckDictation -> checkDictation()
-            is PracticeIntent.SelectMatchLeft -> _state.update { current ->
-                if (current.matchLeft.any { it.pairKey == intent.key && !it.matched })
-                    current.copy(selectedLeftKey = intent.key.takeUnless { it == current.selectedLeftKey })
-                else current
-            }
-            is PracticeIntent.SelectMatchRight -> handleMatchRight(intent.key)
+            is PracticeIntent.SelectMatchLeft -> selectMatch(intent.key, german = true)
+            is PracticeIntent.SelectMatchRight -> selectMatch(intent.key, german = false)
             is PracticeIntent.FlipMemoryCard -> handleMemoryFlip(intent.id)
             PracticeIntent.Next -> handleNext()
             PracticeIntent.ToggleRecording -> handleRecording()
@@ -245,6 +247,7 @@ class PracticeViewModel(
             recorderSupported = voiceRecorder.isSupported,
             activeMistakes = _state.value.activeMistakes,
             speedBestScore = _state.value.speedBestScore,
+            sprintBestScore = _state.value.sprintBestScore,
         )
         if (type.startsWith("sp_")) {
             val pack = PracticeCatalog.situationPacks.firstOrNull { it.id == type }
@@ -252,6 +255,10 @@ class PracticeViewModel(
                 _state.value = base.copy(drillType = "everyday", expanded = pack.id, search = pack.title)
                 return
             }
+        }
+        grammarPractice[type]?.let { pool ->
+            _state.value = base.copy(mcItems = DrillEngine.practiceSet(pool))
+            return
         }
         when (type) {
             "gender" -> _state.value = base.copy(title = "مربی جنسیت (der / die / das)", mcItems = DrillEngine.buildGenderDrill(8))
@@ -261,6 +268,19 @@ class PracticeViewModel(
             "collocations" -> _state.value = base.copy(title = "هم‌آیندها (Collocations)", mcItems = DrillEngine.practiceSet(GermanDrillPools.collocationPool))
             "numbers" -> _state.value = base.copy(title = "اعداد و ساعت آلمانی", mcItems = DrillEngine.practiceSet(GermanDrillPools.numbersPool))
             "imageMatch" -> _state.value = base.copy(title = "تطبیق تصویر-واژه", mcItems = DrillEngine.buildImageMatchDrill(6))
+            "sprint" -> {
+                val words = GermanDrillPools.practicePool
+                val questions = words.shuffled().take(6).map { word ->
+                    val distractors = words.map { it.fa }.distinct().filterNot { it == word.fa }.shuffled().take(3)
+                    MultipleChoiceDrillItem(
+                        prompt = listOfNotNull(word.article, word.de).joinToString(" "),
+                        subtitle = "", options = listOf(word.fa) + distractors, correctIndex = 0,
+                        explanationFa = word.fa, germanKey = word.de, persianHint = word.fa,
+                    )
+                }
+                _state.value = base.copy(mcItems = DrillEngine.practiceSet(questions), secondsLeft = 10)
+                startSprintTimer()
+            }
             "speed" -> {
                 val items = DrillEngine.practiceSet(DrillEngine.buildGenderDrill(10) + GermanDrillPools.clozePool + GermanDrillPools.prepositionPool)
                 _state.value = base.copy(title = "حالت سرعتی ۶۰ ثانیه ⚡", mcItems = items, secondsLeft = 60)
@@ -297,6 +317,7 @@ class PracticeViewModel(
                     matchLeft = pick.map { MatchCard("l_${it.de}", it.de, it.de) }.shuffled(),
                     matchRight = pick.map { MatchCard("r_${it.de}", it.fa, it.de) }.shuffled(),
                 )
+                startPairClock()
             }
             "memory" -> {
                 val pick = GermanDrillPools.practicePool.shuffled().take(6)
@@ -308,6 +329,7 @@ class PracticeViewModel(
                     }
                 }.shuffled()
                 _state.value = base.copy(title = "بازی حافظه 🃏", memoryCards = cards)
+                startPairClock()
             }
             "mistakes" -> {
                 _state.value = base
@@ -358,6 +380,33 @@ class PracticeViewModel(
         }
     }
 
+    private fun startPairClock() {
+        val started = kotlin.time.TimeSource.Monotonic.markNow()
+        timerJob = viewModelScope.launch {
+            while (!_state.value.isDone) {
+                delay(1000)
+                _state.update { if (it.isDone) it else it.copy(pairSeconds = started.elapsedNow().inWholeSeconds.toInt()) }
+            }
+        }
+    }
+
+    private fun startSprintTimer() {
+        timerJob?.cancel()
+        val started = kotlin.time.TimeSource.Monotonic.markNow()
+        timerJob = viewModelScope.launch {
+            while (!_state.value.isDone && !_state.value.isAnswered) {
+                delay(1000)
+                val remaining = (10 - started.elapsedNow().inWholeSeconds.toInt()).coerceAtLeast(0)
+                if (_state.value.isAnswered || _state.value.isDone) break
+                _state.update { it.copy(secondsLeft = remaining) }
+                if (remaining == 0) {
+                    handleNext()
+                    break
+                }
+            }
+        }
+    }
+
     private fun startSpeedTimer() {
         timerJob = viewModelScope.launch {
             while (_state.value.secondsLeft > 0 && !_state.value.isDone) {
@@ -387,6 +436,7 @@ class PracticeViewModel(
                 isAnswered = true,
                 isCorrect = ok,
                 score = it.score + if (ok) 1 else 0,
+                sprintBestScore = if (it.drillType == "sprint") maxOf(it.sprintBestScore, it.score + if (ok) 1 else 0) else it.sprintBestScore,
                 speedBestScore = if (it.drillType == "speed") maxOf(it.speedBestScore, it.score + if (ok) 1 else 0) else it.speedBestScore,
             )
         }
@@ -404,30 +454,18 @@ class PracticeViewModel(
                     )
                 )
             }
-            if (s.drillType == "speed") {
+        }
+        if (s.drillType == "speed" || s.drillType == "sprint") {
+            viewModelScope.launch {
                 delay(300)
-                if (currentGeneration == generation) handleNext()
+                if (currentGeneration == generation && state.value.currentIndex == s.currentIndex) handleNext()
             }
         }
     }
 
-    private fun pickToken(index: Int) {
-        _state.update { s ->
-            if (s.isAnswered || index !in s.arrangeBank.indices) return@update s
-            val tok = s.arrangeBank[index]
-            val nextBank = s.arrangeBank.toMutableList().apply { removeAt(index) }
-            s.copy(arrangeSelected = s.arrangeSelected + tok, arrangeBank = nextBank)
-        }
-    }
+    private fun pickToken(index: Int) = _state.update { it.chooseSlot(index) }
 
-    private fun removeToken(index: Int) {
-        _state.update { s ->
-            if (s.isAnswered || index !in s.arrangeSelected.indices) return@update s
-            val tok = s.arrangeSelected[index]
-            val nextSel = s.arrangeSelected.toMutableList().apply { removeAt(index) }
-            s.copy(arrangeSelected = nextSel, arrangeBank = s.arrangeBank + tok)
-        }
-    }
+    private fun removeToken(index: Int) = _state.update { it.releaseSlot(index) }
 
     private fun checkArrange() {
         _state.update { it.gradeArrangement() }
@@ -441,28 +479,12 @@ class PracticeViewModel(
         _state.update { it.copy(isAnswered = true, isCorrect = ok, score = it.score + if (ok) 1 else 0) }
     }
 
-    private fun handleMatchRight(rightKey: String) {
-        val s = _state.value
-        val leftKey = s.selectedLeftKey ?: return
-        if (s.matchLeft.none { it.pairKey == leftKey && !it.matched } ||
-            s.matchRight.none { it.pairKey == rightKey && !it.matched }) return
-        _state.update { it.copy(moves = it.moves + 1) }
-        if (leftKey == rightKey) {
-            val nextLeft = s.matchLeft.map { if (it.pairKey == leftKey) it.copy(matched = true) else it }
-            val nextRight = s.matchRight.map { if (it.pairKey == rightKey) it.copy(matched = true) else it }
-            val allDone = nextLeft.all { it.matched }
-            _state.update {
-                it.copy(
-                    matchLeft = nextLeft,
-                    matchRight = nextRight,
-                    selectedLeftKey = null,
-                    score = it.score + 1,
-                    isDone = allDone,
-                )
-            }
-            if (allDone) awardXp(25)
-        } else {
-            _state.update { it.copy(selectedLeftKey = null) }
+    private fun selectMatch(key: String, german: Boolean) {
+        val before = _state.value
+        val after = before.chooseMatch(key, german)
+        if (!_state.compareAndSet(before, after)) return
+        if (!before.isDone && after.isDone) awardXp(25)
+        if (after.moves > before.moves && after.score == before.score) {
             viewModelScope.launch { _effect.send(PracticeEffect.ShowToast("این جفت مطابقت نداشت! دوباره تلاش کن")) }
         }
     }
@@ -516,7 +538,11 @@ class PracticeViewModel(
         if (next >= total) {
             timerJob?.cancel()
             _state.update { it.copy(isDone = true) }
-            if (s.drillType != "listeningCard" && s.drillType != "speakingChallenge") awardXp(s.score * 4 + 10)
+            when (s.drillType) {
+                "listeningCard", "speakingChallenge" -> Unit
+                "sprint" -> if (s.score > 0) awardXp(s.score * 4 + 10)
+                else -> awardXp(s.score * 4 + 10)
+            }
         } else {
             val nextBank = if (s.drillType == "sentenceBuild" || s.drillType == "listenArrange") {
                 s.arrangeItems[next].tokens.shuffled()
@@ -524,17 +550,19 @@ class PracticeViewModel(
             _state.update {
                 it.copy(
                     currentIndex = next,
+                    secondsLeft = if (s.drillType == "sprint") 10 else it.secondsLeft,
                     showingHint = false,
                     recordingFailed = false,
                     selectedOpt = null,
                     isAnswered = false,
                     isCorrect = false,
                     dictationInput = "",
-                    arrangeSelected = emptyList(),
+                    chosenSlots = emptyList(),
                     arrangeBank = nextBank,
                     lastClip = null,
                 )
             }
+            if (s.drillType == "sprint") startSprintTimer()
         }
     }
 
@@ -623,17 +651,18 @@ class PracticeViewModel(
     }
 }
 
-internal val confirmTypes = setOf("prep", "cases", "collocations", "numbers", "imageMatch", "cloze", "related")
+internal val confirmTypes = setOf("prep", "cases", "collocations", "numbers", "imageMatch", "cloze", "related") + grammarPractice.keys
 
 internal fun PracticeDrillState.gradeArrangement(): PracticeDrillState {
     val target = arrangeItems.getOrNull(currentIndex) ?: return this
-    if (isDone || isAnswered || arrangeBank.isNotEmpty() || arrangeSelected.isEmpty()) return this
+    if (isDone || isAnswered || chosenSlots.size != target.tokens.size || chosenSlots.isEmpty()) return this
     val correct = arrangeSelected == target.tokens
     return copy(isAnswered = true, isCorrect = correct, score = score + if (correct) 1 else 0)
 }
 
 internal fun PracticeDrillState.canAdvance(): Boolean = !isDone && !isRecording && when (drillType) {
-    "pronun", "shadow", "speed" -> true
+    "pronun", "shadow", "speed", "sprint" -> true
+    in confirmTypes -> isAnswered
     "sentenceBuild", "listenArrange", "dictation", "listeningCard" -> isAnswered
     else -> true
 }
@@ -648,3 +677,35 @@ internal fun PracticeDrillState.timerText(): String {
     val seconds = if (isRecording) elapsedSeconds else ((lastClip?.durationMs ?: 0L) / 1000L).toInt()
     return "00:${seconds.coerceIn(0, 30).toString().padStart(2, '0')} / 00:30".toFa()
 }
+
+/** Index by pair key so either language may be the first selection. */
+internal fun PracticeDrillState.chooseMatch(key: String, german: Boolean): PracticeDrillState {
+    val column = if (german) matchLeft else matchRight
+    if (isDone || column.none { it.pairKey == key && !it.matched }) return this
+    val opposite = if (german) selectedRightKey else selectedLeftKey
+    if (opposite == null) {
+        return if (german) copy(selectedLeftKey = key.takeUnless { it == selectedLeftKey })
+        else copy(selectedRightKey = key.takeUnless { it == selectedRightKey })
+    }
+    val cleared = copy(selectedLeftKey = null, selectedRightKey = null, moves = moves + 1)
+    if (opposite != key) return cleared
+    fun mark(card: MatchCard) = if (card.pairKey == key) card.copy(matched = true) else card
+    val left = matchLeft.map(::mark)
+    return cleared.copy(
+        matchLeft = left, matchRight = matchRight.map(::mark),
+        score = score + 1, isDone = left.all { it.matched },
+    )
+}
+
+internal fun PracticeDrillState.chooseSlot(index: Int): PracticeDrillState {
+    if (isAnswered || isDone || index !in arrangeBank.indices || index in chosenSlots) return this
+    return copy(chosenSlots = chosenSlots + index)
+}
+
+internal fun PracticeDrillState.releaseSlot(index: Int): PracticeDrillState {
+    if (isAnswered || isDone || index !in chosenSlots.indices) return this
+    return copy(chosenSlots = chosenSlots.filterIndexed { position, _ -> position != index })
+}
+
+internal fun PracticeDrillState.pairClock(): String =
+    ((pairSeconds / 60).toString().padStart(2, '0') + ":" + (pairSeconds % 60).toString().padStart(2, '0')).toFa()

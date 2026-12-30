@@ -99,6 +99,13 @@ object PracticeCatalog {
     )
 
     val wordFamilies = listOf(
+        WordFamily("fahren", "رفتن با وسیلهٔ نقلیه", listOf(
+            Triple("Fahrt", "سفر با وسیلهٔ نقلیه", "die"),
+            Triple("Fahrer", "راننده", "der"),
+            Triple("abfahren", "حرکت کردن", null),
+            Triple("Abfahrt", "زمان حرکت", "die"),
+            Triple("Fahrrad", "دوچرخه", "das"),
+        )),
         WordFamily("Arbeit", "کار", listOf(
             Triple("arbeiten", "کار کردن (فعل)", null),
             Triple("Arbeit", "کار (اسم)", "die"),

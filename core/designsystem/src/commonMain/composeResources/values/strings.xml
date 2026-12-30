@@ -251,7 +251,7 @@
     <string name="drill_reveal">نمایش پاسخ</string>
     <string name="drill_finished">همهٔ کارت‌ها را دیدی</string>
     <string name="drill_retry">تلاش دوباره</string>
-    <string name="drill_moves">%1$s حرکت · %2$s جفت</string>
+    <string name="drill_moves">%1$s حرکت • ⁦%2$s⁩</string>
     <string name="drill_tap">برای شنیدن واژه لمس کن</string>
     <string name="drill_hint">واژه‌ای که شنیدی را بنویس</string>
     <string name="drill_check">بررسی پاسخ</string>
@@ -675,7 +675,7 @@
     <string name="h38_shadow">سایه‌خوانی</string>
     <string name="h38_echo">تکرار هم‌زمان</string>
     <string name="h38_speed">سرعتی</string>
-    <string name="h38_time">چالش ۶۰ ثانیه‌ای</string>
+    <string name="h38_time">پاسخ در ۱۰ ثانیه</string>
     <string name="h38_memory">حافظه</string>
     <string name="h38_pairs">پیدا کردن جفت‌ها</string>
     <string name="h38_match">تطبیق</string>
@@ -939,4 +939,26 @@
     <string name="spelling_extra">حرف شمارهٔ %1$s اضافه است.</string>
     <string name="spelling_replace">حرف شمارهٔ %1$s باید ⁦%2$s⁩ باشد.</string>
     <string name="spelling_swap">از جایگاه %1$s ترتیب درست دو حرف ⁦%2$s⁩ است.</string>
+    <string name="drill_presentverb">فعل در زمان حال</string>
+    <string name="drill_presentverb_tip">صرف فعل با فاعل</string>
+    <string name="drill_pastaux">فعل کمکی گذشته</string>
+    <string name="drill_pastaux_tip">انتخاب haben یا sein</string>
+    <string name="drill_participle">اسم مفعول</string>
+    <string name="drill_participle_tip">ساخت Partizip II</string>
+    <string name="drill_modalverb">فعل‌های وجهی</string>
+    <string name="drill_modalverb_tip">توانایی و اجازه</string>
+    <string name="drill_pluralform">جمع اسم‌ها</string>
+    <string name="drill_pluralform_tip">ساخت صورت جمع</string>
+    <string name="drill_negativeform">منفی کردن</string>
+    <string name="drill_negativeform_tip">صورت درست kein</string>
+    <string name="drill_pronouns">ضمیرهای شخصی</string>
+    <string name="drill_pronouns_tip">مفعول مستقیم و غیرمستقیم</string>
+    <string name="drill_comparison">صفت تفضیلی</string>
+    <string name="drill_comparison_tip">مقایسه با als</string>
+    <string name="drill_reflexive">فعل‌های انعکاسی</string>
+    <string name="drill_reflexive_tip">هماهنگی فاعل و ضمیر</string>
+    <string name="drill_questionword">واژه‌های پرسشی</string>
+    <string name="drill_questionword_tip">زمان، مکان و علت</string>
+    <string name="drill_separable">فعل‌های جداشدنی</string>
+    <string name="drill_separable_tip">پیشوند در پایان جمله</string>
 </resources>

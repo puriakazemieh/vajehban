@@ -1,6 +1,7 @@
 package com.kazemieh.vajehban.feature.practice.ui
 
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -89,8 +90,10 @@ fun PracticeHubScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 val listening = PracticeFeatureItem("listeningCard", "", stringResource(Res.string.drill_listen),
                     stringResource(Res.string.drill_listen_sub))
+                val grammar = grammarItems()
                 val groups = PracticeCatalog.groups.mapIndexed { index, group ->
                     when (index) {
+                        1 -> group.copy(items = group.items + grammar)
                         3 -> group.copy(items = listOf(listening) + group.items)
                         4 -> group.copy(items = group.items + listOf(
                             PracticeFeatureItem("everyday", "", stringResource(Res.string.dr9_situations), stringResource(Res.string.dr9_find)),
@@ -104,15 +107,29 @@ fun PracticeHubScreen(
                 val tabs = listOf(-1 to Res.string.drill_popular, 0 to Res.string.drill_cards,
                     1 to Res.string.h38_sentence, 3 to Res.string.drill_voice,
                     2 to Res.string.drill_games, 4 to Res.string.drill_daily)
-                FlowRow(Modifier.fillMaxWidth(), maxItemsInEachRow = 3, horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    tabs.forEach { (index, label) ->
-                        val active = selected == index
-                        Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(13.dp))
-                            .background(if (active) colors.primary else colors.secondary)
-                            .selectable(active, role = Role.Tab) { select(index) }.padding(4.dp),
-                            contentAlignment = Alignment.Center) {
-                            Text(stringResource(label), color = if (active) colors.inverse else colors.muted,
-                                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val visible = if (LocalDensity.current.fontScale > 1.3f || maxWidth < 310.dp) 3 else 4
+                    val width = (maxWidth - 5.dp * (visible - 1)) / visible
+                    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+                    LaunchedEffect(selected, visible) {
+                        val index = tabs.indexOfFirst { it.first == selected }
+                        if (index >= 0) listState.scrollToItem((index - visible + 1).coerceAtLeast(0))
+                    }
+                    androidx.compose.foundation.lazy.LazyRow(
+                        modifier = Modifier.fillMaxWidth().selectableGroup(),
+                        state = listState,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    ) {
+                        items(tabs.size) { position ->
+                            val (index, label) = tabs[position]
+                            val active = selected == index
+                            Box(Modifier.width(width).heightIn(min = 44.dp).clip(RoundedCornerShape(13.dp))
+                                .background(if (active) colors.primary else colors.secondary)
+                                .selectable(active, role = Role.Tab) { select(index) }.padding(4.dp),
+                                contentAlignment = Alignment.Center) {
+                                Text(stringResource(label), color = if (active) colors.inverse else colors.muted,
+                                    fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -154,6 +171,7 @@ fun PracticeHubScreen(
                                 Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(bg)
                                     .clickable(role = Role.Button) {
                                         when (item.id) {
+                                            "speed" -> onOpenDrill(if (selected == -1) "sprint" else "speed")
                                             "reverse", "night" -> onStartReviewMode(item.id)
                                             "audioOnly" -> onStartReviewMode("handsfree")
                                             else -> onOpenDrill(item.id)
@@ -273,7 +291,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                 "prep" -> stringResource(Res.string.quick_prep)
                 "cloze" -> stringResource(Res.string.quick_cloze)
                 "imageMatch" -> stringResource(Res.string.z100_image)
-                else -> state.title
+                else -> grammarLabels[state.drillType]?.let { stringResource(it.first) } ?: state.title
             },
             onClose = { viewModel.onIntent(PracticeIntent.Close) },
         )
@@ -476,7 +494,10 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                         .background(colors.brandTint)
                                         .padding(12.dp),
                                 ) {
-                                    Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)
+                                    if (state.drillType in grammarLabels) {
+                                        BidiText(item.explanationFa, Modifier.fillMaxWidth(), color = colors.brand,
+                                            textAlign = TextAlign.Left, fontSize = 17.sp)
+                                    } else Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)
                                 }
                                 VajehbanDarkButton(text = stringResource(Res.string.rv_next), onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
                             }
@@ -564,7 +585,7 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
                     }
                 }
             } else {
-                SceneImage(Res.drawable.vb_scene_05, 159.dp)
+                item.illustrationTerm?.let { WordIllustration(it, 159.dp) }
             }
             if (!listen || state.isAnswered) Text(item.fa, Modifier.fillMaxWidth(), color = colors.ink, textAlign = TextAlign.Center,
                 fontSize = 21.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
@@ -591,12 +612,12 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
                 }
             }
             val bank = state.arrangeBank
-            (bank + state.arrangeSelected).chunked(if (LocalDensity.current.fontScale >= 1.4f) 2 else 3).forEachIndexed { row, tokens ->
+            bank.chunked(if (LocalDensity.current.fontScale >= 1.4f) 2 else 3).forEachIndexed { row, tokens ->
                 val columns = if (LocalDensity.current.fontScale >= 1.4f) 2 else 3
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     tokens.forEachIndexed { offset, token ->
                         val index = row * columns + offset
-                        val available = index < bank.size && !state.isAnswered
+                        val available = index !in state.chosenSlots && !state.isAnswered
                         Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
                             .background(if (available) colors.lavender else colors.secondary)
                             .clickable(enabled = available, role = Role.Button) { send(PracticeIntent.PickArrangeToken(index)) }
@@ -611,6 +632,6 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
         }
         VajehbanPrimaryButton(stringResource(if (state.isAnswered) Res.string.a39_next else Res.string.a39_check),
             { send(if (state.isAnswered) PracticeIntent.Next else PracticeIntent.CheckArrange) },
-            Modifier.fillMaxWidth(), enabled = state.arrangeBank.isEmpty())
+            Modifier.fillMaxWidth(), enabled = state.chosenSlots.size == item.tokens.size)
     }
 }

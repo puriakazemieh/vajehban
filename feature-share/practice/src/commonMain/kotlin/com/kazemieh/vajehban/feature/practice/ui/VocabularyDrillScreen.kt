@@ -43,7 +43,7 @@ internal fun VocabularyDrillScreen(state: PracticeDrillState, send: (PracticeInt
                 val scroll = key(state.familyIndex, state.showingHint) { rememberScrollState() }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     if (!daily) {
-                        SceneImage(Res.drawable.vb_scene_05, 164.dp)
+                        WordIllustration(family.root, 164.dp)
                         BidiText(family.root, Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
                         Text(family.fa, color = c.muted, fontSize = 15.sp)
@@ -124,7 +124,7 @@ private fun DailyEntry(state: PracticeDrillState, send: (PracticeIntent) -> Unit
     val details = listOfNotNull(entry?.pos, entry?.cefrLevel,
         plural?.let { stringResource(Res.string.d41_plural, it) }, word.ipa ?: entry?.ipa).filter { it.isNotBlank() }
     if (details.isNotEmpty()) Text(details.joinToString("   •   "), color = c.muted, fontSize = 14.sp)
-    SceneImage(Res.drawable.vb_scene_05, 174.dp)
+    WordIllustration(word.de, 174.dp)
     Text(word.fa, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
     val example = entry?.examples?.firstOrNull()
     val exampleDe = word.exampleDe ?: example?.de
@@ -143,8 +143,7 @@ private fun DailyEntry(state: PracticeDrillState, send: (PracticeIntent) -> Unit
         }
         val siblings = family?.members.orEmpty().filterNot { it.first.equals(word.de, true) }
             .map { (de, fa, article) -> listOfNotNull(article, de).joinToString(" ") to fa }
-        val linked = (entry?.synonyms.orEmpty() + entry?.antonyms.orEmpty()).mapNotNull { lemma ->
-            val link = OfflineDictionaryEngine.lookupExactOrInflected(lemma)?.entry ?: return@mapNotNull null
+        val linked = entry?.let(OfflineDictionaryEngine::relatedTo).orEmpty().mapNotNull { link ->
             val meaning = link.meaningsFa.firstOrNull() ?: return@mapNotNull null
             listOfNotNull(link.article, link.lemma).joinToString(" ") to meaning
         }

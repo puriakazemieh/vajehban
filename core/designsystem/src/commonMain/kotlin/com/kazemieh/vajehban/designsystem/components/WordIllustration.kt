@@ -18,16 +18,16 @@ import org.jetbrains.compose.resources.DrawableResource
 
 fun vocabularyScene(term: String): DrawableResource? = when (term.trim().lowercase()) {
     "zug", "bahnhof", "hauptbahnhof", "bahn", "gleis", "bahnsteig" -> Res.drawable.vb_scene_05
-    "wohnung", "stadt", "gehen", "berlin", "straße" -> Res.drawable.vb_scene_01
-    "essen", "trinken", "kaffee", "café", "restaurant" -> Res.drawable.vb_scene_03
+    "wohnung", "wohnen", "stadt", "kino", "tag", "gehen", "berlin", "straße" -> Res.drawable.vb_scene_01
+    "freund", "tee", "essen", "trinken", "kaffee", "café", "restaurant" -> Res.drawable.vb_scene_03
     "see", "wasser", "insel", "boot", "segeln" -> Res.drawable.vb_scene_02
     "reise", "reisen", "fahren" -> Res.drawable.vb_scene_04
     "fuchs", "lesen" -> Res.drawable.vb_scene_06
-    "brief", "schreiben", "schreibtisch" -> Res.drawable.vb_scene_07
-    "berg", "wandern" -> Res.drawable.vb_scene_08
+    "arbeit", "brief", "schreiben", "schreibtisch" -> Res.drawable.vb_scene_07
+    "schön", "berg", "wandern" -> Res.drawable.vb_scene_08
     "nacht", "abend", "mond" -> Res.drawable.vb_scene_09
     "rathaus", "behörde" -> Res.drawable.vb_scene_10
-    "lehrer", "lehrerin", "unterricht", "schule" -> Res.drawable.vb_scene_11
+    "sprechen", "lernen", "bibliothek", "lehrer", "lehrerin", "unterricht", "schule" -> Res.drawable.vb_scene_11
     else -> null
 }
 
@@ -39,7 +39,7 @@ fun WordIllustration(term: String, height: Dp) {
         SceneImage(scene, height)
         return
     }
-    val word = term.trim().lowercase()
+    val word = term.trim().lowercase().let { if (it == "zeit") "uhr" else it }
     if (word !in setOf("haus", "apfel", "hund", "sonne", "buch", "auto", "regen", "brot", "uhr")) return
     val c = VajehbanTheme.colors
     Canvas(Modifier.fillMaxWidth().height(height)) {

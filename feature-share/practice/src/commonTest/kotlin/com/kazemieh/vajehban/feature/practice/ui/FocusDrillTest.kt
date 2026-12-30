@@ -7,6 +7,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FocusDrillTest {
+    @Test
+    fun elapsedPairTimeAndConfirmationGates() {
+        assertEquals("۰۱:۰۷", PracticeDrillState(pairSeconds = 67).pairClock())
+        assertTrue(PracticeDrillState(drillType = "sprint").canAdvance())
+        assertFalse(PracticeDrillState(drillType = "presentVerb").canAdvance())
+        assertTrue(PracticeDrillState(drillType = "presentVerb", isAnswered = true).canAdvance())
+    }
+
     @Test fun voiceChallengeCountsDownOnlyFromRecordingTime() {
         val item = PracticeDrillState(drillType = "speakingChallenge")
         assertEquals("۰۱:۰۰", item.timerText())

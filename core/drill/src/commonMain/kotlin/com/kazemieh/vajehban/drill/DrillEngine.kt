@@ -46,6 +46,7 @@ data class MultipleChoiceDrillItem(
 data class SentenceArrangeItem(
     val tokens: List<String>,
     val fa: String,
+    val illustrationTerm: String? = null,
 )
 
 @Serializable
@@ -139,11 +140,18 @@ object GermanDrillPools {
     )
 
     val sentencePool = listOf(
-        SentenceArrangeItem(listOf("Ich", "gehe", "heute", "ins", "Kino"), "امروز به سینما می‌روم."),
-        SentenceArrangeItem(listOf("Wir", "lernen", "jeden", "Tag", "Deutsch"), "ما هر روز آلمانی یاد می‌گیریم."),
-        SentenceArrangeItem(listOf("Sie", "trinkt", "gern", "grünen", "Tee"), "او دوست دارد چای سبز بنوشد."),
-        SentenceArrangeItem(listOf("Der", "Zug", "kommt", "um", "acht"), "قطار ساعت هشت می‌آید."),
-        SentenceArrangeItem(listOf("Ich", "bleibe", "hier,", "weil", "es", "regnet"), "اینجا می‌مانم چون باران می‌بارد."),
+        SentenceArrangeItem(listOf("Wo", "ist", "der", "Bahnhof?"), "ایستگاه قطار کجاست؟", "Bahnhof"),
+        SentenceArrangeItem(listOf("Das", "Buch", "liegt", "auf", "dem", "Tisch"), "کتاب روی میز است.", "Buch"),
+        SentenceArrangeItem(listOf("Wie", "spät", "ist", "es?"), "ساعت چند است؟", "Uhr"),
+        SentenceArrangeItem(listOf("Wir", "fahren", "an", "den", "See"), "به کنار دریاچه می‌رویم.", "See"),
+        SentenceArrangeItem(listOf("Das", "Auto", "steht", "vor", "dem", "Haus"), "ماشین جلوی خانه است.", "Auto"),
+        SentenceArrangeItem(listOf("Der", "Hund", "schläft", "im", "Garten"), "سگ در باغ خوابیده است.", "Hund"),
+        SentenceArrangeItem(listOf("Ich", "kaufe", "Brot", "und", "Milch"), "نان و شیر می‌خرم.", "Brot"),
+        SentenceArrangeItem(listOf("Ich", "gehe", "heute", "ins", "Kino"), "امروز به سینما می‌روم.", "Kino"),
+        SentenceArrangeItem(listOf("Wir", "lernen", "jeden", "Tag", "Deutsch"), "ما هر روز آلمانی یاد می‌گیریم.", "lernen"),
+        SentenceArrangeItem(listOf("Sie", "trinkt", "gern", "grünen", "Tee"), "او دوست دارد چای سبز بنوشد.", "Tee"),
+        SentenceArrangeItem(listOf("Der", "Zug", "kommt", "um", "acht"), "قطار ساعت هشت می‌آید.", "Zug"),
+        SentenceArrangeItem(listOf("Ich", "bleibe", "hier,", "weil", "es", "regnet"), "اینجا می‌مانم چون باران می‌بارد.", "Regen"),
     )
 
     val imagePool = listOf(
