@@ -7,6 +7,29 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun spokenLessonsHaveSearchablePromptsAndStableIds() {
+        val audio = LibraryCatalog.audioItems
+        assertEquals((1L..6L).toList(), audio.map { it.id }.sorted())
+        assertEquals((1L..6L).toList(), LibraryCatalog.videos.map { it.id }.sorted())
+        assertTrue(audio.all { item -> item.lines.any { it.first.contains(item.lyricsBlankWord, true) } })
+        val room = audio.single { it.matches("A2", "frühstück", "") }
+        assertTrue(room.matches(null, "صبحانه", ""))
+        assertTrue(room.matches(null, "رزرو", ""))
+        assertFalse(room.matches("B1", "رزرو", ""))
+        assertEquals(4L, audio.single { it.matches(null, "در ایستگاه", "در ایستگاه") }.id)
+        assertEquals(5L, LibraryCatalog.videos.single { it.matches("B1", "Kunden") }.id)
+    }
+
+    @Test
+    fun passagePreservesPunctuationAndRespectsLoopBounds() {
+        val item = LibraryCatalog.audioItems.first().copy(lines = listOf("A?" to "", "B!" to "", "C." to ""))
+        assertEquals("B! C.", item.passage(1, null, false))
+        assertEquals("A? B! A? B!", item.passage(0, 1, true))
+        assertEquals("C. C.", item.passage(2, 8, true))
+        assertEquals("", item.passage(-1, null, false))
+    }
+
+    @Test
     fun grammarAndReadingCatalogsPreserveIdsAndSearch() {
         val topics = LibraryCatalog.grammarTopics
         assertEquals(24, topics.map { it.id }.distinct().size)

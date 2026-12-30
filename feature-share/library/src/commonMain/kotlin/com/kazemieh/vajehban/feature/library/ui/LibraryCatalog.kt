@@ -26,6 +26,7 @@ data class AudioSongOrPodcastUi(
     val artistOrSource: String,
     val lines: List<Pair<String, String>>,
     val lyricsBlankWord: String,
+    val titleFa: String = "",
 )
 
 data class VideoLessonUi(
@@ -252,6 +253,25 @@ object LibraryCatalog {
             lyricsBlankWord = "umsteigen",
         ),
         AudioSongOrPodcastUi(
+            5, "گفت‌وگو", "A2", "Ein Zimmer reservieren", "واژه‌بان",
+            listOf(
+                "Haben Sie noch ein Zimmer für zwei Nächte?" to "برای دو شب اتاق خالی دارید؟",
+                "Ja, ein Doppelzimmer mit Blick auf den Park." to "بله، یک اتاق دونفره رو به پارک.",
+                "Ist das Frühstück im Preis enthalten?" to "صبحانه در قیمت اتاق حساب شده است؟",
+                "Ja, wir servieren es ab sieben Uhr." to "بله، از ساعت هفت صبحانه می‌دهیم.",
+                "Dann nehme ich das Zimmer." to "پس اتاق را می‌گیرم.",
+            ), "Frühstück", "رزرو اتاق",
+        ),
+        AudioSongOrPodcastUi(
+            6, "پادکست", "B1", "Kurznachrichten", "واژه‌بان",
+            listOf(
+                "Hier sind die Nachrichten aus unserer Stadt." to "این هم خبرهای شهر ما.",
+                "Die neue Brücke wird am Freitag eröffnet." to "پل جدید جمعه افتتاح می‌شود.",
+                "Ab Samstag fährt der Bus wieder bis zum Bahnhof." to "از شنبه اتوبوس دوباره تا ایستگاه قطار می‌رود.",
+                "Am Wochenende bleibt die Stadtbibliothek wegen Bauarbeiten geschlossen." to "کتابخانهٔ شهر آخر هفته به‌دلیل عملیات ساختمانی تعطیل است.",
+            ), "Brücke", "اخبار کوتاه",
+        ),
+        AudioSongOrPodcastUi(
             1, "آهنگ", "A2", "99 Luftballons (گزیده آموزشی)", "Nena",
             listOf(
                 "Hast du etwas Zeit für mich?" to "آیا کمی وقت برای من داری؟",
@@ -290,6 +310,33 @@ object LibraryCatalog {
             ),
         ),
         VideoLessonUi(
+            4, "A1", "خرید بلیت", "متن درس", "سفر با قطار",
+            listOf(
+                "Eine Fahrkarte nach Dresden, bitte." to "یک بلیت به درسدن، لطفاً.",
+                "Nur hin oder hin und zurück?" to "یک‌طرفه یا رفت‌وبرگشت؟",
+                "Nur hin. Von welchem Gleis fährt der Zug ab?" to "یک‌طرفه. قطار از کدام خط حرکت می‌کند؟",
+                "Heute fährt er von Gleis acht ab." to "امروز از خط هشت حرکت می‌کند.",
+            ),
+        ),
+        VideoLessonUi(
+            5, "B1", "مصاحبه کاری", "متن درس", "تجربهٔ کاری و زمان شروع",
+            listOf(
+                "Welche Aufgaben hatten Sie in Ihrer letzten Stelle?" to "در شغل قبلی‌تان چه وظایفی داشتید؟",
+                "Ich habe Kunden beraten und Bestellungen bearbeitet." to "به مشتریان مشاوره می‌دادم و سفارش‌ها را بررسی می‌کردم.",
+                "Wann könnten Sie bei uns anfangen?" to "چه زمانی می‌توانید کارتان را پیش ما شروع کنید؟",
+                "Ab dem ersten März bin ich verfügbar." to "از اول مارس در دسترس هستم.",
+            ),
+        ),
+        VideoLessonUi(
+            6, "A2", "پرسیدن آدرس", "متن درس", "مسیریابی در شهر",
+            listOf(
+                "Wie komme ich von hier zum Museum?" to "از اینجا چطور به موزه بروم؟",
+                "Gehen Sie geradeaus bis zur Ampel." to "تا چراغ راهنمایی مستقیم بروید.",
+                "Muss ich dort links abbiegen?" to "آنجا باید به چپ بپیچم؟",
+                "Genau, das Museum liegt gleich neben der Bank." to "دقیقاً، موزه درست کنار بانک است.",
+            ),
+        ),
+        VideoLessonUi(
             1, "A1", "تلفظ حروف صدادار آلمانی (ä, ö, ü)", "۰۴:۳۰",
             "آموزش عملی نحوه‌ی قرارگیری لب‌ها برای تلفظ دقیق اوملائوت‌ها با مثال‌های روزمره.",
             listOf(
@@ -306,4 +353,19 @@ object LibraryCatalog {
             ),
         ),
     )
+}
+
+internal fun AudioSongOrPodcastUi.displayTitle(station: String) =
+    if (id == 4L) station else titleFa.ifBlank { title }
+
+internal fun AudioSongOrPodcastUi.matches(filter: String?, query: String, station: String) =
+    (filter == null || level == filter) &&
+        (listOf(title, displayTitle(station), kind, artistOrSource).any { it.contains(query, true) } ||
+            lines.any { (de, fa) -> de.contains(query, true) || fa.contains(query) })
+
+internal fun AudioSongOrPodcastUi.passage(start: Int, end: Int?, repeat: Boolean): String {
+    if (start !in lines.indices) return ""
+    val last = if (repeat) (end ?: start).coerceIn(start, lines.lastIndex) else lines.lastIndex
+    val text = lines.subList(start, last + 1).joinToString(" ") { it.first }
+    return if (repeat) "$text $text" else text
 }

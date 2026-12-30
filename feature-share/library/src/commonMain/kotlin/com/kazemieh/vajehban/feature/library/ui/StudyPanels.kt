@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
@@ -96,7 +100,8 @@ internal fun StudyListRow(index: Int, icon: ImageVector, title: String, subtitle
         .clickable(role = Role.Button, onClick = open).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Box(Modifier.size(44.dp).background(bg, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(23.dp), ink)
+            val iconSize = Modifier.size(23.dp)
+            Icon(icon, null, if (icon == VajehbanIcons.Play) iconSize.border(2.dp, ink, CircleShape).padding(3.dp) else iconSize, ink)
         }
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.Bold, color = c.ink, fontSize = 16.sp, lineHeight = 23.sp)
@@ -203,6 +208,31 @@ internal fun WordDialog(words: List<DictEntryModel>, index: Int, revealed: Boole
 }
 
 @Composable
+private fun PassageControls(
+    index: Int, count: Int, send: Send, stop: () -> Unit, playLabel: String, play: () -> Unit,
+) {
+    val c = VajehbanTheme.colors
+    ExamProgressBar((index + 1f) / count.coerceAtLeast(1))
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
+        Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), count.toFa()), color = c.muted, fontSize = 12.sp)
+        IconButton({ stop(); send(LibraryIntent.Line(index - 1)) }, enabled = index > 0) {
+            Icon(VajehbanIcons.ArrowRight, stringResource(Res.string.l42_prev), tint = if (index > 0) c.ink else c.subdued)
+        }
+        IconButton(play, enabled = count > 0) {
+            Icon(VajehbanIcons.Play, playLabel, Modifier.size(32.dp).border(2.dp, c.brand, CircleShape).padding(5.dp), c.brand)
+        }
+        IconButton({ stop(); send(LibraryIntent.Line(index + 1)) }, enabled = index + 1 < count) {
+            Icon(VajehbanIcons.ArrowLeft, stringResource(Res.string.l42_next), tint = if (index + 1 < count) c.ink else c.subdued)
+        }
+        val stopLabel = stringResource(Res.string.lib_stop)
+        IconButton(stop, Modifier.semantics { contentDescription = stopLabel }) {
+            Box(Modifier.size(16.dp).background(c.ink, RoundedCornerShape(3.dp)))
+        }
+    }
+}
+
+@Composable
 internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Unit) {
     val c = VajehbanTheme.colors
     val item = s.selectedAudio ?: return
@@ -213,43 +243,30 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
         2L -> stringResource(Res.string.lib_podcast)
         3L -> stringResource(Res.string.lib_news)
         4L -> stringResource(Res.string.l42_station)
-        else -> item.title
+        else -> item.titleFa.ifBlank { item.title }
     }
     val speak = {
-        val range = if (s.loopAbActive) item.lines.slice(index..end) else item.lines.drop(index)
-        val text = range.joinToString(". ") { it.first }
-        play(if (s.loopAbActive) "$text. $text" else text, s.audioSpeed)
+        play(item.passage(index, end, s.loopAbActive), s.audioSpeed)
     }
     Column(Modifier.fillMaxSize().imePadding()) {
         DetailHeading(title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.l42_options),
             { send(LibraryIntent.ToggleAudioOptions) })
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            SceneImage(if (item.id == 3L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, 206.dp)
+            SceneImage(if (item.id == 3L || item.id == 6L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, 222.dp)
             BidiText(item.title, color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Text(listOf(item.kind, item.artistOrSource, item.level).joinToString(" · "), color = c.muted, fontSize = 13.sp)
+            if (s.audioOptions) Text(listOf(item.kind, item.artistOrSource, item.level).joinToString(" · "), color = c.muted, fontSize = 13.sp)
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(14.dp)) {
-                ExamProgressBar((index + 1f) / item.lines.size.coerceAtLeast(1))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), item.lines.size.toFa()), color = c.muted, fontSize = 12.sp)
-                    IconButton({ stop(); send(LibraryIntent.Line(index - 1)) }, enabled = index > 0) {
-                        Icon(VajehbanIcons.ArrowRight, stringResource(Res.string.l42_prev), tint = if (index > 0) c.ink else c.subdued)
-                    }
-                    IconButton(speak) { Icon(VajehbanIcons.Play, stringResource(Res.string.lib_tts), tint = c.brand) }
-                    IconButton(stop) { Icon(VajehbanIcons.Close, stringResource(Res.string.lib_stop), tint = c.ink) }
-                    IconButton({ stop(); send(LibraryIntent.Line(index + 1)) }, enabled = index < item.lines.lastIndex) {
-                        Icon(VajehbanIcons.ArrowLeft, stringResource(Res.string.l42_next), tint = if (index < item.lines.lastIndex) c.ink else c.subdued)
-                    }
-                }
-                if (s.audioOptions || item.id == 3L) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                PassageControls(index, item.lines.size, send, stop, stringResource(Res.string.lib_tts), speak)
+                if (s.audioOptions || s.loopAbActive || item.id == 3L) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0.75f, 1f, 1.25f).forEach { speed ->
                         Text((if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×"), Modifier.clip(RoundedCornerShape(12.dp))
                             .background(if (s.audioSpeed == speed) c.lavender else c.surface)
-                            .selectable(s.audioSpeed == speed) { send(LibraryIntent.SetAudioSpeed(speed)) }.padding(12.dp), color = c.brand)
+                            .selectable(s.audioSpeed == speed) { stop(); send(LibraryIntent.SetAudioSpeed(speed)) }.padding(12.dp), color = c.brand)
                     }
                     Text(stringResource(Res.string.lib_repeat), Modifier.clip(RoundedCornerShape(12.dp))
                         .background(if (s.loopAbActive) c.primary else c.secondary)
-                        .clickable { send(LibraryIntent.ToggleLoopAb) }.padding(12.dp),
+                        .clickable { stop(); send(LibraryIntent.ToggleLoopAb) }.padding(12.dp),
                         color = if (s.loopAbActive) c.inverse else c.muted)
                 }
             }
@@ -324,24 +341,17 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
             { play(v.subtitles.joinToString(" ") { it.first }, 1f) })
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SceneImage(Res.drawable.vb_scene_03, 194.dp)
+            SceneImage(when (v.id) {
+                4L -> Res.drawable.vb_scene_04
+                6L -> Res.drawable.vb_scene_01
+                else -> Res.drawable.vb_scene_03
+            }, 200.dp)
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(18.dp)).padding(12.dp)) {
                 Text(stringResource(Res.string.video_missing), color = c.muted, fontSize = 13.sp)
                 if (v.subtitles.isNotEmpty()) {
                     val index = s.currentLine.coerceIn(v.subtitles.indices)
-                    ExamProgressBar((index + 1f) / v.subtitles.size)
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), v.subtitles.size.toFa()), color = c.muted)
-                        IconButton({ stop(); send(LibraryIntent.Line(index - 1)) }, enabled = index > 0) {
-                            Icon(VajehbanIcons.ArrowRight, stringResource(Res.string.v44_previous), tint = if (index > 0) c.ink else c.subdued)
-                        }
-                        IconButton({ play(v.subtitles[index].first, 1f) }) {
-                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.subtitles_audio), tint = c.brand)
-                        }
-                        IconButton(stop) { Icon(VajehbanIcons.Close, stringResource(Res.string.lib_stop), tint = c.ink) }
-                        IconButton({ stop(); send(LibraryIntent.Line(index + 1)) }, enabled = index < v.subtitles.lastIndex) {
-                            Icon(VajehbanIcons.ArrowLeft, stringResource(Res.string.v44_next), tint = if (index < v.subtitles.lastIndex) c.ink else c.subdued)
-                        }
+                    PassageControls(index, v.subtitles.size, send, stop, stringResource(Res.string.subtitles_audio)) {
+                        play(v.subtitles[index].first, 1f)
                     }
                 }
             }

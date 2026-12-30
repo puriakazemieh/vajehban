@@ -540,8 +540,8 @@
     <string name="path_start">شروع</string>
     <string name="lib_count_grammar">%1$s مبحث</string>
     <string name="lib_count_stories">%1$s داستان</string>
-    <string name="lib_count_audio">%1$s فایل صوتی</string>
-    <string name="lib_count_video">%1$s ویدیوی آموزشی</string>
+    <string name="lib_count_audio">%1$s تمرین شنیداری</string>
+    <string name="lib_count_video">%1$s درس زیرنویس‌دار</string>
     <string name="lib_count_note">%1$s یادداشت</string>
     <string name="lib_words_books">لغات کتاب‌ها</string>
     <string name="lib_title_video">ویدیو</string>

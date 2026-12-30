@@ -308,7 +308,7 @@ fun LibraryScreen(
                                     }
                             }
                             LibraryCategory.GRAMMAR -> {
-                                SceneImage(Res.drawable.vb_scene_03, 152.dp)
+                                SceneImage(Res.drawable.vb_scene_03, 150.dp)
                                 val items = LibraryCatalog.grammarTopics.filter { it.matches(state.level, query) }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, topic ->
@@ -349,28 +349,24 @@ fun LibraryScreen(
                                     { viewModel.onIntent(LibraryIntent.TogglePersonal) }, Modifier.fillMaxWidth())
                             }
                             LibraryCategory.AUDIO -> {
-                                SceneImage(Res.drawable.vb_scene_04, 152.dp)
+                                SceneImage(Res.drawable.vb_scene_04, 150.dp)
                                 val station = stringResource(Res.string.l42_station)
-                                val items = LibraryCatalog.audioItems.filter { item ->
-                                    (state.level == null || state.level == item.level) &&
-                                        (item.title.contains(query, true) || item.artistOrSource.contains(query, true) ||
-                                            item.kind.contains(query) || (item.id == 4L && station.contains(query)))
-                                }
+                                val items = LibraryCatalog.audioItems.filter { it.matches(state.level, query, station) }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, item ->
-                                    StudyListRow(index, VajehbanIcons.Headphones, if (item.id == 4L) station else item.title,
-                                        listOf(item.kind, item.level, item.artistOrSource).joinToString(" · ")) {
+                                    StudyListRow(index, VajehbanIcons.Headphones, item.displayTitle(station),
+                                        listOf(item.kind, item.level, stringResource(Res.string.lib_lines, item.lines.size.toFa())).joinToString(" · ")) {
                                         viewModel.onIntent(LibraryIntent.OpenAudio(item))
                                     }
                                 }
                             }
                             LibraryCategory.VIDEO -> {
-                                SceneImage(Res.drawable.vb_scene_03, 152.dp)
+                                SceneImage(Res.drawable.vb_scene_03, 150.dp)
                                 val items = LibraryCatalog.videos.filter { it.matches(state.level, query) }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, video ->
                                     StudyListRow(index, VajehbanIcons.Play, video.title,
-                                        video.level + " · " + video.duration) { viewModel.onIntent(LibraryIntent.OpenVideo(video)) }
+                                        video.level + " · " + stringResource(Res.string.lib_lines, video.subtitles.size.toFa())) { viewModel.onIntent(LibraryIntent.OpenVideo(video)) }
                                 }
                             }
                             else -> Unit
