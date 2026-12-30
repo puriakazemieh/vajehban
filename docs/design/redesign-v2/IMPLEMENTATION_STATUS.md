@@ -9,6 +9,28 @@
 
 دور سوم از انتهای جدول عبور کرد. ۱۰۶ ردیف غیرمسدود در این دور بازبینی شده‌اند. از ۲۶ ردیف مسدود، بخش محلی ۲۴ ردیف بررسی شد. دو حالت تراکنش ۵۱ و ۶۶ با رسید معتبر اجرا نشده‌اند. وضعیت «مشاهده» فقط ثبت اجرای بصری است. هیچ ردیفی هنوز تأیید نهایی طراحی و دسترس‌پذیری روی تمام هدف‌ها ندارد.
 
+## ممیزی پس از کامیت `a836231`
+
+دور چهارم تا ردیف ۸۰ پیش رفته و ۵۲ ردیف ۸۱ تا ۱۳۲ در این دور باقی مانده‌اند. این عدد با ۲۶ ردیف مسدود هم‌پوشانی دارد. برای پذیرش نهایی، موارد باز ردیف‌های ۱ تا ۸۰ هم باید رفع و دوباره آزمایش شوند.
+
+- [ابزار بررسی گزارش](../../../tools/check_redesign.py) با `python3 tools/check_redesign.py` در ریشه و با بستهٔ محلی هندآف اجرا شد. شماره، عنوان و دو شناسهٔ هر ردیف با SCREENS و نام فریم با Pen تطبیق داشت. ۲۹ مسیر فایل Kotlin و ۲۶۵ پیوند شواهد موجودند. جداگانه با pdfinfo برای هر تم ۱۳۲ صفحه و با Pillow خوانایی همهٔ ۲۶۵ تصویر تأیید شد. وجود فایل به‌تنهایی مسیر اجرایی را ثابت نمی‌کند.
+- فرمان `python3 tools/check_redesign.py --require-accepted` با کد ۱ خاتمه یافت. برای عبور، وضعیت هر دو تم هر ردیف باید پس از تأیید دستی به «پذیرفته» تغییر کند. این فرمان خودِ ظاهر را ارزیابی نمی‌کند.
+- تصاویر قبلی به‌صورت نمونه بررسی شدند. در [خانه](evidence/home31.jpg) اندازه و وزن تیتر، در [کارنامه](evidence/report54.jpg) جای نمره و دکمهٔ بازگشت و در [مربی](evidence/coach81.jpg) اندازهٔ تصویر و تعداد گزینه‌ها متفاوت‌اند. این دور شامل اجرای تازهٔ رابط و مقایسهٔ تک‌به‌تک ۲۶۴ حالت نبود.
+- تست‌ها با غیرفعال‌کردن کنترل به‌روز بودن وظایف Test دوباره اجرا شدند. فرمان Gradle با هدف‌های `jvmTest :server:test :app:assembleDebug :composeApp:jvmJar :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` در حالت آفلاین موفق شد. ۱۰۸ تست در ۲۲ وظیفهٔ تست، بدون خطا، شکست یا پرش. Gradle برای jvmTest ماژول‌های data، data-contract، network، storage، addword، dictionary، leitner در feature-share، settings و wordbag نتیجهٔ NO-SOURCE داد.
+- با `:composeApp:linkDebugFrameworkIosSimulatorArm64` فریم‌ورک VajehbanKit با فایل Mach-O arm64 ساخته شد. در همان اجرا `:composeApp:compileDevelopmentExecutableKotlinJs` به علت نبود Skiko در کش آفلاین شکست خورد و با دریافت وابستگی از Maven Central در اجرای مجدد موفق شد. اجرای تعاملی مرورگر، دسکتاپ و iOS تأیید نشده است.
+
+### موانع پذیرش
+
+| ردیف‌ها | نتیجهٔ بررسی |
+|---|---|
+| ۵۶، ۵۷، ۶۲، ۱۳۲ | در [سرور](../../../server/src/main/kotlin/com/kazemieh/vajehban/server/Application.kt) ورود بدون بررسی حساب ذخیره‌شده پاسخ می‌دهد. همگام‌سازی در حافظه است و مسیرهای آن هویت مالک را کنترل نمی‌کنند. برای دادهٔ واقعی استفاده نشود. |
+| ۴۵، ۸۲ تا ۹۰، ۱۱۴ | پاسخ مربی در سرور با `buildPedagogicalAiResponse` تولید می‌شود. تنظیم کلید به‌تنهایی سرویس واقعی را فعال نمی‌کند. تشخیص متن تصویر، ضبط و ارزیابی تلفظ و جریان‌های وابسته به مدل نیاز به تکمیل و آزمون دارند. |
+| ۵۰، ۵۱، ۶۶، ۱۱۹، ۱۲۰ | پرداخت، رسید معتبر موفق و ناموفق، اشتراک و مجوز کلاس زنده تأیید نشده‌اند. |
+| ۵۴، ۱۲۵ تا ۱۲۸ | رتبه‌بندی، دعوت، تالار و تصحیح همتا به داده و سرویس چندکاربره نیاز دارند. |
+| ۷۱ | تعیین سطح محلی اجرا می‌شود. اعتبارسنجی سطح و مسیر شنیداری با و بدون صدای آلمانی باز است. |
+
+در [iOS](../../../core/audio/src/iosMain/kotlin/com/kazemieh/vajehban/audio/GermanTts.ios.kt)، [وب](../../../core/audio/src/jsMain/kotlin/com/kazemieh/vajehban/audio/GermanTts.js.kt) و [دسکتاپ](../../../core/audio/src/jvmMain/kotlin/com/kazemieh/vajehban/audio/GermanTts.jvm.kt) ضبط صدا غیرفعال است. [ضبط اندروید](../../../core/audio/src/androidMain/kotlin/com/kazemieh/vajehban/audio/AndroidVoiceRecorder.kt) کد پلتفرمی دارد. ضبط تازه انجام نشد. [اتصال Koin](../../../core/audio/src/commonMain/kotlin/com/kazemieh/vajehban/audio/GermanTts.kt) از [FallbackTinyAsrEngine](../../../core/audio/src/commonMain/kotlin/com/kazemieh/vajehban/audio/TinyAsrEngine.kt) استفاده می‌کند و متن واقعی از صوت استخراج نمی‌شود.
+
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
 وضعیت باز است. این کار در شمار ۱۳۲ ردیف محاسبه نمی‌شود و پیاده‌سازی آن باید پس از تکمیل بخش‌های بازطراحی آغاز شود.
