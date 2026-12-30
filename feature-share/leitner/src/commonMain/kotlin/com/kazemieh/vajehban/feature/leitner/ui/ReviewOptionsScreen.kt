@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
-enum class CardFilter { All, Due, Difficult }
+enum class CardFilter { All, Due, Difficult, New }
 
 data class ReviewOptionsState(
     val cards: List<WordWithCard> = emptyList(),
@@ -139,6 +139,7 @@ fun ReviewOptionsScreen(
                 when (state.filter) {
                     CardFilter.All -> true
                     CardFilter.Due -> row.card.dueAtMillis <= now
+                    CardFilter.New -> row.card.lastReviewAtMillis == null
                     CardFilter.Difficult -> row.card.lapses > 0
                 }
         }
@@ -151,12 +152,13 @@ fun ReviewOptionsScreen(
                 if (manage) {
                     item {
                         VajehbanTextField(value = state.query, onValueChange = { vm.onIntent(OptionsIntent.Find(it)) },
-                            placeholder = stringResource(Res.string.rv_filter), modifier = Modifier.fillMaxWidth())
+                            search = true, clearLabel = stringResource(Res.string.z91_clear), placeholder = stringResource(Res.string.rv_filter), modifier = Modifier.fillMaxWidth())
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CardFilter.entries.forEach { filter ->
                                 val label = when (filter) {
                                     CardFilter.All -> Res.string.rv_all
                                     CardFilter.Due -> Res.string.rv_due
+                                    CardFilter.New -> Res.string.z91_new
                                     CardFilter.Difficult -> Res.string.rv_hard
                                 }
                                 FilterChip(state.filter == filter, { vm.onIntent(OptionsIntent.Filter(filter)) },
@@ -168,7 +170,10 @@ fun ReviewOptionsScreen(
                         Text(stringResource(Res.string.rv_empty), color = c.muted)
                     }
                     shown.groupBy { it.card.box }.forEach { (box, rows) ->
-                        item { Text(stringResource(Res.string.rv_box, box.toFa()), color = c.brand, fontWeight = FontWeight.Bold) }
+                        item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(stringResource(Res.string.rv_box, box.toFa()), color = c.ink, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.z82_words, rows.size.toFa()), color = c.brand)
+                        } }
                         items(rows, key = { it.word.id }) { row ->
                             val select = { vm.onIntent(OptionsIntent.Select(row.word.id)) }
                             VajehbanCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(6.dp), onClick = select) {
@@ -197,6 +202,11 @@ fun ReviewOptionsScreen(
                             }
                         }
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {
+                            if (state.smart) {
+                                Text(stringResource(Res.string.z91_target), color = c.ink, fontWeight = FontWeight.Bold)
+                                ExamProgressBar(0.9f)
+                                Spacer(Modifier.height(12.dp))
+                            }
                             Text(stringResource(Res.string.rv_due), color = c.muted)
                             val now = Clock.System.now().toEpochMilliseconds()
                             Text(state.cards.count { it.card.dueAtMillis <= now }.toFa(), color = c.brand, fontSize = 28.sp)
@@ -205,9 +215,11 @@ fun ReviewOptionsScreen(
                     item {
                         listOf(Triple(Res.string.rv_auto, state.speak, OptionsIntent.Speak),
                             Triple(Res.string.rv_direction, state.reverse, OptionsIntent.Reverse)).forEach { (label, active, intent) ->
+                            VajehbanCard(Modifier.fillMaxWidth().padding(vertical = 5.dp), contentPadding = PaddingValues(horizontal = 14.dp)) {
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(label), color = c.ink, modifier = Modifier.weight(1f))
                                 Switch(active, { vm.onIntent(intent) })
+                            }
                             }
                         }
                     }

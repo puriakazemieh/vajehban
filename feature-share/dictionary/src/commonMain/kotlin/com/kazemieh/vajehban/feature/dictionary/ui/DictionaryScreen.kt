@@ -143,6 +143,13 @@ fun DictionaryScreen(
                     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                         BidiText(listOfNotNull(compound.inferredArticle, compound.original).joinToString(" "),
                             color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            compound.parts.asReversed().forEach { part ->
+                                BidiText(part.text, Modifier.background(colors.card, RoundedCornerShape(12.dp)).padding(12.dp),
+                                    color = colors.brand, fontWeight = FontWeight.Bold)
+                            }
+                        }
                         compound.parts.forEach { part ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(part.meaningFa, Modifier.weight(1f), color = colors.muted)
@@ -481,7 +488,7 @@ private fun WordDetailView(
                 )
                 val activeRows = tenses.getOrElse(selectedTenseIndex) { tenses.first() }.second
                 VajehbanCard(Modifier.fillMaxWidth()) {
-                    Text("جدول صرف فعل", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(Res.string.dict_conjugate), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(8.dp))
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         tenses.forEachIndexed { idx, (label, _) ->
@@ -504,8 +511,8 @@ private fun WordDetailView(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            BidiText(pron, color = colors.textSecondary, fontSize = 13.sp)
-                            BidiText(form, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            BidiText(form, Modifier.weight(1.4f), textAlign = androidx.compose.ui.text.style.TextAlign.Right, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            BidiText(pron, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         }
                     }
                 }
@@ -516,7 +523,7 @@ private fun WordDetailView(
             if (entry.examples.isNotEmpty()) {
                 VajehbanCard(Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("جمله‌های نمونه", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(Res.string.dict_examples), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             listOf("همه", "A1", "A2", "B1").forEach { lvl ->
                                 val active = selectedExampleLevel == lvl
@@ -539,10 +546,16 @@ private fun WordDetailView(
                         if (idx > 0) HorizontalDivider(color = colors.divider, modifier = Modifier.padding(vertical = 8.dp))
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                BidiText(ex.de, color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                BidiText(ex.de, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                 Text(ex.fa, color = colors.textSecondary, fontSize = 13.sp)
+                                androidx.compose.material3.TextButton(
+                                    onClick = { onIntent(DictionaryIntent.AddToBag(entry.copy(examples = listOf(ex)))) },
+                                    enabled = !state.saving && state.savedToBag != true,
+                                ) { Text(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.z91_example), color = colors.brand) }
                             }
-                            Text("🔊", modifier = Modifier.clickable { onIntent(DictionaryIntent.Speak(ex.de)) }.padding(6.dp))
+                            androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(ex.de)) }) {
+                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_speech), tint = colors.brand)
+                            }
                         }
                     }
                 }

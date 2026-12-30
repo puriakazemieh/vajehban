@@ -401,7 +401,7 @@ private fun PlaybackPanel(state: ReviewState, send: (ReviewIntent) -> Unit, stop
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(Res.string.rv_slow, Res.string.rv_normal, Res.string.rv_fast).forEachIndexed { index, label ->
                     androidx.compose.material3.FilterChip(state.speed == index, { send(ReviewIntent.Speed(index)) },
-                        label = { Text(stringResource(label)) })
+                        modifier = Modifier.weight(1f), label = { Text(stringResource(label)) })
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -440,7 +440,12 @@ private fun ReversePanel(state: ReviewState, send: (ReviewIntent) -> Unit) {
             VajehbanCard(Modifier.fillMaxWidth(), borderColor = color,
                 backgroundColor = if (selected) c.lavender else c.card,
                 onClick = if (state.reverseChecked) null else ({ send(ReviewIntent.Guess(option)) })) {
-                BidiText(option, Modifier.fillMaxWidth(), color = c.ink, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    val article = state.queue.firstOrNull { it.word.de == option }?.word?.article
+                    BidiText(listOfNotNull(article, option).joinToString(" "), Modifier.weight(1f), color = c.ink,
+                        textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                    androidx.compose.material3.RadioButton(selected, onClick = null, enabled = !state.reverseChecked)
+                }
             }
         }
         when {

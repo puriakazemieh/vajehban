@@ -866,4 +866,8 @@
     <string name="z82_action8">گزارش هفتگی</string>
     <string name="z82_action9">متن را بچسبان تا واژه‌ها را از فرهنگ محلی پیدا کنیم. اسکن با دوربین در دسترس نیست.</string>
     <string name="z82_action10">متن آلمانی کتاب</string>
+    <string name="z91_new">تازه</string>
+    <string name="z91_clear">پاک کردن جست‌وجو</string>
+    <string name="z91_target">احتمال یادآوری هدف · ۹۰٪</string>
+    <string name="z91_example">افزودن واژه با این مثال به کیف</string>
 </resources>

@@ -84,7 +84,14 @@ object GermanLinguistics {
         word: String,
         lexicon: Map<String, Pair<String, String?>> = CORE_COMPOUND_STEMS,
     ): CompoundSplitResult? {
-        val clean = word.trim()
+        return splitParts(word.trim(), lexicon, expandHead = true)
+    }
+
+    private fun splitParts(
+        clean: String,
+        lexicon: Map<String, Pair<String, String?>>,
+        expandHead: Boolean,
+    ): CompoundSplitResult? {
         if (clean.length < 6) return null
         val lower = clean.lowercase()
 
@@ -107,7 +114,9 @@ object GermanLinguistics {
             )
             return CompoundSplitResult(
                 original = clean,
-                parts = listOf(leftPart, rightPart),
+                parts = listOf(leftPart) + (if (expandHead) {
+                    splitParts(rightPart.text, lexicon, expandHead = false)?.parts
+                } else null).orEmpty().ifEmpty { listOf(rightPart) },
                 inferredArticle = rightPart.article,
             )
         }
@@ -171,6 +180,7 @@ object GermanLinguistics {
         "kranken" to ("بیمار" to null),
         "krank" to ("بیمار" to null),
         "haus" to ("خانه" to "das"),
+        "haupt" to ("اصلی" to null),
         "bahn" to ("قطار/راه‌آهن" to "die"),
         "hof" to ("محوطه/ایستگاه" to "der"),
         "bahnhof" to ("ایستگاه قطار" to "der"),

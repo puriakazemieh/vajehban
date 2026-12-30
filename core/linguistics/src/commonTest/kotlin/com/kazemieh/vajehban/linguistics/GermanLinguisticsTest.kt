@@ -6,6 +6,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class GermanLinguisticsTest {
+    @Test
+    fun expandsKnownCompoundHeadAndKeepsItsArticle() {
+        val split = assertNotNull(GermanLinguistics.splitCompound("Hauptbahnhof"))
+        assertEquals(listOf("Haupt", "Bahn", "Hof"), split.parts.map { it.text })
+        assertEquals("der", split.inferredArticle)
+    }
+
 
     @Test
     fun normalizesPersianAndGermanUmlauts() {
