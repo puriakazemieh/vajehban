@@ -95,6 +95,8 @@ import com.kazemieh.vajehban.feature.library.ui.LibraryIntent
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsTrackTab
 import com.kazemieh.vajehban.feature.notes.di.notesPresentationModule
 import com.kazemieh.vajehban.feature.notes.ui.NotesScreen
+import com.kazemieh.vajehban.feature.notes.ui.NotesViewModel
+import com.kazemieh.vajehban.feature.notes.ui.NotesIntent
 import com.kazemieh.vajehban.feature.practice.di.practicePresentationModule
 import com.kazemieh.vajehban.feature.practice.ui.PracticeDrillScreen
 import com.kazemieh.vajehban.feature.practice.ui.PracticeHubScreen
@@ -224,10 +226,14 @@ fun App(
         lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
         lessonState.choosingGoal || lessonState.showingPlan)
     val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
+    val notes = org.koin.compose.viewmodel.koinViewModel<NotesViewModel>()
+    val noteState by notes.state.collectAsStateWithLifecycle()
     val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
     PlatformBackHandler(enabled = shouldHandleBack) {
         when {
             popupWordToken != null -> popupWordToken = null
+            overlayStack.lastOrNull() == Screen.Notes && noteState.preview != null -> notes.onIntent(NotesIntent.CancelCards)
+            overlayStack.lastOrNull() == Screen.Notes && noteState.isEditing -> notes.onIntent(NotesIntent.CancelEdit)
             overlayStack.isNotEmpty() -> popOverlay()
             inCourse -> courses.onIntent(CoursesIntent.Back)
             inLibrary -> {
@@ -340,6 +346,7 @@ fun App(
                         )
                         MainTab.LIBRARY -> LibraryScreen(
                             viewModel = library,
+                            onStopTts = { tts.stop() },
                             onOpenWordPopup = { token -> popupWordToken = token },
                             onPlayTts = { text, speed -> tts.speak(text, speed) },
                             onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
@@ -440,6 +447,7 @@ fun App(
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Notes -> NotesScreen(
+                        viewModel = notes,
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )

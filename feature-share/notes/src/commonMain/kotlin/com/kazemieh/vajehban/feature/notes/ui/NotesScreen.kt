@@ -33,6 +33,7 @@ import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+import com.kazemieh.vajehban.common.toFa
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -54,16 +55,54 @@ fun NotesScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+        state.deleteTarget?.let { id ->
+            val dismiss = { viewModel.onIntent(NotesIntent.ConfirmDelete(null)) }
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = dismiss,
+                title = { Text(stringResource(Res.string.nt_ask)) },
+                confirmButton = {
+                    androidx.compose.material3.TextButton({ viewModel.onIntent(NotesIntent.DeleteNote(id)) }) {
+                        Text(stringResource(Res.string.nt_delete_yes), color = colors.error)
+                    }
+                },
+                dismissButton = {
+                    androidx.compose.material3.TextButton(dismiss) { Text(stringResource(Res.string.nt_cancel)) }
+                },
+            )
+        }
         Column(modifier = Modifier.fillMaxSize()) {
             OverlayTopBar(
-                title = stringResource(if (state.isEditing) Res.string.note_new else Res.string.explore_notes),
-                onClose = { viewModel.onIntent(if (state.isEditing) NotesIntent.CancelEdit else NotesIntent.Close) },
+                title = stringResource(if (state.preview != null) Res.string.nt_preview else if (state.isEditing) Res.string.note_new else Res.string.explore_notes),
+                onClose = { viewModel.onIntent(if (state.preview != null) NotesIntent.CancelCards else if (state.isEditing) NotesIntent.CancelEdit else NotesIntent.Close) },
                 closeIcon = "›",
             )
             Column(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (state.preview != null) {
+                    Text(state.preview!!.title, color = colors.ink, fontWeight = FontWeight.Bold)
+                    Text(stringResource(if (state.candidates.isEmpty()) Res.string.nt_pattern else Res.string.nt_choose),
+                        color = colors.muted)
+                    state.candidates.forEachIndexed { index, (de, fa) ->
+                        val pick = { viewModel.onIntent(NotesIntent.PickCard(index)) }
+                        VajehbanCard(Modifier.fillMaxWidth(), onClick = pick) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.Checkbox(index in state.chosen, { pick() }, enabled = !state.converting)
+                                Column(Modifier.weight(1f)) {
+                                    com.kazemieh.vajehban.designsystem.components.BidiText(de, color = colors.brand,
+                                        fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                    Text(fa, color = colors.ink)
+                                }
+                            }
+                        }
+                    }
+                    if (state.conversionFailed) Text(stringResource(Res.string.nt_error), color = colors.error)
+                    VajehbanPrimaryButton(stringResource(Res.string.nt_make, state.chosen.size.toFa()),
+                        { viewModel.onIntent(NotesIntent.SaveCards) }, Modifier.fillMaxWidth(),
+                        enabled = !state.converting && state.chosen.isNotEmpty())
+                    return@Column
+                }
                 if (!state.isEditing) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(modifier = Modifier.weight(1f)) {
@@ -130,14 +169,14 @@ fun NotesScreen(
                                     color = colors.error,
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.clickable { viewModel.onIntent(NotesIntent.DeleteNote(note.id)) }.padding(4.dp),
+                                    modifier = Modifier.clickable { viewModel.onIntent(NotesIntent.ConfirmDelete(note.id)) }.padding(4.dp),
                                 )
                             }
                             Spacer(Modifier.height(6.dp))
                             Text(note.body, color = colors.textSecondary, fontSize = 13.sp, lineHeight = 21.sp)
                             Spacer(Modifier.height(10.dp))
                             VajehbanSecondaryButton(
-                                text = "🃏 تبدیل به فلش‌کارت لایتنر",
+                                text = stringResource(Res.string.nt_convert),
                                 onClick = { viewModel.onIntent(NotesIntent.ConvertNoteToFlashcards(note)) },
                                 height = 36.dp,
                             )

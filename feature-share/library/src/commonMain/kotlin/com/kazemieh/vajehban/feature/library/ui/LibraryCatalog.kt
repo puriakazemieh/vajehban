@@ -188,6 +188,16 @@ object LibraryCatalog {
 
     val audioItems = listOf(
         AudioSongOrPodcastUi(
+            id = 4, kind = "گفت‌وگو", level = "A1", title = "Am Bahnhof", artistOrSource = "واژه‌بان",
+            lines = listOf(
+                "Entschuldigung, fährt dieser Zug nach Rostock?" to "ببخشید، این قطار به روستوک می‌رود؟",
+                "Nein, Sie müssen in Lübeck umsteigen." to "نه، باید در لوبک قطار عوض کنید.",
+                "Wie viel Zeit habe ich zum Umsteigen?" to "چقدر برای عوض کردن قطار وقت دارم؟",
+                "Sie haben zwölf Minuten." to "دوازده دقیقه وقت دارید.",
+            ),
+            lyricsBlankWord = "umsteigen",
+        ),
+        AudioSongOrPodcastUi(
             1, "آهنگ", "A2", "99 Luftballons (گزیده آموزشی)", "Nena",
             listOf(
                 "Hast du etwas Zeit für mich?" to "آیا کمی وقت برای من داری؟",
@@ -215,6 +225,16 @@ object LibraryCatalog {
     )
 
     val videos = listOf(
+        VideoLessonUi(
+            id = 3, level = "A1", title = "سفارش در کافه", duration = "متن درس",
+            descFa = "درخواست مؤدبانه و پرسیدن قیمت",
+            subtitles = listOf(
+                "Ich hätte gern einen Tee mit Zitrone." to "یک چای با لیمو می‌خواهم.",
+                "Möchten Sie auch ein Stück Kuchen?" to "یک تکه کیک هم میل دارید؟",
+                "Ja, bitte. Wie viel kostet das zusammen?" to "بله، لطفاً. روی هم چقدر می‌شود؟",
+                "Das macht sechs Euro." to "می‌شود شش یورو.",
+            ),
+        ),
         VideoLessonUi(
             1, "A1", "تلفظ حروف صدادار آلمانی (ä, ö, ü)", "۰۴:۳۰",
             "آموزش عملی نحوه‌ی قرارگیری لب‌ها برای تلفظ دقیق اوملائوت‌ها با مثال‌های روزمره.",

@@ -186,7 +186,7 @@ fun ReviewOptionsScreen(
                     }
                 } else {
                     if (night) item {
-                        SceneImage(Res.drawable.vb_scene_06, 188.dp)
+                        SceneImage(Res.drawable.vb_scene_09, 188.dp)
                         Text(stringResource(Res.string.rv_night_note), color = c.ink, modifier = Modifier.padding(vertical = 14.dp))
                     } else item {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

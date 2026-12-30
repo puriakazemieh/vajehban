@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.library.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,6 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LibraryScreen(
+    onStopTts: () -> Unit,
     onOpenWordPopup: (String) -> Unit,
     onPlayTts: (String, Float) -> Unit,
     onOpenDrill: (String) -> Unit,
@@ -112,6 +114,7 @@ fun LibraryScreen(
 
             state.selectedStory != null -> {
                 val story = state.selectedStory!!
+                androidx.compose.runtime.DisposableEffect(story.id) { onDispose { onStopTts() } }
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(
                         title = story.titleDe,
@@ -145,7 +148,15 @@ fun LibraryScreen(
                             )
                         }
                         Text("روی هر واژه‌ی آلمانی بزن تا دیکشنری آنی باز شود (الگوی ۴ رنگ تسلط LingQ)", color = colors.textSecondary, fontSize = 11.sp)
-                        story.paragraphs.forEach { (de, fa) ->
+                        story.paragraphs.forEachIndexed { index, (de, fa) ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), story.paragraphs.size.toFa()),
+                                    modifier = Modifier.weight(1f), color = if (index == state.currentLine) colors.brand else colors.muted)
+                                androidx.compose.material3.IconButton({
+                                    viewModel.onIntent(LibraryIntent.Line(index))
+                                    onPlayTts(de, 0.9f)
+                                }) { Icon(VajehbanIcons.Speaker, stringResource(Res.string.lib_read_section), tint = colors.brand) }
+                            }
                             VajehbanCard {
                                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -185,10 +196,11 @@ fun LibraryScreen(
 
             state.selectedAudio != null -> {
                 val item = state.selectedAudio!!
+                androidx.compose.runtime.DisposableEffect(item.id) { onDispose { onStopTts() } }
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(title = item.title, onClose = { viewModel.onIntent(LibraryIntent.CloseDetail) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        SceneImage(Res.drawable.vb_scene_04, 220.dp)
+                        SceneImage(if (item.id == 3L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, 180.dp)
                         VajehbanCard(backgroundColor = colors.amberTint, borderColor = colors.orange.copy(alpha = 0.3f)) {
                             Text("${item.kind} · ${item.artistOrSource} (${item.level})", color = colors.orange, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
                             Spacer(Modifier.height(10.dp))
@@ -206,19 +218,39 @@ fun LibraryScreen(
                                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (state.loopAbActive) colors.primary else colors.card)
                                         .clickable { viewModel.onIntent(LibraryIntent.ToggleLoopAb) }.padding(horizontal = 10.dp, vertical = 6.dp),
                                 ) {
-                                    Text("🔁 حلقه A-B", color = if (state.loopAbActive) Color.White else colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.lib_repeat), color = if (state.loopAbActive) Color.White else colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                             Spacer(Modifier.height(10.dp))
                             VajehbanPrimaryButton(
-                                text = "▶ پخش خط‌به‌خط",
-                                onClick = { onPlayTts(item.lines.joinToString(". ") { it.first }, state.audioSpeed) },
+                                text = stringResource(Res.string.lib_tts),
+                                onClick = {
+                                    val end = state.endLine ?: state.currentLine
+                                    val range = if (state.loopAbActive) item.lines.slice(state.currentLine..end) else item.lines.drop(state.currentLine)
+                                    val text = range.joinToString(". ") { it.first }
+                                    onPlayTts(if (state.loopAbActive) "$text. $text" else text, state.audioSpeed)
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
 
-                        item.lines.forEach { (de, fa) ->
-                            VajehbanCard(onClick = { onPlayTts(de, state.audioSpeed) }) {
+                        VajehbanSecondaryButton(stringResource(Res.string.lib_stop), onStopTts, Modifier.fillMaxWidth())
+                        item.lines.forEachIndexed { index, (de, fa) ->
+                            val active = index in state.currentLine..(state.endLine ?: state.currentLine)
+                            VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = if (active) colors.lavender else colors.card,
+                                onClick = {
+                                    viewModel.onIntent(LibraryIntent.Line(index))
+                                    onPlayTts(de, state.audioSpeed)
+                                }) {
+                                if (state.loopAbActive) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        VajehbanSecondaryButton(stringResource(Res.string.lib_start),
+                                            { viewModel.onIntent(LibraryIntent.Line(index)) }, Modifier.weight(1f))
+                                        VajehbanSecondaryButton(stringResource(Res.string.lib_end),
+                                            { viewModel.onIntent(LibraryIntent.MarkEnd(index)) }, Modifier.weight(1f),
+                                            enabled = index >= state.currentLine)
+                                    }
+                                }
                                 BidiText(de, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 Spacer(Modifier.height(4.dp))
                                 Text(fa, color = colors.textSecondary, fontSize = 12.sp)
@@ -259,6 +291,7 @@ fun LibraryScreen(
 
             state.selectedVideo != null -> {
                 val v = state.selectedVideo!!
+                androidx.compose.runtime.DisposableEffect(v.id) { onDispose { onStopTts() } }
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(title = v.title, onClose = { viewModel.onIntent(LibraryIntent.CloseDetail) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -273,13 +306,17 @@ fun LibraryScreen(
                         Text("زیرنویس دوزبانه‌ی کلیک‌پذیر (روی هر کلمه بزن):", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         v.subtitles.forEach { (de, fa) ->
                             VajehbanCard {
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    de.split(" ").forEach { tok ->
-                                        Box(
-                                            modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(colors.violetTint)
-                                                .clickable { onOpenWordPopup(tok) }.padding(horizontal = 5.dp, vertical = 2.dp),
-                                        ) {
-                                            BidiText(tok, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                androidx.compose.runtime.CompositionLocalProvider(
+                                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+                                ) {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        de.split(" ").forEach { tok ->
+                                            Box(
+                                                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(colors.violetTint)
+                                                    .clickable { onOpenWordPopup(tok) }.padding(horizontal = 5.dp, vertical = 2.dp),
+                                            ) {
+                                                BidiText(tok, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                            }
                                         }
                                     }
                                 }
@@ -293,23 +330,86 @@ fun LibraryScreen(
 
             state.activeCategory != null -> {
                 val catTitle = when (state.activeCategory) {
-                    LibraryCategory.GRAMMAR -> "گرامر آلمانی به فارسی"
-                    LibraryCategory.READING -> "متن‌های خواندن و ایمپورت"
-                    LibraryCategory.AUDIO -> "شنیداری، آهنگ و پادکست آهسته"
-                    LibraryCategory.VIDEO -> "ویدیوهای آموزشی"
-                    else -> "کتابخانه"
+                    LibraryCategory.GRAMMAR -> stringResource(Res.string.lib_grammar)
+                    LibraryCategory.READING -> stringResource(Res.string.lib_read_now)
+                    LibraryCategory.AUDIO -> stringResource(Res.string.lib_listen)
+                    LibraryCategory.VIDEO -> stringResource(Res.string.lib_video)
+                    LibraryCategory.MEDIA -> stringResource(Res.string.lib_media)
+                    LibraryCategory.IMPORT -> stringResource(Res.string.lib_import)
+                    LibraryCategory.DOWNLOADS -> stringResource(Res.string.lib_download)
+                    else -> stringResource(Res.string.tab_library)
                 }
                 Column(modifier = Modifier.fillMaxSize()) {
                     OverlayTopBar(title = catTitle, onClose = { viewModel.onIntent(LibraryIntent.BackToGrid) }, closeIcon = "›")
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        if (state.activeCategory != LibraryCategory.GRAMMAR) {
+                        val levels = when (state.activeCategory) {
+                            LibraryCategory.GRAMMAR -> LibraryCatalog.grammarTopics.map { it.level }
+                            LibraryCategory.READING -> if (state.personalOnly) emptyList() else state.stories.map { it.level }
+                            LibraryCategory.AUDIO -> LibraryCatalog.audioItems.map { it.level }
+                            LibraryCategory.VIDEO -> LibraryCatalog.videos.map { it.level }
+                            else -> emptyList()
+                        }.distinct().sorted()
+                        if (state.activeCategory in listOf(LibraryCategory.READING, LibraryCategory.AUDIO, LibraryCategory.VIDEO)) {
                             VajehbanTextField(
                                 state.listQuery, { viewModel.onIntent(LibraryIntent.ListQueryChanged(it)) },
                                 stringResource(Res.string.resource_list_search),
                             )
                         }
                         val query = state.listQuery.trim()
+                        if (levels.isNotEmpty()) {
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                (listOf<String?>(null) + levels).forEach { level ->
+                                    androidx.compose.material3.FilterChip(state.level == level,
+                                        { viewModel.onIntent(LibraryIntent.SetLevel(level)) },
+                                        label = { Text(level ?: stringResource(Res.string.lib_filter)) })
+                                }
+                            }
+                        }
                         when (state.activeCategory) {
+                            LibraryCategory.MEDIA -> {
+                                SceneImage(Res.drawable.vb_scene_04, 158.dp)
+                                listOf(
+                                    Res.string.lib_podcast to LibraryIntent.OpenAudio(LibraryCatalog.audioItems.first { it.id == 2L }),
+                                    Res.string.lib_news to LibraryIntent.OpenAudio(LibraryCatalog.audioItems.first { it.id == 3L }),
+                                    Res.string.lib_read to LibraryIntent.OpenCategory(LibraryCategory.READING),
+                                    Res.string.lib_import to LibraryIntent.OpenCategory(LibraryCategory.IMPORT),
+                                    Res.string.lib_download to LibraryIntent.OpenCategory(LibraryCategory.DOWNLOADS),
+                                ).forEach { (label, action) ->
+                                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(action) }) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            Icon(VajehbanIcons.TabLibrary, null, tint = colors.brand)
+                                            Text(stringResource(label), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
+                                            Text("‹", color = colors.muted)
+                                        }
+                                    }
+                                }
+                            }
+                            LibraryCategory.DOWNLOADS -> {
+                                Text(stringResource(Res.string.lib_download_note), color = colors.muted)
+                                LibraryCatalog.audioItems.forEach { row ->
+                                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenAudio(row)) }) {
+                                        Text(row.title, color = colors.ink, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(Res.string.lib_lines, row.lines.size.toFa()), color = colors.muted)
+                                    }
+                                }
+                            }
+                            LibraryCategory.IMPORT -> {
+                                SceneImage(Res.drawable.vb_scene_07, 166.dp)
+                                Text(stringResource(Res.string.lib_no_file), color = colors.muted)
+                                VajehbanCard {
+                                    VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, stringResource(Res.string.reader_name))
+                                        Spacer(Modifier.height(8.dp))
+                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                                        Spacer(Modifier.height(8.dp))
+                                        Text(stringResource(Res.string.reader_hint), color = colors.muted, fontSize = 12.sp)
+                                        if (state.importFailed) Text(stringResource(Res.string.reader_failed), color = colors.error)
+                                        VajehbanPrimaryButton(stringResource(Res.string.reader_save),
+                                            { viewModel.onIntent(LibraryIntent.SavePersonalStory) }, Modifier.fillMaxWidth(),
+                                            enabled = !state.importing && state.importBodyDe.isNotBlank())
+                                        if (!state.importing) VajehbanSecondaryButton(stringResource(Res.string.reader_open),
+                                            { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, Modifier.fillMaxWidth())
+                                    }
+                            }
                             LibraryCategory.GRAMMAR -> {
                                 VajehbanTextField(
                                     value = state.grammarQuery,
@@ -317,10 +417,10 @@ fun LibraryScreen(
                                     placeholder = "جستجو در مباحث گرامر...",
                                 )
                                 SceneImage(Res.drawable.vb_scene_03, 148.dp)
-                                LibraryCatalog.grammarTopics
+                                LibraryCatalog.grammarTopics.filter { state.level == null || state.level == it.level }
                                     .filter { state.grammarQuery.isBlank() || it.title.contains(state.grammarQuery, true) || it.summaryFa.contains(state.grammarQuery, true) }
                                     .forEach { topic ->
-                                        VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenGrammar(topic)) }) {
+                                        VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenGrammar(topic)) }) {
                                             Text(topic.level, color = colors.slate, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                             Text(topic.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                         }
@@ -351,11 +451,11 @@ fun LibraryScreen(
                                             { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, Modifier.fillMaxWidth())
                                     }
                                 }
-                                SceneImage(Res.drawable.vb_scene_01, 148.dp)
+                                SceneImage(if (state.personalOnly) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_01, 148.dp)
                                 val available = if (state.personalOnly) state.personal else state.stories
                                 if (available.isEmpty()) Text(stringResource(Res.string.reader_empty), color = colors.muted)
-                                available.filter { it.titleDe.contains(query, true) || it.titleFa.contains(query) }.forEach { st ->
-                                    VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenStory(st)) }) {
+                                available.filter { state.personalOnly || state.level == null || it.level == state.level }.filter { it.titleDe.contains(query, true) || it.titleFa.contains(query) }.forEach { st ->
+                                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenStory(st)) }) {
                                         Text(st.level.ifBlank { stringResource(Res.string.reader_tag) }, color = colors.successText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         BidiText(st.titleDe, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                         if (st.titleFa.isNotBlank()) Text(st.titleFa, color = colors.textSecondary, fontSize = 12.sp)
@@ -364,8 +464,8 @@ fun LibraryScreen(
                             }
                             LibraryCategory.AUDIO -> {
                                 SceneImage(Res.drawable.vb_scene_04, 148.dp)
-                                LibraryCatalog.audioItems.filter { it.title.contains(query, true) || it.artistOrSource.contains(query, true) }.forEach { item ->
-                                    VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenAudio(item)) }) {
+                                LibraryCatalog.audioItems.filter { state.level == null || state.level == it.level }.filter { it.title.contains(query, true) || it.artistOrSource.contains(query, true) }.forEach { item ->
+                                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenAudio(item)) }) {
                                         Text("${item.kind} · ${item.level}", color = colors.orange, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         Text(item.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                         Text(item.artistOrSource, color = colors.textSecondary, fontSize = 12.sp)
@@ -374,8 +474,8 @@ fun LibraryScreen(
                             }
                             LibraryCategory.VIDEO -> {
                                 SceneImage(Res.drawable.vb_scene_03, 148.dp)
-                                LibraryCatalog.videos.filter { it.title.contains(query, true) || it.descFa.contains(query) }.forEach { v ->
-                                    VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenVideo(v)) }) {
+                                LibraryCatalog.videos.filter { state.level == null || state.level == it.level }.filter { it.title.contains(query, true) || it.descFa.contains(query) }.forEach { v ->
+                                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenVideo(v)) }) {
                                         Text("${v.level} · ${v.duration}", color = colors.violet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         Text(v.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                                         Text(v.descFa, color = colors.textSecondary, fontSize = 12.sp)
@@ -410,6 +510,8 @@ fun LibraryScreen(
                         { viewModel.onIntent(LibraryIntent.ResourceQueryChanged(it)) },
                         stringResource(Res.string.library_search),
                     )
+                    VajehbanSecondaryButton(stringResource(Res.string.lib_media),
+                        { viewModel.onIntent(LibraryIntent.OpenCategory(LibraryCategory.MEDIA)) }, Modifier.fillMaxWidth())
                     val visible = tiles.filter {
                         it.title.contains(state.resourceQuery.trim(), ignoreCase = true) ||
                             it.subtitle.contains(state.resourceQuery.trim(), ignoreCase = true)

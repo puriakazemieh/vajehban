@@ -17,6 +17,12 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 data class NotesState(
+    val preview: UserNote? = null,
+    val candidates: List<Pair<String, String>> = emptyList(),
+    val chosen: Set<Int> = emptySet(),
+    val converting: Boolean = false,
+    val conversionFailed: Boolean = false,
+    val deleteTarget: Long? = null,
     val notes: List<UserNote> = emptyList(),
     val isEditing: Boolean = false,
     val titleInput: String = "",
@@ -30,6 +36,10 @@ data class NotesState(
 }
 
 sealed interface NotesIntent {
+    data class PickCard(val index: Int) : NotesIntent
+    data object CancelCards : NotesIntent
+    data object SaveCards : NotesIntent
+    data class ConfirmDelete(val id: Long?) : NotesIntent
     data object StartNew : NotesIntent
     data object CancelEdit : NotesIntent
     data class TitleChanged(val value: String) : NotesIntent
@@ -73,11 +83,24 @@ class NotesViewModel(
             is NotesIntent.BodyChanged -> _state.update { it.copy(bodyInput = intent.value) }
             is NotesIntent.SearchChanged -> _state.update { it.copy(searchQuery = intent.value) }
             NotesIntent.SaveNote -> saveNote()
+            is NotesIntent.ConfirmDelete -> _state.update { it.copy(deleteTarget = intent.id) }
             is NotesIntent.DeleteNote -> viewModelScope.launch {
+                if (state.value.deleteTarget != intent.id) return@launch
+                _state.update { it.copy(deleteTarget = null) }
                 noteRepository.deleteNote(intent.id, Clock.System.now().toEpochMilliseconds())
                 _effect.send(NotesEffect.ShowToast("یادداشت حذف شد"))
             }
-            is NotesIntent.ConvertNoteToFlashcards -> convertToCards(intent.note)
+            is NotesIntent.ConvertNoteToFlashcards -> {
+                val words = previewCards(intent.note.body)
+                _state.update { it.copy(preview = intent.note, candidates = words,
+                    chosen = words.indices.toSet(), conversionFailed = false) }
+            }
+            is NotesIntent.PickCard -> _state.update {
+                if (it.converting) it else it.copy(chosen = if (intent.index in it.chosen)
+                    it.chosen - intent.index else it.chosen + intent.index)
+            }
+            NotesIntent.CancelCards -> _state.update { if (it.converting) it else it.copy(preview = null) }
+            NotesIntent.SaveCards -> convertToCards()
             NotesIntent.Close -> viewModelScope.launch { _effect.send(NotesEffect.NavigateBack) }
         }
     }
@@ -93,24 +116,33 @@ class NotesViewModel(
         }
     }
 
-    /**
-     * RemNote-inspired conversion: parses `German :: Persian` or `German (Persian)` pairs in note body into Leitner Box 1.
-     */
-    private fun convertToCards(note: UserNote) {
+    private fun convertToCards() {
+        val current = state.value
+        val note = current.preview ?: return
+        if (current.converting || current.chosen.isEmpty()) return
+        _state.update { it.copy(converting = true, conversionFailed = false) }
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            val regex = Regex("([A-Za-zÄÖÜäöüß ]{2,})\\s*(?:::|\\()\\s*([^)،\\n]+)")
-            val matches = regex.findAll(note.body).toList()
-            if (matches.isEmpty()) {
-                _effect.send(NotesEffect.ShowToast("برای تبدیل به کارت از الگوی «آلمانی :: فارسی» یا «آلمانی (فارسی)» استفاده کن"))
-                return@launch
+            try {
+                for (index in current.chosen) {
+                    val (de, fa) = current.candidates[index]
+                    leitnerUseCases.addWord(Word(de = de, fa = fa, tags = listOf("یادداشت", note.title)),
+                        toBag = false, nowMillis = Clock.System.now().toEpochMilliseconds())
+                    _state.update { it.copy(chosen = it.chosen - index) }
+                }
+                _state.update { it.copy(preview = null) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(conversionFailed = true) }
+            } finally {
+                _state.update { it.copy(converting = false) }
             }
-            matches.forEach { m ->
-                val de = m.groupValues[1].trim()
-                val fa = m.groupValues[2].trim()
-                leitnerUseCases.addWord(Word(de = de, fa = fa, tags = listOf("یادداشت", note.title)), toBag = false, nowMillis = now)
-            }
-            _effect.send(NotesEffect.ShowToast("${matches.size.toFa()} فلش‌کارت از یادداشت به جعبه ۱ اضافه شد"))
         }
     }
+}
+
+internal fun previewCards(body: String): List<Pair<String, String>> {
+    val regex = Regex("([A-Za-zÄÖÜäöüß ]{2,})\\s*(?:::|\\()\\s*([^)،\\n]+)")
+    return regex.findAll(body).map { it.groupValues[1].trim() to it.groupValues[2].trim() }
+        .filter { it.first.isNotEmpty() && it.second.isNotEmpty() }.distinct().toList()
 }

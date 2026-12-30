@@ -209,7 +209,7 @@ fun ReviewScreen(
                                         when (state.direction) {
                                             ReviewDirection.DE_TO_FA -> {
                                                 if (cardHeight >= 330.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f) {
-                                                    SceneImage(Res.drawable.vb_scene_05, 186.dp)
+                                                    SceneImage(if (mode == "smart") Res.drawable.vb_scene_02 else Res.drawable.vb_scene_05, 186.dp)
                                                 }
                                                 Spacer(Modifier.height(16.dp))
                                                 BidiText(
@@ -362,7 +362,7 @@ private fun PlaybackPanel(state: ReviewState, send: (ReviewIntent) -> Unit, stop
         verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         ExamProgressBar(state.progress)
         VajehbanCard(Modifier.fillMaxWidth()) {
-            SceneImage(Res.drawable.vb_scene_05, 186.dp)
+            SceneImage(Res.drawable.vb_scene_04, 186.dp)
             Spacer(Modifier.height(18.dp))
             BidiText(listOfNotNull(item.word.article, item.word.de).joinToString(" "),
                 Modifier.fillMaxWidth(), color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)

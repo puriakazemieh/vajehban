@@ -62,7 +62,7 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
             androidx.compose.runtime.key(state.choosingGoal) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SceneImage(if (state.choosingGoal) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_11, 164.dp)
+                    SceneImage(if (state.choosingGoal) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_10, 164.dp)
                     if (state.choosingGoal) {
                         labels.forEach { (goal, label) ->
                             VajehbanCard(Modifier.fillMaxWidth(), onClick = { send(LessonsIntent.PickGoal(goal)) },
