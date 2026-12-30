@@ -17,6 +17,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import com.kazemieh.vajehban.designsystem.components.DetailHeading
+import com.kazemieh.vajehban.designsystem.components.CategoryTile
+import com.kazemieh.vajehban.designsystem.components.ExamProgressBar
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +56,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun WordBagScreen(
     onDictionary: () -> Unit,
+    onSpeak: (String) -> Unit,
     onNavigateBack: () -> Unit,
     onOpenAddWord: () -> Unit,
     onStartExam: () -> Unit,
@@ -69,206 +76,144 @@ fun WordBagScreen(
                 WordBagEffect.NavigateToExam -> onStartExam()
                 WordBagEffect.NavigateToBagReview -> onStartReview()
                 WordBagEffect.NavigateToPracticeHub -> onOpenPracticeHub()
+                is WordBagEffect.Speak -> onSpeak(effect.text)
                 WordBagEffect.NavigateBack -> onNavigateBack()
                 is WordBagEffect.ShowToast -> onShowToast(effect.message)
             }
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-        if (state.isStudying && state.studyItem != null) {
-            val current = state.studyItem!!
-            Column(modifier = Modifier.fillMaxSize()) {
-                OverlayTopBar(
-                    title = "مطالعه‌ی آزاد کیف لغت",
-                    onClose = { viewModel.onIntent(WordBagIntent.ExitFreeStudy) },
-                    trailingText = "${(state.studyIndex + 1).toFa()} از ${state.items.size.toFa()}",
-                )
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    VajehbanCard(
-                        radius = 20.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .clickable { viewModel.onIntent(WordBagIntent.FlipStudyCard) },
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            SceneImage(Res.drawable.vb_scene_05, 186.dp)
-                            Spacer(Modifier.height(16.dp))
-                            current.word.article?.let {
-                                GenderBadge(it)
-                                Spacer(Modifier.height(8.dp))
-                            }
-                            BidiText(current.word.de, color = colors.textPrimary, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(18.dp))
-                            if (state.studyFlipped) {
-                                Text(current.word.fa, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                            } else {
-                                Text("برای دیدن معنی لمس کن", color = colors.textMuted, fontSize = 13.sp)
-                            }
-                        }
+    val send = viewModel::onIntent
+    val current = state.studyItem
+    Box(Modifier.fillMaxSize().background(colors.canvas)) {
+        Column(Modifier.fillMaxSize()) {
+            if (state.isStudying && current != null) {
+                val term = listOfNotNull(current.word.article, current.word.de).joinToString(" ")
+                DetailHeading(stringResource(Res.string.b36_study), { send(WordBagIntent.ExitFreeStudy) })
+                Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.b36_words), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.review_queue_position, (state.studyIndex + 1).toFa(), state.items.size.toFa()),
+                            color = colors.brand, fontSize = 13.sp)
                     }
-                    VajehbanPrimaryButton(
-                        text = if (state.studyIndex + 1 < state.items.size) "کارت بعدی" else "پایان مطالعه",
-                        onClick = { viewModel.onIntent(WordBagIntent.NextStudyCard) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-        } else {
-            Column(modifier = Modifier.fillMaxSize()) {
-                OverlayTopBar(
-                    title = stringResource(Res.string.home_wordbag_title),
-                    onClose = { viewModel.onIntent(WordBagIntent.Close) },
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    if (state.isLoading) {
-                        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
-                        return@Column
-                    }
-                    if (state.items.isEmpty()) {
-                        SceneImage(Res.drawable.vb_scene_06, 220.dp)
-                        Text(stringResource(Res.string.bag_empty), color = colors.ink, fontSize = 22.sp,
-                            fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
-                        Text(stringResource(Res.string.bag_tip), color = colors.muted)
-                        VajehbanSecondaryButton(stringResource(Res.string.bag_sample),
-                            { viewModel.onIntent(WordBagIntent.StartExam) }, Modifier.fillMaxWidth())
-                        VajehbanPrimaryButton(stringResource(Res.string.bag_dict), onDictionary, Modifier.fillMaxWidth())
-                        VajehbanSecondaryButton(stringResource(Res.string.add_word_title), onOpenAddWord, Modifier.fillMaxWidth())
-                        VajehbanSecondaryButton(stringResource(Res.string.bag_drill), onOpenPracticeHub, Modifier.fillMaxWidth())
-                        return@Column
-                    }
-                    Text(stringResource(Res.string.wordbag_subtitle), color = colors.textSecondary, fontSize = 13.sp)
-
-                    // Hero count card (#4F46E5)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(colors.lavender)
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column {
-                            Text("${state.items.size.toFa()} لغت", color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                            Text("در کیف لغت تو", color = colors.muted, fontSize = 12.sp)
-                        }
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(colors.surface)
-                                .clickable { viewModel.onIntent(WordBagIntent.OpenAddToBag) }
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                        ) {
-                            Text("＋ افزودن لغت", color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        }
-                    }
-
-                    // 2x2 Study Modes Grid (exact design tokens)
-                    Text("حالت‌های مطالعه", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            BagModeTile("آزمون", "سنجش چهارمهارته", "📝", colors.brandTint, colors.brand, Modifier.weight(1f)) {
-                                viewModel.onIntent(WordBagIntent.StartExam)
-                            }
-                            BagModeTile("مرور", "فلش‌کارت سریع", "🔁", colors.successTint, colors.successText, Modifier.weight(1f)) {
-                                viewModel.onIntent(WordBagIntent.StartReview)
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            BagModeTile("مطالعه", "کارت دوطرفه", "📖", colors.amberTint, colors.orange, Modifier.weight(1f)) {
-                                viewModel.onIntent(WordBagIntent.StartFreeStudy)
-                            }
-                            BagModeTile("تمرین بیشتر", "همه بازی‌ها", "🎯", colors.violetTint, colors.violet, Modifier.weight(1f)) {
-                                viewModel.onIntent(WordBagIntent.OpenPracticeHub)
-                            }
-                        }
-                    }
-
-                    VajehbanSecondaryButton(
-                        text = stringResource(Res.string.wordbag_move_all),
-                        onClick = { viewModel.onIntent(WordBagIntent.MoveAllToLeitner) },
-                        height = 48.dp,
-                        radius = 14.dp,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("لغت‌های کیف", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-                        state.items.forEach { item ->
-                            VajehbanCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    item.word.article?.let { GenderBadge(it) }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        BidiText(item.word.de, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                        Text(item.word.fa, color = colors.textSecondary, fontSize = 12.sp)
-                                    }
-                                    Text(
-                                        text = "×",
-                                        color = colors.error,
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.clickable { viewModel.onIntent(WordBagIntent.RemoveWord(item.word.id)) }.padding(4.dp),
-                                    )
+                    ExamProgressBar((state.studyIndex + 1f) / state.items.size)
+                    VajehbanCard(Modifier.fillMaxWidth().weight(1f), borderColor = colors.surface,
+                        contentPadding = PaddingValues(20.dp), onClick = { send(WordBagIntent.FlipStudyCard) }) {
+                        androidx.compose.runtime.key(current.word.id) {
+                            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+                                horizontalAlignment = Alignment.CenterHorizontally) {
+                                SceneImage(Res.drawable.vb_scene_05, 200.dp)
+                                BidiText(term, color = colors.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                                IconButton({ send(WordBagIntent.Pronounce(term)) },
+                                    Modifier.size(72.dp).background(colors.primary, androidx.compose.foundation.shape.CircleShape)) {
+                                    Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(34.dp), colors.inverse)
                                 }
+                                Text(if (state.studyFlipped) current.word.fa else stringResource(Res.string.review_hint),
+                                    color = if (state.studyFlipped) colors.brand else colors.muted,
+                                    fontSize = if (state.studyFlipped) 22.sp else 16.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
-
-                    Spacer(Modifier.height(16.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        VajehbanPrimaryButton(stringResource(if (state.studyIndex == state.items.lastIndex)
+                            Res.string.b36_finish else Res.string.b36_next), { send(WordBagIntent.NextStudyCard) }, Modifier.weight(1f))
+                        VajehbanSecondaryButton(stringResource(Res.string.b36_flip), { send(WordBagIntent.FlipStudyCard) },
+                            Modifier.weight(1f), height = 54.dp, radius = 16.dp)
+                    }
+                }
+                return@Column
+            }
+            val empty = state.items.isEmpty()
+            DetailHeading(
+                stringResource(if (empty && !state.isLoading) Res.string.b36_empty else Res.string.home_wordbag_title),
+                { send(if (state.editing) WordBagIntent.ToggleEdit else WordBagIntent.Close) },
+                stringResource(if (empty) Res.string.b36_new else if (state.editing) Res.string.b36_close else Res.string.b36_actions),
+                { send(if (empty) WordBagIntent.OpenAddToBag else WordBagIntent.ToggleEdit) },
+                if (empty) VajehbanIcons.Add else if (state.editing) VajehbanIcons.Checked else VajehbanIcons.More,
+            )
+            if (state.isLoading) {
+                androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                return@Column
+            }
+            if (empty) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    VajehbanCard(Modifier.weight(1f).fillMaxWidth(), borderColor = colors.surface, contentPadding = PaddingValues(20.dp)) {
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
+                            SceneImage(Res.drawable.vb_scene_06, 208.dp)
+                            Text(stringResource(Res.string.bag_empty), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            Text(stringResource(Res.string.bag_tip), color = colors.muted, fontSize = 16.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            androidx.compose.material3.TextButton(onOpenPracticeHub) {
+                                Text(stringResource(Res.string.bag_drill), color = colors.brand)
+                            }
+                        }
+                    }
+                    VajehbanSecondaryButton(stringResource(Res.string.bag_sample),
+                        { send(WordBagIntent.StartExam) }, Modifier.fillMaxWidth(), height = 54.dp, radius = 16.dp)
+                    VajehbanPrimaryButton(stringResource(Res.string.bag_dict), onDictionary, Modifier.fillMaxWidth())
+                }
+                return@Column
+            }
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.pagePadding, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender, borderColor = colors.lavender,
+                    contentPadding = PaddingValues(22.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.leitner_due, state.items.size.toFa()), Modifier.weight(1f), color = colors.ink,
+                            fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                        androidx.compose.material3.TextButton({ send(WordBagIntent.OpenAddToBag) }) {
+                            Icon(VajehbanIcons.Add, null, Modifier.size(16.dp), colors.brand)
+                            Text(stringResource(Res.string.b36_new), color = colors.brand)
+                        }
+                    }
+                    Text(stringResource(Res.string.b36_last, state.items.first().word.fa), color = colors.ink, fontSize = 15.sp)
+                }
+                Text(stringResource(Res.string.b36_modes), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_exam), stringResource(Res.string.b36_exam_tip),
+                        VajehbanIcons.Checked, colors.lavender, colors.brand) { send(WordBagIntent.StartExam) }
+                    CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_review), stringResource(Res.string.b36_review_tip),
+                        VajehbanIcons.Path, colors.mint, colors.success) { send(WordBagIntent.StartReview) }
+                }
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_read), stringResource(Res.string.b36_read_tip),
+                        VajehbanIcons.TabLibrary, colors.amber, colors.orange) { send(WordBagIntent.StartFreeStudy) }
+                    CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_play), stringResource(Res.string.b36_play_tip),
+                        VajehbanIcons.Bolt, colors.rose, colors.pink) { send(WordBagIntent.OpenPracticeHub) }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(Res.string.b36_recent), Modifier.weight(1f), color = colors.ink,
+                        fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    if (state.items.size > 2 && !state.editing) androidx.compose.material3.TextButton({ send(WordBagIntent.ToggleAll) }) {
+                        Text(stringResource(if (state.showAll) Res.string.b36_fewer else Res.string.b36_all), color = colors.brand)
+                    }
+                }
+                val rows = if (state.showAll || state.editing) state.items else state.items.take(2)
+                rows.forEach { item ->
+                    val term = listOfNotNull(item.word.article, item.word.de).joinToString(" ")
+                    VajehbanCard(Modifier.fillMaxWidth(), radius = 16.dp, contentPadding = PaddingValues(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
+                        borderColor = colors.surface) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(item.word.fa, Modifier.weight(1f), color = colors.muted, fontSize = 14.sp)
+                            BidiText(term, Modifier.weight(1f), color = colors.ink, fontSize = 17.sp,
+                                fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+                            if (state.editing) IconButton({ send(WordBagIntent.RemoveWord(item.word.id)) }, enabled = !state.busy) {
+                                Icon(VajehbanIcons.Close, stringResource(Res.string.b36_remove), tint = colors.error)
+                            } else IconButton({ send(WordBagIntent.Pronounce(term)) }) {
+                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = colors.brand)
+                            }
+                        }
+                    }
                 }
             }
+            if (state.failed) Text(stringResource(Res.string.b36_failed), Modifier.padding(horizontal = 18.dp), color = colors.error)
+            VajehbanPrimaryButton(stringResource(Res.string.b36_move), { send(WordBagIntent.MoveAllToLeitner) },
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), enabled = !state.busy)
         }
-    }
-}
-
-@Composable
-private fun BagModeTile(
-    title: String,
-    subtitle: String,
-    icon: String,
-    tintBg: Color,
-    tintFg: Color,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    val colors = VajehbanTheme.colors
-    VajehbanCard(
-        modifier = modifier,
-        backgroundColor = tintBg, borderColor = tintBg,
-        contentPadding = PaddingValues(14.dp),
-        onClick = onClick,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(tintBg),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(icon, fontSize = 18.sp)
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(title, color = tintFg, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-        Text(subtitle, color = colors.textSecondary, fontSize = 11.sp)
     }
 }

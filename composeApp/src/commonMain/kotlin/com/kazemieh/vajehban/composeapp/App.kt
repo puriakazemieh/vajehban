@@ -111,6 +111,8 @@ import com.kazemieh.vajehban.feature.stats.ui.StatsDashboardScreen
 import com.kazemieh.vajehban.feature.stats.ui.StatsTab
 import com.kazemieh.vajehban.feature.wordbag.di.wordBagPresentationModule
 import com.kazemieh.vajehban.feature.wordbag.ui.WordBagScreen
+import com.kazemieh.vajehban.feature.wordbag.ui.WordBagViewModel
+import com.kazemieh.vajehban.feature.wordbag.ui.WordBagIntent
 import com.kazemieh.vajehban.leitner.AdaptiveLeitnerScheduler
 import com.kazemieh.vajehban.leitner.LeitnerScheduler
 import com.kazemieh.vajehban.network.networkModule
@@ -228,6 +230,8 @@ fun App(
         lessonState.showSyllabus || lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
         lessonState.choosingGoal || lessonState.showingPlan)
     val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
+    val bag = org.koin.compose.viewmodel.koinViewModel<WordBagViewModel>()
+    val bagState by bag.state.collectAsStateWithLifecycle()
     val notes = org.koin.compose.viewmodel.koinViewModel<NotesViewModel>()
     val noteState by notes.state.collectAsStateWithLifecycle()
     val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
@@ -236,6 +240,8 @@ fun App(
             popupWordToken != null -> popupWordToken = null
             overlayStack.lastOrNull() == Screen.Notes && noteState.preview != null -> notes.onIntent(NotesIntent.CancelCards)
             overlayStack.lastOrNull() == Screen.Notes && noteState.isEditing -> notes.onIntent(NotesIntent.CancelEdit)
+            overlayStack.lastOrNull() == Screen.WordBag && bagState.isStudying -> bag.onIntent(WordBagIntent.ExitFreeStudy)
+            overlayStack.lastOrNull() == Screen.WordBag && bagState.editing -> bag.onIntent(WordBagIntent.ToggleEdit)
             overlayStack.isNotEmpty() -> popOverlay()
             inCourse || (currentTab == MainTab.COURSES && (course.savedOnly || course.filterVisible || course.level != null)) ->
                 courses.onIntent(CoursesIntent.Back)
@@ -389,6 +395,7 @@ fun App(
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.WordBag -> WordBagScreen(
+                        viewModel = bag, onSpeak = { tts.speak(it) },
                         onDictionary = {
                             clearOverlays()
                             currentTab = MainTab.DICTIONARY

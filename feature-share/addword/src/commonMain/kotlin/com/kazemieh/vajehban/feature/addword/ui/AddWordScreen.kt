@@ -1,5 +1,7 @@
 package com.kazemieh.vajehban.feature.addword.ui
 
+import androidx.compose.foundation.horizontalScroll
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,7 +50,7 @@ fun AddWordScreen(
     initialDest: String = "leitner",
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
-    viewModel: AddWordViewModel = koinViewModel(),
+    viewModel: AddWordViewModel = koinViewModel(key = if (importOnly) "anki" else "add-$initialDest"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
@@ -70,45 +72,47 @@ fun AddWordScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(
-                title = stringResource(if (importOnly) Res.string.wid_anki else Res.string.add_word_title),
-                onClose = { viewModel.onIntent(AddWordIntent.Close) },
+            val manual = !importOnly && state.activeTab == AddWordTab.MANUAL
+            val preview = state.preview
+            val count = if (state.pasted.isBlank() && !importOnly) state.selectedBulkDe.size else preview.words.size
+            com.kazemieh.vajehban.designsystem.components.DetailHeading(
+                title = stringResource(when {
+                    importOnly -> Res.string.wid_anki
+                    manual -> Res.string.b36_new
+                    else -> Res.string.b36_import
+                }),
+                onBack = { viewModel.onIntent(AddWordIntent.Close) },
+                action = if (manual) stringResource(if (state.extra) Res.string.dict_less else Res.string.dict_more) else null,
+                onAction = { viewModel.onIntent(AddWordIntent.ToggleExtra) },
             )
-
+            androidx.compose.runtime.key(manual) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
+                modifier = Modifier.weight(1f).fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = spacing.pagePadding, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (importOnly) {
                     Text(stringResource(Res.string.wid_file_help), color = colors.muted)
-                    if (onPickWords != null) VajehbanSecondaryButton(stringResource(Res.string.wid_file), {
-                        onPickWords { viewModel.onIntent(AddWordIntent.Paste(it)) }
-                    }, Modifier.fillMaxWidth())
                 } else Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.surfaceNeutral)
-                        .padding(4.dp),
+                        .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    listOf(AddWordTab.MANUAL to "تک‌واژه", AddWordTab.BULK to "افزودن دسته‌ای").forEach { (tab, label) ->
+                    listOf(AddWordTab.MANUAL to stringResource(Res.string.b36_manual), AddWordTab.BULK to stringResource(Res.string.b36_bulk)).forEach { (tab, label) ->
                         val active = state.activeTab == tab
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (active) colors.textPrimary else Color.Transparent)
+                                .background(if (active) colors.primary else colors.secondary)
                                 .clickable { viewModel.onIntent(AddWordIntent.SetTab(tab)) }
-                                .padding(vertical = 9.dp),
+                                .padding(vertical = 13.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
                                 text = label,
-                                color = if (active) colors.card else colors.textSecondary,
+                                color = if (active) colors.inverse else colors.ink,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -116,168 +120,147 @@ fun AddWordScreen(
                     }
                 }
 
-                // Destination Selector
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(
-                        WordDestination.LEITNER to "🗂️ جعبه لایتنر",
-                        WordDestination.BAG to "🎒 کیف لغت",
-                    ).forEach { (dest, label) ->
-                        val active = state.destination == dest
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (active) colors.brandTint else colors.card)
-                                .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(12.dp))
-                                .clickable { viewModel.onIntent(AddWordIntent.SetDestination(dest)) }
-                                .padding(vertical = 10.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = label,
-                                color = if (active) colors.brand else colors.textSecondary,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
-                }
-
-                if (!importOnly && state.activeTab == AddWordTab.MANUAL) {
-                    if (state.saveFailed) Text(stringResource(Res.string.wid_failed), color = colors.error)
-                    VajehbanTextField(
-                        value = state.german,
-                        inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                        onValueChange = { viewModel.onIntent(AddWordIntent.GermanChanged(it)) },
-                        placeholder = "واژه‌ی آلمانی (مثلاً Schmetterling)",
-                    )
-                    VajehbanTextField(
-                        value = state.persian,
-                        onValueChange = { viewModel.onIntent(AddWordIntent.PersianChanged(it)) },
-                        placeholder = "معنی فارسی (مثلاً پروانه)",
-                    )
-
-                    // Article selector (der / die / das)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("der", "die", "das").forEach { art ->
-                            val selected = state.selectedArticle == art
-                            val artColor = colors.genderColor(art)
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) artColor.copy(alpha = 0.16f) else colors.card)
-                                    .border(1.5.dp, if (selected) artColor else colors.border, RoundedCornerShape(10.dp))
-                                    .clickable { viewModel.onIntent(AddWordIntent.ArticleSelected(art)) }
-                                    .padding(vertical = 10.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                BidiText(art, color = if (selected) artColor else colors.textSecondary, fontWeight = FontWeight.ExtraBold)
-                            }
-                        }
-                    }
-
-                    VajehbanTextField(
-                        value = state.exampleDe,
-                        inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                        onValueChange = { viewModel.onIntent(AddWordIntent.ExampleChanged(it)) },
-                        placeholder = "جمله‌ی نمونه آلمانی (اختیاری)",
-                    )
-                    VajehbanTextField(
-                        value = state.mnemonic,
-                        onValueChange = { viewModel.onIntent(AddWordIntent.MnemonicChanged(it)) },
-                        placeholder = "کدگذاری ذهنی / Mnemonic فارسی (اختیاری)",
-                    )
-                    VajehbanTextField(
-                        value = state.tagInput,
-                        onValueChange = { viewModel.onIntent(AddWordIntent.TagChanged(it)) },
-                        placeholder = "برچسب‌ها با ویرگول (مثلاً سفر، A2)",
-                    )
-
-                    VajehbanPrimaryButton(
-                        text = stringResource(Res.string.save),
-                        onClick = { viewModel.onIntent(AddWordIntent.SaveManual) },
-                        enabled = state.canSaveManual && !state.isSaving,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    VajehbanTextField(
-                        state.pasted, { viewModel.onIntent(AddWordIntent.Paste(it)) },
-                        stringResource(Res.string.bulk_hint), singleLine = false,
-                        inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                    )
-                    if (state.saveFailed) Text(stringResource(Res.string.bulk_failed), color = colors.error)
-                    if (state.pasted.isNotBlank()) {
-                        val preview = state.preview
-                        Text(
-                            stringResource(
-                                Res.string.bulk_report, preview.words.size.toFa(),
-                                preview.duplicateLines.size.toFa(), preview.invalidLines.size.toFa(),
-                            ),
-                            color = if (preview.invalidLines.isEmpty()) colors.success else colors.error,
-                        )
-                        preview.words.take(10).forEach { word ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text(word.fa, Modifier.weight(1f), color = colors.ink)
-                                BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1f), color = colors.brand)
-                            }
-                        }
-                        VajehbanPrimaryButton(
-                            text = stringResource(Res.string.bulk_submit, preview.words.size.toFa()),
-                            onClick = { viewModel.onIntent(AddWordIntent.SaveBulk) },
-                            enabled = !state.isSaving && preview.words.isNotEmpty() && preview.invalidLines.isEmpty(),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    } else {
-                        if (importOnly) return@Column
-                        Text(stringResource(Res.string.bulk_catalog), color = colors.ink)
+                if (state.saveFailed) Text(stringResource(Res.string.wid_failed), color = colors.error)
+                if (manual) {
+                    FieldLabel(stringResource(Res.string.b36_de))
+                    VajehbanTextField(state.german, { viewModel.onIntent(AddWordIntent.GermanChanged(it)) },
+                        stringResource(Res.string.wid_term), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                    FieldLabel(stringResource(Res.string.b36_fa))
+                    VajehbanTextField(state.persian, { viewModel.onIntent(AddWordIntent.PersianChanged(it)) },
+                        stringResource(Res.string.b36_fa))
+                    FieldLabel(stringResource(Res.string.b36_sentence))
+                    VajehbanTextField(state.exampleDe, { viewModel.onIntent(AddWordIntent.ExampleChanged(it)) },
+                        stringResource(Res.string.b36_sentence), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                    if (state.extra) {
+                        // Article selector (der / die / das)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("افعال", "سفر", "غذا", "مهاجرت").forEach { cat ->
-                                val selected = state.selectedCategory == cat
+                            listOf("der", "die", "das").forEach { art ->
+                                val selected = state.selectedArticle == art
+                                val artColor = colors.genderColor(art)
                                 Box(
                                     modifier = Modifier
+                                        .weight(1f)
                                         .clip(RoundedCornerShape(10.dp))
-                                        .background(if (selected) colors.primary else colors.card)
-                                        .border(1.dp, if (selected) colors.brand else colors.border, RoundedCornerShape(10.dp))
-                                        .clickable { viewModel.onIntent(AddWordIntent.CategorySelected(cat)) }
-                                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                                        .background(if (selected) artColor.copy(alpha = 0.16f) else colors.card)
+                                        .border(1.5.dp, if (selected) artColor else colors.border, RoundedCornerShape(10.dp))
+                                        .clickable { viewModel.onIntent(AddWordIntent.ArticleSelected(art)) }
+                                        .padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(cat, color = if (selected) Color.White else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    BidiText(art, color = if (selected) artColor else colors.textSecondary, fontWeight = FontWeight.ExtraBold)
                                 }
                             }
                         }
 
-                        state.filteredCandidates.forEach { item ->
-                            val checked = item.de in state.selectedBulkDe
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(14.dp))
-                                    .background(if (checked) colors.brandTint else colors.card)
-                                    .border(1.dp, if (checked) colors.brand else colors.border, RoundedCornerShape(14.dp))
-                                    .clickable { viewModel.onIntent(AddWordIntent.ToggleBulkItem(item.de)) }
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Text(if (checked) "☑" else "☐", color = if (checked) colors.brand else colors.textMuted, fontSize = 16.sp)
-                                item.article?.let { GenderBadge(it) }
-                                BidiText(item.de, color = colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text(item.fa, color = colors.textSecondary, fontSize = 13.sp)
-                            }
-                        }
-
-                        VajehbanPrimaryButton(
-                            text = "افزودن (${state.selectedBulkDe.size.toFa()} لغت)",
-                            onClick = { viewModel.onIntent(AddWordIntent.SaveBulk) },
-                            enabled = state.selectedBulkDe.isNotEmpty() && !state.isSaving,
-                            modifier = Modifier.fillMaxWidth(),
+                        VajehbanTextField(
+                            value = state.mnemonic,
+                            onValueChange = { viewModel.onIntent(AddWordIntent.MnemonicChanged(it)) },
+                            placeholder = stringResource(Res.string.b36_mnemonic),
                         )
+                        VajehbanTextField(
+                            value = state.tagInput,
+                            onValueChange = { viewModel.onIntent(AddWordIntent.TagChanged(it)) },
+                            placeholder = stringResource(Res.string.b36_tags),
+                        )
+
+                    }
+                } else {
+                    if (!importOnly) Text(stringResource(Res.string.b36_hint), color = colors.muted, fontSize = 15.sp)
+                    VajehbanTextField(
+                        state.pasted, { viewModel.onIntent(AddWordIntent.Paste(it)) },
+                        stringResource(Res.string.bulk_hint), modifier = Modifier.height(210.dp), singleLine = false,
+                        inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                    )
+                    if (onPickWords != null) VajehbanSecondaryButton(
+                        stringResource(if (importOnly) Res.string.wid_file else Res.string.b36_file),
+                        { onPickWords { viewModel.onIntent(AddWordIntent.Paste(it)) } },
+                        Modifier.fillMaxWidth(), enabled = !state.isSaving, height = 54.dp, radius = 16.dp,
+                    )
+                    if (state.pasted.isNotBlank()) {
+                        com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(),
+                            radius = 18.dp, borderColor = colors.surface) {
+                            Text(stringResource(Res.string.bulk_report, preview.words.size.toFa(),
+                                preview.duplicateLines.size.toFa(), preview.invalidLines.size.toFa()),
+                                color = if (preview.invalidLines.isEmpty()) colors.success else colors.error)
+                        }
                     }
                 }
+                val box = state.destination == WordDestination.LEITNER
+                com.kazemieh.vajehban.designsystem.components.VajehbanCard(
+                    Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface,
+                    onClick = { viewModel.onIntent(AddWordIntent.SetDestination(
+                        if (box) WordDestination.BAG else WordDestination.LEITNER)) },
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        androidx.compose.material3.Icon(if (box) VajehbanIcons.Layers else VajehbanIcons.Backpack,
+                            null, tint = colors.brand)
+                        Column(Modifier.weight(1f)) {
+                            FieldLabel(stringResource(Res.string.b36_target))
+                            Text(stringResource(if (box) Res.string.home_leitner_title else Res.string.home_wordbag_title),
+                                color = colors.muted, fontSize = 13.sp)
+                        }
+                        androidx.compose.material3.Icon(VajehbanIcons.Next, null, tint = colors.muted)
+                    }
+                }
+                if (!manual && state.pasted.isNotBlank()) {
+                    preview.words.take(10).forEach { word ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(word.fa, Modifier.weight(1f), color = colors.ink)
+                            BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1f), color = colors.brand)
+                        }
+                    }
+                } else if (!manual && !importOnly) {
+                    Text(stringResource(Res.string.bulk_catalog), color = colors.ink)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.bulkCandidates.map { it.category }.distinct().forEach { cat ->
+                            val selected = state.selectedCategory == cat
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (selected) colors.primary else colors.card)
+                                    .border(1.dp, if (selected) colors.brand else colors.border, RoundedCornerShape(10.dp))
+                                    .clickable { viewModel.onIntent(AddWordIntent.CategorySelected(cat)) }
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                            ) {
+                                Text(cat, color = if (selected) colors.inverse else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
 
-                Spacer(Modifier.height(24.dp))
+                    state.filteredCandidates.forEach { item ->
+                        val checked = item.de in state.selectedBulkDe
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (checked) colors.brandTint else colors.card)
+                                .border(1.dp, if (checked) colors.brand else colors.border, RoundedCornerShape(14.dp))
+                                .clickable { viewModel.onIntent(AddWordIntent.ToggleBulkItem(item.de)) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Text(if (checked) "☑" else "☐", color = if (checked) colors.brand else colors.textMuted, fontSize = 16.sp)
+                            item.article?.let { GenderBadge(it) }
+                            BidiText(item.de, color = colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            Text(item.fa, color = colors.textSecondary, fontSize = 13.sp)
+                        }
+                    }
+
+                }
             }
+            }
+            VajehbanPrimaryButton(
+                text = if (manual) stringResource(Res.string.b36_save) else stringResource(Res.string.bulk_submit, count.toFa()),
+                onClick = { viewModel.onIntent(if (manual) AddWordIntent.SaveManual else AddWordIntent.SaveBulk) },
+                enabled = !state.isSaving && (if (manual) state.canSaveManual else count > 0 && preview.invalidLines.isEmpty()),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+            )
         }
     }
+}
+
+@Composable
+private fun FieldLabel(label: String) {
+    Text(label, color = VajehbanTheme.colors.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
 }

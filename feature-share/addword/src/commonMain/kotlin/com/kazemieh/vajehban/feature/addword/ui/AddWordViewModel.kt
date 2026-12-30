@@ -25,6 +25,7 @@ data class BulkCandidate(
 )
 
 data class AddWordState(
+    val extra: Boolean = false,
     val selection: String = "",
     val activeTab: AddWordTab = AddWordTab.MANUAL,
     val destination: WordDestination = WordDestination.LEITNER,
@@ -49,6 +50,7 @@ data class AddWordState(
 }
 
 sealed interface AddWordIntent {
+    data object ToggleExtra : AddWordIntent
     data class Quick(val selection: String) : AddWordIntent
     data class Suggest(val term: String) : AddWordIntent
     data class SetTab(val tab: AddWordTab) : AddWordIntent
@@ -88,7 +90,9 @@ class AddWordViewModel(
     }
 
     fun onIntent(intent: AddWordIntent) {
+        if (state.value.isSaving && intent != AddWordIntent.Close) return
         when (intent) {
+            AddWordIntent.ToggleExtra -> _state.update { it.copy(extra = !it.extra) }
             is AddWordIntent.Quick -> {
                 if (state.value.selection != intent.selection) {
                     _state.value = AddWordState(selection = intent.selection, destination = WordDestination.BAG)
@@ -128,8 +132,8 @@ class AddWordViewModel(
     private fun saveManual() {
         val s = _state.value
         if (!s.canSaveManual || s.isSaving) return
+        _state.update { it.copy(isSaving = true, saveFailed = false) }
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true, saveFailed = false) }
             try {
                 val now = Clock.System.now().toEpochMilliseconds()
                 val tags = s.tagInput.split(",", "،").map { it.trim() }.filter { it.isNotEmpty() }
