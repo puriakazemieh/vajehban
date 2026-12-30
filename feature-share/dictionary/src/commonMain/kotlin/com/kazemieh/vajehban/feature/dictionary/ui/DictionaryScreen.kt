@@ -56,6 +56,8 @@ import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import com.kazemieh.vajehban.linguistics.DictEntryModel
+import com.kazemieh.vajehban.linguistics.verbTables
+import com.kazemieh.vajehban.designsystem.components.ExamProgressBar
 import com.kazemieh.vajehban.linguistics.GermanLinguistics
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -148,9 +150,7 @@ fun DictionaryScreen(
                 }
                 if (state.mode == DictionaryMode.WORDS) state.compoundResult?.let { compound ->
                     Text(stringResource(Res.string.dict_compound), color = colors.ink, fontWeight = FontWeight.Bold)
-                    if (compound.original.equals("Hauptbahnhof", ignoreCase = true)) {
-                        SceneImage(Res.drawable.vb_scene_05, 158.dp)
-                    }
+                    com.kazemieh.vajehban.designsystem.components.WordIllustration(compound.original, 158.dp)
                     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                         BidiText(listOfNotNull(compound.inferredArticle, compound.original).joinToString(" "),
                             color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -168,6 +168,15 @@ fun DictionaryScreen(
                             }
                         }
                         if (compound.inferredArticle != null) Text(stringResource(Res.string.dict_compound_rule), color = colors.muted)
+                    }
+                    state.compoundEntry?.let { entry ->
+                        val saved = state.compoundSaved == entry.id
+                        if (state.compoundFailed == entry.id) Text(stringResource(Res.string.dict_failed), color = colors.error)
+                        VajehbanPrimaryButton(
+                            stringResource(if (saved) Res.string.dict_bag_saved else Res.string.book_add),
+                            { viewModel.onIntent(DictionaryIntent.SaveCompound) },
+                            Modifier.fillMaxWidth(), enabled = !state.saving && !saved,
+                        )
                     }
                 }
                 when (state.mode) {
@@ -323,7 +332,7 @@ private fun WordDetailView(
             com.kazemieh.vajehban.designsystem.components.DetailHeading(
                 title = stringResource(when (panel) {
                     EntryPanel.Meaning -> Res.string.dict_details
-                    EntryPanel.Conjugation -> Res.string.dict_conjugate
+                    EntryPanel.Conjugation -> if (state.verbPractice == null) Res.string.dict_conjugate else Res.string.drill_presentverb_tip
                     EntryPanel.Context -> Res.string.dict_examples
                 }),
                 onBack = { onIntent(DictionaryIntent.CloseDetail) },
@@ -358,7 +367,7 @@ private fun WordDetailView(
                 }
             }
         }
-        androidx.compose.runtime.key(entry.id, panel) {
+        androidx.compose.runtime.key(entry.id, panel, state.verbPractice?.index) {
         Column(
             modifier = Modifier.weight(1f).fillMaxWidth()
                 .verticalScroll(rememberScrollState())
@@ -510,16 +519,41 @@ private fun WordDetailView(
                     // Leveled Example Sentences (Phase 12)
                     }
             }
-            if (panel == EntryPanel.Conjugation) {
-            // Verb Conjugation Table (Phase 13 — Verbformen style)
-            entry.conjugation?.let { conj ->
-                val tenses = listOf(
-                    "Präsens" to conj.praesens,
-                    "Präteritum" to conj.praeteritum,
-                    "Perfekt" to conj.perfekt,
-                    "Futur I" to conj.futurI(entry.lemma),
-                    "Konjunktiv II" to conj.konjunktiv2,
-                )
+            if (panel == EntryPanel.Conjugation && state.verbPractice != null) {
+                val round = state.verbPractice
+                val question = round.current
+                BidiText(entry.verbTables()[selectedTenseIndex].first, color = colors.brand)
+                if (question == null) {
+                    Text(stringResource(Res.string.book_summary, round.score.toFa(), round.questions.size.toFa()),
+                        color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                } else {
+                    Text(stringResource(Res.string.review_queue_position, (round.index + 1).toFa(), round.questions.size.toFa()),
+                        color = colors.brand)
+                    ExamProgressBar((round.index + 1f) / round.questions.size)
+                    VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                        BidiText(question.pronoun, color = colors.ink, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        question.options.forEach { form ->
+                            val selected = round.picked == form
+                            val fill = when {
+                                round.picked != null && question.answer == form -> colors.mint
+                                selected -> colors.danger
+                                else -> colors.surface
+                            }
+                            BidiText(form, Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(fill)
+                                .selectable(selected, enabled = round.picked == null, role = Role.RadioButton) {
+                                    onIntent(DictionaryIntent.ChooseForm(form))
+                                }.padding(16.dp), color = colors.ink, fontSize = 18.sp,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                    }
+                    if (round.picked != null) {
+                        Text(stringResource(Res.string.ex37_right, question.answer), color = colors.successText)
+                    }
+                }
+            } else if (panel == EntryPanel.Conjugation) {
+                val tenses = entry.verbTables()
                 val activeRows = tenses.getOrElse(selectedTenseIndex) { tenses.first() }.second
                 VajehbanCard(Modifier.fillMaxWidth()) {
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -548,8 +582,6 @@ private fun WordDetailView(
                         }
                     }
                 }
-            }
-
                 EntryExample(entry, onIntent)
             }
             if (panel == EntryPanel.Context) {
@@ -602,6 +634,20 @@ private fun WordDetailView(
             }
             Spacer(Modifier.height(20.dp))
         }
+        }
+        if (panel == EntryPanel.Conjugation) {
+            val round = state.verbPractice
+            val next = round?.current != null
+            VajehbanPrimaryButton(
+                stringResource(when {
+                    round == null -> Res.string.l42_practice
+                    next -> Res.string.next
+                    else -> Res.string.drill_retry
+                }),
+                { onIntent(if (next) DictionaryIntent.NextForm else DictionaryIntent.StartVerbPractice) },
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                enabled = !next || round?.picked != null,
+            )
         }
         if (panel == EntryPanel.Meaning) {
             if (state.saveFailed) Text(stringResource(Res.string.dict_failed), Modifier.padding(horizontal = 18.dp), color = colors.error)

@@ -126,6 +126,7 @@ data class AiStudioState(
     val memoryImage: String = "",
     val toolWordInput: String = "",
     val toolResultFa: String? = null,
+    val syntaxGroups: List<String> = emptyList(),
 )
 
 sealed interface AiStudioIntent {
@@ -244,7 +245,7 @@ class AiStudioViewModel(
                 s.copy(scannedWords = s.scannedWords.map { if (it.de == intent.de) it.copy(selected = !it.selected) else it })
             }
             AiStudioIntent.SaveScannedWordsToBag -> saveScannedWords()
-            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, toolResultFa = null, mnemonicTerm = null, memoryImage = "", memorySave = MemorySave.Idle) }
+            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, syntaxGroups = emptyList(), toolResultFa = null, mnemonicTerm = null, memoryImage = "", memorySave = MemorySave.Idle) }
             AiStudioIntent.GenerateMnemonic -> generateMnemonic()
             AiStudioIntent.AnalyzeSyntax -> analyzeSyntax()
             AiStudioIntent.GenerateWeeklyDigest -> {
@@ -400,7 +401,7 @@ class AiStudioViewModel(
             }
             "🧠 کدگذاری ذهنی برای «$w»:\n• رنگ جنسیت: $colorCue\n• معنی: ${hit?.entry?.meaningsFa?.joinToString("، ") ?: "واژه‌ی هدف"}\n• تکنیک تصویرسازی: صحنه‌ای با رنگ $colorCue بساز و تلفظ «$w» را به یک تصویر آشنا در فارسی پیوند بزن."
         }
-        _state.update { it.copy(toolResultFa = res, mnemonicTerm = w) }
+        _state.update { it.copy(toolResultFa = res, syntaxGroups = emptyList(), mnemonicTerm = w) }
     }
 
     private fun analyzeSyntax() {
@@ -413,7 +414,8 @@ class AiStudioViewModel(
             }
             GermanLinguistics.checkGermanTextOffline(s).forEach { appendLine(it.messageFa) }
         }
-        _state.update { it.copy(toolResultFa = breakdown, mnemonicTerm = null) }
+        val groups = com.kazemieh.vajehban.linguistics.prepositionalGroups(s)
+        _state.update { it.copy(toolResultFa = breakdown, syntaxGroups = groups, mnemonicTerm = null) }
     }
 
     private fun buildWeeklyDigest() {
@@ -423,6 +425,7 @@ class AiStudioViewModel(
             val box1 = cards.count { it.card.box == 1 }
             _state.update {
                 it.copy(
+                    syntaxGroups = emptyList(),
                     toolResultFa = "📊 گزارش هوشمند هفتگی واژه‌بان:\n" +
                         "• کل لغات لایتنر: ${cards.size.toFa()} (تثبیت‌شده در جعبه ۵: ${box5.toFa()})\n" +
                         "• پیشنهاد ۱: ${box1.toFa()} واژه‌ی جعبه ۱ را امشب در حالت مرور ۵ دقیقه‌ای مرور کن.\n" +

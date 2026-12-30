@@ -138,6 +138,7 @@ sealed interface LessonsIntent {
     data object ShowSyllabus : LessonsIntent
     data class PickSoundGroup(val index: Int) : LessonsIntent
     data class PickSound(val index: Int) : LessonsIntent
+    data object StartAlphabet : LessonsIntent
     data object StartPlacement : LessonsIntent
     data object BeginPlacement : LessonsIntent
     data class ConfigureExam(val name: String?) : LessonsIntent
@@ -308,6 +309,12 @@ class LessonsViewModel(
             LessonsIntent.ShowSyllabus -> _state.update { it.copy(showSyllabus = !it.showSyllabus) }
             is LessonsIntent.PickSoundGroup -> _state.update { it.copy(soundGroup = intent.index, soundIndex = 0) }
             is LessonsIntent.PickSound -> _state.update { it.copy(soundIndex = intent.index) }
+            LessonsIntent.StartAlphabet -> _state.update {
+                if (!it.placementIntro || !it.placementRunning) it else it.copy(
+                    placementRunning = false, placementIntro = false,
+                    activeTab = LessonsTrackTab.ALPHABET, companionMode = false, onlySaved = false,
+                )
+            }
             LessonsIntent.StartPlacement -> _state.update { it.copy(placementIntro = true, placementRunning = true, placementResultLevel = null) }
             LessonsIntent.BeginPlacement -> {
                 val pool = placementSession()

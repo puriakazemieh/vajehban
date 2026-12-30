@@ -416,6 +416,16 @@ fun AiStudioScreen(
                                     Res.string.memory_missing else Res.string.memory_failed), color = colors.error)
                             }
                         }
+                        state.syntaxGroups.forEach { phrase ->
+                            VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.mint,
+                                onClick = { viewModel.onIntent(AiStudioIntent.Speak(phrase)) }) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    BidiText(phrase, Modifier.weight(1f), color = colors.ink,
+                                        fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                                    Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.brand)
+                                }
+                            }
+                        }
                         state.toolResultFa?.let { res ->
                             VajehbanCard(backgroundColor = colors.aiVioletTint, borderColor = colors.aiViolet.copy(alpha = 0.25f)) {
                                 res.lines().filter(String::isNotBlank).forEach { line ->

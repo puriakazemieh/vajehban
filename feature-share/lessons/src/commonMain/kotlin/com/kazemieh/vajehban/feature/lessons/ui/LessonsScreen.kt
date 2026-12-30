@@ -313,6 +313,8 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                         SceneImage(Res.drawable.vb_scene_11, 204.dp)
                         Text(stringResource(Res.string.p70_start), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(Res.string.lesson_place_info), color = c.muted, lineHeight = 24.sp)
+                        VajehbanSecondaryButton(stringResource(Res.string.lesson_phonetics),
+                            { onIntent(LessonsIntent.StartAlphabet) }, Modifier.fillMaxWidth())
                         listOf(Res.string.p70_verbs, Res.string.p70_order).forEachIndexed { index, label ->
                             VajehbanCard(Modifier.fillMaxWidth()) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -17,6 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.kazemieh.vajehban.linguistics.VerbPractice
+import com.kazemieh.vajehban.linguistics.practiceTense
 import kotlin.time.Clock
 
 enum class DictionaryMode(val labelFa: String) {
@@ -43,11 +45,19 @@ data class DictionaryState(
     val selectedEntry: DictEntryModel? = null,
     val entryTrail: List<Long> = emptyList(),
     val selectedExampleLevel: String? = null,
+    val verbPractice: VerbPractice? = null,
+    val compoundSaved: Long? = null,
+    val compoundFailed: Long? = null,
     val selectedTenseIndex: Int = 0,
     val bookmarkedIds: Set<Long> = emptySet(),
     val recentEntries: List<DictEntryModel> = emptyList(),
     val panel: EntryPanel = EntryPanel.Meaning,
-)
+) {
+    val compoundEntry: DictEntryModel? get() {
+        val original = compoundResult?.original ?: return null
+        return OfflineDictionaryEngine.entries.firstOrNull { it.lemma.equals(original, ignoreCase = true) }
+    }
+}
 
 enum class EntryPanel { Meaning, Conjugation, Context }
 
@@ -65,6 +75,10 @@ sealed interface DictionaryIntent {
     data class OpenByLemma(val lemma: String) : DictionaryIntent
     data object CloseDetail : DictionaryIntent
     data class ExampleLevelSelected(val level: String?) : DictionaryIntent
+    data object StartVerbPractice : DictionaryIntent
+    data class ChooseForm(val form: String) : DictionaryIntent
+    data object NextForm : DictionaryIntent
+    data object SaveCompound : DictionaryIntent
     data class TenseSelected(val index: Int) : DictionaryIntent
     data class ToggleBookmark(val entryId: Long) : DictionaryIntent
     data class Speak(val text: String) : DictionaryIntent
@@ -119,7 +133,7 @@ class DictionaryViewModel(
                         entryTrail = if (previous == null) it.entryTrail else (it.entryTrail + previous).takeLast(32),
                         related = OfflineDictionaryEngine.relatedTo(intent.entry),
                         savedToBag = null, saveFailed = false, selectedExampleLevel = null,
-                        panel = EntryPanel.Meaning, selectedTenseIndex = 0, recentEntries = recent,
+                        panel = EntryPanel.Meaning, verbPractice = null, selectedTenseIndex = 0, recentEntries = recent,
                     )
                 }
             }
@@ -133,6 +147,7 @@ class DictionaryViewModel(
                 }
             }
             DictionaryIntent.CloseDetail -> _state.update {
+                if (it.verbPractice != null) return@update it.copy(verbPractice = null)
                 if (it.panel != EntryPanel.Meaning) return@update it.copy(panel = EntryPanel.Meaning)
                 val previous = it.entryTrail.lastOrNull()?.let(entriesById::get)
                 it.copy(
@@ -143,6 +158,15 @@ class DictionaryViewModel(
                 )
             }
             is DictionaryIntent.ExampleLevelSelected -> _state.update { it.copy(selectedExampleLevel = intent.level) }
+            DictionaryIntent.StartVerbPractice -> _state.update { state ->
+                if (state.panel != EntryPanel.Conjugation) state
+                else state.copy(verbPractice = state.selectedEntry?.practiceTense(state.selectedTenseIndex))
+            }
+            is DictionaryIntent.ChooseForm -> _state.update { it.copy(verbPractice = it.verbPractice?.choose(intent.form)) }
+            DictionaryIntent.NextForm -> _state.update { it.copy(verbPractice = it.verbPractice?.advance()) }
+            DictionaryIntent.SaveCompound -> state.value.compoundEntry?.let {
+                if (it.id != state.value.compoundSaved) saveEntry(it, toBag = true, compound = true)
+            }
             is DictionaryIntent.TenseSelected -> _state.update { it.copy(selectedTenseIndex = intent.index) }
             is DictionaryIntent.ToggleBookmark -> {
                 val ids = preferences.toggleBookmark(intent.entryId)
@@ -166,9 +190,9 @@ class DictionaryViewModel(
         }
     }
 
-    private fun saveEntry(entry: DictEntryModel, toBag: Boolean) {
+    private fun saveEntry(entry: DictEntryModel, toBag: Boolean, compound: Boolean = false) {
         if (_state.value.saving) return
-        _state.update { it.copy(saving = true, saveFailed = false, savedToBag = null) }
+        _state.update { it.copy(saving = true, saveFailed = false, savedToBag = null, compoundFailed = null) }
         viewModelScope.launch {
             try {
                 val now = Clock.System.now().toEpochMilliseconds()
@@ -188,11 +212,23 @@ class DictionaryViewModel(
                     toBag = toBag,
                     nowMillis = now,
                 )
-                _state.update { if (it.selectedEntry?.id == entry.id) it.copy(savedToBag = toBag) else it }
+                _state.update {
+                    when {
+                        compound -> it.copy(compoundSaved = entry.id)
+                        it.selectedEntry?.id == entry.id -> it.copy(savedToBag = toBag)
+                        else -> it
+                    }
+                }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                _state.update { if (it.selectedEntry?.id == entry.id) it.copy(saveFailed = true) else it }
+                _state.update {
+                    when {
+                        compound -> it.copy(compoundFailed = entry.id)
+                        it.selectedEntry?.id == entry.id -> it.copy(saveFailed = true)
+                        else -> it
+                    }
+                }
             } finally {
                 _state.update { it.copy(saving = false) }
             }

@@ -132,6 +132,18 @@ class NavigationUiTest {
                 snapshot("$theme-verb")
                 onNodeWithText("Perfekt", substring = true).performClick()
                 awaitText("bist gefahren")
+                onNodeWithText("تمرین این مبحث").performClick()
+                awaitText("صرف فعل با فاعل")
+                snapshot("$theme-formQuiz")
+                for (form in listOf("bin", "bist", "ist", "sind", "seid", "sind")) {
+                    onNodeWithText("بعدی").assertIsNotEnabled()
+                    onNodeWithText("\u2066$form gefahren\u2069").performScrollTo().performClick()
+                    onNodeWithText("بعدی").assertIsEnabled().performClick()
+                }
+                awaitText("۶ پاسخ درست از ۶ سؤال")
+                snapshot("$theme-formDone")
+                escape()
+                awaitText("bist gefahren")
                 escape()
                 escape()
                 tab(MainTab.HOME).performClick()
@@ -477,6 +489,17 @@ class NavigationUiTest {
             escape()
             tab(MainTab.LIBRARY).assertIsSelected()
             verifyResourcesAndSettings(screens, ::captureThemes)
+            if (onAllNodesWithTag("main-tab-LESSONS").fetchSemanticsNodes().isEmpty()) escape()
+            tab(MainTab.DICTIONARY).performClick()
+            onNode(hasSetTextAction()).performTextReplacement("Hauptbahnhof")
+            awaitText("ذخیره در کیف")
+            onNodeWithText("ذخیره در کیف").performScrollTo().performClick()
+            awaitText("واژه در کیف است")
+            onNodeWithText("واژه در کیف است").assertIsNotEnabled()
+            tab(MainTab.HOME).performClick()
+            assertTrue(screens.trySend(Screen.WordBag).isSuccess)
+            awaitText("Hauptbahnhof")
+            escape()
             runOnIdle {
                 narrow.value = true
                 prefs.update { it.copy(fontScale = 1.5f) }
@@ -533,6 +556,8 @@ class NavigationUiTest {
         open(Screen.AiStudio("TOOLS"), "واژه یا جملهٔ آلمانی")
         onNode(hasSetTextAction()).performTextReplacement("Ich fahre mit dem Zug.")
         onNode(hasClickAction() and hasText("تحلیل جمله")).performScrollTo().performClick()
+        waitFor("mit dem Zug")
+        onNodeWithText("\u2066mit dem Zug\u2069").assertExists()
         capture("syntax")
         onNode(hasSetTextAction()).performTextReplacement("Bahnhof")
         onNode(hasClickAction() and hasText("تصویر ذهنی")).performScrollTo().performClick()
@@ -703,6 +728,10 @@ class NavigationUiTest {
         page(Screen.Accessibility, "دسترس‌پذیری", "access")
         open(Screen.PlacementTest, "شروع تعیین سطح")
         capture("placement")
+        onNodeWithText("الفبا و آواها").performScrollTo().performClick()
+        waitFor("همهٔ آواها")
+        back()
+        open(Screen.PlacementTest, "شروع تعیین سطح")
         onNodeWithText("شروع تعیین سطح").performClick()
         val options = SemanticsMatcher.expectValue(
             androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
