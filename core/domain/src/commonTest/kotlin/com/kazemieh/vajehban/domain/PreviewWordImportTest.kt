@@ -24,4 +24,25 @@ class PreviewWordImportTest {
         assertEquals(listOf(3), preview.duplicateLines)
         assertEquals(listOf(5, 6), preview.invalidLines)
     }
+
+    @Test
+    fun acceptsQuotedFieldsAndPreservesRetryPayload() {
+        val parse = PreviewWordImportUseCase()
+        val second = "\"die Bahn\",\"راه‌آهن، قطار\",\"Sie sagt: \"\"Hallo, Max!\"\"\""
+        val preview = parse("der Zug,قطار\nZug,ترن\n$second\r\nHaus\tخانه\tEin Haus.")
+        assertEquals(listOf(2), preview.duplicateLines)
+        assertEquals("راه‌آهن، قطار", preview.words[1].fa)
+        assertEquals("Sie sagt: \"Hallo, Max!\"", preview.words[1].exampleDe)
+        val retry = parse(preview.sourceRows.drop(1).joinToString("\n"))
+        assertEquals(preview.words.drop(1), retry.words)
+        assertEquals(second, retry.sourceRows.first())
+    }
+
+    @Test
+    fun malformedQuotesDoNotConsumeTheNextRow() {
+        val preview = PreviewWordImportUseCase()("\"Haus,خانه\nBuch,\"کتاب\"junk\n\"das Gleis\"\t\"خط\tراه‌آهن\"")
+        assertEquals(listOf(1, 2), preview.invalidLines)
+        assertEquals("Gleis", preview.words.single().de)
+        assertEquals("خط\tراه‌آهن", preview.words.single().fa)
+    }
 }

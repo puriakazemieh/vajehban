@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۷**. کنترل‌های مرور، کیف و ورود واژه.
+**ادامه از ردیف ۱۳**. آزمون چهار مهارت و مرور اشتباهات.
 
 دور سوم از انتهای جدول عبور کرد. ۱۰۶ ردیف غیرمسدود در این دور بازبینی شده‌اند. از ۲۶ ردیف مسدود، بخش محلی ۲۴ ردیف بررسی شد. دو حالت تراکنش ۵۱ و ۶۶ با رسید معتبر اجرا نشده‌اند. وضعیت «مشاهده» فقط ثبت اجرای بصری است. هیچ ردیفی هنوز تأیید نهایی طراحی و دسترس‌پذیری روی تمام هدف‌ها ندارد.
 
@@ -308,6 +308,14 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 بیلد تجمیعی آفلاین در ۲۹ ثانیه و پس از اصلاح پاک‌سازی سابقهٔ بازگشت در ۱۱ ثانیه موفق شد. ۸۹ تست، شامل یکتایی شناسه، جمع، تطبیق و روابط. اجرای Android روی نسخهٔ اول و کامپایل JS و iOS Simulator. مسیر مدخل مرتبط ناموجود در نسخهٔ دوم فقط کامپایل شد.
 
+### دور چهارم، لایتنر تا ورود دسته‌ای
+
+[مرور روزانه](evidence/leit43.jpg)، [منوی FSRS در سه اندازه](evidence/menuSize43.jpg)، [کارت، جهت معکوس و صوتی](evidence/directions43.jpg). در نسخهٔ بعدی راهنمای تکراری حالت صوتی حذف شد. [کیف قبلی](evidence/wallet43.jpg) و [کیف تازه](evidence/newbag43.jpg)، [فرم اولیه](evidence/add43.jpg) و [فرم با دکمهٔ تلفظ](evidence/manual43.jpg). خروجی صوتی آلمانی شنیده نشده است.
+
+[انتخاب CSV با فایل‌گزین Android](evidence/csv43.jpg). سه واژهٔ معتبر، یک تکراری و یک ردیف نامعتبر شمارهٔ ۵. دکمهٔ ذخیره در دو تم غیرفعال ماند. تست‌های دامنه بازخوانی ردیف‌های باقی‌مانده، عبارت دارای ویرگول و نقل‌قول، مثال، و جداکنندهٔ تب را پوشش دادند. برای سازگاری، پس از اولین ویرگول در قالب بدون نقل‌قول، باقی سطر معنی است. برای مثال از TSV یا CSV با ستون‌های نقل‌قول‌دار استفاده می‌شود. در خطای میانی فقط ردیف‌های تأییدنشده در فرم می‌مانند. بازیابی بعد از بسته شدن فرایند تضمین نمی‌شود.
+
+اجرای تجمیعی آفلاین در ۳۷ ثانیه و سپس ۲ دقیقه و ۱ ثانیه موفق بود. ۹۱ تست، صفر شکست و پرش. Android اجرا، iOS Simulator و JS کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -320,12 +328,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، فیلتر B1، نشان و Back، Alt+4|فهرست محلی، پیشرفت مالکیت وابسته به سرویس. خوانش واقعی باز است|
 |5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|جست‌وجوی Bahn در دو تم، ۴ نتیجه، کلید و تاریخچه|فیلتر و خوانش متن بلند، فاصلهٔ نتیجه‌ها و کادر فوکوس باقی است|
 |6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|باز کردن Bahnhof، رفتن به Zug و بازگشت در دو تم، حفظ صفحه با Alt+1|روابط موضوعی و مثال مستقیم اضافه شد. اختلاف نشان بالای صفحه و کنترل‌های اضافی، بررسی ورودی بلند و خطای ذخیره باز است|
-|7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|دو تم، شمارش، شروع و بازگشت|زمان با فرض ۱۵ ثانیه برای هر کارت. فواصل طبق موتور موجود. کنترل منو و FSRS در ابعاد دیگر باز است|
-|8|مرور لایتنر|`guSEK` / `VCQIH`|موجود و نیازمند بازطراحی|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|دو تم، نمای جلو و تغییر تم|تصویر وابسته به واژه در صورت وجود. آزمون جهت معکوس، صدا، بارگذاری ناموفق و عرض‌های دیگر باز است|
-|9|پشت کارت|`cMt3x` / `FeaCc`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|دو تم، حفظ وضعیت، ثبت دو نوع پاسخ|معنی، مثال و ترجمه از دادهٔ واژه. بررسی متن بلند، صفحه‌خوان، ذخیره ناموفق و درجات اضافی باز است|
-|10|کیف لغت|`I8AMyN` / `h2ie8`|موجود و نیازمند بازطراحی|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|خانه ← کیف|مشاهده|مشاهده|دو تم، فهرست بعد از ذخیره، ورود به مطالعه|حذف در حالت مدیریت. کنترل انتقال ناموفق و خوانش صفحه باز است|
-|11|افزودن واژه|`Mrq5N` / `pnNef`|موجود و نیازمند بازطراحی|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|مشاهده|مشاهده|دو تم، پیش‌نویس با IME و تعویض تم|حرف تعریف، یادآور و برچسب در سه‌نقطه. آیکن‌های فیلدها، ذخیره دستی و سنجش ورودی بلند باز است|
-|12|ورود دسته‌ای|`N1ep3S` / `W0FUb`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|افزودن ← گروهی|مشاهده|مشاهده|دو تم، فایل TSV سه واژه، پیش‌نمایش و ذخیره|مقصد مستقل و پیش‌نمایش فعال است. نمایش تب‌ها در متن مختلط، CSV نقل‌قول‌دار و خطای نوشتن میانی باز است|
+|7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|منوی FSRS در دو تم، ۳۲۰، ۷۲۰ و متن ۱۵۰٪|گزینهٔ تغییر الگوریتم نقش کلید دارد. مرور از جعبه ۲ انجام شد. خوانش و آزمون زمان‌بندی در تغییر الگوریتم باقی است|
+|8|مرور لایتنر|`guSEK` / `VCQIH`|موجود و نیازمند بازطراحی|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|نمای جلو، جهت معکوس و حالت صوتی در دو تم|تصویر وابسته به واژه، نقش دکمه، کنترل‌های انتخابی جهت و حذف پخش تکراری. شنیدن واقعی و خطای بارگذاری باقی است|
+|9|پشت کارت|`cMt3x` / `FeaCc`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|پشت کارت معکوس و کنترل‌های چهارگانه در هر دو تم|بررسی ذخیرهٔ ناموفق، متن بلند و خوانش باقی است|
+|10|کیف لغت|`I8AMyN` / `h2ie8`|موجود و نیازمند بازطراحی|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|خانه ← کیف|مشاهده|مشاهده|کیف در دو تم و ورود به فرم واژه|آیکن حالت‌ها و برچسب جداگانهٔ تلفظ و حذف هر واژه. انتقال ناموفق و آزمون صفحه‌خوان باز است|
+|11|افزودن واژه|`Mrq5N` / `pnNef`|موجود و نیازمند بازطراحی|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|مشاهده|مشاهده|فرم دو تم، دکمهٔ پخش و آیکن‌ها|پخش به TTS متصل است. شنیدن و بررسی ذخیره با ورودی بلند باز است|
+|12|ورود دسته‌ای|`N1ep3S` / `W0FUb`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|افزودن ← گروهی|مشاهده|مشاهده|انتخاب فایل CSV در دو تم، خطا، تکرار، تست ادامهٔ ورودی و TSV|هر کارت در یک خط. تشخیص نقل‌قول ناقص و جلوگیری از ثبت فعال است. تزریق خطای واقعی پایگاه داده وسط عملیات باقی است|
 |13|آزمون ترجمه|`o5KDy` / `SZscz`|موجود و نیازمند بازطراحی|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، انتخاب، بررسی، قفل پاسخ|مقایسهٔ تایپوگرافی و آزمون مقیاس ۱۵۰٪ باقی است. بانک سؤال فعلی واژه‌های پایه را با کیف ترکیب می‌کند|
 |14|آزمون املا|`xIQqx` / `g9mMnU`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، ورودی لاتین، تصحیح و ادامه|توضیح عمومی برای املا، تشخیص محل حرف جاافتاده در مرجع باز است|
 |15|آزمون شنیداری|`fsJw8` / `pAmXg`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون|مشاهده|مشاهده|دو تم، گزینه‌ها و ثبت پاسخ|پخش به TTS متصل است. کیفیت و وجود صدای آلمانی در دستگاه واقعی تأیید نشده|

@@ -176,15 +176,15 @@ fun WordBagScreen(
                 Text(stringResource(Res.string.b36_modes), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                 Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_exam), stringResource(Res.string.b36_exam_tip),
-                        VajehbanIcons.Checked, colors.lavender, colors.brand) { send(WordBagIntent.StartExam) }
+                        VajehbanIcons.Checklist, colors.lavender, colors.brand) { send(WordBagIntent.StartExam) }
                     CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_review), stringResource(Res.string.b36_review_tip),
-                        VajehbanIcons.Path, colors.mint, colors.success) { send(WordBagIntent.StartReview) }
+                        VajehbanIcons.Repeat, colors.mint, colors.success) { send(WordBagIntent.StartReview) }
                 }
                 Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_read), stringResource(Res.string.b36_read_tip),
                         VajehbanIcons.TabLibrary, colors.amber, colors.orange) { send(WordBagIntent.StartFreeStudy) }
                     CategoryTile(Modifier.weight(1f), stringResource(Res.string.b36_play), stringResource(Res.string.b36_play_tip),
-                        VajehbanIcons.Bolt, colors.rose, colors.pink) { send(WordBagIntent.OpenPracticeHub) }
+                        VajehbanIcons.Gamepad, colors.rose, colors.pink) { send(WordBagIntent.OpenPracticeHub) }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Res.string.b36_recent), Modifier.weight(1f), color = colors.ink,
@@ -203,9 +203,9 @@ fun WordBagScreen(
                             BidiText(term, Modifier.weight(1f), color = colors.ink, fontSize = 17.sp,
                                 fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
                             if (state.editing) IconButton({ send(WordBagIntent.RemoveWord(item.word.id)) }, enabled = !state.busy) {
-                                Icon(VajehbanIcons.Close, stringResource(Res.string.b36_remove), tint = colors.error)
+                                Icon(VajehbanIcons.Close, stringResource(Res.string.remove_term, term), tint = colors.error)
                             } else IconButton({ send(WordBagIntent.Pronounce(term)) }) {
-                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = colors.brand)
+                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, term), tint = colors.brand)
                             }
                         }
                     }

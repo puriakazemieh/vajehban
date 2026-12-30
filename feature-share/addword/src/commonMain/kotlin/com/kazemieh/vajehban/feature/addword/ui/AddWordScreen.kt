@@ -1,5 +1,9 @@
 package com.kazemieh.vajehban.feature.addword.ui
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.horizontalScroll
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.foundation.background
@@ -50,6 +54,7 @@ fun AddWordScreen(
     initialDest: String = "leitner",
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
+    onSpeak: (String) -> Unit,
     viewModel: AddWordViewModel = koinViewModel(key = if (importOnly) "anki" else "add-$initialDest"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -64,6 +69,7 @@ fun AddWordScreen(
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
+                is AddWordEffect.Pronounce -> onSpeak(effect.text)
                 is AddWordEffect.ShowToast -> onShowToast(effect.message)
                 AddWordEffect.NavigateBack -> onNavigateBack()
             }
@@ -104,8 +110,7 @@ fun AddWordScreen(
                         }
                     }
                 } else Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
+                    modifier = Modifier.selectableGroup().fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     listOf(AddWordTab.MANUAL to stringResource(Res.string.b36_manual), AddWordTab.BULK to stringResource(Res.string.b36_bulk)).forEach { (tab, label) ->
@@ -115,7 +120,7 @@ fun AddWordScreen(
                                 .weight(1f)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (active) colors.primary else colors.secondary)
-                                .clickable { viewModel.onIntent(AddWordIntent.SetTab(tab)) }
+                                .selectable(active, role = Role.Tab) { viewModel.onIntent(AddWordIntent.SetTab(tab)) }
                                 .padding(vertical = 13.dp),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -129,17 +134,21 @@ fun AddWordScreen(
                     }
                 }
 
-                if (state.saveFailed) Text(stringResource(Res.string.wid_failed), color = colors.error)
+                if (state.saveFailed) Text(
+                    if (state.completedCount > 0) stringResource(Res.string.bulk_partial, state.completedCount.toFa())
+                    else stringResource(Res.string.wid_failed), color = colors.error,
+                )
                 if (manual) {
                     FieldLabel(stringResource(Res.string.b36_de))
                     VajehbanTextField(state.german, { viewModel.onIntent(AddWordIntent.GermanChanged(it)) },
-                        stringResource(Res.string.wid_term), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                        stringResource(Res.string.wid_term), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                        trailingAction = { DraftPronunciation(state.german, viewModel::onIntent) })
                     FieldLabel(stringResource(Res.string.b36_fa))
                     VajehbanTextField(state.persian, { viewModel.onIntent(AddWordIntent.PersianChanged(it)) },
-                        stringResource(Res.string.b36_fa))
+                        stringResource(Res.string.b36_fa), fieldIcon = VajehbanIcons.Pencil)
                     FieldLabel(stringResource(Res.string.b36_sentence))
                     VajehbanTextField(state.exampleDe, { viewModel.onIntent(AddWordIntent.ExampleChanged(it)) },
-                        stringResource(Res.string.b36_sentence), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                        stringResource(Res.string.b36_sentence), fieldIcon = VajehbanIcons.Chat, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                     if (state.extra) {
                         // Article selector (der / die / das)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -191,6 +200,10 @@ fun AddWordScreen(
                             Text(stringResource(Res.string.bulk_report, preview.words.size.toFa(),
                                 preview.duplicateLines.size.toFa(), preview.invalidLines.size.toFa()),
                                 color = if (preview.invalidLines.isEmpty()) colors.success else colors.error)
+                            if (preview.invalidLines.isNotEmpty()) {
+                                Text(stringResource(Res.string.bulk_invalid_lines,
+                                    preview.invalidLines.take(8).joinToString("، ") { it.toFa() }), color = colors.error)
+                            }
                         }
                     }
                 }
@@ -244,7 +257,7 @@ fun AddWordScreen(
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(if (checked) colors.brandTint else colors.card)
                                 .border(1.dp, if (checked) colors.brand else colors.border, RoundedCornerShape(14.dp))
-                                .clickable { viewModel.onIntent(AddWordIntent.ToggleBulkItem(item.de)) }
+                                .toggleable(checked, role = Role.Checkbox) { viewModel.onIntent(AddWordIntent.ToggleBulkItem(item.de)) }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -266,6 +279,15 @@ fun AddWordScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
             )
         }
+    }
+}
+
+@Composable
+internal fun DraftPronunciation(term: String, send: (AddWordIntent) -> Unit) {
+    val colors = VajehbanTheme.colors
+    androidx.compose.material3.IconButton({ send(AddWordIntent.Pronounce) }, enabled = term.isNotBlank()) {
+        androidx.compose.material3.Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak),
+            tint = if (term.isNotBlank()) colors.brand else colors.muted)
     }
 }
 

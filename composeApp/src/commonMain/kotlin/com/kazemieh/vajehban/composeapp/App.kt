@@ -440,9 +440,11 @@ fun App(
                         onPin = onPinWidget, onBack = { popOverlay() },
                     )
                     is Screen.QuickWord -> QuickWordScreen(
+                        onSpeak = { tts.speak(it) },
                         text = overlay.text, onBack = { popOverlay() }, toast = { toastMessage = it },
                     )
                     is Screen.AddWord -> AddWordScreen(
+                        onSpeak = { tts.speak(it) },
                         importOnly = overlay.initialMode == "anki",
                         onPickWords = onPickWords,
                         initialDest = overlay.dest,

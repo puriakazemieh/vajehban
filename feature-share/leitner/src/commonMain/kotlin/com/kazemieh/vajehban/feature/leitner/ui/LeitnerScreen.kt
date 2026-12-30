@@ -1,5 +1,7 @@
 package com.kazemieh.vajehban.feature.leitner.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -104,7 +106,10 @@ fun LeitnerScreen(
                         { viewModel.onIntent(LeitnerIntent.StartHandsFreeReview) }, Modifier.fillMaxWidth())
                     VajehbanSecondaryButton(stringResource(Res.string.rv_reverse),
                         { onStartReview("reverse", null) }, Modifier.fillMaxWidth())
-                    VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LeitnerIntent.ToggleAlgorithm) }) {
+                    VajehbanCard(Modifier.fillMaxWidth().toggleable(
+                        value = state.srsAlgorithm == SrsAlgorithm.FSRS_V5, role = Role.Switch,
+                        onValueChange = { viewModel.onIntent(LeitnerIntent.ToggleAlgorithm) },
+                    )) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(Res.string.rv_system), color = colors.ink, fontWeight = FontWeight.Bold)
@@ -152,7 +157,7 @@ fun LeitnerScreen(
                             val box = index + 1
                             Column(
                                 Modifier.widthIn(min = cell).clip(RoundedCornerShape(20.dp)).background(style.background)
-                                    .clickable { viewModel.onIntent(LeitnerIntent.ReviewBox(box)) }
+                                    .clickable(role = Role.Button) { viewModel.onIntent(LeitnerIntent.ReviewBox(box)) }
                                     .padding(horizontal = 4.dp, vertical = 14.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(10.dp),

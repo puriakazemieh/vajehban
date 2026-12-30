@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.feature.review.ui
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -181,7 +184,7 @@ fun ReviewScreen(
                             color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     ExamProgressBar(progress = state.progress)
-                    if (state.optionsOpen || (!standard && mode != "smart") || state.direction != ReviewDirection.DE_TO_FA) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (state.optionsOpen || (!standard && mode != "smart") || state.direction != ReviewDirection.DE_TO_FA) Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
                             ReviewDirection.DE_TO_FA to stringResource(Res.string.review_forward),
                             ReviewDirection.FA_TO_DE to stringResource(Res.string.review_reverse),
@@ -193,7 +196,7 @@ fun ReviewScreen(
                                     .weight(1f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(if (selected) colors.textPrimary else colors.surfaceNeutral)
-                                    .clickable { viewModel.onIntent(ReviewIntent.SetDirection(dir)) }
+                                    .selectable(selected, role = Role.RadioButton) { viewModel.onIntent(ReviewIntent.SetDirection(dir)) }
                                     .padding(vertical = 8.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -220,7 +223,7 @@ fun ReviewScreen(
                                     borderColor = colors.surface,
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .clickable { viewModel.onIntent(ReviewIntent.Flip) },
+                                        .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.flip_card)) { viewModel.onIntent(ReviewIntent.Flip) },
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -243,14 +246,16 @@ fun ReviewScreen(
                                                 Text(item.word.fa, color = colors.textPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
                                             }
                                             ReviewDirection.AUDIO_ONLY -> {
-                                                Text("🔊", fontSize = 48.sp, modifier = Modifier.clickable { viewModel.onIntent(ReviewIntent.SpeakCurrent) })
+                                                IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
+                                                    Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(42.dp), colors.brand)
+                                                }
                                                 Spacer(Modifier.height(6.dp))
                                                 Text(stringResource(Res.string.review_audio_hint), color = colors.textSecondary, fontSize = 13.sp)
                                             }
                                         }
 
                                         Spacer(Modifier.height(16.dp))
-                                        if (!state.isFlipped || mode != "smart") {
+                                        if (state.direction != ReviewDirection.AUDIO_ONLY && (!state.isFlipped || mode != "smart")) {
                                             IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
                                                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), tint = colors.brand)
                                             }
@@ -276,7 +281,7 @@ fun ReviewScreen(
                                                             Text(item.word.fa, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                                         }
                                                     }
-                                                    if (mode == "smart") {
+                                                    if (mode == "smart" && state.direction != ReviewDirection.AUDIO_ONLY) {
                                                         IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
                                                             Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), tint = colors.brand)
                                                         }
@@ -292,7 +297,7 @@ fun ReviewScreen(
                                                     }
                                                 }
                                             }
-                                        } else {
+                                        } else if (state.direction != ReviewDirection.AUDIO_ONLY) {
                                             Spacer(Modifier.height(24.dp))
                                             Text(stringResource(Res.string.review_hint), color = colors.muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                                         }

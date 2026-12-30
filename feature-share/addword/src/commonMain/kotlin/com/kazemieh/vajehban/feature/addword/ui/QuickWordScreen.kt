@@ -26,6 +26,7 @@ fun QuickWordScreen(
     text: String,
     onBack: () -> Unit,
     toast: (String) -> Unit,
+    onSpeak: (String) -> Unit,
     vm: AddWordViewModel = koinViewModel(key = "quick"),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -35,6 +36,7 @@ fun QuickWordScreen(
         vm.effect.collect {
             when (it) {
                 AddWordEffect.NavigateBack -> onBack()
+                is AddWordEffect.Pronounce -> onSpeak(it.text)
                 is AddWordEffect.ShowToast -> toast(it.message)
             }
         }
@@ -58,7 +60,8 @@ fun QuickWordScreen(
                 }
                 VajehbanTextField(state.german, { vm.onIntent(AddWordIntent.GermanChanged(it)) },
                     stringResource(Res.string.wid_term), Modifier.fillMaxWidth(),
-                    inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                    inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                    trailingAction = { DraftPronunciation(state.german, vm::onIntent) })
                 if (state.persian.isBlank() && state.german.isNotBlank()) {
                     VajehbanSecondaryButton(stringResource(Res.string.z129_lookup),
                         { vm.onIntent(AddWordIntent.Suggest(state.german.trim())) }, Modifier.fillMaxWidth())

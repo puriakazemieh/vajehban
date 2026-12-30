@@ -929,4 +929,9 @@
     <string name="z92_how">یادآوری چقدر آسان بود؟</string>
     <string name="z104_pick">کدام واژه با تصویر می‌خواند؟</string>
     <string name="z104_what">Was ist das?</string>
+    <string name="flip_card">برگرداندن کارت</string>
+    <string name="remove_term">حذف ⁦%1$s⁩ از کیف</string>
+    <string name="speak_term">تلفظ ⁦%1$s⁩</string>
+    <string name="bulk_partial">%1$s واژه ذخیره شد. فقط موارد باقی‌مانده را دوباره ذخیره کن.</string>
+    <string name="bulk_invalid_lines">ردیف‌های نیازمند اصلاح (تا ۸ مورد) %1$s</string>
 </resources>

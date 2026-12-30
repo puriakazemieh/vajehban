@@ -431,13 +431,15 @@ fun VajehbanTextField(
     inputDirection: androidx.compose.ui.text.style.TextDirection = androidx.compose.ui.text.style.TextDirection.Content,
     search: Boolean = false,
     clearLabel: String? = null,
+    fieldIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    trailingAction: (@Composable () -> Unit)? = null,
 ) {
     val colors = VajehbanTheme.colors
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         placeholder = { Text(placeholder, color = colors.textMuted, fontSize = if (search) 16.sp else 14.sp) },
-        trailingIcon = if (search && value.isNotEmpty() && clearLabel != null) {
+        trailingIcon = trailingAction ?: if (search && value.isNotEmpty() && clearLabel != null) {
             {
                 androidx.compose.material3.IconButton({ onValueChange("") }) {
                     Icon(VajehbanIcons.Close, clearLabel, Modifier.size(20.dp), colors.muted)
@@ -445,6 +447,8 @@ fun VajehbanTextField(
             }
         } else if (search) {
             { androidx.compose.material3.Icon(VajehbanIcons.TabDictionary, null, Modifier.size(20.dp), colors.muted) }
+        } else if (fieldIcon != null) {
+            { Icon(fieldIcon, null, Modifier.size(21.dp), colors.muted) }
         } else null,
         singleLine = singleLine,
         textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(textDirection = inputDirection),

@@ -6,18 +6,24 @@ data class WordImportPreview(
     val words: List<Word> = emptyList(),
     val invalidLines: List<Int> = emptyList(),
     val duplicateLines: List<Int> = emptyList(),
+    val sourceRows: List<String> = emptyList(),
 )
 
 /** Pasted pairs only. Preserve commas within the translation and German noun case. */
 class PreviewWordImportUseCase {
     operator fun invoke(text: String): WordImportPreview {
         val words = linkedMapOf<String, Word>()
+        val sourceRows = mutableListOf<String>()
         val invalid = mutableListOf<Int>()
         val duplicates = mutableListOf<Int>()
         text.lineSequence().forEachIndexed { index, raw ->
             val line = raw.removePrefix("\uFEFF").trim(' ', '\r')
             if (line.isBlank() || line.startsWith("#separator:") || line.startsWith("#html:") || line.startsWith("#columns:")) return@forEachIndexed
-            val parts = if ('\t' in line) line.split('\t') else line.split(',', '،', limit = 2)
+            val parts = columns(line)
+            if (parts == null) {
+                invalid.add(index + 1)
+                return@forEachIndexed
+            }
             val term = parts.first().trim()
             val article = term.substringBefore(' ').takeIf { it in setOf("der", "die", "das") && ' ' in term }
             val de = if (article == null) term else term.substringAfter(' ').trim()
@@ -28,9 +34,48 @@ class PreviewWordImportUseCase {
                 else -> words[de] = Word(
                     de = de, fa = fa, article = article,
                     exampleDe = parts.getOrNull(2)?.trim()?.takeIf { it.isNotBlank() },
-                )
+                ).also { sourceRows.add(line) }
             }
         }
-        return WordImportPreview(words.values.toList(), invalid, duplicates)
+        return WordImportPreview(words.values.toList(), invalid, duplicates, sourceRows)
+    }
+
+    private val quotedColumn = Regex("[,،] *\"")
+
+    // Input is one card per line. Keep a bare comma in the translation for older two-column exports.
+    private fun columns(line: String): List<String>? {
+        val tabSeparated = '\t' in line
+        if (!tabSeparated && !line.startsWith('"') && !quotedColumn.containsMatchIn(line)) {
+            return line.split(',', '،', limit = 2)
+        }
+        fun separator(ch: Char) = if (tabSeparated) ch == '\t' else ch == ',' || ch == '،'
+        val result = mutableListOf<String>()
+        var i = 0
+        while (true) {
+            while (i < line.length && line[i] == ' ') i++
+            if (line.getOrNull(i) == '"') {
+                i++
+                val field = StringBuilder()
+                while (true) {
+                    if (i == line.length) return null
+                    val ch = line[i++]
+                    if (ch != '"') field.append(ch)
+                    else if (line.getOrNull(i) == '"') {
+                        field.append('"')
+                        i++
+                    } else break
+                }
+                result += field.toString()
+                while (i < line.length && line[i] == ' ') i++
+                if (i < line.length && !separator(line[i])) return null
+            } else {
+                val start = i
+                while (i < line.length && !separator(line[i])) i++
+                result += line.substring(start, i)
+            }
+            if (i == line.length) return result
+            if (result.size == 3) return if (tabSeparated) result else null
+            i++
+        }
     }
 }
