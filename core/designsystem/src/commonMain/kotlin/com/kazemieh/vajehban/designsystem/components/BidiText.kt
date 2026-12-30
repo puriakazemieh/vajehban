@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 private const val LRI = '\u2066'
 private const val PDI = '\u2069'
@@ -44,13 +45,18 @@ fun BidiText(
     onTextLayout: ((androidx.compose.ui.text.TextLayoutResult) -> Unit)? = null,
 ) {
     val latin = text.any { it in 'A'..'Z' || it in 'a'..'z' } && text.none { it in '؀'..'ۿ' }
-    val resolvedStyle = if (latin) {
+    val resolvedStyle = (if (latin) {
         style.copy(fontFamily = FontFamily(
             Font(Res.font.outfit_medium, FontWeight.Medium),
             Font(Res.font.outfit_bold, FontWeight.Bold),
             Font(Res.font.outfit_extrabold, FontWeight.ExtraBold),
         ))
-    } else style
+    } else style).let { base ->
+        // A large prompt can inherit the body style's shorter baseline distance.
+        if (fontSize.isSp && base.lineHeight.isSp && base.lineHeight.value < fontSize.value * 1.2f) {
+            base.copy(lineHeight = (fontSize.value * 1.2f).sp)
+        } else base
+    }
     if (forceLtr) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Text(

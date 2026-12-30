@@ -266,6 +266,9 @@ fun PracticeDrillScreen(
                 "sentenceBuild", "listenArrange" -> Column(Modifier.fillMaxSize()) {
                     ArrangementPanel(state, viewModel::onIntent)
                 }
+                in confirmTypes -> androidx.compose.runtime.key(state.currentIndex, state.isDone) {
+                    PracticeContent(state, viewModel, onPlayTts)
+                }
                 else -> PracticeContent(state, viewModel, onPlayTts)
             }
         }
@@ -403,7 +406,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                 else -> {
                     if (state.isDone) {
                         if (state.drillType == "mistakes" && state.mcItems.isEmpty()) {
-                            EmptyStateDashed(message = "آفرین! در حال حاضر هیچ نقطه‌ضعف فعالی نداری 🎉", actionLabel = "بازگشت", onAction = { viewModel.onIntent(PracticeIntent.Close) })
+                            EmptyStateDashed(message = stringResource(Res.string.practice_no_mistakes), actionLabel = stringResource(Res.string.review_back), onAction = { viewModel.onIntent(PracticeIntent.Close) })
                         } else {
                             DrillDoneCard(
                                 score = state.score,
@@ -453,46 +456,63 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                     }
                                 }
                             }
-                            item.options.forEachIndexed { idx, opt ->
-                                val isRight = idx == item.correctIndex
-                                val isPicked = idx == state.selectedOpt
-                                val bg = when {
-                                    !state.isAnswered && isPicked -> colors.lavender
-                                    !state.isAnswered -> colors.card
-                                    isRight -> colors.successTint
-                                    isPicked && !isRight -> colors.errorTint
-                                    else -> colors.card
-                                }
-                                val border = when {
-                                    !state.isAnswered && isPicked -> colors.brand
-                                    !state.isAnswered -> colors.border
-                                    isRight -> colors.success
-                                    isPicked && !isRight -> colors.error
-                                    else -> colors.border
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(bg)
-                                        .heightIn(min = 56.dp)
-                                        .border(2.dp, border, RoundedCornerShape(14.dp))
-                                        .clickable(enabled = !state.isAnswered) { viewModel.onIntent(PracticeIntent.SelectOption(idx)) }
-                                        .padding(14.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    val fg = if (state.drillType == "gender" && !state.isAnswered) colors.genderColor(opt) else colors.textPrimary
-                                    if (!state.isAnswered && state.drillType in confirmTypes) {
-                                        androidx.compose.material3.RadioButton(isPicked, onClick = null, modifier = Modifier.align(Alignment.CenterEnd))
+                            val confirm = state.drillType in confirmTypes
+                            Column(
+                                modifier = if (confirm) Modifier.fillMaxWidth().selectableGroup() else Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                item.options.forEachIndexed { idx, opt ->
+                                    val isRight = idx == item.correctIndex
+                                    val isPicked = idx == state.selectedOpt
+                                    val bg = when {
+                                        !state.isAnswered && isPicked -> colors.lavender
+                                        !state.isAnswered -> colors.card
+                                        isRight -> colors.successTint
+                                        isPicked && !isRight -> colors.errorTint
+                                        else -> colors.card
                                     }
-                                    if (state.isAnswered && (isRight || isPicked)) {
-                                        Text(
-                                            stringResource(if (isRight) Res.string.exam_hit else Res.string.exam_miss),
-                                            Modifier.align(Alignment.CenterEnd),
-                                            color = if (isRight) colors.success else colors.error, fontSize = 11.sp,
-                                        )
+                                    val border = when {
+                                        !state.isAnswered && isPicked -> colors.brand
+                                        !state.isAnswered -> colors.border
+                                        isRight -> colors.success
+                                        isPicked && !isRight -> colors.error
+                                        else -> colors.border
                                     }
-                                    BidiText(opt, Modifier.padding(horizontal = 54.dp), color = fg, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(bg)
+                                            .heightIn(min = 56.dp)
+                                            .border(2.dp, border, RoundedCornerShape(14.dp))
+                                            .then(
+                                                if (confirm) Modifier.selectable(isPicked, enabled = !state.isAnswered, role = Role.RadioButton) {
+                                                    viewModel.onIntent(PracticeIntent.SelectOption(idx))
+                                                } else Modifier.clickable(enabled = !state.isAnswered, role = Role.Button) {
+                                                    viewModel.onIntent(PracticeIntent.SelectOption(idx))
+                                                }
+                                            )
+                                            .padding(14.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        val fg = if (state.drillType == "gender" && !state.isAnswered) colors.genderColor(opt) else colors.textPrimary
+                                        if (!state.isAnswered && confirm) {
+                                            androidx.compose.material3.RadioButton(isPicked, onClick = null, modifier = Modifier.align(Alignment.CenterEnd))
+                                        }
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth().padding(horizontal = if (confirm && !state.isAnswered) 32.dp else 0.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            BidiText(opt, color = fg, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                                                textAlign = TextAlign.Center)
+                                            if (state.isAnswered && (isRight || isPicked)) {
+                                                Text(
+                                                    stringResource(if (isRight) Res.string.exam_hit else Res.string.exam_miss),
+                                                    color = if (isRight) colors.success else colors.error, fontSize = 13.sp,
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             if (state.isAnswered && state.drillType != "speed") {
@@ -508,7 +528,8 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                             textAlign = TextAlign.Left, fontSize = 17.sp)
                                     } else Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)
                                 }
-                                VajehbanDarkButton(text = stringResource(Res.string.rv_next), onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
+                                if (!confirm) VajehbanDarkButton(text = stringResource(Res.string.rv_next),
+                                    onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
@@ -516,9 +537,14 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
             }
             Spacer(Modifier.height(16.dp))
         }
-        if (!state.isAnswered && !state.isDone && state.drillType in confirmTypes && state.currentIndex in state.mcItems.indices) {
-            VajehbanPrimaryButton(stringResource(Res.string.rv_check), { viewModel.onIntent(PracticeIntent.CheckOption) },
-                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), enabled = state.selectedOpt != null)
+        if (!state.isDone && state.drillType in confirmTypes && state.currentIndex in state.mcItems.indices) {
+            val button = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)
+            if (state.isAnswered) {
+                VajehbanDarkButton(stringResource(Res.string.rv_next), { viewModel.onIntent(PracticeIntent.Next) }, button)
+            } else {
+                VajehbanPrimaryButton(stringResource(Res.string.rv_check), { viewModel.onIntent(PracticeIntent.CheckOption) },
+                    button, enabled = state.selectedOpt != null)
+            }
         }
     }
 }
@@ -538,13 +564,13 @@ internal fun DrillDoneCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("🎉", fontSize = 44.sp)
-            Text("تمرین تمام شد!", color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-            Text("امتیاز: ${score.toFa()} از ${total.toFa()}", color = colors.brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Icon(VajehbanIcons.Checked, null, Modifier.size(44.dp), colors.success)
+            Text(stringResource(Res.string.p40_done), color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(Res.string.book_summary, score.toFa(), total.toFa()), color = colors.brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             extraNote?.let { Text(it, color = colors.textSecondary, fontSize = 13.sp) }
             Spacer(Modifier.height(6.dp))
-            VajehbanPrimaryButton(text = "تمرین دوباره", onClick = onRetry, modifier = Modifier.fillMaxWidth())
-            VajehbanSecondaryButton(text = "بازگشت", onClick = onClose, modifier = Modifier.fillMaxWidth())
+            VajehbanPrimaryButton(text = stringResource(Res.string.ex37_again), onClick = onRetry, modifier = Modifier.fillMaxWidth())
+            VajehbanSecondaryButton(text = stringResource(Res.string.review_back), onClick = onClose, modifier = Modifier.fillMaxWidth())
         }
     }
 }

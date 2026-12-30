@@ -930,6 +930,32 @@ class NavigationUiTest {
             escape()
             escape()
             tab(MainTab.HOME).performClick()
+            for (type in listOf("prep", "cases", "collocations", "numbers", "imageMatch", "cloze")) {
+                open(Screen.Drill(type), "بررسی پاسخ")
+                var answered = 0
+                do {
+                    println("Checking $type question ${answered + 1} on $viewport")
+                    onNodeWithText("بررسی پاسخ").assertIsNotEnabled().assertIsDisplayed()
+                    val options = onAllNodes(radio)
+                    options.onFirst().performScrollTo().performClick().assertIsSelected()
+                    options[1].performScrollTo().performClick().assertIsSelected()
+                    options.onFirst().assertIsNotSelected()
+                    onNodeWithText("بررسی پاسخ").performClick()
+                    options[1].assertIsSelected().assertIsNotEnabled()
+                    onNodeWithText("پاسخ درست").performScrollTo().assertIsDisplayed()
+                    if (type == "cases" && answered == 0) captureThemes("caseFeedback")
+                    onNodeWithText("بعدی").assertIsDisplayed().performClick()
+                    answered++
+                    check(answered <= 60)
+                } while (onAllNodesWithText("تمرین تمام شد").fetchSemanticsNodes().isEmpty())
+                assertTrue(answered > 1)
+                if (type == "cloze") captureThemes("clozeDone")
+                onNodeWithText("تمرین دوباره").performScrollTo().performClick()
+                onNodeWithText("بررسی پاسخ").assertIsNotEnabled()
+                onAllNodes(radio).onFirst().assertIsNotSelected()
+                escape()
+                tab(MainTab.HOME).assertIsSelected()
+            }
             runOnIdle {
                 narrow.value = true
                 prefs.update { it.copy(fontScale = 1.5f) }

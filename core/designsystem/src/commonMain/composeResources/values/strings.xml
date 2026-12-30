@@ -1096,4 +1096,5 @@
     <string name="night_dim">کاهش روشنایی</string>
     <string name="night_untimed">مرور بدون زمان‌سنج</string>
     <string name="night_elapsed">زمان سپری‌شده %1$s:%2$s</string>
+    <string name="practice_no_mistakes">آفرین! در حال حاضر هیچ نقطه‌ضعف فعالی نداری.</string>
 </resources>
