@@ -30,9 +30,9 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
     }
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
         Column(Modifier.fillMaxSize()) {
-            OverlayTopBar(
+            DetailHeading(
                 stringResource(if (isGoal) Res.string.goal_title else Res.string.access_title),
-                onClose = onBack, closeIcon = "›",
+                onBack = onBack,
             )
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
@@ -40,9 +40,14 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
             ) {
                 if (isGoal) {
                     SceneImage(Res.drawable.vb_scene_06, 190.dp)
-                    Text(stringResource(Res.string.goal_prompt), style = MaterialTheme.typography.titleLarge, color = colors.ink)
+                    Text(stringResource(Res.string.o55_prompt), Modifier.align(Alignment.CenterHorizontally),
+                        style = MaterialTheme.typography.titleLarge, color = colors.ink)
                     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        (listOf(30, 50, 80, 100, 120, 150, 200) + state.settings.dailyGoal).distinct().sorted().forEach { goal ->
+                        val defaults = listOf(50, 100, 150, 200)
+                        var extra by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+                        val goals = (defaults + state.settings.dailyGoal + state.goal +
+                            if (extra) listOf(30, 80, 120) else emptyList()).distinct().sorted()
+                        goals.forEach { goal ->
                             val active = state.goal == goal
                             VajehbanCard(
                                 Modifier.fillMaxWidth().selectable(active, role = Role.RadioButton) {
@@ -52,10 +57,14 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                                 borderColor = if (active) colors.success else colors.border,
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(Res.string.goal_option, goal.toFa()), Modifier.weight(1f), color = colors.ink)
-                                    RadioButton(active, onClick = null)
+                                    Text(stringResource(Res.string.o55_minutes, (goal / 10).toFa(), goal.toFa()),
+                                        Modifier.weight(1f), color = colors.ink)
+                                    RadioButton(active, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = colors.success))
                                 }
                             }
+                        }
+                        TextButton({ extra = !extra }) {
+                            Text(stringResource(if (extra) Res.string.o55_less else Res.string.o55_more), color = colors.brand)
                         }
                     }
                 } else {
@@ -90,7 +99,7 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                 }
             }
             VajehbanPrimaryButton(
-                stringResource(if (isGoal) Res.string.appearance_save else Res.string.access_apply),
+                stringResource(if (isGoal) Res.string.o55_save else Res.string.access_apply),
                 { viewModel.onIntent(if (isGoal) SettingsIntent.SaveGoal else SettingsIntent.SaveAccessibility) },
                 Modifier.fillMaxWidth().padding(18.dp),
             )

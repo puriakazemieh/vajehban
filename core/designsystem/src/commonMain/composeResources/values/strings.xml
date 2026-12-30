@@ -803,4 +803,15 @@
     <string name="s52_balance">موجودی سکه</string>
     <string name="s52_30">۳۰ روز گذشته</string>
     <string name="s52_12">۱۲ ماه اخیر</string>
+    <string name="o55_title">آلمانی را در موقعیت‌های واقعی یاد بگیر</string>
+    <string name="o55_intro">از اولین سفارش در کافه تا خرید بلیت قطار، هر روز چند واژه یاد بگیر و به‌موقع مرور کن.</string>
+    <string name="o55_login">ورود</string>
+    <string name="o55_signup">ثبت‌نام</string>
+    <string name="o55_invalid">نشانی ایمیل را بررسی کن.</string>
+    <string name="o55_prompt">روزانه چقدر تمرین می‌کنی؟</string>
+    <string name="o55_minutes">حدود %1$s دقیقه · %2$s امتیاز</string>
+    <string name="o55_save">ذخیره هدف</string>
+    <string name="o55_more">هدف‌های بیشتر</string>
+    <string name="o55_less">نمایش کمتر</string>
+    <string name="o55_device">داده‌های این دستگاه</string>
 </resources>

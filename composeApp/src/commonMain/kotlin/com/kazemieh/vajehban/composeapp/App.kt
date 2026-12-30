@@ -85,6 +85,7 @@ import com.kazemieh.vajehban.feature.home.ui.ExploreScreen
 import com.kazemieh.vajehban.feature.home.ui.ExploreTarget
 import com.kazemieh.vajehban.feature.home.ui.WidgetOptionsScreen
 import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingScreen
+import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingStep
 import com.kazemieh.vajehban.feature.onboarding.ui.onboardingPresentationModule
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
@@ -599,9 +600,16 @@ fun App(
                         onOpenDailyGoal = { pushOverlay(Screen.DailyGoal) },
                         onNavigateBack = { popOverlay() },
                         onOpenOnboarding = { pushOverlay(Screen.Welcome) },
+                        onLeague = { pushOverlay(Screen.StatsDetail(StatsTab.LEAGUE.name)) },
+                        onCourses = { currentTab = MainTab.COURSES; clearOverlays() },
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.Welcome, is Screen.Login, is Screen.Register -> OnboardingScreen(
+                        initialStep = when (overlay) {
+                            Screen.Login -> OnboardingStep.LOGIN
+                            Screen.Register -> OnboardingStep.SIGNUP
+                            else -> OnboardingStep.WELCOME
+                        },
                         onFinished = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )

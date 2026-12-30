@@ -1,6 +1,8 @@
 package com.kazemieh.vajehban.feature.onboarding.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.imePadding
+import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +35,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
@@ -57,8 +58,12 @@ data class OnboardingState(
     val name: String = "",
     val email: String = "",
 ) {
-    val canSubmitSignup: Boolean get() = name.isNotBlank() && email.isNotBlank()
-    val canSubmitLogin: Boolean get() = email.isNotBlank()
+    val canSubmitSignup: Boolean get() = name.isNotBlank() && canSubmitLogin
+    val canSubmitLogin: Boolean get() {
+        val value = email.trim()
+        return value.count { it == '@' } == 1 && value.none { it.isWhitespace() } &&
+            value.substringBefore('@').isNotEmpty() && value.substringAfter('@').isNotEmpty()
+    }
 }
 
 sealed interface OnboardingIntent {
@@ -92,8 +97,13 @@ class OnboardingViewModel(
             is OnboardingIntent.EmailChanged -> _state.update { it.copy(email = intent.value) }
             OnboardingIntent.SubmitAuth -> {
                 val s = _state.value
-                val finalName = s.name.trim().ifBlank { s.email.substringBefore("@").ifBlank { "زبان‌آموز" } }
+                if (s.step == OnboardingStep.WELCOME || !s.canSubmitLogin ||
+                    (s.step == OnboardingStep.SIGNUP && !s.canSubmitSignup)) return
                 val finalEmail = s.email.trim()
+                val finalName = if (s.step == OnboardingStep.SIGNUP) s.name.trim()
+                    else preferences.snapshot.value.userName.takeIf {
+                        it.isNotBlank() && preferences.snapshot.value.userEmail.equals(finalEmail, true)
+                    } ?: finalEmail.substringBefore("@")
                 preferences.update { it.copy(userName = finalName, userEmail = finalEmail, onboardingCompleted = true) }
                 viewModelScope.launch {
                     _effect.send(OnboardingEffect.ShowToast("خوش آمدی $finalName! 👋"))
@@ -115,12 +125,14 @@ class OnboardingViewModel(
 @Composable
 fun OnboardingScreen(
     onFinished: () -> Unit,
+    initialStep: OnboardingStep = OnboardingStep.WELCOME,
     onShowToast: (String) -> Unit,
     viewModel: OnboardingViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
 
+    LaunchedEffect(initialStep) { viewModel.onIntent(OnboardingIntent.GoTo(initialStep)) }
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { eff ->
             when (eff) {
@@ -141,9 +153,12 @@ fun OnboardingScreen(
                     Text(stringResource(Res.string.app_name), color = colors.brand, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
                     Spacer(Modifier.height(20.dp))
                     SceneImage(Res.drawable.vb_scene_06, 276.dp)
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(16.dp))
+                    Text(stringResource(Res.string.o55_title), color = colors.ink, fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(10.dp))
                     Text(
-                        text = stringResource(Res.string.app_tagline),
+                        text = stringResource(Res.string.o55_intro),
                         color = colors.textSecondary,
                         fontSize = 14.sp,
                         textAlign = TextAlign.Center,
@@ -157,48 +172,39 @@ fun OnboardingScreen(
                     )
                     Spacer(Modifier.height(10.dp))
                     VajehbanSecondaryButton(
-                        text = stringResource(Res.string.guest_start),
-                        onClick = { viewModel.onIntent(OnboardingIntent.ContinueAsGuest) },
-                        height = 48.dp,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Text(
                         text = stringResource(Res.string.welcome_login),
-                        color = colors.brand,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.LOGIN)) },
-                    )
+                        onClick = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.LOGIN)) },
+                        height = 54.dp, modifier = Modifier.fillMaxWidth())
+                    androidx.compose.material3.TextButton({ viewModel.onIntent(OnboardingIntent.ContinueAsGuest) }) {
+                        Text(stringResource(Res.string.guest_start), color = colors.muted)
+                    }
                 }
             }
 
             OnboardingStep.LOGIN, OnboardingStep.SIGNUP -> {
-                Column(Modifier.fillMaxSize()) {
-                    OverlayTopBar(
-                        stringResource(Res.string.profile_local_title),
-                        onClose = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.WELCOME)) },
-                        closeIcon = "›",
-                    )
-                    Column(
-                        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
+                val signup = state.step == OnboardingStep.SIGNUP
+                Column(Modifier.fillMaxSize().imePadding()) {
+                    DetailHeading(stringResource(if (signup) Res.string.o55_signup else Res.string.o55_login),
+                        { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.WELCOME)) })
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         SceneImage(Res.drawable.vb_scene_01, 174.dp)
+                        if (signup) {
+                            Text(stringResource(Res.string.profile_name), color = colors.ink, fontWeight = FontWeight.Bold)
+                            VajehbanTextField(state.name, { viewModel.onIntent(OnboardingIntent.NameChanged(it)) },
+                                stringResource(Res.string.profile_name))
+                        }
+                        Text(stringResource(Res.string.profile_email), color = colors.ink, fontWeight = FontWeight.Bold)
+                        VajehbanTextField(state.email, { viewModel.onIntent(OnboardingIntent.EmailChanged(it)) },
+                            stringResource(Res.string.profile_email), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                        if (state.email.isNotBlank() && !state.canSubmitLogin) {
+                            Text(stringResource(Res.string.o55_invalid), color = colors.error)
+                        }
                         Text(stringResource(Res.string.auth_local), color = colors.muted)
-                        VajehbanTextField(state.name, { viewModel.onIntent(OnboardingIntent.NameChanged(it)) }, stringResource(Res.string.profile_name))
-                        VajehbanTextField(
-                            state.email, { viewModel.onIntent(OnboardingIntent.EmailChanged(it)) },
-                            stringResource(Res.string.profile_email),
-                            inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                        )
-                        VajehbanPrimaryButton(
-                            text = stringResource(Res.string.profile_local),
-                            onClick = { viewModel.onIntent(OnboardingIntent.SubmitAuth) },
-                            enabled = if (state.step == OnboardingStep.LOGIN) state.canSubmitLogin else state.canSubmitSignup,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                     }
+                    VajehbanPrimaryButton(stringResource(Res.string.profile_local),
+                        { viewModel.onIntent(OnboardingIntent.SubmitAuth) }, Modifier.fillMaxWidth().padding(18.dp),
+                        enabled = if (signup) state.canSubmitSignup else state.canSubmitLogin)
                 }
             }
         }

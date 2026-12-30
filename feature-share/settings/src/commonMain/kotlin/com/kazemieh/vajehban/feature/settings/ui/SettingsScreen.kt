@@ -1,6 +1,9 @@
 package com.kazemieh.vajehban.feature.settings.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
@@ -8,6 +11,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.kazemieh.vajehban.designsystem.components.*
 import com.kazemieh.vajehban.preferences.ThemeMode
 import androidx.compose.runtime.key
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -59,6 +63,8 @@ fun SettingsScreen(
     onOpenAccessibility: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenOnboarding: () -> Unit,
+    onLeague: () -> Unit,
+    onCourses: () -> Unit,
     onShowToast: (String) -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -98,24 +104,34 @@ fun SettingsScreen(
     key(section) {
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(title = stringResource(titles[section] ?: Res.string.settings_title), closeIcon = "›", onClose = { viewModel.onIntent(SettingsIntent.Close) })
+            DetailHeading(title = stringResource(titles[section] ?: Res.string.settings_title), onBack = { viewModel.onIntent(SettingsIntent.Close) })
 
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when (section) {
                     "profile" -> {
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                            Text(s.userName, color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                            if (s.userEmail.isNotBlank()) BidiText(s.userEmail, color = colors.muted)
-                            BidiText(s.userLevel, color = colors.brand)
+                            Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Text(s.userName, color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                if (s.userEmail.isNotBlank()) BidiText(s.userEmail, color = colors.muted)
+                                BidiText(s.userLevel, color = colors.brand)
+                            }
                         }
-                        VajehbanTextField(state.nameDraft, { send(SettingsIntent.UpdateName(it)) },
-                            stringResource(Res.string.profile_edit), Modifier.fillMaxWidth())
-                        VajehbanPrimaryButton(save, { send(SettingsIntent.SaveName) }, Modifier.fillMaxWidth(),
-                            enabled = state.nameDraft.isNotBlank())
+                        var editing by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+                        MenuItem(stringResource(Res.string.profile_local_edit), VajehbanIcons.Pencil, 0) { editing = !editing }
+                        if (editing) {
+                            VajehbanTextField(state.nameDraft, { send(SettingsIntent.UpdateName(it)) },
+                                stringResource(Res.string.profile_edit), Modifier.fillMaxWidth())
+                            VajehbanPrimaryButton(save, { send(SettingsIntent.SaveName) }, Modifier.fillMaxWidth(),
+                                enabled = state.nameDraft.isNotBlank())
+                        }
                         MenuItem(stringResource(Res.string.settings_report), VajehbanIcons.Bolt, 1) { send(SettingsIntent.Stats) }
+                        MenuItem(stringResource(Res.string.s52_league), VajehbanIcons.Medal, 2, onClick = onLeague)
+                        MenuItem(stringResource(Res.string.course_catalog), VajehbanIcons.TabLessons, 3, onClick = onCourses)
+                        MenuItem(stringResource(Res.string.settings_title), VajehbanIcons.Settings, 0, onClick = onNavigateBack)
                         MenuItem(stringResource(Res.string.profile_signin), VajehbanIcons.Pencil, 2) { send(SettingsIntent.OpenOnboarding) }
                     }
                     "alarm" -> {
@@ -132,16 +148,15 @@ fun SettingsScreen(
                                 TextButton({ send(SettingsIntent.AdjustTime(-15)) }) { Text("−") }
                             }
                         }
-                        stringResource(Res.string.settings_week).split('،').chunked(3).forEachIndexed { row, labels ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                labels.forEachIndexed { col, label ->
-                                    val day = row * 3 + col
-                                    val active = state.days and (1 shl day) != 0
-                                    VajehbanCard(Modifier.weight(1f), contentPadding = PaddingValues(10.dp),
-                                        backgroundColor = if (active) colors.primary else colors.surface,
-                                        onClick = { send(SettingsIntent.ToggleDay(day)) }) {
-                                        Text(label, color = if (active) Color.White else colors.muted, fontSize = 13.sp)
-                                    }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            stringResource(Res.string.settings_week).split('،').forEachIndexed { day, label ->
+                                val active = state.days and (1 shl day) != 0
+                                Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+                                    .background(if (active) colors.primary else colors.surface)
+                                    .semantics { contentDescription = label }
+                                    .toggleable(active, role = androidx.compose.ui.semantics.Role.Checkbox) { send(SettingsIntent.ToggleDay(day)) },
+                                    contentAlignment = Alignment.Center) {
+                                    Text(label.trim().take(1), color = if (active) colors.inverse else colors.muted)
                                 }
                             }
                         }
@@ -162,7 +177,11 @@ fun SettingsScreen(
                     }
                     "files" -> {
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                            state.wordCount?.let { Text(stringResource(Res.string.settings_word_total, it.toFa()), color = colors.brand, fontWeight = FontWeight.Bold) }
+                            Text(stringResource(Res.string.o55_device), color = colors.ink, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(8.dp))
+                            state.wordCount?.let { Text(stringResource(Res.string.settings_word_total, it.toFa()),
+                                color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                            Spacer(Modifier.height(8.dp))
                             Text(stringResource(Res.string.settings_backup_description), color = colors.ink)
                         }
                         if (onExport == null) Text(unsupported, color = colors.muted)
@@ -174,7 +193,12 @@ fun SettingsScreen(
                     }
                     "sync" -> {
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                            Text(state.lastSyncStatus ?: stringResource(Res.string.settings_no_sync), color = colors.ink, fontWeight = FontWeight.Bold)
+                            Column(Modifier.fillMaxWidth().padding(vertical = 36.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                                Icon(VajehbanIcons.Compass, null, Modifier.size(54.dp), tint = colors.brand)
+                                Text(state.lastSyncStatus ?: stringResource(Res.string.settings_no_sync), color = colors.ink,
+                                    fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            }
                             Text(stringResource(Res.string.settings_sync_note), color = colors.muted)
                         }
                         if (s.userEmail.isBlank()) Text(stringResource(Res.string.settings_contact), color = colors.muted)
