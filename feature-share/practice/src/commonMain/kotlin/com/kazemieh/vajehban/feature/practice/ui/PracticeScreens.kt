@@ -235,6 +235,10 @@ fun PracticeDrillScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
+            if (state.drillType == "sentenceBuild" || state.drillType == "listenArrange") {
+                ArrangementPanel(state, viewModel::onIntent)
+                return@Column
+            }
             OverlayTopBar(
                 title = when (state.drillType) {
                     "everyday" -> stringResource(Res.string.dr9_situations)
@@ -248,8 +252,6 @@ fun PracticeDrillScreen(
                     "memory" -> stringResource(Res.string.drill_memory)
                     "match" -> stringResource(Res.string.drill_match)
                     "speed" -> stringResource(Res.string.drill_speed)
-                    "sentenceBuild" -> stringResource(Res.string.drill_sentence)
-                    "listenArrange" -> stringResource(Res.string.drill_arrange)
                     else -> state.title
                 },
                 onClose = { viewModel.onIntent(PracticeIntent.Close) },
@@ -576,75 +578,6 @@ fun PracticeDrillScreen(
                         }
                     }
 
-                    "sentenceBuild", "listenArrange" -> {
-                        if (state.isDone) {
-                            DrillDoneCard(score = state.score, total = state.arrangeItems.size, onRetry = { viewModel.onIntent(PracticeIntent.StartDrill(state.drillType)) }, onClose = { viewModel.onIntent(PracticeIntent.Close) })
-                        } else {
-                            val item = state.arrangeItems.getOrNull(state.currentIndex)
-                            if (item != null) {
-                                ExamProgressBar(state.currentIndex.toFloat() / state.arrangeItems.size.coerceAtLeast(1))
-                                VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
-                                    if (state.drillType != "listenArrange") {
-                                        SceneImage(Res.drawable.vb_scene_05, 156.dp)
-                                        Spacer(Modifier.height(12.dp))
-                                    }
-                                    if (state.drillType == "listenArrange") {
-                                        VajehbanSecondaryButton(
-                                            text = "🔊 پخش جمله آلمانی",
-                                            onClick = { viewModel.onIntent(PracticeIntent.Speak(item.tokens.joinToString(" "))) },
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                        Spacer(Modifier.height(8.dp))
-                                    }
-                                    Text(item.fa, color = colors.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                                    Spacer(Modifier.height(12.dp))
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        state.arrangeSelected.forEachIndexed { idx, tok ->
-                                            Box(
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(10.dp))
-                                                    .background(colors.primary)
-                                                    .clickable { viewModel.onIntent(PracticeIntent.RemoveArrangeToken(idx)) }
-                                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                            ) {
-                                                BidiText(tok, color = Color.White, fontWeight = FontWeight.Bold)
-                                            }
-                                        }
-                                    }
-                                }
-                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    state.arrangeBank.forEachIndexed { idx, tok ->
-                                        Box(
-                                            modifier = Modifier
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .background(colors.card)
-                                                .border(1.dp, colors.border, RoundedCornerShape(10.dp))
-                                                .clickable { viewModel.onIntent(PracticeIntent.PickArrangeToken(idx)) }
-                                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                                        ) {
-                                            BidiText(tok, color = colors.textPrimary, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                                if (!state.isAnswered) {
-                                    VajehbanPrimaryButton(
-                                        text = "بررسی ترتیب جمله",
-                                        onClick = { viewModel.onIntent(PracticeIntent.CheckArrange) },
-                                        enabled = state.arrangeSelected.isNotEmpty(),
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                } else {
-                                    Text(
-                                        text = if (state.isCorrect) "✅ عالی! جمله‌ی درست ساخته شد" else "❌ ترتیب درست: ${item.tokens.joinToString(" ")}",
-                                        color = if (state.isCorrect) colors.successText else colors.error,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    VajehbanDarkButton(text = "بعدی", onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
-                                }
-                            }
-                        }
-                    }
-
                     "dictation" -> {
                         if (state.isDone) {
                             DrillDoneCard(score = state.score, total = state.mcItems.size, onRetry = { viewModel.onIntent(PracticeIntent.StartDrill("dictation")) }, onClose = { viewModel.onIntent(PracticeIntent.Close) })
@@ -809,5 +742,94 @@ private fun DrillDoneCard(
             VajehbanPrimaryButton(text = "تمرین دوباره", onClick = onRetry, modifier = Modifier.fillMaxWidth())
             VajehbanSecondaryButton(text = "بازگشت", onClick = onClose, modifier = Modifier.fillMaxWidth())
         }
+    }
+}
+
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -> Unit) {
+    val colors = VajehbanTheme.colors
+    val listen = state.drillType == "listenArrange"
+    com.kazemieh.vajehban.designsystem.components.DetailHeading(
+        stringResource(if (listen) Res.string.drill_arrange else Res.string.drill_sentence),
+        { send(PracticeIntent.Close) },
+        if (!state.isAnswered && !state.isDone && state.arrangeSelected.isNotEmpty()) stringResource(Res.string.a39_restart) else null,
+        { state.arrangeSelected.indices.reversed().forEach { send(PracticeIntent.RemoveArrangeToken(it)) } },
+    )
+    if (state.isDone) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(18.dp)) {
+            DrillDoneCard(score = state.score, total = state.arrangeItems.size,
+                onRetry = { send(PracticeIntent.StartDrill(state.drillType)) }, onClose = { send(PracticeIntent.Close) })
+        }
+        return
+    }
+    val item = state.arrangeItems.getOrNull(state.currentIndex) ?: return
+    val position = state.currentIndex + 1
+    val total = state.arrangeItems.size
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val scroll = androidx.compose.runtime.key(position) { rememberScrollState() }
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.a39_instruction), Modifier.weight(1f),
+                    fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = colors.ink)
+                Text(stringResource(Res.string.review_queue_position, position.toFa(), total.toFa()),
+                    color = colors.brand, fontSize = 13.sp)
+            }
+            ExamProgressBar(position.toFloat() / total)
+            if (listen) {
+                VajehbanSecondaryButton(stringResource(Res.string.a39_speak),
+                    { send(PracticeIntent.Speak(item.tokens.joinToString(" "))) }, Modifier.fillMaxWidth())
+            } else {
+                SceneImage(Res.drawable.vb_scene_05, 159.dp)
+            }
+            Text(item.fa, Modifier.fillMaxWidth(), color = colors.ink, textAlign = TextAlign.Center,
+                fontSize = 21.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
+            Column(Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(20.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+                ) {
+                    FlowRow(Modifier.fillMaxWidth().heightIn(min = 44.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        state.arrangeSelected.forEachIndexed { index, token ->
+                            BidiText(token, Modifier.clip(RoundedCornerShape(8.dp)).clickable(
+                                enabled = !state.isAnswered, onClickLabel = stringResource(Res.string.a39_remove, token)
+                            ) { send(PracticeIntent.RemoveArrangeToken(index)) }.padding(horizontal = 4.dp, vertical = 9.dp),
+                                color = colors.brand, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
+                ExamProgressBar(state.arrangeSelected.size.toFloat() / item.tokens.size.coerceAtLeast(1))
+                if (state.isAnswered) {
+                    Text(stringResource(if (state.isCorrect) Res.string.a39_success else Res.string.a39_solution),
+                        color = if (state.isCorrect) colors.success else colors.error)
+                    if (!state.isCorrect) BidiText(item.tokens.joinToString(" "), Modifier.fillMaxWidth(),
+                        color = colors.ink, textAlign = TextAlign.Left)
+                }
+            }
+            val bank = state.arrangeBank
+            (bank + state.arrangeSelected).chunked(if (LocalDensity.current.fontScale >= 1.4f) 2 else 3).forEachIndexed { row, tokens ->
+                val columns = if (LocalDensity.current.fontScale >= 1.4f) 2 else 3
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    tokens.forEachIndexed { offset, token ->
+                        val index = row * columns + offset
+                        val available = index < bank.size && !state.isAnswered
+                        Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
+                            .background(if (available) colors.lavender else colors.secondary)
+                            .clickable(enabled = available, role = Role.Button) { send(PracticeIntent.PickArrangeToken(index)) }
+                            .padding(6.dp), contentAlignment = Alignment.Center) {
+                            BidiText(token, color = if (available) colors.brand else colors.muted,
+                                fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
+                    }
+                    repeat(columns - tokens.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
+        VajehbanPrimaryButton(stringResource(if (state.isAnswered) Res.string.a39_next else Res.string.a39_check),
+            { send(if (state.isAnswered) PracticeIntent.Next else PracticeIntent.CheckArrange) },
+            Modifier.fillMaxWidth(), enabled = state.arrangeBank.isEmpty())
     }
 }

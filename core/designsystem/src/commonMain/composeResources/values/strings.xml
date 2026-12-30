@@ -678,4 +678,12 @@
     <string name="h38_errors">تمرین اشتباهات</string>
     <string name="h38_previous">مرور پاسخ‌های اشتباه</string>
     <string name="h38_pron">تلفظ</string>
+    <string name="a39_instruction">واژه‌ها را مرتب کن</string>
+    <string name="a39_speak">پخش جملهٔ آلمانی</string>
+    <string name="a39_check">بررسی جمله</string>
+    <string name="a39_next">بعدی</string>
+    <string name="a39_success">جمله درست است</string>
+    <string name="a39_solution">ترتیب درست</string>
+    <string name="a39_remove">حذف %1$s</string>
+    <string name="a39_restart">از اول بچین</string>
 </resources>

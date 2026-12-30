@@ -388,10 +388,7 @@ class PracticeViewModel(
     }
 
     private fun checkArrange() {
-        val s = _state.value
-        val target = s.arrangeItems.getOrNull(s.currentIndex) ?: return
-        val ok = s.arrangeSelected == target.tokens
-        _state.update { it.copy(isAnswered = true, isCorrect = ok, score = it.score + if (ok) 1 else 0) }
+        _state.update { it.gradeArrangement() }
     }
 
     private fun checkDictation() {
@@ -561,3 +558,10 @@ class PracticeViewModel(
 }
 
 internal val confirmTypes = setOf("prep", "cases", "collocations", "numbers", "imageMatch", "cloze", "related")
+
+internal fun PracticeDrillState.gradeArrangement(): PracticeDrillState {
+    val target = arrangeItems.getOrNull(currentIndex) ?: return this
+    if (isDone || isAnswered || arrangeBank.isNotEmpty() || arrangeSelected.isEmpty()) return this
+    val correct = arrangeSelected == target.tokens
+    return copy(isAnswered = true, isCorrect = correct, score = score + if (correct) 1 else 0)
+}
