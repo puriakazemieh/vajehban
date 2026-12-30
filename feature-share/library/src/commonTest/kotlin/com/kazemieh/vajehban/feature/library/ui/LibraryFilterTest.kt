@@ -7,6 +7,17 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun repetitionRequiresBothEndpointsInTheCurrentPassage() {
+        val item = LibraryCatalog.audioItems.first { it.lines.size >= 3 }
+        val off = LibraryState(selectedAudio = item, currentLine = 1)
+        assertEquals(off, off.markListeningEnd(2))
+        val active = off.copy(loopAbActive = true)
+        assertEquals(active, active.markListeningEnd(0))
+        assertEquals(active, active.markListeningEnd(item.lines.size))
+        assertEquals(2, active.markListeningEnd(2).endLine)
+    }
+
+    @Test
     fun readingPreservesPunctuationButIndexesOnlyWords() {
         val paragraph = "  „Schön!“\tE-Mail\nStraße…  —  123  geht’s\u00a0weiter."
         assertEquals(listOf("„Schön!“", "E-Mail", "Straße…", "—", "123", "geht’s", "weiter."),

@@ -197,7 +197,7 @@ class LibraryViewModel(
             LibraryIntent.ListeningExercise -> _state.update { it.copy(listeningExercise = !it.listeningExercise) }
             is LibraryIntent.SetLevel -> _state.update { it.copy(level = intent.value) }
             is LibraryIntent.Line -> _state.update { it.copy(currentLine = intent.index, endLine = null) }
-            is LibraryIntent.MarkEnd -> _state.update { it.copy(endLine = intent.index.coerceAtLeast(it.currentLine)) }
+            is LibraryIntent.MarkEnd -> _state.update { it.markListeningEnd(intent.index) }
             LibraryIntent.OpenPersonal -> _state.update {
                 it.copy(activeCategory = LibraryCategory.READING, personalOnly = true, fromMedia = false,
                     level = null, listQuery = "", showImportBox = false)
@@ -331,7 +331,7 @@ class LibraryViewModel(
             }
             is LibraryIntent.OpenAudio -> _state.update { it.copy(selectedAudio = intent.item, audioOptions = false, audioWords = false, listeningExercise = false, currentLine = 0, endLine = null, loopAbActive = false, lyricsGameInput = "", lyricsGameChecked = false) }
             is LibraryIntent.SetAudioSpeed -> _state.update { it.copy(audioSpeed = intent.speed) }
-            LibraryIntent.ToggleLoopAb -> _state.update { it.copy(loopAbActive = !it.loopAbActive) }
+            LibraryIntent.ToggleLoopAb -> _state.update { it.copy(loopAbActive = !it.loopAbActive, endLine = null) }
             is LibraryIntent.LyricsInputChanged -> _state.update { it.copy(lyricsGameInput = intent.value, lyricsGameChecked = false) }
             LibraryIntent.CheckLyricsGame -> _state.update { it.copy(lyricsGameChecked = true) }
             is LibraryIntent.OpenVideo -> _state.update { it.copy(selectedVideo = intent.video, videoSection = 0, currentLine = 0) }
@@ -403,3 +403,9 @@ internal fun LibraryState.canOpenSavedImport(draft: LibraryState): Boolean =
     activeCategory == draft.activeCategory && selectedStory == null &&
         (activeCategory == LibraryCategory.IMPORT || (activeCategory == LibraryCategory.READING && showImportBox)) &&
         importBodyDe == draft.importBodyDe && importTitle == draft.importTitle && importLevel == draft.importLevel
+
+internal fun LibraryState.markListeningEnd(index: Int): LibraryState {
+    val lines = selectedAudio?.lines ?: return this
+    if (!loopAbActive || currentLine !in lines.indices || index !in currentLine..lines.lastIndex) return this
+    return copy(endLine = index)
+}

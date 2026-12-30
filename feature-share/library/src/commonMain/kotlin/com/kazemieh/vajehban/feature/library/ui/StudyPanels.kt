@@ -230,7 +230,7 @@ internal fun PassageControls(
             Icon(VajehbanIcons.ArrowRight, stringResource(Res.string.l42_prev), tint = if (index > 0) c.ink else c.subdued)
         }
         IconButton(play, enabled = count > 0) {
-            Icon(VajehbanIcons.Play, playLabel, Modifier.size(32.dp).border(2.dp, c.brand, CircleShape).padding(5.dp), c.brand)
+            Icon(VajehbanIcons.Play, playLabel, Modifier.size(36.dp).border(2.dp, c.brand, CircleShape).padding(5.dp), c.brand)
         }
         IconButton({ stop(); send(LibraryIntent.Line(index + 1)) }, enabled = index + 1 < count) {
             Icon(VajehbanIcons.ArrowLeft, stringResource(Res.string.l42_next), tint = if (index + 1 < count) c.ink else c.subdued)
@@ -248,7 +248,7 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
     val item = s.selectedAudio ?: return
     val words = remember(item) { localWords(item.lines) }
     val index = s.currentLine
-    val end = s.endLine ?: index
+    val end = if (s.loopAbActive) s.endLine ?: index else index
     val title = when (item.id) {
         2L -> stringResource(Res.string.lib_podcast)
         3L -> stringResource(Res.string.lib_news)
@@ -262,21 +262,21 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
         DetailHeading(title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.l42_options),
             { send(LibraryIntent.ToggleAudioOptions) })
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(11.dp)) {
             SceneImage(if (item.id == 3L || item.id == 6L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, 222.dp)
             BidiText(item.title, color = c.ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
             if (s.audioOptions) Text(listOf(item.kind, item.artistOrSource, item.level).joinToString(" · "), color = c.muted, fontSize = 13.sp)
-            Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(14.dp)) {
+            Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp)) {
                 PassageControls(index, item.lines.size, send, stop, stringResource(Res.string.lib_tts), speak)
-                if (s.audioOptions || s.loopAbActive || item.id == 3L) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (s.audioOptions || s.loopAbActive || item.id == 3L) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0.75f, 1f, 1.25f).forEach { speed ->
                         Text((if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×"), Modifier.clip(RoundedCornerShape(12.dp))
                             .background(if (s.audioSpeed == speed) c.lavender else c.surface)
-                            .selectable(s.audioSpeed == speed) { stop(); send(LibraryIntent.SetAudioSpeed(speed)) }.padding(12.dp), color = c.brand)
+                            .selectable(s.audioSpeed == speed, role = Role.RadioButton) { stop(); send(LibraryIntent.SetAudioSpeed(speed)) }.padding(12.dp), color = c.brand)
                     }
                     Text(stringResource(Res.string.lib_repeat), Modifier.clip(RoundedCornerShape(12.dp))
                         .background(if (s.loopAbActive) c.primary else c.secondary)
-                        .clickable { stop(); send(LibraryIntent.ToggleLoopAb) }.padding(12.dp),
+                        .selectable(s.loopAbActive, role = Role.Checkbox) { stop(); send(LibraryIntent.ToggleLoopAb) }.padding(12.dp),
                         color = if (s.loopAbActive) c.inverse else c.muted)
                 }
             }
@@ -286,7 +286,7 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
                     Text(stringResource(if (vocabulary) Res.string.l42_words else Res.string.l42_text),
                         Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(if (active) c.primary else c.secondary)
                             .selectable(active, role = Role.Tab) { send(LibraryIntent.AudioWords(vocabulary)) }.padding(12.dp),
-                        color = if (active) c.inverse else c.muted, textAlign = TextAlign.Center)
+                        fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (active) c.inverse else c.muted, textAlign = TextAlign.Center)
                 }
             }
             if (s.audioWords) {
@@ -296,12 +296,12 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                     .background(if (n in index..end) c.lavender else c.surface)
                     .clickable { send(LibraryIntent.Line(n)); play(de, s.audioSpeed) }.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    BidiText(de, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.ink, fontWeight = FontWeight.Bold)
-                    Text(fa, color = c.muted)
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BidiText(de, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(fa, color = c.muted, fontSize = 15.sp)
                     if (s.loopAbActive) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        VajehbanSecondaryButton(stringResource(Res.string.lib_start), { send(LibraryIntent.Line(n)) }, Modifier.weight(1f))
-                        VajehbanSecondaryButton(stringResource(Res.string.lib_end), { send(LibraryIntent.MarkEnd(n)) },
+                        VajehbanSecondaryButton(stringResource(Res.string.lib_start), { stop(); send(LibraryIntent.Line(n)) }, Modifier.weight(1f))
+                        VajehbanSecondaryButton(stringResource(Res.string.lib_end), { stop(); send(LibraryIntent.MarkEnd(n)) },
                             Modifier.weight(1f), enabled = n >= index)
                     }
                 }
@@ -383,13 +383,15 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                             verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                    de.split(" ").forEach { token ->
-                                        BidiText(token, Modifier.clickable { word(token) }.padding(vertical = 4.dp),
-                                            color = c.ink, fontWeight = FontWeight.SemiBold)
+                                    remember(de) { de.readingTokens().toList() }.forEach { token ->
+                                        val term = token.readingTerm()
+                                        val action = if (term == null) Modifier else Modifier.clickable(role = Role.Button) { word(term) }
+                                        BidiText(token, action.padding(vertical = 4.dp),
+                                            color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                                     }
                                 }
                             }
-                            if (s.videoTranslation) Text(fa, color = c.muted, fontSize = 14.sp)
+                            if (s.videoTranslation) Text(fa, color = c.muted, fontSize = 15.sp)
                         }
                     }
                     Text(v.descFa, color = c.muted)

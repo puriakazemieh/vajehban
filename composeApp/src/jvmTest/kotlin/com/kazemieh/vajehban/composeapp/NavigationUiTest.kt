@@ -915,6 +915,22 @@ class NavigationUiTest {
             onNodeWithText("واژه‌ها").performClick().assertIsSelected()
             captureThemes("stationWords")
             onNodeWithText("متن و ترجمه").performClick().assertIsSelected()
+            onNodeWithContentDescription("سرعت خوانش و تکرار بخش").performClick()
+            onNodeWithText("۰.۷۵×").performScrollTo().performClick().assertIsSelected()
+            onNodeWithText("تکرار بخش").performScrollTo().performClick().assertIsSelected()
+            val ends = onAllNodesWithText("پایان بخش").assertCountEquals(4)
+            ends[0].assertIsNotEnabled()
+            ends[2].performScrollTo().performClick()
+            val repeatStart = spoken.size
+            onNodeWithContentDescription("خوانش متن با صدای دستگاه").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > repeatStart }
+            val section = "Nein, Sie müssen in Lübeck umsteigen. Wie viel Zeit habe ich zum Umsteigen?"
+            assertEquals("$section $section", spoken.last())
+            captureThemes("stationRange")
+            onNodeWithText("تکرار بخش").performScrollTo().performClick().assertIsNotSelected()
+            onNodeWithText("معمولی").performScrollTo().performClick()
+            onNodeWithContentDescription("بخش بعد").performScrollTo().performClick()
+            onNodeWithContentDescription("بخش بعد").performClick().assertIsNotEnabled()
             libraryList("audio")
             open(Screen.BookDetail(1), "آزمون فصل")
             onNodeWithText("فصل سوم · در کافه", substring = true).performScrollTo().performClick()
@@ -963,6 +979,14 @@ class NavigationUiTest {
             libraryList("books")
             open(Screen.VideoPlayer(3), "زیرنویس")
             captureThemes("cafeVideo")
+            onNodeWithContentDescription("بخش بعد").performScrollTo().performClick()
+            val subtitleStart = spoken.size
+            onNodeWithContentDescription("شنیدن متن زیرنویس").performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > subtitleStart }
+            assertEquals("Möchten Sie auch ein Stück Kuchen?", spoken.last())
+            onNodeWithText("واژه‌ها").performScrollTo().performClick().assertIsSelected()
+            captureThemes("videoWords")
+            onNodeWithText("زیرنویس").performScrollTo().performClick()
             onNodeWithText("یادداشت").performClick()
             onNode(hasSetTextAction()).performTextReplacement("Milch")
             onNodeWithText("زیرنویس").performClick()
