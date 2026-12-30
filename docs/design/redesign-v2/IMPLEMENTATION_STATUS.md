@@ -7,7 +7,7 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۱۲۹**. وضعیت دور جاری در یادداشت‌های مرحله و جدول ثبت شده است.
+**ادامه از ردیف ۸۸ تا ۹۰ و ۹۲**. وضعیت دور جاری در یادداشت‌های مرحله و جدول ثبت شده است.
 
 در دور سوم ۷۳ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۵۵، ۵۸ تا ۶۱، ۶۳ تا ۶۵، ۶۷ تا ۷۰، ۷۲ تا ۸۱ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰، ۵۴، ۵۶، ۵۷، ۶۲ و ۷۱ تغییر و دوباره بررسی شد. برای ۳۳ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
@@ -278,6 +278,11 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [تصاویر ثبت‌شده روی Android](evidence/local125.jpg). فرم چالش با هدف ۸۰ مرور در ۱۴ روز ذخیره شد و با ۴۱ مرور قبلی همین دستگاه مقایسه شد. متن آلمانی و اصلاح دستی در پیش‌نویس مجزا نمایش داده شد. داده‌های گروه و تالار در حافظهٔ همین جلسه هستند. هیچ سفارشی ثبت و هیچ متنی ارسال نشد.
 - ۳۵ ثانیه و ۸۶ تست موفق. بیلد آفلاین Android، کامپایل JS و iOS Simulator و تست JVM و سرور. بررسی اجرایی این مرحله محدود به Android است.
 
+### ادامهٔ دور سوم، ابزارک، ورود سریع، مجوزها و بازیابی
+
+- [تصاویر ثبت‌شده روی Android](evidence/end129.jpg). [تعامل‌ها](evidence/actions129.jpg). متن آزمایشی از PROCESS_TEXT، انتخاب Bahnhof، معنی خودکار، روشن کردن مثال و ذخیره در کیف. در شبیه‌ساز وجود der Bahnhof در کیف بررسی شد. تنظیمات مجوزهای سیستم باز شد و مجوزها تغییر نکردند. پیش‌نمایش بزرگ و مرور نیز بررسی شد.
+- یک دقیقه و ۲۴ ثانیه، ۸۶ تست موفق. بیلد آفلاین Android، کامپایل JS و iOS Simulator و تست JVM و سرور. بررسی اجرایی این مرحله محدود به Android است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -412,7 +417,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |126|ساخت چالش|`yjRld` / `Yi8rf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|دو تم، نام، هدف، بازه و ذخیرهٔ جلسه|اتصال اعضا و انتشار چالش نیازمند سرویس است|
 |127|تالار رفع اشکال|`iQu1y` / `paxXf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|دو تم، فرم تالار و جست‌وجوی محلی|جست‌وجوی نوشته‌های همین جلسه، همگام‌سازی و انتشار باز است|
 |128|تصحیح همتا|`ySA1A` / `dVEOV`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|دو تم، ثبت متن اولیه و پیشنهاد دستی|تصحیح پیش‌نویس خود کاربر است. ارسال و دریافت از همتا باز است|
-|129|ابزارک صفحه اصلی|`Gj2vi` / `LV7ff`|نیازمند توسعه|[WidgetOptionsScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/WidgetOptionsScreen.kt)|خانه ← کاوش ← ابزارک صفحه اصلی|مشاهده|مشاهده|نصب و لمس واژه روز روی لانچر|ابزارک Android به تم سیستم وابسته است. آزمون حالت مرور، افزودن، تغییر اندازه، تازه‌سازی دوره‌ای و طراحی پیش‌نمایش سیستم باز است|
-|130|افزودن سریع|`Ctjp0` / `L24kD`|نیازمند توسعه|[QuickWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/QuickWordScreen.kt)|کاوش ← افزودن سریع یا پردازش متن Android|مشاهده|مشاهده|Android PROCESS_TEXT و انتخاب واژه|معنی از فرهنگ محلی و انتخاب مثال فعال است. ذخیرهٔ نهایی، صفحه‌کلید، متن بلند و میان‌برهای سایر سکوها باز است|
-|131|حریم خصوصی|`cr6JH` / `EUuDW`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← حریم خصوصی|مشاهده|مشاهده|Android دو تم|توضیح داده و دسترسی به خروجی و همگام‌سازی. قفل و مدیریت مجوزها باقی است|
-|132|بازیابی حساب|`pl98n` / `rUkIs`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|اجرا نشده|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|
+|129|ابزارک صفحه اصلی|`Gj2vi` / `LV7ff`|نیازمند توسعه|[WidgetOptionsScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/WidgetOptionsScreen.kt)|خانه ← کاوش ← ابزارک صفحه اصلی|مشاهده|مشاهده|پیش‌نمایش دو تم، تغییر اندازه و نوع|عرض پیش‌نمایش قابل انتخاب و فونت لانچر تابع عرض است. تغییر اندازهٔ واقعی و تازه‌سازی دوره‌ای نیازمند آزمون است|
+|130|افزودن سریع|`Ctjp0` / `L24kD`|نیازمند توسعه|[QuickWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/QuickWordScreen.kt)|کاوش ← افزودن سریع یا پردازش متن Android|مشاهده|مشاهده|PROCESS_TEXT، انتخاب و ثبت و مشاهدهٔ کیف|ورودی طولانی و میان‌برهای سایر پلتفرم‌ها باز است|
+|131|حریم خصوصی|`cr6JH` / `EUuDW`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← حریم خصوصی|مشاهده|مشاهده|ورود به اطلاعات برنامه در Android|قفل و مجوزهای سایر سکوها باز است|
+|132|بازیابی حساب|`pl98n` / `rUkIs`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|کاوش، خوش‌آمد، ورود، بازیابی و بازگشت در دو تم|وضعیت آفلاین اجرا شده است. ارسال کد و تغییر گذرواژه نیازمند سرویس معتبر است|

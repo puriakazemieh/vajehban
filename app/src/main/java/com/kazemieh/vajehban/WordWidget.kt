@@ -47,6 +47,12 @@ class WordWidget : AppWidgetProvider() {
         onUpdate(context, manager, intArrayOf(id))
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context, manager: AppWidgetManager, id: Int, newOptions: android.os.Bundle,
+    ) {
+        onUpdate(context, manager, intArrayOf(id))
+    }
+
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val prefs = context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit()
         appWidgetIds.forEach { prefs.remove("kind$it").remove("meaning$it") }
@@ -76,6 +82,13 @@ class WordWidget : AppWidgetProvider() {
                     }
                     val subtitle = if (kind == "daily" && word != null && prefs.getBoolean("meaning$id", false))
                         word.fa else context.getString(R.string.app_name)
+                    val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                    val size = when {
+                        width in 1..179 -> 16f
+                        width >= 280 -> 24f
+                        else -> 20f
+                    }
+                    view.setTextViewTextSize(R.id.widget_title, android.util.TypedValue.COMPLEX_UNIT_SP, size)
                     view.setTextViewText(R.id.widget_title, title)
                     view.setTextViewText(R.id.widget_subtitle, subtitle)
                     val open = Intent(context, MainActivity::class.java).setAction(OPEN).putExtra("kind", kind)

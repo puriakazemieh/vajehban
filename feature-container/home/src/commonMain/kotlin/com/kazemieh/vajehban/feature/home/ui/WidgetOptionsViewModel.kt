@@ -11,12 +11,14 @@ import kotlinx.coroutines.launch
 
 data class WidgetState(
     val kind: String = "daily",
+    val previewSize: Int = 1,
     val showMeaning: Boolean = false,
     val word: Word? = null,
     val isLoading: Boolean = false,
 )
 
 sealed interface WidgetIntent {
+    data class Preview(val size: Int) : WidgetIntent
     data object Load : WidgetIntent
     data class Select(val kind: String) : WidgetIntent
     data class Meaning(val value: Boolean) : WidgetIntent
@@ -50,6 +52,7 @@ class WidgetOptionsViewModel(private val daily: DailyWordUseCase) : ViewModel() 
                     _state.update { it.copy(word = word, isLoading = false) }
                 }
             }
+            is WidgetIntent.Preview -> _state.update { it.copy(previewSize = intent.size.coerceIn(0, 2)) }
             is WidgetIntent.Select -> _state.update { it.copy(kind = intent.kind) }
             is WidgetIntent.Meaning -> _state.update { it.copy(showMeaning = intent.value) }
             WidgetIntent.Back -> _effect.trySend(WidgetEffect.Back)

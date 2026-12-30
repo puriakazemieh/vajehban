@@ -44,15 +44,16 @@ fun WidgetOptionsScreen(
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column {
             OverlayTopBar(stringResource(Res.string.wid_home), { vm.onIntent(WidgetIntent.Back) }, closeIcon = "›")
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     choices.forEach { (key, label) ->
                         FilterChip(kind == key, { vm.onIntent(WidgetIntent.Select(key)) }, label = { Text(stringResource(label)) })
                     }
                 }
-                VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {
-                    SceneImage(Res.drawable.vb_scene_05, 148.dp)
+                VajehbanCard(Modifier.align(Alignment.CenterHorizontally)
+                    .fillMaxWidth(listOf(.62f, .84f, 1f)[state.previewSize]), backgroundColor = c.lavender) {
+                    SceneImage(Res.drawable.vb_scene_05, listOf(88.dp, 124.dp, 164.dp)[state.previewSize])
                     Spacer(Modifier.height(12.dp))
                     if (kind == "daily") {
                         val item = state.word
@@ -64,14 +65,21 @@ fun WidgetOptionsScreen(
                         }
                     } else Text(stringResource(choices.getValue(kind)), color = c.ink, fontSize = 18.sp)
                 }
+                Text(stringResource(Res.string.z129_size), color = c.ink, fontWeight = FontWeight.Bold)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(Res.string.z129_small, Res.string.z129_medium, Res.string.z129_large).forEachIndexed { index, label ->
+                        FilterChip(state.previewSize == index, { vm.onIntent(WidgetIntent.Preview(index)) },
+                            modifier = Modifier.weight(1f), label = { Text(stringResource(label)) })
+                    }
+                }
                 if (kind == "daily") Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Res.string.wid_show), Modifier.weight(1f), color = c.ink)
                     Switch(showMeaning, { vm.onIntent(WidgetIntent.Meaning(it)) })
                 }
                 Text(stringResource(if (onPin == null) Res.string.wid_unsupported else Res.string.wid_help), color = c.muted)
-                VajehbanPrimaryButton(stringResource(Res.string.wid_pin), { vm.onIntent(WidgetIntent.Pin) },
-                    Modifier.fillMaxWidth(), enabled = onPin != null)
             }
+            VajehbanPrimaryButton(stringResource(Res.string.wid_pin), { vm.onIntent(WidgetIntent.Pin) },
+                    Modifier.fillMaxWidth().padding(18.dp), enabled = onPin != null)
         }
     }
 }

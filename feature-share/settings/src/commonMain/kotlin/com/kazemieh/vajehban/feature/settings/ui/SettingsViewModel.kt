@@ -70,6 +70,7 @@ sealed interface SettingsIntent {
     data object SaveName : SettingsIntent
     data object SaveAlarm : SettingsIntent
     data object Consent : SettingsIntent
+    data object Permissions : SettingsIntent
     data object Stats : SettingsIntent
     data class ToggleDay(val index: Int) : SettingsIntent
     data class AdjustTime(val delta: Int) : SettingsIntent
@@ -84,6 +85,7 @@ sealed interface SettingsEffect {
     data object NavigateToAccessibility : SettingsEffect
     data object NavigateToGoal : SettingsEffect
     data object NavigateBack : SettingsEffect
+    data object Permissions : SettingsEffect
     data object Stats : SettingsEffect
     data class Section(val key: String) : SettingsEffect
     data class Schedule(val active: Boolean, val minute: Int, val days: Int) : SettingsEffect
@@ -123,6 +125,7 @@ class SettingsViewModel(
                     _effect.trySend(SettingsEffect.NavigateBack)
                 }
             }
+            SettingsIntent.Permissions -> _effect.trySend(SettingsEffect.Permissions)
             SettingsIntent.Stats -> _effect.trySend(SettingsEffect.Stats)
             is SettingsIntent.OpenSection -> {
                 val saved = preferences.snapshot.value

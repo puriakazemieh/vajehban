@@ -900,4 +900,15 @@
     <string name="z125_classes">زمان‌بندی کلاس‌ها</string>
     <string name="z125_reserve">تا اعلام ساعت و ظرفیت از طرف مدرس، رزرو بسته است.</string>
     <string name="z125_checkout">تا دریافت قیمت و مدت معتبر از فروشگاه، خرید در دسترس نیست.</string>
+    <string name="z129_size">اندازهٔ پیش‌نمایش</string>
+    <string name="z129_small">کوچک</string>
+    <string name="z129_medium">متوسط</string>
+    <string name="z129_large">بزرگ</string>
+    <string name="z129_lookup">یافتن معنی در دیکشنری</string>
+    <string name="z129_permissions">مدیریت مجوزها</string>
+    <string name="z129_system">اطلاعات برنامه در تنظیمات دستگاه</string>
+    <string name="z129_recovery">بازیابی حساب</string>
+    <string name="z129_return">بازگشت به ورود</string>
+    <string name="z129_lost">رمزت را فراموش کردی؟</string>
+    <string name="z129_recovery_note">پروفایل محلی گذرواژه ندارد. سرویس بازیابی حساب آنلاین متصل نیست. در این نسخه امکان درخواست کد یا تغییر رمز وجود ندارد.</string>
 </resources>

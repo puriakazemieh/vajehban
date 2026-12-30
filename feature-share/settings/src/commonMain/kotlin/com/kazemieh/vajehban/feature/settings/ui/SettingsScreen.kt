@@ -55,6 +55,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun SettingsScreen(
     section: String?,
     onOpenSection: (String) -> Unit,
+    onPermissions: (() -> Unit)? = null,
     onSchedule: ((Boolean, Int, Int) -> Unit)?,
     onExport: ((String, String) -> Unit)?,
     onStats: () -> Unit,
@@ -83,6 +84,7 @@ fun SettingsScreen(
                 is SettingsEffect.Section -> onOpenSection(eff.key)
                 is SettingsEffect.Export -> onExport?.invoke(eff.name, eff.body)
                 is SettingsEffect.Schedule -> onSchedule?.invoke(eff.active, eff.minute, eff.days)
+                SettingsEffect.Permissions -> onPermissions?.invoke()
                 SettingsEffect.Stats -> onStats()
                 SettingsEffect.NavigateBack -> onNavigateBack()
             }
@@ -207,8 +209,10 @@ fun SettingsScreen(
                             Modifier.fillMaxWidth(), enabled = state.consent && s.userEmail.isNotBlank() && !state.syncing)
                     }
                     "privacy" -> {
-                        SceneImage(Res.drawable.vb_scene_03, 156.dp)
+                        SceneImage(Res.drawable.vb_scene_07, 156.dp)
                         Text(stringResource(Res.string.settings_privacy_note), color = colors.ink)
+                        if (onPermissions != null) MenuItem(stringResource(Res.string.z129_permissions), VajehbanIcons.Lock, 0,
+                            stringResource(Res.string.z129_system)) { send(SettingsIntent.Permissions) }
                         MenuItem(stringResource(Res.string.settings_files), VajehbanIcons.Cards, 1) { send(SettingsIntent.OpenSection("files")) }
                         MenuItem(stringResource(Res.string.settings_sync), VajehbanIcons.Compass, 0) { send(SettingsIntent.OpenSection("sync")) }
                     }

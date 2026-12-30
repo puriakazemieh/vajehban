@@ -51,7 +51,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
-enum class OnboardingStep { WELCOME, LOGIN, SIGNUP }
+enum class OnboardingStep { WELCOME, LOGIN, SIGNUP, RECOVERY }
 
 data class OnboardingState(
     val step: OnboardingStep = OnboardingStep.WELCOME,
@@ -97,7 +97,7 @@ class OnboardingViewModel(
             is OnboardingIntent.EmailChanged -> _state.update { it.copy(email = intent.value) }
             OnboardingIntent.SubmitAuth -> {
                 val s = _state.value
-                if (s.step == OnboardingStep.WELCOME || !s.canSubmitLogin ||
+                if (s.step == OnboardingStep.WELCOME || s.step == OnboardingStep.RECOVERY || !s.canSubmitLogin ||
                     (s.step == OnboardingStep.SIGNUP && !s.canSubmitSignup)) return
                 val finalEmail = s.email.trim()
                 val finalName = if (s.step == OnboardingStep.SIGNUP) s.name.trim()
@@ -181,6 +181,19 @@ fun OnboardingScreen(
                 }
             }
 
+            OnboardingStep.RECOVERY -> {
+                val back = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.LOGIN)) }
+                Column(Modifier.fillMaxSize()) {
+                    DetailHeading(stringResource(Res.string.z129_recovery), back)
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        SceneImage(Res.drawable.vb_scene_01, 176.dp)
+                        Text(stringResource(Res.string.z129_lost), color = colors.ink, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.z129_recovery_note), color = colors.muted)
+                    }
+                    VajehbanPrimaryButton(stringResource(Res.string.z129_return), back, Modifier.fillMaxWidth().padding(18.dp))
+                }
+            }
             OnboardingStep.LOGIN, OnboardingStep.SIGNUP -> {
                 val signup = state.step == OnboardingStep.SIGNUP
                 Column(Modifier.fillMaxSize().imePadding()) {
@@ -201,6 +214,8 @@ fun OnboardingScreen(
                             Text(stringResource(Res.string.o55_invalid), color = colors.error)
                         }
                         Text(stringResource(Res.string.auth_local), color = colors.muted)
+                        if (!signup) VajehbanSecondaryButton(stringResource(Res.string.z129_recovery),
+                            { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.RECOVERY)) }, Modifier.fillMaxWidth())
                     }
                     VajehbanPrimaryButton(stringResource(Res.string.profile_local),
                         { viewModel.onIntent(OnboardingIntent.SubmitAuth) }, Modifier.fillMaxWidth().padding(18.dp),

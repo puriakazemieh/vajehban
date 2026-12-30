@@ -91,6 +91,15 @@ class MainActivity : AppCompatActivity() {
             App(
                 initialSharedText = sharedText,
                 initialScreen = firstScreen,
+                onPermissions = {
+                    val settings = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        android.net.Uri.fromParts("package", packageName, null))
+                    try {
+                        startActivity(settings)
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        Toast.makeText(this, R.string.permissions_unavailable, Toast.LENGTH_LONG).show()
+                    }
+                },
                 onPinWidget = { kind, meaning -> WordWidget.request(this, kind, meaning) },
                 onPickWords = { callback ->
                     wordFile = callback

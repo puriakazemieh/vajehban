@@ -13,4 +13,5 @@
     <string name="widget_review">مرور امروز</string>
     <string name="widget_unavailable">نصب ابزارک پشتیبانی نمی‌شود.</string>
     <string name="import_failed">یک فایل متنی UTF-8 با حجم حداکثر یک مگابایت انتخاب کن.</string>
+    <string name="permissions_unavailable">تنظیمات مجوزهای دستگاه در دسترس نیست.</string>
 </resources>

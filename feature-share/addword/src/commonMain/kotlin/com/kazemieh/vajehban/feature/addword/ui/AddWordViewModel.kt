@@ -27,6 +27,8 @@ data class BulkCandidate(
 data class AddWordState(
     val extra: Boolean = false,
     val selection: String = "",
+    val quickMode: Boolean = false,
+    val missingTerm: Boolean = false,
     val activeTab: AddWordTab = AddWordTab.MANUAL,
     val destination: WordDestination = WordDestination.LEITNER,
     val german: String = "",
@@ -94,19 +96,19 @@ class AddWordViewModel(
         when (intent) {
             AddWordIntent.ToggleExtra -> _state.update { it.copy(extra = !it.extra) }
             is AddWordIntent.Quick -> {
-                if (state.value.selection != intent.selection) {
-                    _state.value = AddWordState(selection = intent.selection, destination = WordDestination.BAG)
+                if (!state.value.quickMode || state.value.selection != intent.selection) {
+                    _state.value = AddWordState(quickMode = true, selection = intent.selection, destination = WordDestination.BAG)
                     onIntent(AddWordIntent.Suggest(intent.selection.trim()))
                 }
             }
             is AddWordIntent.Suggest -> {
                 val hit = com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine.lookupExactOrInflected(intent.term)?.entry
                 _state.update { it.copy(german = hit?.lemma ?: intent.term, persian = hit?.meaningsFa?.firstOrNull().orEmpty(),
-                    selectedArticle = hit?.article, saveFailed = false) }
+                    selectedArticle = hit?.article, missingTerm = hit == null && intent.term.isNotBlank(), saveFailed = false) }
             }
             is AddWordIntent.SetTab -> _state.update { it.copy(activeTab = intent.tab) }
             is AddWordIntent.SetDestination -> _state.update { it.copy(destination = intent.dest) }
-            is AddWordIntent.GermanChanged -> _state.update { it.copy(german = intent.value, selectedArticle = if (it.selection.isEmpty()) it.selectedArticle else null, saveFailed = false) }
+            is AddWordIntent.GermanChanged -> _state.update { it.copy(german = intent.value, selectedArticle = if (it.quickMode) null else it.selectedArticle, missingTerm = false, saveFailed = false) }
             is AddWordIntent.PersianChanged -> _state.update { it.copy(persian = intent.value) }
             is AddWordIntent.ArticleSelected -> _state.update {
                 it.copy(selectedArticle = if (it.selectedArticle == intent.article) null else intent.article)

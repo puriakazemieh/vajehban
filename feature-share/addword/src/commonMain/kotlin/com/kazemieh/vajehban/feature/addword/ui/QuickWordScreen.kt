@@ -40,14 +40,14 @@ fun QuickWordScreen(
         }
     }
     Box(Modifier.fillMaxSize().background(c.background)) {
-        Column {
+        Column(Modifier.fillMaxSize().imePadding()) {
             OverlayTopBar(stringResource(Res.string.wid_quick), onBack, closeIcon = "›")
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (text.isNotBlank()) {
                     Text(stringResource(Res.string.wid_text), color = c.muted)
                     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {
-                        BidiText(text, color = c.ink, fontWeight = FontWeight.Bold)
+                        BidiText(text, Modifier.fillMaxWidth(), color = c.ink, fontWeight = FontWeight.Bold)
                     }
                     val tokens = remember(text) { Regex("[A-Za-zäöüÄÖÜß]+").findAll(text).map { it.value }.distinct().take(32).toList() }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -59,6 +59,11 @@ fun QuickWordScreen(
                 VajehbanTextField(state.german, { vm.onIntent(AddWordIntent.GermanChanged(it)) },
                     stringResource(Res.string.wid_term), Modifier.fillMaxWidth(),
                     inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                if (state.persian.isBlank() && state.german.isNotBlank()) {
+                    VajehbanSecondaryButton(stringResource(Res.string.z129_lookup),
+                        { vm.onIntent(AddWordIntent.Suggest(state.german.trim())) }, Modifier.fillMaxWidth())
+                    if (state.missingTerm) Text(stringResource(Res.string.dict_empty, state.german), color = c.muted)
+                }
                 VajehbanTextField(state.persian, { vm.onIntent(AddWordIntent.PersianChanged(it)) },
                     stringResource(Res.string.wid_fa), Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -74,9 +79,9 @@ fun QuickWordScreen(
                     Switch(state.exampleDe.isNotBlank(), { vm.onIntent(AddWordIntent.ExampleChanged(if (it) text else "")) })
                 }
                 if (state.saveFailed) Text(stringResource(Res.string.wid_failed), color = c.error)
-                VajehbanPrimaryButton(stringResource(Res.string.wid_add),
-                    { vm.onIntent(AddWordIntent.SaveManual) }, Modifier.fillMaxWidth(), enabled = state.canSaveManual && !state.isSaving)
             }
+            VajehbanPrimaryButton(stringResource(Res.string.wid_add),
+                    { vm.onIntent(AddWordIntent.SaveManual) }, Modifier.fillMaxWidth().padding(18.dp), enabled = state.canSaveManual && !state.isSaving)
         }
     }
 }
