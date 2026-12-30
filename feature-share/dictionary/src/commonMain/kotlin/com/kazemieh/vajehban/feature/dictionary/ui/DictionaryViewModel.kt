@@ -35,11 +35,16 @@ data class DictionaryState(
     val selectedEntry: DictEntryModel? = null,
     val selectedExampleLevel: String = "همه",
     val selectedTenseIndex: Int = 0,
-    val bookmarkedIds: Set<Long> = setOf(1L, 5L),
-    val recentQueries: List<String> = listOf("gehen", "Entscheidung", "Krankenhaus"),
+    val bookmarkedIds: Set<Long> = emptySet(),
+    val recentEntries: List<DictEntryModel> = emptyList(),
+    val panel: EntryPanel = EntryPanel.Meaning,
 )
 
+enum class EntryPanel { Meaning, Conjugation, Context }
+
 sealed interface DictionaryIntent {
+    data object ClearHistory : DictionaryIntent
+    data class Panel(val panel: EntryPanel) : DictionaryIntent
     data class QueryChanged(val value: String) : DictionaryIntent
     data class ModeSelected(val mode: DictionaryMode) : DictionaryIntent
     data class CefrSelected(val level: String) : DictionaryIntent
@@ -61,9 +66,14 @@ sealed interface DictionaryEffect {
 
 class DictionaryViewModel(
     private val leitnerUseCases: LeitnerUseCaseGroup,
+    private val preferences: com.kazemieh.vajehban.preferences.VajehbanPreferences,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DictionaryState())
+    private val entriesById = OfflineDictionaryEngine.entries.associateBy { it.id }
+    private val _state = MutableStateFlow(DictionaryState(
+        bookmarkedIds = preferences.bookmarkedEntryIds(),
+        recentEntries = preferences.recentEntryIds().mapNotNull(entriesById::get),
+    ))
     val state: StateFlow<DictionaryState> = _state.asStateFlow()
 
     private val _effect = Channel<DictionaryEffect>(Channel.BUFFERED)
@@ -79,9 +89,15 @@ class DictionaryViewModel(
                     hits = OfflineDictionaryEngine.search(s.query, intent.level),
                 )
             }
-            is DictionaryIntent.OpenEntry -> _state.update { s ->
-                val nextRecent = (listOf(intent.entry.lemma) + s.recentQueries).distinct().take(6)
-                s.copy(selectedEntry = intent.entry, selectedExampleLevel = "همه", selectedTenseIndex = 0, recentQueries = nextRecent)
+            DictionaryIntent.ClearHistory -> {
+                preferences.clearHistory()
+                _state.update { it.copy(recentEntries = emptyList()) }
+            }
+            is DictionaryIntent.Panel -> _state.update { it.copy(panel = intent.panel) }
+            is DictionaryIntent.OpenEntry -> {
+                val recent = preferences.recordEntry(intent.entry.id).mapNotNull(entriesById::get)
+                _state.update { it.copy(selectedEntry = intent.entry, selectedExampleLevel = "همه",
+                    panel = EntryPanel.Meaning, selectedTenseIndex = 0, recentEntries = recent) }
             }
             is DictionaryIntent.OpenByLemma -> {
                 val hit = OfflineDictionaryEngine.lookupExactOrInflected(intent.lemma)
@@ -92,12 +108,15 @@ class DictionaryViewModel(
                     _state.update { it.copy(selectedEntry = null) }
                 }
             }
-            DictionaryIntent.CloseDetail -> _state.update { it.copy(selectedEntry = null) }
+            DictionaryIntent.CloseDetail -> _state.update {
+                if (it.panel == EntryPanel.Meaning) it.copy(selectedEntry = null)
+                else it.copy(panel = EntryPanel.Meaning)
+            }
             is DictionaryIntent.ExampleLevelSelected -> _state.update { it.copy(selectedExampleLevel = intent.level) }
             is DictionaryIntent.TenseSelected -> _state.update { it.copy(selectedTenseIndex = intent.index) }
-            is DictionaryIntent.ToggleBookmark -> _state.update { s ->
-                val next = if (intent.entryId in s.bookmarkedIds) s.bookmarkedIds - intent.entryId else s.bookmarkedIds + intent.entryId
-                s.copy(bookmarkedIds = next)
+            is DictionaryIntent.ToggleBookmark -> {
+                val ids = preferences.toggleBookmark(intent.entryId)
+                _state.update { it.copy(bookmarkedIds = ids) }
             }
             is DictionaryIntent.Speak -> viewModelScope.launch { _effect.send(DictionaryEffect.PlayTts(intent.text)) }
             is DictionaryIntent.AddToLeitner -> saveEntry(intent.entry, toBag = false)

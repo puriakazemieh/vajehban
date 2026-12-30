@@ -67,6 +67,8 @@ import com.kazemieh.vajehban.feature.courses.ui.CoursesScreen
 import com.kazemieh.vajehban.feature.courses.ui.coursesPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.di.dictionaryPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryScreen
+import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryViewModel
+import com.kazemieh.vajehban.feature.dictionary.ui.DictionaryIntent
 import com.kazemieh.vajehban.feature.dictionary.ui.WordPopupSheet
 import com.kazemieh.vajehban.feature.exam.di.examPresentationModule
 import com.kazemieh.vajehban.feature.exam.ui.BagExamScreen
@@ -198,11 +200,15 @@ fun App(
     }
 
     // Intercept system Back button everywhere except when resting on Home with no overlay/popup
+    val dictionary = org.koin.compose.viewmodel.koinViewModel<DictionaryViewModel>()
+    val dictionaryState by dictionary.state.collectAsStateWithLifecycle()
+    val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
     val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
     PlatformBackHandler(enabled = shouldHandleBack) {
         when {
             popupWordToken != null -> popupWordToken = null
             overlayStack.isNotEmpty() -> popOverlay()
+            inWord -> dictionary.onIntent(DictionaryIntent.CloseDetail)
             currentTab != MainTab.HOME -> currentTab = MainTab.HOME
         }
     }
@@ -246,7 +252,7 @@ fun App(
             ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Gamification Top Strip (hidden when overlay is open)
-                if (activeOverlay == null && currentTab != MainTab.HOME) {
+                if (activeOverlay == null && currentTab != MainTab.HOME && !inWord) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -313,6 +319,7 @@ fun App(
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.DICTIONARY -> DictionaryScreen(
+                            viewModel = dictionary,
                             onPlayTts = { tts.speak(it) },
                             onShowToast = { toastMessage = it },
                         )
@@ -320,7 +327,7 @@ fun App(
                 }
 
                 // 5-Tab Bottom Bar (hidden when any overlay is open)
-                if (activeOverlay == null) {
+                if (activeOverlay == null && !inWord) {
                     VajehbanNavigationBar(
                         currentTab = currentTab,
                         onSelectTab = { tab ->

@@ -23,6 +23,7 @@ kotlin {
         commonMain.dependencies {
             implementation(project(":core:common"))
             implementation(project(":core:domain"))
+            implementation(project(":core:preferences"))
             implementation(project(":core:linguistics"))
             implementation(project(":core:designsystem"))
             implementation(project(":core:audio"))

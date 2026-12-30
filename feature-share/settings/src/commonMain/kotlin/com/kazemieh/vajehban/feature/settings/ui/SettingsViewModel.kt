@@ -200,7 +200,9 @@ class SettingsViewModel(
                 val (fileName, content) = if (asAnki) {
                     "vajehban_anki_export.tsv" to words.joinToString("\n") { w ->
                         val front = listOfNotNull(w.article, w.de).joinToString(" ")
-                        "$front\t${w.fa}\t${w.exampleDe.orEmpty()}"
+                        listOf(front, w.fa, w.exampleDe.orEmpty()).joinToString("\t") {
+                            it.replace('\n', ' ').replace('\r', ' ').replace('\t', ' ')
+                        }
                     }
                 } else {
                     "vajehban_backup.json" to Json.encodeToString(words)

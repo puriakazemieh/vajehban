@@ -223,4 +223,20 @@
     <string name="settings_no_sync">ارسال انجام نشده است</string>
     <string name="settings_contact">برای ارسال، ابتدا اطلاعات حساب را کامل کنید.</string>
     <string name="settings_sources">• Kaikki.org / Wiktionary (CC BY-SA 4.0)\n• Wikidata Lexemes (CC0 Public Domain)\n• FreeDict &amp; WikDict (GPL / CC BY-SA)\n• Tatoeba Parallel Sentences (CC BY 2.0 FR)\n• OpenThesaurus &amp; OdeNet (LGPL / CC BY-SA)\n• Lingua Libre Audio (CC BY-SA / CC0)\n• LanguageTool German (LGPL 2.1)\n• فونت وزیرمتن و Outfit (SIL OFL 1.1)</string>
+    <string name="dict_recent">جست‌وجوهای اخیر</string>
+    <string name="dict_clear">پاک کردن</string>
+    <string name="dict_result">نتایج جست‌وجو</string>
+    <string name="dict_bookmark">نشان کردن</string>
+    <string name="dict_unmark">حذف نشان</string>
+    <string name="dict_details">معنی واژه</string>
+    <string name="dict_conjugate">صرف فعل</string>
+    <string name="dict_examples">معنی در بافت</string>
+    <string name="dict_compound">واژه‌های مرکب</string>
+    <string name="dict_compound_rule">حرف تعریف از بخش پایانی واژه می‌آید.</string>
+    <string name="dict_missing_example">برای این سطح مثالی ثبت نشده است.</string>
+    <string name="dict_related">واژه‌های مرتبط</string>
+    <string name="dict_inflected">صورت صرف‌شده · %1$s</string>
+    <string name="dict_add">افزودن به لایتنر</string>
+    <string name="dict_empty">نتیجه‌ای برای «%1$s» پیدا نشد</string>
+    <string name="dict_meaning">معانی فارسی</string>
 </resources>

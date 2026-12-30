@@ -43,6 +43,28 @@ class VajehbanPreferences(
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
 
+    fun recentEntryIds(): List<Long> = readIds("dictionary_recent").take(6)
+
+    fun bookmarkedEntryIds(): Set<Long> = readIds("dictionary_books").toSet()
+
+    private fun readIds(key: String) = settings.getString(key, "").split(',')
+        .mapNotNull { it.toLongOrNull() }.distinct()
+
+    fun recordEntry(id: Long): List<Long> {
+        val history = (listOf(id) + recentEntryIds()).distinct().take(6)
+        settings.putString("dictionary_recent", history.joinToString(","))
+        return history
+    }
+
+    fun clearHistory() = settings.remove("dictionary_recent")
+
+    fun toggleBookmark(id: Long): Set<Long> {
+        val ids = bookmarkedEntryIds()
+        val updated = if (id in ids) ids - id else ids + id
+        settings.putString("dictionary_books", updated.joinToString(","))
+        return updated
+    }
+
     private fun readThemeMode(): ThemeMode {
         val saved = settings.getStringOrNull("theme_mode")
         if (saved != null) return ThemeMode.entries.find { it.name == saved } ?: ThemeMode.System
