@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۴۹**. دورهٔ سفر، پرداخت، نقشهٔ مهارت و آمار.
+**ادامه از ردیف ۵۵**. خوش‌آمد، حساب و تنظیمات.
 
 دور سوم از انتهای جدول عبور کرد. ۱۰۶ ردیف غیرمسدود در این دور بازبینی شده‌اند. از ۲۶ ردیف مسدود، بخش محلی ۲۴ ردیف بررسی شد. دو حالت تراکنش ۵۱ و ۶۶ با رسید معتبر اجرا نشده‌اند. وضعیت «مشاهده» فقط ثبت اجرای بصری است. هیچ ردیفی هنوز تأیید نهایی طراحی و دسترس‌پذیری روی تمام هدف‌ها ندارد.
 
@@ -354,6 +354,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 فرمان Gradle مرحلهٔ شنیداری در ۲ دقیقه و ۱۸ ثانیه موفق شد. ۱۰۵ آزمون بدون شکست و پرش. Android اجرا، JS و iOS Simulator کامپایل شدند.
 
+### دور چهارم، دوره‌ها و آمار
+
+[دورهٔ سفر](evidence/travel50.jpg)، [بررسی خرید](evidence/checkout50.jpg)، [نقشهٔ مهارت](evidence/skills50.jpg)، [آمار](evidence/stats50.jpg)، [نشان‌ها](evidence/club50.jpg)، [بازه‌های زمانی و درس‌ها](evidence/periods50.jpg). [ورود به تمرین آدرس](evidence/routes50.jpg). ۴۲ واژه و عبارت در هفت بستهٔ تازه، سه درس نخست و نمایش همهٔ سرفصل‌ها. درگاه متصل نیست و ردیف ۵۱ بدون رسید معتبر اجرا نشد. آمار هفته متناسب با تاریخ واقعی است.
+
+دو اجرای فرمان Gradle مرحلهٔ شنیداری در ۷۷ و ۱۰ ثانیه موفق شدند. ۱۰۵ تست بدون شکست یا پرش. اجرای اندروید و کامپایل JS و iOS Simulator.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -408,12 +414,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های من|مشاهده|مشاهده|دو تم، ذخیره و فیلتر A1، تست متن بدون سطح|سطح اختیاری از A1 تا C2 در برچسب یادداشت ذخیره می‌شود. تعداد واژه‌های ذخیره‌شده برای هر متن هنوز در دسترس نیست|
 |47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← متن‌های من ← انتخاب متن|مشاهده|مشاهده|دو تم، ورود به متن شخصی و کارت der Zug با جمع|کارت مدخل و کنترل سرعت فعال است. عرض باریک، پخش و آزمون متن طولانی در دستگاه‌های دیگر باقی است|
 |48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← همه ← موقعیت‌های روزمره|مشاهده|مشاهده|دو تم، جست‌وجوی عنوان و موضوع و تست سطح|عنوان و توضیح موضوعی اضافه شد. سطح پیشنهادی تألیفی و افزودن گروهی نیاز به تأیید دارد|
-|49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← آلمانی برای سفر|مشاهده|مشاهده|دو تم، ورود به تمرین و بازگشت|سه تمرین محلی رایگان اضافه شد. دورهٔ پولی دوازده‌درس، قیمت معتبر و رسانهٔ اصلی در دسترس نیست|
-|50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|فهرست مبلغ، انتخاب درگاه و بازگشت در حالت قطع|اعتبارسنجی تخفیف و مبلغ، درگاه و استعلام رسید لازم است. پرداخت اجرا نشده|
+|49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← آلمانی برای سفر|مشاهده|مشاهده|دو تم، باز کردن سرفصل و آزمون حدود ۱۲ مسیر|۱۲ تمرین رایگان شامل ۷ بستهٔ تازه. دورهٔ پولی، ویدیو و قیمت تأییدشدهٔ سفر موجود نیست|
+|50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|دو تم، صفحهٔ بررسی خرید دورهٔ محلی و بازگشت|شمار درس واقعی. تخفیف، قیمت نهایی، تراکنش و تأیید رسید در دسترس نیست|
 |51|خرید موفق|`NuLB3` / `ahkf8`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
-|52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← نقشهٔ مهارت‌ها|مشاهده|مشاهده|دو تم، تمرین مکالمه و بازگشت|الگوی اولیهٔ شش نمره پنهان است. ارزیابی مستقل و ثبت نتیجهٔ واقعی هر مهارت هنوز در دسترس نیست|
-|53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری|مشاهده|مشاهده|دو تم، هفته، ماه و سال|ماه برای سی روز اخیر و سال برای دوازده ماه تقویمی تا امروز است. آزمون دسترس‌پذیری و تغییر روز در حالت باز باقی است|
-|54|لیگ و نشان‌ها|`khnfR` / `KRrdk`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار ← لیگ و نشان‌ها|مسدود|مسدود|امتیاز هفت روز و نشان‌های محلی در دو تم|شناسه و API لیگ و رتبه‌بندی در دسترس نیست. برای رتبه یا شرکت‌کنندگان دادهٔ ساختگی نمایش داده نمی‌شود|
+|52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← نقشهٔ مهارت‌ها|مشاهده|مشاهده|دو تم، وضعیت بدون ارزیابی با شش مسیر تمرین|ارزیابی مستقل لازم است. بدون داده، نمودار نمره رسم نمی‌شود|
+|53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری|مشاهده|مشاهده|دو تم، هفته، ماه، سال و ورود به مهارت‌ها|روز هفته و برچسب دسترس‌پذیری بازه، بازخوانی تاریخ در هر دقیقه. تغییر واقعی روز و صفحه‌خوان باز است|
+|54|لیگ و نشان‌ها|`khnfR` / `KRrdk`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار ← لیگ و نشان‌ها|مسدود|مسدود|دو تم، آمار محلی از مسیر کاوش ← باشگاه|هدف زنجیرهٔ هفت‌روزه و صد کارت از وضعیت کاربر. رتبه و کاربران دیگر به API نیاز دارند|
 |55|خوش‌آمد|`tG699` / `EB8Vm`|موجود و نیازمند بازطراحی|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← حساب من ← ورود و ثبت‌نام|مشاهده|مشاهده|دو تم و ورود به هر دو فرم|سنجش در عرض کم و فونت بزرگ باقی است|
 |56|ورود|`eVWbZ` / `Y6zws`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← حساب من ← ورود و ثبت‌نام ← ورود|مسدود|مسدود|فرم محلی و تغییر تم|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|
 |57|ثبت‌نام|`clD2u` / `z6JS4`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← حساب من ← ورود و ثبت‌نام ← ساخت حساب|مسدود|مسدود|فرم محلی و تغییر تم|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|

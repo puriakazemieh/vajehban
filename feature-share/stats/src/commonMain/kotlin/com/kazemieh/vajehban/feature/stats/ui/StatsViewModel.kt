@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -116,9 +119,16 @@ class StatsViewModel(
             }
         }
         viewModelScope.launch {
-            statsRepository.observeRecentDailyStats(366).collect { rows ->
-                val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 366)
-                val claims = statsRepository.claimedRewards(activityDate().toString())
+            val dates = flow {
+                while (true) {
+                    emit(activityDate())
+                    delay(60_000L)
+                }
+            }.distinctUntilChanged()
+            combine(statsRepository.observeRecentDailyStats(366), dates) { rows, date -> rows to date }
+                .collect { (rows, date) ->
+                val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 366, date)
+                val claims = statsRepository.claimedRewards(date.toString())
                 _state.update { it.copy(history = history, claimed = claims) }
             }
         }

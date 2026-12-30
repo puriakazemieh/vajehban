@@ -16,8 +16,10 @@ class CourseOutlineTest {
 
     @Test
     fun travelRoutesAreDistinctAndBounded() {
-        val travel = CourseUi("travel-local", "", "", 0, "", "", List(3) { "" to true })
-        assertEquals(listOf("sp_transit", "sp_hotel", "sp_cafe"), travel.syllabus.indices.map { travel.practiceAt(it, false) })
-        assertNull(travel.practiceAt(3, true))
+        val travel = CourseUi("travel-local", "", "", 0, "", "", List(12) { "" to true })
+        val routes = travel.syllabus.indices.map { travel.practiceAt(it, false) }
+        assertEquals(12, routes.filterNotNull().distinct().size)
+        assertEquals(listOf("sp_transit", "sp_directions", "sp_hotel"), routes.take(3))
+        assertNull(travel.practiceAt(12, true))
     }
 }

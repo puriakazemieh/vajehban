@@ -67,12 +67,27 @@ data class CourseUi(
     val syllabus: List<Pair<String, Boolean>>, // title to unlockedPreview
 )
 
+internal val travelOutline = listOf(
+    "sp_transit" to Res.string.c49_train,
+    "sp_directions" to Res.string.trip_directions,
+    "sp_hotel" to Res.string.c49_hotel,
+    "sp_cafe" to Res.string.c49_cafe,
+    "sp_airport" to Res.string.trip_airport,
+    "sp_luggage" to Res.string.trip_luggage,
+    "sp_taxi" to Res.string.trip_taxi,
+    "sp_museum" to Res.string.trip_museum,
+    "sp_weather" to Res.string.trip_weather,
+    "sp_shop" to Res.string.trip_shop,
+    "sp_doctor" to Res.string.trip_doctor,
+    "sp_return" to Res.string.trip_return,
+)
+
 internal val CourseUi.localPractice get() = id == "travel-local"
 internal fun CourseUi.practiceAt(index: Int, owned: Boolean): String? {
     val row = syllabus.getOrNull(index) ?: return null
     if (!owned && !row.second) return null
     return when (id) {
-        "travel-local" -> listOf("sp_transit", "sp_hotel", "sp_cafe").getOrNull(index)
+        "travel-local" -> travelOutline.getOrNull(index)?.first
         "c1" -> if (index == 0) "pronun" else "sentenceBuild"
         "c2" -> if (index == 0) "cases" else "cloze"
         "c3" -> "shadow"
@@ -85,8 +100,7 @@ private fun travelCourse() = CourseUi(
     id = "travel-local", title = stringResource(Res.string.c49_title), level = "A1–A2",
     priceThousandToman = 0, meta = stringResource(Res.string.c49_meta),
     longDesc = stringResource(Res.string.c49_desc),
-    syllabus = listOf(Res.string.c49_train, Res.string.c49_hotel, Res.string.c49_cafe)
-        .map { stringResource(it) to true },
+    syllabus = travelOutline.map { stringResource(it.second) to true },
 )
 
 enum class CourseInfo { Pro, Live }
@@ -99,6 +113,7 @@ data class CoursesState(
     val info: CourseInfo? = null,
     val courses: List<CourseUi> = defaultCourses(),
     val purchasedIds: Set<String> = emptySet(),
+    val outlineExpanded: Boolean = false,
     val selectedCourse: CourseUi? = null,
     val checkoutCourse: CourseUi? = null,
     val selectedGateway: String = "زرین‌پال",
@@ -112,6 +127,7 @@ sealed interface CoursesIntent {
     data object SaveCurrent : CoursesIntent
     data class ShowInfo(val info: CourseInfo) : CoursesIntent
     data object Back : CoursesIntent
+    data object ToggleOutline : CoursesIntent
     data class OpenCourse(val course: CourseUi) : CoursesIntent
     data object CloseDetail : CoursesIntent
     data class StartCheckout(val course: CourseUi) : CoursesIntent
@@ -151,7 +167,8 @@ class CoursesViewModel(
                     else -> it.copy(savedOnly = false, level = null)
                 }
             }
-            is CoursesIntent.OpenCourse -> _state.update { it.copy(selectedCourse = intent.course) }
+            CoursesIntent.ToggleOutline -> _state.update { it.copy(outlineExpanded = !it.outlineExpanded) }
+            is CoursesIntent.OpenCourse -> _state.update { it.copy(selectedCourse = intent.course, outlineExpanded = false) }
             CoursesIntent.CloseDetail -> _state.update { it.copy(selectedCourse = null) }
             is CoursesIntent.StartCheckout -> _state.update {
                 if (intent.course.localPractice || intent.course.id in it.purchasedIds ||
@@ -215,7 +232,7 @@ fun CoursesScreen(
                         SceneImage(c.cover(), 150.dp)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(c.title, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
-                            Text(c.level, color = colors.brand)
+                            Text(stringResource(Res.string.lesson_steps, c.syllabus.size.toFa()), color = colors.brand)
                         }
                         VajehbanCard {
                             Row(Modifier.fillMaxWidth()) {
@@ -267,8 +284,17 @@ fun CoursesScreen(
                         if (owned) Text(stringResource(Res.string.download_unavailable), color = colors.muted)
                         if (saved) Text(stringResource(Res.string.course_remove), color = colors.brand,
                             modifier = Modifier.clickable { viewModel.onIntent(CoursesIntent.SaveCurrent) })
-                        Text(stringResource(Res.string.course_outline), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                        c.syllabus.forEachIndexed { index, row ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.course_outline), Modifier.weight(1f), color = colors.ink,
+                                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                            if (c.syllabus.size > 3) androidx.compose.material3.TextButton(
+                                onClick = { viewModel.onIntent(CoursesIntent.ToggleOutline) },
+                            ) {
+                                Text(stringResource(if (state.outlineExpanded) Res.string.b36_fewer else Res.string.trip_outline), color = colors.brand)
+                            }
+                        }
+                        val visibleLessons = if (state.outlineExpanded) c.syllabus else c.syllabus.take(3)
+                        visibleLessons.forEachIndexed { index, row ->
                             val target = c.practiceAt(index, owned)
                             val (ink, bg) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
                                 colors.orange to colors.amber)[index % 3]

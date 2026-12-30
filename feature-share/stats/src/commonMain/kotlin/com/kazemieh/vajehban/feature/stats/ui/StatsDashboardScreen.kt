@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -162,6 +164,22 @@ fun StatsDashboardScreen(
                             Text(stringResource(Res.string.stats_league_offline), color = colors.inverse)
                         }
                         Text(stringResource(Res.string.s52_badges), color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            listOf(
+                                Triple(Res.string.s52_chain, state.streak.current, 7),
+                                Triple(Res.string.s52_cards, state.totalWords, 100),
+                            ).forEachIndexed { index, (label, current, target) ->
+                                val reached = current >= target
+                                val tint = if (index == 0) colors.lavender else colors.mint
+                                val ink = if (index == 0) colors.brand else colors.success
+                                Column(Modifier.weight(1f).background(tint, RoundedCornerShape(18.dp)).padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(if (reached) VajehbanIcons.Medal else VajehbanIcons.Lock, null, tint = ink)
+                                    Text(stringResource(label), color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.stats_quest_progress, current.toFa(), target.toFa()), color = ink)
+                                }
+                            }
+                        }
                         val badges = listOf(
                             Triple(Res.string.s52_active, state.history.takeLast(7).count { it.xp > 0 || it.reviewCount > 0 }, 7),
                             Triple(Res.string.s52_reviews, state.history.takeLast(30).sumOf { it.reviewCount }, 50),
@@ -426,12 +444,20 @@ private fun ActivitySummary(state: StatsDashboardState, send: (StatsIntent) -> U
     val max = (bars.maxOfOrNull { it.points } ?: 0L).coerceAtLeast(1L)
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).heightIn(min = 145.dp), verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        val weekdays = stringResource(Res.string.settings_week).split('،')
         bars.forEachIndexed { i, bar ->
-            Column(Modifier.widthIn(min = if (period == ActivityPeriod.Year) 30.dp else 44.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            val weekday = weekdays[calendarCell(kotlinx.datetime.LocalDate.parse(bar.to)).offset]
+            val points = stringResource(Res.string.s52_points, bar.points.toFa())
+            val description = listOf(weekday, bar.from.toFa(), bar.to.toFa(), points).distinct().joinToString(" · ")
+            Column(Modifier.clearAndSetSemantics { contentDescription = description }.widthIn(min = if (period == ActivityPeriod.Year) 30.dp else 44.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(bar.points.toFa(), fontSize = 11.sp, color = c.ink)
                 Box(Modifier.width(if (period == ActivityPeriod.Year) 20.dp else 26.dp).height((bar.points.coerceAtLeast(0) * 96f / max).coerceAtLeast(2f).dp)
                     .background(if (i == bars.lastIndex) c.primary else c.brand.copy(alpha = 0.45f), RoundedCornerShape(7.dp)))
-                Text((if (period == ActivityPeriod.Year) bar.to.substring(5, 7) else bar.to.takeLast(2)).toFa(),
+                Text(when (period) {
+                    ActivityPeriod.Week -> weekday.take(1)
+                    ActivityPeriod.Month -> bar.to.takeLast(2).toFa()
+                    ActivityPeriod.Year -> bar.to.substring(5, 7).toFa()
+                },
                     fontSize = 12.sp, color = c.muted)
             }
         }
