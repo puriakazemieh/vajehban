@@ -1039,4 +1039,8 @@
     <string name="path_next">مرحلهٔ بعد</string>
     <string name="path_right">پاسخ درست</string>
     <string name="path_wrong">پاسخ انتخابی نادرست</string>
+    <string name="parallel_seen">دیده‌شده</string>
+    <string name="parallel_learning">یادگیری</string>
+    <string name="parallel_known">مسلط</string>
+    <string name="parallel_error">وضعیت واژه ذخیره نشد</string>
 </resources>

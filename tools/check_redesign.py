@@ -1,5 +1,7 @@
 """Validate the local v2 handoff and tracker. This does not test the rendered UI."""
 import argparse
+import hashlib
+import struct
 import json
 import re
 from collections import Counter
@@ -21,10 +23,52 @@ def require(condition, message):
         raise SystemExit(message)
 
 
+# File stems emitted by NavigationUiTest, in SCREENS.md order.
+CAPTURES = """
+HOME LESSONS LIBRARY COURSES DICTIONARY meaning leitner front back bag
+manual bulk translation spelling listen gender result mistakes hub arrange
+pronun shadow listeningCard sprint memory match dictation study daily families
+grammar articles reading berlin audio station books chapters cafe quiz
+videos cafeVideo notes newNote chat personal reader everyday travel checkout
+paymentSuccess skills stats league welcome login signup goal profile settings
+alarm sync files emptyBag reviewDone paymentFailure explore appearance access placement
+adaptive placementDone learnGoal week letters syllabus exams simulator goethe examReport
+coach town write rewrite syntax pronunciationResult story offline mental speaking
+smart rating manage night handsfree reverse verb compound context prep
+cases collocations numbers imageMatch cloze listenArrange sentenceDaily situations media news
+podcast parallel bookImport scanner cards downloads companion anki subscription live
+quests shop calendar weekly challenge draft community correction widget quick
+privacy recovery
+""".split()
+
+
+def check_captures(directory, blocked):
+    """Detect missing theme pairs and identical PNGs, without asserting visual fidelity."""
+    require(len(CAPTURES) == len(set(CAPTURES)) == COUNT, "Capture map must have 132 distinct names")
+    seen = {}
+    missing = []
+    for row, name in enumerate(CAPTURES, 1):
+        pair = [directory / f"{theme}-{name}.png" for theme in ("Light", "Dark")]
+        if row in (51, 66, 86) and row in blocked and not any(path.exists() for path in pair):
+            missing.append(row)
+            continue
+        for path in pair:
+            require(path.is_file(), f"Row {row} missing {path}")
+            data = path.read_bytes()
+            require(data.startswith(b"\x89PNG\r\n\x1a\n") and len(data) > 24 and
+                    struct.unpack(">II", data[16:24]) == (390, 844), f"Unexpected capture size for {path}")
+            digest = hashlib.sha256(data).digest()
+            require(digest not in seen, f"Duplicate captures {seen.get(digest)} and {path.name}")
+            seen[digest] = path.name
+    print(f"Distinct PNG files {len(seen)}, no dedicated capture for rows {missing}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-accepted", action="store_true",
                         help="Fail if either theme has outstanding rows.")
+    parser.add_argument("--captures", type=Path, metavar="DIR",
+                        help="Check the 390x844 PNG pairs produced by :composeApp:jvmTest.")
     args = parser.parse_args()
     tracker = (DESIGN / "IMPLEMENTATION_STATUS.md").read_text(encoding="utf-8")
     reference = rows((DESIGN / "SCREENS.md").read_text(encoding="utf-8"))
@@ -65,6 +109,8 @@ def main():
         print(theme, dict(Counter(r[column] for r in status)))
     print("Blocked rows", blocked)
     print("Other pending rows", len(pending))
+    if args.captures:
+        check_captures(args.captures, blocked)
     if args.require_accepted:
         require(not blocked and not pending, "Final acceptance is incomplete")
 

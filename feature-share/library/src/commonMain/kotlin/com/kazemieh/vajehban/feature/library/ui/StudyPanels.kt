@@ -208,7 +208,7 @@ internal fun WordDialog(words: List<DictEntryModel>, index: Int, revealed: Boole
 }
 
 @Composable
-private fun PassageControls(
+internal fun PassageControls(
     index: Int, count: Int, send: Send, stop: () -> Unit, playLabel: String, play: () -> Unit,
 ) {
     val c = VajehbanTheme.colors

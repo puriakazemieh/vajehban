@@ -78,6 +78,7 @@ data class LibraryState(
     val importLevel: String? = null,
     val importTitle: String = "",
     val importBodyDe: String = "",
+    val masteryFailed: Boolean = false,
     val knownLexemes: Map<String, LexemeStatus> = emptyMap(),
     val selectedAudio: AudioSongOrPodcastUi? = null,
     val audioSpeed: Float = 1.0f,
@@ -118,6 +119,7 @@ sealed interface LibraryIntent {
     data class ImportTitleChanged(val value: String) : LibraryIntent
     data class ImportBodyChanged(val value: String) : LibraryIntent
     data object SaveImportedStory : LibraryIntent
+    data class SetMastery(val token: String, val status: LexemeStatus) : LibraryIntent
     data class CycleLexemeMastery(val token: String) : LibraryIntent
     data class OpenAudio(val item: AudioSongOrPodcastUi) : ResourceDetail
     data class SetAudioSpeed(val speed: Float) : LibraryIntent
@@ -232,7 +234,7 @@ class LibraryViewModel(
                 val position = preferences.readerPosition(intent.story.id)
                 val section = if (intent.story.id < 0) preferences.readerSection(intent.story.id)
                     .coerceAtMost(readerSections(intent.story.paragraphs).lastIndex.coerceAtLeast(0)) else 0
-                _state.update { it.copy(selectedStory = intent.story, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = section) }
+                _state.update { it.copy(selectedStory = intent.story, masteryFailed = false, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = section) }
             }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }
             LibraryIntent.TogglePersonal -> _state.update { it.copy(personalOnly = !it.personalOnly, level = null, listQuery = "") }
@@ -296,8 +298,21 @@ class LibraryViewModel(
                 if (clean.isEmpty()) return
                 val current = _state.value.knownLexemes[clean] ?: LexemeStatus.NEW
                 val next = LexemeStatus.entries[(current.ordinal + 1) % LexemeStatus.entries.size]
+                onIntent(LibraryIntent.SetMastery(clean, next))
+            }
+            is LibraryIntent.SetMastery -> {
+                val clean = intent.token.trim().lowercase()
+                if (clean.isEmpty()) return
+                val story = _state.value.selectedStory?.id
+                _state.update { it.copy(masteryFailed = false) }
                 viewModelScope.launch {
-                    statsRepository.setLexemeStatus(KnownLexeme(clean, next, Clock.System.now().toEpochMilliseconds()))
+                    try {
+                        statsRepository.setLexemeStatus(KnownLexeme(clean, intent.status, Clock.System.now().toEpochMilliseconds()))
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        _state.update { if (it.selectedStory?.id == story) it.copy(masteryFailed = true) else it }
+                    }
                 }
             }
             is LibraryIntent.OpenAudio -> _state.update { it.copy(selectedAudio = intent.item, audioOptions = false, audioWords = false, listeningExercise = false, currentLine = 0, endLine = null, loopAbActive = false, lyricsGameInput = "", lyricsGameChecked = false) }

@@ -92,7 +92,9 @@ fun LibraryScreen(
             state.selectedStory != null -> {
                 val story = state.selectedStory!!
                 androidx.compose.runtime.DisposableEffect(story.id) { onDispose { onStopTts() } }
-                if (story.id < 0) {
+                if (state.fromMedia && story.id >= 0) {
+                    ParallelReaderScreen(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
+                } else if (story.id < 0) {
                     PersonalReader(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
                 } else Column(modifier = Modifier.fillMaxSize()) {
                     DetailHeading(story.titleFa.ifBlank { story.titleDe }, { viewModel.onIntent(LibraryIntent.CloseDetail) },
