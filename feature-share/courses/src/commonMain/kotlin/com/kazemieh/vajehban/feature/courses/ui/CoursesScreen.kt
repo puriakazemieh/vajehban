@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.courses.ui
 
+import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,6 +67,28 @@ data class CourseUi(
     val syllabus: List<Pair<String, Boolean>>, // title to unlockedPreview
 )
 
+internal val CourseUi.localPractice get() = id == "travel-local"
+internal fun CourseUi.practiceAt(index: Int, owned: Boolean): String? {
+    val row = syllabus.getOrNull(index) ?: return null
+    if (!owned && !row.second) return null
+    return when (id) {
+        "travel-local" -> listOf("sp_transit", "sp_hotel", "sp_cafe").getOrNull(index)
+        "c1" -> if (index == 0) "pronun" else "sentenceBuild"
+        "c2" -> if (index == 0) "cases" else "cloze"
+        "c3" -> "shadow"
+        else -> null
+    }
+}
+
+@Composable
+private fun travelCourse() = CourseUi(
+    id = "travel-local", title = stringResource(Res.string.c49_title), level = "A1–A2",
+    priceThousandToman = 0, meta = stringResource(Res.string.c49_meta),
+    longDesc = stringResource(Res.string.c49_desc),
+    syllabus = listOf(Res.string.c49_train, Res.string.c49_hotel, Res.string.c49_cafe)
+        .map { stringResource(it) to true },
+)
+
 enum class CourseInfo { Pro, Live }
 
 data class CoursesState(
@@ -130,7 +153,11 @@ class CoursesViewModel(
             }
             is CoursesIntent.OpenCourse -> _state.update { it.copy(selectedCourse = intent.course) }
             CoursesIntent.CloseDetail -> _state.update { it.copy(selectedCourse = null) }
-            is CoursesIntent.StartCheckout -> _state.update { it.copy(checkoutCourse = intent.course) }
+            is CoursesIntent.StartCheckout -> _state.update {
+                if (intent.course.localPractice || intent.course.id in it.purchasedIds ||
+                    intent.course != it.selectedCourse || intent.course !in it.courses) it
+                else it.copy(checkoutCourse = intent.course)
+            }
             is CoursesIntent.SelectGateway -> _state.update { it.copy(selectedGateway = intent.gateway) }
             CoursesIntent.CloseCheckout -> _state.update { it.copy(checkoutCourse = null) }
         }
@@ -145,6 +172,7 @@ fun CoursesScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
+    val catalog = state.courses + travelCourse()
 
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { eff ->
@@ -177,12 +205,20 @@ fun CoursesScreen(
             state.checkoutCourse != null -> {
                 val c = state.checkoutCourse!!
                 Column(modifier = Modifier.fillMaxSize()) {
-                    OverlayTopBar(stringResource(Res.string.checkout_title), onClose = { viewModel.onIntent(CoursesIntent.CloseCheckout) })
-                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        SceneImage(c.cover(), 156.dp)
+                    DetailHeading(stringResource(Res.string.checkout_title), onBack = { viewModel.onIntent(CoursesIntent.CloseCheckout) })
+                    Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        SceneImage(c.cover(), 150.dp)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(c.title, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
+                            Text(c.level, color = colors.brand)
+                        }
                         VajehbanCard {
-                            Text(c.title, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(stringResource(Res.string.course_price, c.priceThousandToman.toFa()), color = colors.brand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Row(Modifier.fillMaxWidth()) {
+                                Text(stringResource(Res.string.c49_price), Modifier.weight(1f), color = colors.ink)
+                                Text(stringResource(Res.string.course_price, c.priceThousandToman.toFa()), color = colors.brand,
+                                    fontWeight = FontWeight.Bold)
+                            }
+                            Text(stringResource(Res.string.course_catalog_note), color = colors.muted, fontSize = 13.sp)
                         }
                         Text(stringResource(Res.string.course_gate), color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -201,53 +237,58 @@ fun CoursesScreen(
                             }
                         }
                         Text(stringResource(Res.string.checkout_unavailable), color = colors.muted)
-                        VajehbanPrimaryButton(
-                            text = stringResource(Res.string.course_back),
-                            onClick = { viewModel.onIntent(CoursesIntent.CloseCheckout) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                     }
+                    VajehbanPrimaryButton(stringResource(Res.string.course_back),
+                        { viewModel.onIntent(CoursesIntent.CloseCheckout) }, Modifier.fillMaxWidth().padding(18.dp))
                 }
             }
 
             state.selectedCourse != null -> {
                 val c = state.selectedCourse!!
                 val owned = c.id in state.purchasedIds
-                Column(modifier = Modifier.fillMaxSize()) {
-                    OverlayTopBar(c.title, onClose = { viewModel.onIntent(CoursesIntent.CloseDetail) }, closeIcon = "›")
-                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        SceneImage(c.cover(), 190.dp)
-                        com.kazemieh.vajehban.designsystem.components.BidiText(c.level, color = colors.brand)
-                        Text(c.meta, color = colors.muted)
-                        Text(c.longDesc, color = colors.textSecondary, fontSize = 13.sp, lineHeight = 21.sp)
-                        if (owned) {
-                            Text(stringResource(Res.string.download_unavailable), color = colors.muted)
-                        } else {
-                            VajehbanPrimaryButton(
-                                text = stringResource(Res.string.course_pay) + " · " + stringResource(Res.string.course_price, c.priceThousandToman.toFa()),
-                                onClick = { viewModel.onIntent(CoursesIntent.StartCheckout(c)) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                val saved = c.id in state.saved
+                Column(Modifier.fillMaxSize()) {
+                    DetailHeading(c.title, { viewModel.onIntent(CoursesIntent.CloseDetail) },
+                        stringResource(if (saved) Res.string.course_remove else Res.string.course_save),
+                        { viewModel.onIntent(CoursesIntent.SaveCurrent) }, VajehbanIcons.Bookmark)
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        SceneImage(c.cover(), 192.dp)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(c.meta, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
+                            Text(c.level, color = colors.brand, fontWeight = FontWeight.Bold)
                         }
-                        VajehbanSecondaryButton(
-                            stringResource(if (c.id in state.saved) Res.string.course_remove else Res.string.course_save),
-                            { viewModel.onIntent(CoursesIntent.SaveCurrent) }, Modifier.fillMaxWidth(),
-                        )
-                        Text(stringResource(Res.string.course_outline), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        c.syllabus.forEachIndexed { idx, (lessonTitle, freePreview) ->
-                            val unlocked = owned || freePreview
-                            val related = when (c.id) {
-                                "c1" -> if (idx == 0) "pronun" else "sentenceBuild"
-                                "c2" -> if (idx == 0) "cases" else "cloze"
-                                else -> "shadow"
-                            }
-                            VajehbanCard(onClick = if (unlocked) ({ onPractice(related) }) else null) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("${(idx + 1).toFa()}. $lessonTitle", modifier = Modifier.weight(1f), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                    Text(stringResource(if (unlocked) Res.string.course_preview else Res.string.course_locked), color = if (unlocked) colors.successText else colors.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(c.longDesc, color = colors.ink, fontSize = 15.sp, lineHeight = 24.sp)
+                        if (owned) Text(stringResource(Res.string.download_unavailable), color = colors.muted)
+                        if (saved) Text(stringResource(Res.string.course_remove), color = colors.brand,
+                            modifier = Modifier.clickable { viewModel.onIntent(CoursesIntent.SaveCurrent) })
+                        Text(stringResource(Res.string.course_outline), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        c.syllabus.forEachIndexed { index, row ->
+                            val target = c.practiceAt(index, owned)
+                            val (ink, bg) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
+                                colors.orange to colors.amber)[index % 3]
+                            VajehbanCard(Modifier.fillMaxWidth(), onClick = target?.let { route -> { onPractice(route) } }) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Box(Modifier.size(44.dp).background(bg, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                                        Icon(if (target != null) VajehbanIcons.Play else VajehbanIcons.Lock, null, tint = ink)
+                                    }
+                                    Column(Modifier.weight(1f)) {
+                                        Text((index + 1).toFa() + ". " + row.first, color = colors.ink, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(if (target != null) Res.string.course_preview else Res.string.course_locked),
+                                            color = colors.muted, fontSize = 13.sp)
+                                    }
+                                    if (target != null) Icon(VajehbanIcons.Next, null, Modifier.size(18.dp), tint = colors.muted)
                                 }
                             }
                         }
+                    }
+                    if (c.localPractice) {
+                        VajehbanPrimaryButton(stringResource(Res.string.c49_start), { c.practiceAt(0, false)?.let(onPractice) },
+                            Modifier.fillMaxWidth().padding(18.dp))
+                    } else if (!owned) {
+                        VajehbanPrimaryButton(stringResource(Res.string.course_pay) + " · " +
+                            stringResource(Res.string.course_price, c.priceThousandToman.toFa()),
+                            { viewModel.onIntent(CoursesIntent.StartCheckout(c)) }, Modifier.fillMaxWidth().padding(18.dp))
                     }
                 }
             }
@@ -279,7 +320,7 @@ fun CoursesScreen(
                     }
                     if (state.filterVisible) {
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            val levels = state.courses.map { it.level }.distinct()
+                            val levels = catalog.map { it.level }.distinct()
                             (listOf<String?>(null) + levels).forEach { level ->
                                 androidx.compose.material3.FilterChip(
                                     state.level == level, { viewModel.onIntent(CoursesIntent.PickLevel(level)) },
@@ -288,7 +329,7 @@ fun CoursesScreen(
                             }
                         }
                     }
-                    val visible = state.courses.filter { (!state.savedOnly || it.id in state.saved) &&
+                    val visible = catalog.filter { (!state.savedOnly || it.id in state.saved) &&
                         (state.level == null || state.level == it.level) }
                     if (visible.isEmpty()) Text(stringResource(if (state.savedOnly && state.level == null)
                         Res.string.course_no_saved else Res.string.course_no_level), color = colors.muted)
@@ -311,7 +352,7 @@ fun CoursesScreen(
                                 Spacer(Modifier.height(10.dp))
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(if (owned) stringResource(Res.string.course_owned)
-                                        else stringResource(Res.string.course_price, c.priceThousandToman.toFa()),
+                                        else if (c.localPractice) stringResource(Res.string.c49_free) else stringResource(Res.string.course_price, c.priceThousandToman.toFa()),
                                         Modifier.weight(1f), color = if (owned) colors.success else colors.brand,
                                         fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                                     Icon(VajehbanIcons.ArrowLeft, null, Modifier.size(23.dp), colors.brand)
@@ -344,7 +385,7 @@ private fun CompactCourse(course: CourseUi, owned: Boolean, onOpen: () -> Unit) 
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(course.title, color = colors.ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                 Text(if (owned) stringResource(Res.string.course_owned)
-                    else stringResource(Res.string.course_price, course.priceThousandToman.toFa()),
+                    else if (course.localPractice) stringResource(Res.string.c49_free) else stringResource(Res.string.course_price, course.priceThousandToman.toFa()),
                     color = if (owned) colors.success else colors.brand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
@@ -353,7 +394,7 @@ private fun CompactCourse(course: CourseUi, owned: Boolean, onOpen: () -> Unit) 
 
 private fun CourseUi.cover() = when (id) {
     "c1" -> Res.drawable.vb_scene_03
-    "c2" -> Res.drawable.vb_scene_02
+    "c2", "travel-local" -> Res.drawable.vb_scene_02
     else -> Res.drawable.vb_scene_04
 }
 

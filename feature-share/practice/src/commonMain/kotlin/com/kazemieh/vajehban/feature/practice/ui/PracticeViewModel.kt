@@ -246,6 +246,13 @@ class PracticeViewModel(
             activeMistakes = _state.value.activeMistakes,
             speedBestScore = _state.value.speedBestScore,
         )
+        if (type.startsWith("sp_")) {
+            val pack = PracticeCatalog.situationPacks.firstOrNull { it.id == type }
+            if (pack != null) {
+                _state.value = base.copy(drillType = "everyday", expanded = pack.id, search = pack.title)
+                return
+            }
+        }
         when (type) {
             "gender" -> _state.value = base.copy(title = "مربی جنسیت (der / die / das)", mcItems = DrillEngine.buildGenderDrill(8))
             "prep" -> _state.value = base.copy(title = "تمرین حروف اضافه", mcItems = GermanDrillPools.prepositionPool.shuffled())
