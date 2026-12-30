@@ -3,6 +3,7 @@ package com.kazemieh.vajehban.feature.stats.ui
 import com.kazemieh.vajehban.common.model.WalletItem
 import com.kazemieh.vajehban.domain.usecase.WalletUseCase
 import com.kazemieh.vajehban.domain.usecase.activityDate
+import com.kazemieh.vajehban.domain.usecase.ActivityPeriod
 import com.kazemieh.vajehban.common.model.WalletResult
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,7 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-enum class StatsTab { OVERVIEW, SKILLS, QUESTS, SHOP, CALENDAR, WEEK, COMMUNITY }
+enum class StatsTab { OVERVIEW, SKILLS, LEAGUE, QUESTS, SHOP, CALENDAR, WEEK, COMMUNITY }
 
 data class PeerPostUi(
     val id: Long,
@@ -35,6 +36,7 @@ data class StatsDashboardState(
     val claimed: Set<WalletItem> = emptySet(),
     val processing: Boolean = false,
     val walletResult: WalletResult? = null,
+    val period: ActivityPeriod = ActivityPeriod.Week,
     val selectedDay: String? = null,
     val activeTab: StatsTab = StatsTab.OVERVIEW,
     val streak: StreakInfo = StreakInfo(),
@@ -48,6 +50,7 @@ data class StatsDashboardState(
 )
 
 sealed interface StatsIntent {
+    data class Period(val value: ActivityPeriod) : StatsIntent
     data class SelectTab(val tab: StatsTab) : StatsIntent
     data class Wallet(val item: WalletItem) : StatsIntent
     data class Day(val date: String) : StatsIntent
@@ -99,8 +102,8 @@ class StatsViewModel(
             }
         }
         viewModelScope.launch {
-            statsRepository.observeRecentDailyStats(28).collect { rows ->
-                val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 28)
+            statsRepository.observeRecentDailyStats(366).collect { rows ->
+                val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 366)
                 val claims = statsRepository.claimedRewards(activityDate().toString())
                 _state.update { it.copy(history = history, claimed = claims) }
             }
@@ -109,6 +112,7 @@ class StatsViewModel(
 
     fun onIntent(intent: StatsIntent) {
         when (intent) {
+            is StatsIntent.Period -> _state.update { it.copy(period = intent.value) }
             is StatsIntent.SelectTab -> _state.update { it.copy(activeTab = intent.tab, walletResult = null) }
             is StatsIntent.Wallet -> changeWallet(intent.item)
             is StatsIntent.Day -> _state.update { it.copy(selectedDay = intent.date) }

@@ -7,9 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۵۲**. وضعیت‌های ۵۱ و ۶۶ نیاز به تأیید معتبر نتیجهٔ خرید دارند.
+**ادامه از ردیف ۵۵**. خوش‌آمد، فرم‌های حساب محلی و هدف روزانه.
 
-در دور سوم ۵۱ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۶۴، ۶۵ و ۱۰۸) و بخش محلی ردیف‌های ۴۵ و ۵۰ تغییر و دوباره بررسی شد. برای ۵۵ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
+در دور سوم ۵۳ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۶۴، ۶۵ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰ و ۵۴ تغییر و دوباره بررسی شد. برای ۵۳ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
@@ -213,6 +213,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [تعامل‌های Android](evidence/flow49.jpg). ورود به بستهٔ قطار از شروع تمرین و بازگشت به همان دوره انجام شد. برای جزوهٔ گرامر، تغییر درگاه انتخابی به سامان و بازگشت به همان سرفصل‌ها بررسی شد.
 - بیلد تجمیعی در ۱ دقیقه و ۱۶ ثانیه موفق شد. ۷۳ تست JVM و سرور با صفر خطا و پرش. دسترسی به تمرین وابسته به مجوز درس، محدودهٔ سرفصل و سه شناسهٔ مسیر سفر تست شد. JS و iOS Simulator فقط کامپایل شدند.
 
+### دور سوم، نقشه و آمار
+
+- [نقشهٔ مهارت‌ها](evidence/skills52.jpg)، [آمار](evidence/overview52.jpg) و [بخش محلی لیگ](evidence/league52.jpg). برای سه نشان محلی، هفت روز فعال در هفته، پنجاه مرور در سی روز و بیست پاسخ درست در هفته به عنوان معیار انتخاب شد. داده‌های قدیمی تغییر نکرد. زنجیره، کیف پول و کارت‌ها همچنان از مخزن فعلی می‌آیند و می‌توانند مقادیر اولیه داشته باشند.
+- [تغییر بازه و تمرین](evidence/flow52.jpg). الگوی پیش‌فرض SkillProfile که هنگام نصب زمان‌دار می‌شود به‌عنوان نمره نشان داده نشد. اگر نمره‌های واقعی دقیقاً با هر شش مقدار پیش‌فرض برابر باشند هم تا ثبت منشأ ارزیابی قابل تفکیک نیستند. نمودار سالانه با پیمایش افقی قابل مشاهده است.
+- بیلد اولیه ۵۰ ثانیه و بیلد مجدد ۴۷ ثانیه زمان برد. ۷۵ تست JVM و سرور بدون شکست و پرش. سال کبیسه، حذف ماه سیزدهم و گروه‌های پنج‌روزهٔ خالی آزموده شد. JS و iOS Simulator فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -270,9 +276,9 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← آلمانی برای سفر|مشاهده|مشاهده|دو تم، ورود به تمرین و بازگشت|سه تمرین محلی رایگان اضافه شد. دورهٔ پولی دوازده‌درس، قیمت معتبر و رسانهٔ اصلی در دسترس نیست|
 |50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|فهرست مبلغ، انتخاب درگاه و بازگشت در حالت قطع|اعتبارسنجی تخفیف و مبلغ، درگاه و استعلام رسید لازم است. پرداخت اجرا نشده|
 |51|خرید موفق|`NuLB3` / `ahkf8`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
-|52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← نقشهٔ مهارت‌ها|مشاهده|مشاهده|دو تم و Back|نمودار ۶ مهارت. اعتبارسنجی امتیازهای اولیه و اتصال به تمرین مرتبط باز است|
-|53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری|مشاهده|مشاهده|دو تم و Back|روزهای خالی تأیید شد. بازه‌های ماه و سال و بررسی مرز تاریخ باز است|
-|54|لیگ و نشان‌ها|`khnfR` / `KRrdk`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
+|52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← نقشهٔ مهارت‌ها|مشاهده|مشاهده|دو تم، تمرین مکالمه و بازگشت|الگوی اولیهٔ شش نمره پنهان است. ارزیابی مستقل و ثبت نتیجهٔ واقعی هر مهارت هنوز در دسترس نیست|
+|53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری|مشاهده|مشاهده|دو تم، هفته، ماه و سال|ماه برای سی روز اخیر و سال برای دوازده ماه تقویمی تا امروز است. آزمون دسترس‌پذیری و تغییر روز در حالت باز باقی است|
+|54|لیگ و نشان‌ها|`khnfR` / `KRrdk`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار ← لیگ و نشان‌ها|مسدود|مسدود|امتیاز هفت روز و نشان‌های محلی در دو تم|شناسه و API لیگ و رتبه‌بندی در دسترس نیست. برای رتبه یا شرکت‌کنندگان دادهٔ ساختگی نمایش داده نمی‌شود|
 |55|خوش‌آمد|`tG699` / `EB8Vm`|موجود و نیازمند بازطراحی|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|خانه ← کاوش ← خوش‌آمدگویی و حساب|مشاهده|مشاهده|باز کردن و بازگشت|فاصله‌ها و تصویر، آزمون ادامه به‌عنوان مهمان و حفظ حساب قبلی باز است|
 |56|ورود|`eVWbZ` / `Y6zws`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|اجرا نشده|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|
 |57|ثبت‌نام|`clD2u` / `z6JS4`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|اجرا نشده|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|

@@ -494,6 +494,7 @@ fun App(
                             else -> StatsTab.OVERVIEW
                         },
                         onOpen = { pushOverlay(Screen.StatsDetail(it.name)) },
+                        onPractice = { pushOverlay(Screen.Drill(it)) },
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )

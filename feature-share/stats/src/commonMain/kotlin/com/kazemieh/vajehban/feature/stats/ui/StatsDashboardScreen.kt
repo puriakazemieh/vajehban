@@ -4,6 +4,18 @@ import com.kazemieh.vajehban.common.model.WalletItem
 import com.kazemieh.vajehban.domain.usecase.WalletUseCase
 import com.kazemieh.vajehban.common.model.WalletResult
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Icon
+import com.kazemieh.vajehban.domain.usecase.ActivityPeriod
+import com.kazemieh.vajehban.domain.usecase.activityBars
+import com.kazemieh.vajehban.domain.usecase.activityRange
+import com.kazemieh.vajehban.designsystem.components.DetailHeading
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +50,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.ExamProgressBar
-import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
@@ -49,6 +60,7 @@ import org.koin.compose.viewmodel.koinViewModel
 private fun StatsTab.title() = when (this) {
     StatsTab.OVERVIEW -> Res.string.stats_overview
     StatsTab.SKILLS -> Res.string.stats_map
+    StatsTab.LEAGUE -> Res.string.s52_league
     StatsTab.QUESTS -> Res.string.stats_quests
     StatsTab.SHOP -> Res.string.stats_shop
     StatsTab.CALENDAR -> Res.string.stats_calendar
@@ -60,6 +72,7 @@ private fun StatsTab.title() = when (this) {
 fun StatsDashboardScreen(
     section: StatsTab,
     onOpen: (StatsTab) -> Unit,
+    onPractice: (String) -> Unit,
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
     viewModel: StatsViewModel = koinViewModel(),
@@ -78,10 +91,10 @@ fun StatsDashboardScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
-            OverlayTopBar(title = stringResource(section.title()), onClose = { viewModel.onIntent(StatsIntent.Close) })
+            DetailHeading(title = stringResource(section.title()), onBack = { viewModel.onIntent(StatsIntent.Close) })
             LaunchedEffect(section) { viewModel.onIntent(StatsIntent.SelectTab(section)) }
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (state.activeTab == section && (section == StatsTab.QUESTS || section == StatsTab.SHOP)) {
@@ -99,74 +112,78 @@ fun StatsDashboardScreen(
                 }
                 when (section) {
                     StatsTab.OVERVIEW -> {
-                        val week = state.history.takeLast(7)
-                        VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
-                            Text(stringResource(Res.string.stats_week), color = colors.ink, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(8.dp))
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                val maximum = (week.maxOfOrNull { it.xp } ?: 0).coerceAtLeast(1)
-                                week.forEach { day ->
-                                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                                        Text(day.xp.toFa(), color = colors.ink, fontSize = 11.sp)
-                                        Box(Modifier.fillMaxWidth().height((day.xp * 85f / maximum).dp)
-                                            .clip(RoundedCornerShape(8.dp)).background(colors.brand))
-                                        Text(day.date.takeLast(2).toFa(), color = colors.muted, fontSize = 12.sp)
-                                    }
-                                }
-                            }
-                            Spacer(Modifier.height(12.dp))
-                            Text(
-                                stringResource(
-                                    Res.string.stats_summary, week.sumOf { it.xp }.toFa(),
-                                    week.sumOf { it.reviewCount }.toFa(), week.sumOf { it.correctCount }.toFa(),
-                                ),
-                                color = colors.ink,
-                            )
-                        }
+                        ActivitySummary(state, viewModel::onIntent)
                         StatsTab.entries.drop(1).forEach { tab ->
                             VajehbanCard(Modifier.fillMaxWidth(), onClick = { onOpen(tab) }) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(stringResource(tab.title()), color = colors.ink, fontWeight = FontWeight.Bold)
-                                    Text("‹", color = colors.brand)
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Icon(if (tab == StatsTab.LEAGUE) VajehbanIcons.Medal else VajehbanIcons.Layers,
+                                        null, tint = colors.brand)
+                                    Text(stringResource(tab.title()), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Icon(VajehbanIcons.Next, null, tint = colors.muted)
                                 }
                             }
                         }
                     }
                     StatsTab.SKILLS -> {
-                        SceneImage(Res.drawable.vb_scene_01, 154.dp)
-                        if (state.skills.updatedAt == 0L) {
-                            Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
-                        } else {
-                        // 6-axis Skill Map (Phase 40)
-                        VajehbanCard {
-                            Text("🗺️ نقشه‌ی مهارت‌های زبان آلمانی", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(10.dp))
-                            listOf(
-                                "واژگان" to state.skills.vocab,
-                                "خواندن (Lesen)" to state.skills.reading,
-                                "گرامر" to state.skills.grammar,
-                                "شنیدن (Hören)" to state.skills.listening,
-                                "نوشتن (Schreiben)" to state.skills.writing,
-                                "گفتار (Sprechen)" to state.skills.speaking,
-                            ).forEach { (label, score) ->
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(vertical = 4.dp)) {
-                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Text(label, color = colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                        Text("${score.toFa()}٪", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                    ExamProgressBar(score / 100f)
+                        SceneImage(Res.drawable.vb_scene_01, 158.dp)
+                        val assessed = state.skills.updatedAt > 0 &&
+                            state.skills.copy(updatedAt = 0L) != com.kazemieh.vajehban.common.model.SkillProfile()
+                        if (!assessed) Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
+                        listOf(
+                            Triple(Res.string.s52_vocab, state.skills.vocab, "wordday"),
+                            Triple(Res.string.s52_read, state.skills.reading, "cloze"),
+                            Triple(Res.string.s52_listen, state.skills.listening, "listeningCard"),
+                            Triple(Res.string.s52_write, state.skills.writing, "sentenceBuild"),
+                            Triple(Res.string.s52_speak, state.skills.speaking, "shadow"),
+                            Triple(Res.string.s52_grammar, state.skills.grammar, "cases"),
+                        ).forEach { (name, score, drill) ->
+                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { onPractice(drill) }) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(name), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text(if (assessed) score.coerceIn(0, 100).toFa() + "٪" else stringResource(Res.string.s52_train),
+                                        color = colors.brand, fontSize = 13.sp)
+                                }
+                                if (assessed) {
+                                    Spacer(Modifier.height(8.dp))
+                                    ExamProgressBar(score.coerceIn(0, 100) / 100f)
                                 }
                             }
                         }
-
+                    }
+                    StatsTab.LEAGUE -> {
+                        val points = state.history.takeLast(7).sumOf { it.xp.toLong() }
+                        Column(Modifier.fillMaxWidth().background(colors.primary, RoundedCornerShape(22.dp)).padding(22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(stringResource(Res.string.stats_week), color = colors.inverse)
+                            Text(stringResource(Res.string.s52_points, points.toFa()), color = colors.inverse,
+                                fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.stats_league_offline), color = colors.inverse)
                         }
+                        Text(stringResource(Res.string.s52_badges), color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        val badges = listOf(
+                            Triple(Res.string.s52_active, state.history.takeLast(7).count { it.xp > 0 || it.reviewCount > 0 }, 7),
+                            Triple(Res.string.s52_reviews, state.history.takeLast(30).sumOf { it.reviewCount }, 50),
+                            Triple(Res.string.s52_correct, state.history.takeLast(7).sumOf { it.correctCount }, 20),
+                        )
+                        badges.forEach { (title, count, goal) ->
+                            val reached = count >= goal
+                            VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = if (reached) colors.mint else colors.surface) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Icon(if (reached) VajehbanIcons.Medal else VajehbanIcons.Lock, null, tint = colors.brand)
+                                    Text(stringResource(title), Modifier.weight(1f), color = colors.ink)
+                                    Text(stringResource(Res.string.stats_quest_progress, count.toFa(), goal.toFa()), color = colors.brand)
+                                }
+                            }
+                        }
+                        VajehbanSecondaryButton(stringResource(Res.string.stats_quests), { onOpen(StatsTab.QUESTS) }, Modifier.fillMaxWidth())
                     }
                     StatsTab.CALENDAR -> {
-                        val selected = state.history.find { it.date == state.selectedDay } ?: state.history.lastOrNull()
+                        val selected = state.history.takeLast(28).find { it.date == state.selectedDay } ?: state.history.lastOrNull()
                         VajehbanCard {
                             Text(stringResource(Res.string.stats_recent), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(10.dp))
-                            state.history.chunked(7).forEach { week ->
+                            state.history.takeLast(28).chunked(7).forEach { week ->
                                 Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     week.forEach { day ->
                                         val lvl = when { day.xp >= 50 -> 3; day.xp >= 20 -> 2; day.xp > 0 -> 1; else -> 0 }
@@ -289,6 +306,72 @@ fun StatsDashboardScreen(
                 }
                 Spacer(Modifier.height(16.dp))
             }
+            if (section == StatsTab.SKILLS) {
+                VajehbanPrimaryButton(stringResource(Res.string.s52_talk), { onPractice("shadow") },
+                    Modifier.fillMaxWidth().padding(18.dp))
+            }
         }
     }
+}
+
+@Composable
+private fun ActivitySummary(state: StatsDashboardState, send: (StatsIntent) -> Unit) {
+    val c = VajehbanTheme.colors
+    val period = state.period
+    val rows = activityRange(state.history, period)
+    val bars = activityBars(state.history, period)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        ActivityPeriod.entries.forEach { item ->
+            val selected = period == item
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                .background(if (selected) c.primary else c.secondary)
+                .selectable(selected, role = Role.Tab) { send(StatsIntent.Period(item)) }
+                .heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(when (item) {
+                    ActivityPeriod.Week -> Res.string.s52_week
+                    ActivityPeriod.Month -> Res.string.s52_month
+                    ActivityPeriod.Year -> Res.string.s52_year
+                }), color = if (selected) c.inverse else c.ink, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(stringResource(when (period) {
+            ActivityPeriod.Week -> Res.string.stats_week
+            ActivityPeriod.Month -> Res.string.s52_30
+            ActivityPeriod.Year -> Res.string.s52_12
+        }), color = c.ink, fontWeight = FontWeight.Bold)
+        Text(stringResource(Res.string.s52_points, bars.sumOf { it.points }.toFa()), color = c.brand)
+    }
+    val max = (bars.maxOfOrNull { it.points } ?: 0L).coerceAtLeast(1L)
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).heightIn(min = 145.dp), verticalAlignment = Alignment.Bottom,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        bars.forEachIndexed { i, bar ->
+            Column(Modifier.widthIn(min = if (period == ActivityPeriod.Year) 30.dp else 44.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(bar.points.toFa(), fontSize = 11.sp, color = c.ink)
+                Box(Modifier.width(if (period == ActivityPeriod.Year) 20.dp else 26.dp).height((bar.points.coerceAtLeast(0) * 96f / max).coerceAtLeast(2f).dp)
+                    .background(if (i == bars.lastIndex) c.primary else c.brand.copy(alpha = 0.45f), RoundedCornerShape(7.dp)))
+                Text((if (period == ActivityPeriod.Year) bar.to.substring(5, 7) else bar.to.takeLast(2)).toFa(),
+                    fontSize = 12.sp, color = c.muted)
+            }
+        }
+    }
+    val reviews = rows.sumOf { it.reviewCount.toLong() }
+    val correct = rows.sumOf { it.correctCount.toLong() }
+    listOf(
+        Triple(Res.string.s52_chain, stringResource(Res.string.home_streak_days, state.streak.current.toFa()), c.lavender),
+        Triple(Res.string.s52_cards, state.totalWords.toFa(), c.mint),
+        Triple(Res.string.stats_rate, if (reviews == 0L) stringResource(Res.string.stats_none) else (100L * correct / reviews).toFa() + "٪", c.amber),
+        Triple(Res.string.s52_balance, state.gamification.coins.toFa(), c.rose),
+    ).chunked(2).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            row.forEach { (label, value, tint) ->
+                Column(Modifier.weight(1f).background(tint, RoundedCornerShape(18.dp)).padding(14.dp)) {
+                    Text(value, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(label), color = c.muted, fontSize = 14.sp)
+                }
+            }
+        }
+    }
+    Text(stringResource(Res.string.stats_summary, bars.sumOf { it.points }.toFa(), reviews.toFa(), correct.toFa()), color = c.muted)
 }

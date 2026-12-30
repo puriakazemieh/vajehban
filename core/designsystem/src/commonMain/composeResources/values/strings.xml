@@ -781,4 +781,26 @@
     <string name="c49_free">تمرین آفلاین رایگان</string>
     <string name="c49_start">شروع تمرین سفر</string>
     <string name="c49_price">قیمت فهرست</string>
+    <string name="s52_league">لیگ و نشان‌ها</string>
+    <string name="s52_week">هفته</string>
+    <string name="s52_month">ماه</string>
+    <string name="s52_year">سال</string>
+    <string name="s52_points">%1$s امتیاز</string>
+    <string name="s52_vocab">واژگان</string>
+    <string name="s52_read">خواندن</string>
+    <string name="s52_listen">شنیدن</string>
+    <string name="s52_write">نوشتن</string>
+    <string name="s52_speak">مکالمه</string>
+    <string name="s52_grammar">گرامر</string>
+    <string name="s52_train">تمرین</string>
+    <string name="s52_talk">تمرین مکالمه</string>
+    <string name="s52_badges">نشان‌های محلی من</string>
+    <string name="s52_chain">زنجیرهٔ فعلی</string>
+    <string name="s52_active">روزهای فعال در هفته</string>
+    <string name="s52_reviews">مرور در سی روز</string>
+    <string name="s52_cards">کارت‌های لایتنر</string>
+    <string name="s52_correct">پاسخ درست در هفت روز</string>
+    <string name="s52_balance">موجودی سکه</string>
+    <string name="s52_30">۳۰ روز گذشته</string>
+    <string name="s52_12">۱۲ ماه اخیر</string>
 </resources>
