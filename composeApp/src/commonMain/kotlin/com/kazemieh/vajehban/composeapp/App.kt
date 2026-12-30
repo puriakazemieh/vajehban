@@ -479,6 +479,7 @@ fun App(
                             onTool = { pushOverlay(Screen.AiStudio(it.name)) },
                             onVoice = { pushOverlay(Screen.Drill("pronun")) },
                         ) else AiStudioScreen(
+                        onVoiceChallenge = { pushOverlay(Screen.Drill("speakingChallenge")) },
                         initialTab = when (overlay) {
                             Screen.AiWritingCoach -> AiStudioTab.WRITING
                             Screen.AiScanner -> AiStudioTab.SCANNER

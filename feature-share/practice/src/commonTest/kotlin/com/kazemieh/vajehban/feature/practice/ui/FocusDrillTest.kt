@@ -7,6 +7,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class FocusDrillTest {
+    @Test fun voiceChallengeCountsDownOnlyFromRecordingTime() {
+        val item = PracticeDrillState(drillType = "speakingChallenge")
+        assertEquals("۰۱:۰۰", item.timerText())
+        assertEquals("۰۰:۵۹", item.copy(isRecording = true, elapsedSeconds = 1).timerText())
+        assertEquals("۰۰:۰۰", item.copy(elapsedSeconds = 61).timerText())
+        assertFalse(item.copy(isRecording = true).canAdvance())
+    }
+
     @Test
     fun requireAnswerBeforeAdvancing() {
         for (type in listOf("sentenceBuild", "listenArrange", "listeningCard", "dictation")) {

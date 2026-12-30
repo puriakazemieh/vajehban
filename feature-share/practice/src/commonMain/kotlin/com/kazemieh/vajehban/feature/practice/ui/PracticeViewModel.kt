@@ -329,6 +329,7 @@ class PracticeViewModel(
                 _state.value = base.copy(title = "کلینیک نقاط ضعف ↩", mcItems = items, isDone = items.isEmpty(), activeMistakes = mistakes)
                 }
             }
+            "speakingChallenge" -> _state.value = base
             "shadow", "pronun" -> _state.value = base.copy(
                 title = if (type == "shadow") "شادوئینگ با صدای بومی 🔁" else "تمرین تلفظ و مقایسه A/B 🎙️",
             )
@@ -504,9 +505,10 @@ class PracticeViewModel(
     private fun handleNext() {
         val s = _state.value
         if (!s.canAdvance()) return
-        if (s.drillType == "pronun" || s.drillType == "shadow") onIntent(PracticeIntent.PauseAudio)
+        if (s.drillType in voiceModes) onIntent(PracticeIntent.PauseAudio)
         val total = when (s.drillType) {
             "sentenceBuild", "listenArrange" -> s.arrangeItems.size
+            "speakingChallenge" -> 1
             "shadow", "pronun" -> PracticeCatalog.shadowingSentences.size
             else -> s.mcItems.size
         }
@@ -514,7 +516,7 @@ class PracticeViewModel(
         if (next >= total) {
             timerJob?.cancel()
             _state.update { it.copy(isDone = true) }
-            if (s.drillType != "listeningCard") awardXp(s.score * 4 + 10)
+            if (s.drillType != "listeningCard" && s.drillType != "speakingChallenge") awardXp(s.score * 4 + 10)
         } else {
             val nextBank = if (s.drillType == "sentenceBuild" || s.drillType == "listenArrange") {
                 s.arrangeItems[next].tokens.shuffled()
@@ -538,7 +540,7 @@ class PracticeViewModel(
 
     private fun handleRecording() {
         val s = _state.value
-        if (!voiceRecorder.isSupported || s.isDone || s.drillType !in listOf("shadow", "pronun")) return
+        if (!voiceRecorder.isSupported || s.isDone || s.drillType !in voiceModes) return
         recordingLimit?.cancel()
         if (s.isRecording) {
             val clip = voiceRecorder.stopRecording()
@@ -547,7 +549,7 @@ class PracticeViewModel(
             val started = voiceRecorder.startRecording()
             _state.update { it.copy(isRecording = started, elapsedSeconds = 0, lastClip = null, recordingFailed = !started) }
             if (started) recordingLimit = viewModelScope.launch {
-                repeat(30) { second ->
+                repeat(if (s.drillType == "speakingChallenge") 60 else 30) { second ->
                     delay(1000)
                     _state.update { it.copy(elapsedSeconds = second + 1) }
                 }
@@ -636,7 +638,13 @@ internal fun PracticeDrillState.canAdvance(): Boolean = !isDone && !isRecording 
     else -> true
 }
 
+internal val voiceModes = setOf("shadow", "pronun", "speakingChallenge")
+
 internal fun PracticeDrillState.timerText(): String {
+    if (drillType == "speakingChallenge") {
+        val left = 60 - elapsedSeconds.coerceIn(0, 60)
+        return ("0" + left / 60 + ":" + (left % 60).toString().padStart(2, '0')).toFa()
+    }
     val seconds = if (isRecording) elapsedSeconds else ((lastClip?.durationMs ?: 0L) / 1000L).toInt()
     return "00:${seconds.coerceIn(0, 30).toString().padStart(2, '0')} / 00:30".toFa()
 }

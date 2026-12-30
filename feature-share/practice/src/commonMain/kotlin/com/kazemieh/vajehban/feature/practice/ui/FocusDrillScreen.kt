@@ -30,6 +30,7 @@ import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.jetbrains.compose.resources.stringResource
 
 internal val focusDrills = mapOf(
+    "speakingChallenge" to Res.string.z88_challenge,
     "pronun" to Res.string.drill_pronounce,
     "shadow" to Res.string.drill_shadow,
     "listeningCard" to Res.string.drill_listen,
@@ -45,10 +46,11 @@ private typealias Send = (PracticeIntent) -> Unit
 internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () -> Boolean, stop: () -> Unit) {
     val c = VajehbanTheme.colors
     val type = s.drillType
-    val voice = type == "pronun" || type == "shadow"
+    val voice = type in voiceModes
     val pairs = type == "memory" || type == "match"
     val speed = type == "speed"
     val total = when {
+        type == "speakingChallenge" -> 1
         voice -> PracticeCatalog.shadowingSentences.size
         type == "memory" -> s.memoryCards.size / 2
         type == "match" -> s.matchLeft.size
@@ -82,6 +84,7 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                         pairs -> Res.string.p40_find
                         type == "dictation" -> Res.string.p40_input
                         type == "listeningCard" -> Res.string.drill_listen_sub
+                        type == "speakingChallenge" -> Res.string.c49_cafe
                         else -> Res.string.p40_conversation
                     }), Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                     Text(if (speed) stringResource(Res.string.drill_timer, s.secondsLeft.toFa())
@@ -144,14 +147,16 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
     val c = VajehbanTheme.colors
     val listen = s.drillType == "listeningCard"
     val item = s.mcItems.getOrNull(s.currentIndex)
-    val pair = PracticeCatalog.shadowingSentences.getOrNull(s.currentIndex)
+    val challenge = s.drillType == "speakingChallenge"
+    val pair = if (challenge) stringResource(Res.string.z88_request) to stringResource(Res.string.z88_request_fa)
+        else PracticeCatalog.shadowingSentences.getOrNull(s.currentIndex)
     val phrase = if (listen) item?.germanKey ?: return else pair?.first ?: return
     val play = { send(PracticeIntent.Speak(phrase)) }
     val cardHeight = if (listen) available else (available - 168.dp).coerceAtLeast(320.dp)
     Column(Modifier.heightIn(min = cardHeight).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)
         .then(if (listen) Modifier.clickable(onClick = play) else Modifier).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (listen) 16.dp else 10.dp, Alignment.CenterVertically)) {
-        SceneImage(if (listen) Res.drawable.vb_scene_05 else Res.drawable.vb_scene_04, if (listen) 178.dp else 156.dp)
+        SceneImage(if (challenge) Res.drawable.vb_scene_03 else if (listen) Res.drawable.vb_scene_05 else Res.drawable.vb_scene_04, if (listen) 178.dp else 156.dp)
         Speaker(play)
         if (listen && !s.isAnswered) {
             Text(stringResource(Res.string.drill_listen_prompt), color = c.ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
@@ -160,6 +165,7 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
             listen && s.isAnswered -> item?.persianHint.orEmpty()
             listen -> stringResource(Res.string.p40_again)
             s.showingHint -> pair?.second.orEmpty()
+            challenge -> stringResource(Res.string.z88_instruction)
             s.drillType == "shadow" -> stringResource(Res.string.p40_shadow)
             else -> stringResource(Res.string.p40_record)
         }, color = c.muted, textAlign = TextAlign.Center, fontSize = 15.sp)
@@ -176,13 +182,14 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
             }
         }
         BidiText(s.timerText(), color = c.muted, fontSize = 14.sp)
-        Text(stringResource(Res.string.drill_limit), color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+        Text(stringResource(if (challenge) Res.string.z88_limit else Res.string.drill_limit), color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
     } else Text(stringResource(Res.string.recording_unavailable), color = c.muted)
     if (s.recordingFailed) Text(stringResource(Res.string.drill_failed), color = c.error)
     if (!s.isRecording) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (s.lastClip != null) VajehbanSecondaryButton(stringResource(Res.string.drill_clip),
             { stop(); send(PracticeIntent.PlayRecordedClip) }, Modifier.weight(1f))
-        VajehbanSecondaryButton(stringResource(Res.string.drill_next),
+        if (!challenge || s.lastClip != null) VajehbanSecondaryButton(
+            stringResource(if (challenge) Res.string.book_finish else Res.string.drill_next),
             { stop(); send(PracticeIntent.Next) }, Modifier.weight(1f))
     }
 }

@@ -7,7 +7,7 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۸۸ تا ۹۰ و ۹۲**. وضعیت دور جاری در یادداشت‌های مرحله و جدول ثبت شده است.
+**ادامه از ردیف ۹۲**. وضعیت دور جاری در یادداشت‌های مرحله و جدول ثبت شده است.
 
 در دور سوم ۷۳ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۵۵، ۵۸ تا ۶۱، ۶۳ تا ۶۵، ۶۷ تا ۷۰، ۷۲ تا ۸۱ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰، ۵۴، ۵۶، ۵۷، ۶۲ و ۷۱ تغییر و دوباره بررسی شد. برای ۳۳ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
@@ -283,6 +283,11 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [تصاویر ثبت‌شده روی Android](evidence/end129.jpg). [تعامل‌ها](evidence/actions129.jpg). متن آزمایشی از PROCESS_TEXT، انتخاب Bahnhof، معنی خودکار، روشن کردن مثال و ذخیره در کیف. در شبیه‌ساز وجود der Bahnhof در کیف بررسی شد. تنظیمات مجوزهای سیستم باز شد و مجوزها تغییر نکردند. پیش‌نمایش بزرگ و مرور نیز بررسی شد.
 - یک دقیقه و ۲۴ ثانیه، ۸۶ تست موفق. بیلد آفلاین Android، کامپایل JS و iOS Simulator و تست JVM و سرور. بررسی اجرایی این مرحله محدود به Android است.
 
+### ادامهٔ دور سوم، داستان و چالش گفتاری
+
+- [تصاویر ثبت‌شده روی Android](evidence/coachExtra88.jpg). داستان تألیفی دوزبانه با سؤال درک مطلب و خوانش مستقل از سرویس، تصویر و یادداشت موقت برای Bahnhof و چالش یک‌دقیقه‌ای با ضبط اختیاری از صفحهٔ گفت‌وگو اضافه شد. درک مطلب پاسخ درست نشان داد. ضبط و ارسال صدا انجام نشد.
+- ۳۵ ثانیه، ۸۷ تست موفق شامل مقدار اولیه، ثانیهٔ اول و پایان شمارش معکوس. بیلد آفلاین Android، کامپایل JS و iOS Simulator و تست JVM و سرور. بررسی اجرایی این مرحله محدود به Android است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -376,9 +381,9 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |85|تحلیل جمله|`Zorwa` / `VdvER`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← تحلیل جمله|مسدود|مسدود|فرم محلی در دو تم|معانی محلی در ردیف‌های جدا. نقش دستوری معتبر و تست نتیجه باز است|
 |86|ارزیابی تلفظ|`g6c64` / `xixI4`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|ورود به تمرین تلفظ در دو تم|تحلیل آواها و سنجش باز است|
 |87|قصه‌ساز|`fygnc` / `RoTFk`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← قصه‌ساز|مسدود|مسدود|واژه و سطح در دو تم|مولد واقعی موجود نیست|
-|88|سفر آخر هفته|`VOof5` / `MHCCj`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
-|89|تصویر ذهنی|`dgQ3X` / `xS1tL`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
-|90|چالش گفتاری|`x1DBF3` / `t1u3Z`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
+|88|سفر آخر هفته|`VOof5` / `MHCCj`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی ← قصه‌ساز ← داستان آفلاین|مسدود|مسدود|داستان محلی و پاسخ درست در دو تم|داستان تألیفی ثابت است. تولید از واژه‌های کاربر و بررسی شنیداری باقی است|
+|89|تصویر ذهنی|`dgQ3X` / `xS1tL`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی ← تحلیل جمله ← تصویر ذهنی|مسدود|مسدود|تصویر و معنی Bahnhof در دو تم|یادداشت در حافظهٔ صفحه است. تصویر اختصاصی برای هر واژه و اتصال به کارت باز است|
+|90|چالش گفتاری|`x1DBF3` / `t1u3Z`|وابسته به سرویس|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|کاوش ← مربی ← گفت‌وگو ← چالش گفتاری|مسدود|مسدود|صفحهٔ کافه در دو تم و تست زمان‌سنج|اجرای ضبط تا پایان، پخش کلیپ و ارزیابی گفتار باز است|
 |91|مرور هوشمند|`zDu8R` / `aXFAs`|حالت یک صفحه|[ReviewOptionsScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/ReviewOptionsScreen.kt)|لایتنر ← سه‌نقطه ← مرور هوشمند|مشاهده|مشاهده|تغییر انتخاب به FSRS در دو تم|هدف ثابت مدل دیده می‌شود. تغییرات تنظیمات و حفظ پس از اجرا نیازمند آزمون است|
 |92|ارزیابی یادآوری|`AtPa4` / `GWx9a`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← سه‌نقطه ← هوشمند ← ذخیره و شروع ← برگرداندن کارت|مشاهده|مشاهده|باز کردن و تغییر تم و Back|فاصله‌ها از زمان‌بند جاری. تکرار آزمون با FSRS و برچسب‌های بلند لازم است|
 |93|مدیریت کارت‌ها|`S2fwO` / `T6LGD`|نیازمند توسعه|[ReviewOptionsScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/ReviewOptionsScreen.kt)|لایتنر ← سه‌نقطه ← مدیریت کارت‌ها|مشاهده|مشاهده|فهرست با شمارش و فیلتر تازه|انتخاب چند جعبه و حفظ فیلتر پس از بازگشت باز است|

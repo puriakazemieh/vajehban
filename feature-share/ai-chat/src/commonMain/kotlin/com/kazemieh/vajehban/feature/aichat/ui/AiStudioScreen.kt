@@ -52,6 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AiStudioScreen(
+    onVoiceChallenge: () -> Unit,
     initialTab: AiStudioTab,
     onNavigateBack: () -> Unit,
     onPlayTts: (String) -> Unit,
@@ -82,7 +83,7 @@ fun AiStudioScreen(
                 title = stringResource(when (state.activeTab) {
                     AiStudioTab.ROLEPLAY -> Res.string.r45_chat
                     AiStudioTab.WRITING -> if (state.writingRewrite == null) Res.string.coach_write_title else Res.string.z82_review
-                    AiStudioTab.STORY -> Res.string.coach_story_title
+                    AiStudioTab.STORY -> if (state.readingWeekend) Res.string.z88_title else Res.string.coach_story_title
                     AiStudioTab.SCANNER -> Res.string.coach_scan_title
                     AiStudioTab.TOOLS -> Res.string.coach_syntax
                 }),
@@ -119,6 +120,10 @@ fun AiStudioScreen(
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                if (state.activeTab == AiStudioTab.STORY && state.readingWeekend) {
+                    WeekendReading(state.weekendAnswer, viewModel::onIntent)
+                    return@Column
+                }
                 val scene = when (state.activeTab) {
                     AiStudioTab.ROLEPLAY -> Res.drawable.vb_scene_10
                     AiStudioTab.WRITING, AiStudioTab.SCANNER -> Res.drawable.vb_scene_07
@@ -129,6 +134,8 @@ fun AiStudioScreen(
                     SceneImage(scene, if (chat) 136.dp else 158.dp)
                 }
                 if (state.activeTab == AiStudioTab.STORY) {
+                    VajehbanSecondaryButton(stringResource(Res.string.z88_open),
+                        { viewModel.onIntent(AiStudioIntent.Weekend(true)) }, Modifier.fillMaxWidth(), enabled = !state.isBusy)
                     Text(stringResource(Res.string.coach_server), color = colors.muted, fontSize = 12.sp)
                     if (state.activeTab == AiStudioTab.STORY) {
                         Text(stringResource(Res.string.coach_pick), color = colors.ink, fontSize = 14.sp)
@@ -177,6 +184,7 @@ fun AiStudioScreen(
                             }
                         }
 
+                        VajehbanSecondaryButton(stringResource(Res.string.z88_cafe), onVoiceChallenge, Modifier.fillMaxWidth())
                         val expanded = remember(state.selectedScenario.id) { mutableStateOf(false) }
                         VajehbanCard(Modifier.fillMaxWidth(), onClick = { expanded.value = !expanded.value }) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -360,6 +368,14 @@ fun AiStudioScreen(
                             Spacer(Modifier.height(8.dp))
                             VajehbanPrimaryButton(stringResource(Res.string.z82_action8), { viewModel.onIntent(AiStudioIntent.GenerateWeeklyDigest) }, modifier = Modifier.fillMaxWidth())
                         }
+                        state.mnemonicTerm?.let { term ->
+                            if (term.equals("Bahnhof", true) || term.equals("Hauptbahnhof", true)) {
+                                SceneImage(Res.drawable.vb_scene_05, 168.dp)
+                            }
+                            BidiText(term, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                            VajehbanTextField(state.memoryImage, { viewModel.onIntent(AiStudioIntent.ImageChanged(it)) },
+                                stringResource(Res.string.z88_image), singleLine = false)
+                        }
                         state.toolResultFa?.let { res ->
                             VajehbanCard(backgroundColor = colors.aiVioletTint, borderColor = colors.aiViolet.copy(alpha = 0.25f)) {
                                 res.lines().filter(String::isNotBlank).forEach { line ->
@@ -398,4 +414,25 @@ fun AiStudioScreen(
             }
         }
     }
+}
+
+@Composable
+private fun WeekendReading(answer: Boolean?, send: (AiStudioIntent) -> Unit) {
+    val c = VajehbanTheme.colors
+    val body = stringResource(Res.string.z88_de)
+    SceneImage(Res.drawable.vb_scene_02, 174.dp)
+    Text(stringResource(Res.string.z88_source), color = c.muted, fontSize = 13.sp)
+    BidiText(body, Modifier.fillMaxWidth(), color = c.ink, fontSize = 18.sp)
+    Text(stringResource(Res.string.z88_fa), color = c.muted)
+    VajehbanSecondaryButton(stringResource(Res.string.z82_action1), { send(AiStudioIntent.Speak(body)) }, Modifier.fillMaxWidth())
+    Text(stringResource(Res.string.z88_question), color = c.ink, fontWeight = FontWeight.Bold)
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        listOf(Res.string.z88_boat, Res.string.z88_bus).forEach { label ->
+            VajehbanSecondaryButton(stringResource(label), { send(AiStudioIntent.WeekendAnswer(label == Res.string.z88_boat)) },
+                Modifier.weight(1f))
+        }
+    }
+    if (answer != null) Text(stringResource(if (answer) Res.string.exam_hit else Res.string.exam_miss),
+        color = if (answer) c.successText else c.error)
+    VajehbanPrimaryButton(stringResource(Res.string.coach_story_title), { send(AiStudioIntent.Weekend(false)) }, Modifier.fillMaxWidth())
 }

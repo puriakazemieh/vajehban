@@ -911,4 +911,19 @@
     <string name="z129_return">بازگشت به ورود</string>
     <string name="z129_lost">رمزت را فراموش کردی؟</string>
     <string name="z129_recovery_note">پروفایل محلی گذرواژه ندارد. سرویس بازیابی حساب آنلاین متصل نیست. در این نسخه امکان درخواست کد یا تغییر رمز وجود ندارد.</string>
+    <string name="z88_title">سفر آخر هفته</string>
+    <string name="z88_open">خواندن داستان آفلاین · سفر آخر هفته</string>
+    <string name="z88_source">داستان تألیفی واژه‌بان · A2</string>
+    <string name="z88_de">Am Samstag fahren Mina und Paul mit dem Zug an den See. Dort mieten sie ein Boot und fahren zu einer kleinen Insel. Auf der Insel essen sie Brot und Käse. Am Abend nehmen sie den letzten Zug nach Hause.</string>
+    <string name="z88_fa">مینا و پاول شنبه با قطار به کنار دریاچه می‌روند. آنجا قایقی کرایه می‌کنند و به جزیره‌ای کوچک می‌روند. در جزیره نان و پنیر می‌خورند و شب با آخرین قطار برمی‌گردند.</string>
+    <string name="z88_question">با چه وسیله‌ای به جزیره رسیدند؟</string>
+    <string name="z88_boat">das Boot</string>
+    <string name="z88_bus">der Bus</string>
+    <string name="z88_image">تصویر ذهنی خودت را برای این جلسه بنویس</string>
+    <string name="z88_cafe">چالش گفتاری · سفارش در کافه</string>
+    <string name="z88_challenge">چالش گفتاری</string>
+    <string name="z88_request">Ich hätte gern …   Wie viel kostet …?</string>
+    <string name="z88_request_fa">لطفاً … می‌خواهم. قیمت … چقدر است؟</string>
+    <string name="z88_instruction">یک نوشیدنی سفارش بده و قیمتش را بپرس.</string>
+    <string name="z88_limit">زمان‌سنج با ضبط شروع می‌شود. صدای تمرین با خروج پاک می‌شود.</string>
 </resources>

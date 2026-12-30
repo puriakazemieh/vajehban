@@ -83,6 +83,10 @@ data class AiStudioState(
     val scannerRawText: String = "",
     val scannedWords: List<ScannedWordCandidate> = emptyList(),
     // Tools (Mnemonic / Syntax breakdown / Pronunciation / Picture challenge)
+    val readingWeekend: Boolean = false,
+    val weekendAnswer: Boolean? = null,
+    val mnemonicTerm: String? = null,
+    val memoryImage: String = "",
     val toolWordInput: String = "",
     val toolResultFa: String? = null,
 )
@@ -107,6 +111,9 @@ sealed interface AiStudioIntent {
     data class ToggleScannedWord(val de: String) : AiStudioIntent
     data object SaveScannedWordsToBag : AiStudioIntent
     data class ToolInputChanged(val value: String) : AiStudioIntent
+    data class Weekend(val open: Boolean) : AiStudioIntent
+    data class WeekendAnswer(val correct: Boolean) : AiStudioIntent
+    data class ImageChanged(val text: String) : AiStudioIntent
     data object GenerateMnemonic : AiStudioIntent
     data object AnalyzeSyntax : AiStudioIntent
     data object GenerateWeeklyDigest : AiStudioIntent
@@ -146,8 +153,13 @@ class AiStudioViewModel(
         if (intent is AiStudioIntent.SelectTab || intent is AiStudioIntent.SelectScenario ||
             intent == AiStudioIntent.Close) cancelRequest()
         when (intent) {
+            is AiStudioIntent.Weekend -> _state.update {
+                if (it.isBusy) it else it.copy(readingWeekend = intent.open, weekendAnswer = null, consent = false)
+            }
+            is AiStudioIntent.WeekendAnswer -> _state.update { it.copy(weekendAnswer = intent.correct) }
+            is AiStudioIntent.ImageChanged -> _state.update { it.copy(memoryImage = intent.text) }
             is AiStudioIntent.SelectTab -> {
-                _state.update { it.copy(activeTab = intent.tab) }
+                _state.update { it.copy(activeTab = intent.tab, readingWeekend = false) }
                 if (intent.tab == AiStudioTab.STORY) loadChoices()
             }
             is AiStudioIntent.Pick -> _state.update { s ->
@@ -192,10 +204,13 @@ class AiStudioViewModel(
                 s.copy(scannedWords = s.scannedWords.map { if (it.de == intent.de) it.copy(selected = !it.selected) else it })
             }
             AiStudioIntent.SaveScannedWordsToBag -> saveScannedWords()
-            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, toolResultFa = null) }
+            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, toolResultFa = null, mnemonicTerm = null, memoryImage = "") }
             AiStudioIntent.GenerateMnemonic -> generateMnemonic()
             AiStudioIntent.AnalyzeSyntax -> analyzeSyntax()
-            AiStudioIntent.GenerateWeeklyDigest -> buildWeeklyDigest()
+            AiStudioIntent.GenerateWeeklyDigest -> {
+                _state.update { it.copy(mnemonicTerm = null) }
+                buildWeeklyDigest()
+            }
             is AiStudioIntent.Speak -> viewModelScope.launch { _effect.send(AiStudioEffect.PlayTts(intent.text)) }
             AiStudioIntent.Close -> viewModelScope.launch { _effect.send(AiStudioEffect.NavigateBack) }
         }
@@ -325,7 +340,7 @@ class AiStudioViewModel(
             }
             "🧠 کدگذاری ذهنی برای «$w»:\n• رنگ جنسیت: $colorCue\n• معنی: ${hit?.entry?.meaningsFa?.joinToString("، ") ?: "واژه‌ی هدف"}\n• تکنیک تصویرسازی: صحنه‌ای با رنگ $colorCue بساز و تلفظ «$w» را به یک تصویر آشنا در فارسی پیوند بزن."
         }
-        _state.update { it.copy(toolResultFa = res) }
+        _state.update { it.copy(toolResultFa = res, mnemonicTerm = w) }
     }
 
     private fun analyzeSyntax() {
@@ -338,7 +353,7 @@ class AiStudioViewModel(
             }
             GermanLinguistics.checkGermanTextOffline(s).forEach { appendLine(it.messageFa) }
         }
-        _state.update { it.copy(toolResultFa = breakdown) }
+        _state.update { it.copy(toolResultFa = breakdown, mnemonicTerm = null) }
     }
 
     private fun buildWeeklyDigest() {
