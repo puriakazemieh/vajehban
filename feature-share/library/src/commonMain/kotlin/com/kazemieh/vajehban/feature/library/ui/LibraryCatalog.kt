@@ -7,6 +7,7 @@ data class GrammarTopicUi(
     val summaryFa: String,
     val examples: List<Pair<String, String>>,
     val relatedDrillId: String,
+    val context: com.kazemieh.vajehban.linguistics.DictExampleSentence? = null,
 )
 
 data class ReadingStoryUi(
@@ -43,6 +44,9 @@ object LibraryCatalog {
             "در آلمانی هر اسم یکی از سه جنسیت مذکر (der)، مؤنث (die) یا خنثی (das) را دارد. پایانه‌های -ung/-heit/-keit همیشه die و -chen/-lein همیشه das هستند.",
             listOf("der Mann / die Frau / das Kind" to "مرد / زن / کودک", "die Zeitung / das Mädchen" to "روزنامه / دختربچه"),
             "gender",
+            com.kazemieh.vajehban.linguistics.DictExampleSentence(
+                "Das Kind liest die Zeitung.", "کودک روزنامه می‌خواند.", "A1",
+            ),
         ),
         GrammarTopicUi(
             2, "A1", "جایگاه فعل در جمله‌ی خبری و پرسشی (Verbposition)",

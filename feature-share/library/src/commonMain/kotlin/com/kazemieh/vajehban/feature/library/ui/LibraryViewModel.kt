@@ -29,6 +29,11 @@ enum class LibraryCategory {
 }
 
 data class LibraryState(
+    val wordIndex: Int? = null,
+    val wordRevealed: Boolean = false,
+    val audioWords: Boolean = false,
+    val audioOptions: Boolean = false,
+    val listeningExercise: Boolean = false,
     val noteCount: Int = 0,
     val level: String? = null,
     val fromMedia: Boolean = false,
@@ -61,6 +66,11 @@ data class LibraryState(
 
 sealed interface LibraryIntent {
     data object OpenPersonal : LibraryIntent
+    data class ReviewWord(val index: Int?) : LibraryIntent
+    data object RevealWord : LibraryIntent
+    data class AudioWords(val enabled: Boolean) : LibraryIntent
+    data object ToggleAudioOptions : LibraryIntent
+    data object ListeningExercise : LibraryIntent
     data class SetLevel(val value: String?) : LibraryIntent
     data class Line(val index: Int) : LibraryIntent
     data class MarkEnd(val index: Int) : LibraryIntent
@@ -130,6 +140,11 @@ class LibraryViewModel(
 
     fun onIntent(intent: LibraryIntent) {
         when (intent) {
+            is LibraryIntent.ReviewWord -> _state.update { it.copy(wordIndex = intent.index, wordRevealed = false) }
+            LibraryIntent.RevealWord -> _state.update { it.copy(wordRevealed = true) }
+            is LibraryIntent.AudioWords -> _state.update { it.copy(audioWords = intent.enabled) }
+            LibraryIntent.ToggleAudioOptions -> _state.update { it.copy(audioOptions = !it.audioOptions) }
+            LibraryIntent.ListeningExercise -> _state.update { it.copy(listeningExercise = !it.listeningExercise) }
             is LibraryIntent.SetLevel -> _state.update { it.copy(level = intent.value) }
             is LibraryIntent.Line -> _state.update { it.copy(currentLine = intent.index, endLine = null) }
             is LibraryIntent.MarkEnd -> _state.update { it.copy(endLine = intent.index.coerceAtLeast(it.currentLine)) }
@@ -154,12 +169,14 @@ class LibraryViewModel(
             is LibraryIntent.GrammarQueryChanged -> _state.update { it.copy(grammarQuery = intent.value) }
             is LibraryIntent.OpenGrammar -> _state.update { it.copy(selectedGrammar = intent.topic) }
             LibraryIntent.CloseDetail -> _state.update {
-                it.copy(selectedGrammar = null, selectedStory = null, selectedAudio = null, selectedVideo = null, lyricsGameInput = "", lyricsGameChecked = false)
+                if (it.wordIndex != null) it.copy(wordIndex = null, wordRevealed = false)
+                else if (it.listeningExercise) it.copy(listeningExercise = false)
+                else it.copy(selectedGrammar = null, selectedStory = null, selectedAudio = null, selectedVideo = null, lyricsGameInput = "", lyricsGameChecked = false)
             }
             is LibraryIntent.SavePosition -> preferences.saveReaderPosition(intent.id, intent.offset)
             is LibraryIntent.OpenStory -> {
                 val position = preferences.readerPosition(intent.story.id)
-                _state.update { it.copy(selectedStory = intent.story, readerOffset = position, currentLine = 0) }
+                _state.update { it.copy(selectedStory = intent.story, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = 0) }
             }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }
             LibraryIntent.TogglePersonal -> _state.update { it.copy(personalOnly = !it.personalOnly) }
@@ -224,10 +241,10 @@ class LibraryViewModel(
                     statsRepository.setLexemeStatus(KnownLexeme(clean, next, Clock.System.now().toEpochMilliseconds()))
                 }
             }
-            is LibraryIntent.OpenAudio -> _state.update { it.copy(selectedAudio = intent.item, currentLine = 0, endLine = null, loopAbActive = false, lyricsGameInput = "", lyricsGameChecked = false) }
+            is LibraryIntent.OpenAudio -> _state.update { it.copy(selectedAudio = intent.item, audioOptions = false, audioWords = false, listeningExercise = false, currentLine = 0, endLine = null, loopAbActive = false, lyricsGameInput = "", lyricsGameChecked = false) }
             is LibraryIntent.SetAudioSpeed -> _state.update { it.copy(audioSpeed = intent.speed) }
             LibraryIntent.ToggleLoopAb -> _state.update { it.copy(loopAbActive = !it.loopAbActive) }
-            is LibraryIntent.LyricsInputChanged -> _state.update { it.copy(lyricsGameInput = intent.value) }
+            is LibraryIntent.LyricsInputChanged -> _state.update { it.copy(lyricsGameInput = intent.value, lyricsGameChecked = false) }
             LibraryIntent.CheckLyricsGame -> _state.update { it.copy(lyricsGameChecked = true) }
             is LibraryIntent.OpenVideo -> _state.update { it.copy(selectedVideo = intent.video) }
         }

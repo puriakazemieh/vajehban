@@ -7,9 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۳۱**. فهرست گرامر و جزئیات، خواندن و شنیداری در کتابخانه.
+**ادامه از ردیف ۳۷**. کتاب‌ها، مطالعه، آزمون و صفحه‌های ویدیو.
 
-در دور سوم ۳۲ ردیف (۱ تا ۳۰، ۶۴ و ۶۵) تغییر و دوباره بررسی شد. برای ۷۴ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
+در دور سوم ۳۸ ردیف (۱ تا ۳۶، ۶۴ و ۶۵) تغییر و دوباره بررسی شد. برای ۶۸ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
@@ -177,6 +177,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [تست تعاملی](evidence/path41.jpg). با افزودن groß تعداد واژه‌های کیف از سه به چهار رسید. در نخستین اجرا پس از واژهٔ روز هنگام ورود به خانواده‌ها Compose در حذف گرهٔ قدیمی بسته شد. پس از جداسازی ترکیب بر اساس نوع تمرین، بیلد دوباره در ۹ ثانیه موفق شد. همان مسیر شامل فرم جمله و کیف تا خانوادهٔ Arbeit و انتخاب Freund و ورود به سؤال der Freund بدون خطا طی شد. پیوند klein از متضادهای فرهنگ محلی به واژهٔ روز اضافه شد.
 - بیلد آفلاین در ۲۱ ثانیه موفق شد و ۶۰ تست JVM و سرور بدون شکست، پرش یا خطا بودند. این مرحله تست واحد اضافه نکرد. بررسی دستی در Android انجام شد. JS و iOS Simulator فقط کامپایل شدند.
 
+### دور سوم، کتابخانه و تمرین محتوای محلی
+
+- [گرامر](evidence/grammar42.jpg)، [حرف تعریف](evidence/article42.jpg)، [متن‌ها](evidence/reading42.jpg)، [برلین](evidence/story42.jpg)، [شنیداری](evidence/audio42.jpg) و [ایستگاه](evidence/station42.jpg). چپ مرجع و راست شبیه‌ساز Android. جست‌وجوی سطح و متن، کنترل‌های خواندن، ورود به تمرین گرامر و واژه‌های محلی از مسیر موجود استفاده می‌کنند. زمان‌نمای ساختگی و پخش موسیقی اضافه نشده است.
+- [آزمون تعامل‌ها](evidence/check42.jpg). سطح A1 همراه جست‌وجوی بدون نتیجه، ورود به تمرین جنسیت، انتخاب متن برلین، نمایش معنی trinken از هفت مدخل، تب واژه‌ها و پاسخ صحیح umsteigen در شبیه‌ساز بررسی شدند. بعد از اصلاح فیلترها، مثال‌های گرامر و کنترل خوانش، بیلد دوم در ۳۸ ثانیه موفق شد و تصاویر هر شش حالت دوباره تهیه شدند. سرعت و تکرار از سه‌نقطه در دسترس‌اند.
+- بیلد تجمیعی در ۴۳ ثانیه موفق شد. ۶۳ تست JVM و سرور بدون شکست، خطا یا پرش. سه تست جدید جست‌وجوی دوزبانه، سطح، مثال گرامر و یکتایی واژه‌های فرهنگ را پوشش می‌دهند. Debug اندروید ساخته شد. JS و iOS Simulator arm64 فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -213,12 +219,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|دو تم، ورق، Back، پایان سه کارت|تلفظ متصل اما صدای خروجی شنیده نشده. بررسی متن بلند و تصویر وابسته به واژه باز است|
 |29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← واژهٔ روز|مشاهده|مشاهده|دو تم، افزودن به کیف و فرم جمله|فقط داده‌های موجود مدخل و خانوادهٔ واژه نشان داده می‌شوند. تصویر موضوعی مستقل، حالت خالی و خطای نوشتن نیاز به بررسی دارند|
 |30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← تمرین ← واژگان ← کارت‌های هم‌خانواده|مشاهده|مشاهده|دو تم، انتخاب خانواده و ورود به تمرین|خانواده‌های موجود حفظ شده‌اند. آزمون ذخیرهٔ گروهی و صدای خروجی باز است|
-|31|گرامر|`Ob1Wo` / `idAMU`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← گرامر|مشاهده|مشاهده|دو تم و Back|جست‌وجو و سطح، آزمون فیلترهای خالی باز است|
-|32|حرف تعریف اسم‌ها|`WzduQ` / `QVaVV`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← گرامر ← حرف تعریف|مشاهده|مشاهده|دو تم و Back|اتصال به تمرین موجود، مثال‌های تعاملی با مرجع تفاوت دارند|
-|33|متن‌های خواندنی|`JfpEA` / `kUKtQ`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های خواندنی|مشاهده|مشاهده|دو تم و Back|فیلتر سطح، عنوان و متن. آزمون ترکیب دو فیلتر باز است|
-|34|یک روز در برلین|`zqspn` / `e8ypy`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های خواندنی ← برلین|مشاهده|مشاهده|دو تم و Back|خوانش هر بند و دوزبانه، آزمون صوت و اندازهٔ قلم باز است|
-|35|شنیداری و آهنگ|`mx0fd` / `R0TBq`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← شنیداری و آهنگ|مشاهده|مشاهده|دو تم و Back|فهرست محلی. منبع فایل و بررسی شنیداری باقی است|
-|36|در ایستگاه|`PeoU3` / `w7izW`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← شنیداری ← در ایستگاه|مشاهده|مشاهده|دو تم و Back|متن آموزشی محلی و خوانش مصنوعی. پخش و زمان‌بندی فایل صوتی موجود نیست|
+|31|گرامر|`Ob1Wo` / `idAMU`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← گرامر|مشاهده|مشاهده|دو تم، فیلتر سطح و ورودی بدون نتیجه|زمان مطالعهٔ معتبر برای موضوع‌ها موجود نیست. آزمون خوانش صفحه باز است|
+|32|حرف تعریف اسم‌ها|`WzduQ` / `QVaVV`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← گرامر ← حرف تعریف|مشاهده|مشاهده|دو تم، مثال‌ها و تمرین|تمرین جنسیت مشترک. بررسی پخش نمونه و جزئیات طولانی باز است|
+|33|متن‌های خواندنی|`JfpEA` / `kUKtQ`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های خواندنی|مشاهده|مشاهده|دو تم، فیلتر و باز کردن مطلب|عنوان و محتوای هر دو زبان در جست‌وجو لحاظ شده‌اند. متن بلند و سطح متن شخصی باز است|
+|34|یک روز در برلین|`zqspn` / `e8ypy`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های خواندنی ← برلین|مشاهده|مشاهده|دو تم، خواندن و تمرین واژهٔ متن|واژه‌ها از فرهنگ محلی انتخاب می‌شوند. مرور حداکثر ۳۲ مدخل، پخش و موقعیت‌خوان در دستگاه‌های دیگر باز است|
+|35|شنیداری و آهنگ|`mx0fd` / `R0TBq`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← شنیداری و آهنگ|مشاهده|مشاهده|دو تم، فهرست و ورود به گفت‌وگو|فراداده از محتوای محلی. مدت واقعی، دریافت و پخش فایل موجود نیست|
+|36|در ایستگاه|`PeoU3` / `w7izW`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← شنیداری ← در ایستگاه|مشاهده|مشاهده|دو تم، بخش متن، واژه‌ها و تمرین|کنترل‌ها برای خوانش دستگاه و پیمایش بخش‌اند. پخش فایل، سرعت عملی و همگام‌سازی زمانی تأیید نشده‌اند|
 |37|لغات کتاب‌ها|`uzibD` / `kbpE3`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← کتاب‌های مرجع|مشاهده|مشاهده|دو تم و بازگشت|جست‌وجو و سطح موجود است. حالت خالی و تطبیق فهرست باقی است|
 |38|داستان‌های برلین|`d9LTcM` / `z5Os18`|حالت یک صفحه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتاب‌های مرجع ← فصل|مشاهده|مشاهده|دو تم و بازگشت|نمای فصل محلی با تصویر عمومی. محتوای مرجع داستان‌های برلین موجود نیست|
 |39|مطالعه فصل سوم|`aUYi4` / `QP1C9`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|فصل ← مطالعه|مشاهده|مشاهده|دو تم و بازگشت|بازگشت به واژه دوم تأیید شد. آزمون پایان فصل و واژه‌های بلند باز است|

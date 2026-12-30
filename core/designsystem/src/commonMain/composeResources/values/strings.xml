@@ -710,4 +710,27 @@
     <string name="d41_save_error">ذخیره انجام نشد. دوباره تلاش کن.</string>
     <string name="d41_plural">جمع %1$s</string>
     <string name="d41_load_error">دریافت واژهٔ روز ناموفق بود</string>
+    <string name="l42_g">جستجو در گرامر</string>
+    <string name="l42_r">جستجو در متن‌های خواندنی</string>
+    <string name="l42_a">جستجو در شنیداری و آهنگ</string>
+    <string name="l42_empty">نتیجه‌ای با این جستجو و سطح پیدا نشد.</string>
+    <string name="l42_practice">تمرین این مبحث</string>
+    <string name="l42_text">متن و ترجمه</string>
+    <string name="l42_words">واژه‌ها</string>
+    <string name="l42_quiz">تمرین واژه‌های متن</string>
+    <string name="l42_listen">تمرین شنیداری</string>
+    <string name="l42_article">حرف تعریف اسم‌ها</string>
+    <string name="l42_example">در جمله</string>
+    <string name="l42_on">ترجمه روشن است</string>
+    <string name="l42_off">نمایش ترجمه</string>
+    <string name="l42_read">خوانش متن</string>
+    <string name="l42_word">واژهٔ آلمانی</string>
+    <string name="l42_hear">واژهٔ کلیدی را بشنو و بنویس.</string>
+    <string name="l42_station">در ایستگاه</string>
+    <string name="l42_no_vocab">واژهٔ شناخته‌شده‌ای در فرهنگ محلی پیدا نشد.</string>
+    <string name="l42_finish">پایان تمرین</string>
+    <string name="l42_answer">نمایش معنی</string>
+    <string name="l42_prev">بخش قبل</string>
+    <string name="l42_next">بخش بعد</string>
+    <string name="l42_options">سرعت خوانش و تکرار بخش</string>
 </resources>
