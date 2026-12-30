@@ -237,7 +237,8 @@ fun App(
             overlayStack.lastOrNull() == Screen.Notes && noteState.preview != null -> notes.onIntent(NotesIntent.CancelCards)
             overlayStack.lastOrNull() == Screen.Notes && noteState.isEditing -> notes.onIntent(NotesIntent.CancelEdit)
             overlayStack.isNotEmpty() -> popOverlay()
-            inCourse -> courses.onIntent(CoursesIntent.Back)
+            inCourse || (currentTab == MainTab.COURSES && (course.savedOnly || course.filterVisible || course.level != null)) ->
+                courses.onIntent(CoursesIntent.Back)
             inLibrary -> {
                 val detail = libraryState.selectedGrammar != null || libraryState.selectedStory != null ||
                     libraryState.selectedVideo != null || libraryState.selectedAudio != null
@@ -257,6 +258,8 @@ fun App(
             })
             currentTab == MainTab.LESSONS && lessonState.onlySaved -> lessons.onIntent(LessonsIntent.ToggleSaved)
             inWord -> dictionary.onIntent(DictionaryIntent.CloseDetail)
+            currentTab == MainTab.DICTIONARY && dictionaryState.historyOnly -> dictionary.onIntent(DictionaryIntent.ToggleHistory)
+            currentTab == MainTab.DICTIONARY && dictionaryState.filtersVisible -> dictionary.onIntent(DictionaryIntent.ToggleFilters)
             currentTab != MainTab.HOME -> currentTab = MainTab.HOME
         }
     }

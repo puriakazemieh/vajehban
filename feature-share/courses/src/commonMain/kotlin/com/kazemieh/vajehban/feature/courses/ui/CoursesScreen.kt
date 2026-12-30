@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.courses.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,6 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import com.kazemieh.vajehban.designsystem.components.TabHeading
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.runtime.Composable
 import com.kazemieh.vajehban.designsystem.components.SceneImage
 import com.kazemieh.vajehban.designsystem.generated.resources.*
@@ -65,6 +69,10 @@ data class CourseUi(
 enum class CourseInfo { Pro, Live }
 
 data class CoursesState(
+    val saved: Set<String> = emptySet(),
+    val savedOnly: Boolean = false,
+    val level: String? = null,
+    val filterVisible: Boolean = false,
     val info: CourseInfo? = null,
     val courses: List<CourseUi> = defaultCourses(),
     val purchasedIds: Set<String> = emptySet(),
@@ -75,6 +83,10 @@ data class CoursesState(
 )
 
 sealed interface CoursesIntent {
+    data object ToggleSaved : CoursesIntent
+    data object ToggleFilter : CoursesIntent
+    data class PickLevel(val level: String?) : CoursesIntent
+    data object SaveCurrent : CoursesIntent
     data class ShowInfo(val info: CourseInfo) : CoursesIntent
     data object Back : CoursesIntent
     data class OpenCourse(val course: CourseUi) : CoursesIntent
@@ -91,7 +103,7 @@ sealed interface CoursesEffect {
 class CoursesViewModel(
     private val preferences: VajehbanPreferences,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CoursesState(isPro = preferences.snapshot.value.isProSubscriber))
+    private val _state = MutableStateFlow(CoursesState(saved = preferences.savedCourseIds(), isPro = preferences.snapshot.value.isProSubscriber))
     val state: StateFlow<CoursesState> = _state.asStateFlow()
 
     private val _effect = Channel<CoursesEffect>(Channel.BUFFERED)
@@ -99,12 +111,21 @@ class CoursesViewModel(
 
     fun onIntent(intent: CoursesIntent) {
         when (intent) {
+            CoursesIntent.ToggleSaved -> _state.update { it.copy(savedOnly = !it.savedOnly, level = null, filterVisible = false) }
+            CoursesIntent.ToggleFilter -> _state.update { it.copy(filterVisible = !it.filterVisible) }
+            is CoursesIntent.PickLevel -> _state.update { it.copy(level = intent.level, filterVisible = false) }
+            CoursesIntent.SaveCurrent -> _state.value.selectedCourse?.let { course ->
+                val saved = preferences.toggleSavedCourse(course.id)
+                _state.update { it.copy(saved = saved) }
+            }
             is CoursesIntent.ShowInfo -> _state.update { it.copy(info = intent.info) }
             CoursesIntent.Back -> _state.update {
                 when {
                     it.info != null -> it.copy(info = null)
                     it.checkoutCourse != null -> it.copy(checkoutCourse = null)
-                    else -> it.copy(selectedCourse = null)
+                    it.selectedCourse != null -> it.copy(selectedCourse = null)
+                    it.filterVisible -> it.copy(filterVisible = false)
+                    else -> it.copy(savedOnly = false, level = null)
                 }
             }
             is CoursesIntent.OpenCourse -> _state.update { it.copy(selectedCourse = intent.course) }
@@ -208,6 +229,10 @@ fun CoursesScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
+                        VajehbanSecondaryButton(
+                            stringResource(if (c.id in state.saved) Res.string.course_remove else Res.string.course_save),
+                            { viewModel.onIntent(CoursesIntent.SaveCurrent) }, Modifier.fillMaxWidth(),
+                        )
                         Text(stringResource(Res.string.course_outline), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                         c.syllabus.forEachIndexed { idx, (lessonTitle, freePreview) ->
                             val unlocked = owned || freePreview
@@ -232,8 +257,68 @@ fun CoursesScreen(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    Text(stringResource(Res.string.course_catalog), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-
+                    TabHeading(
+                        stringResource(if (state.savedOnly) Res.string.course_saved else Res.string.course_catalog),
+                        stringResource(if (state.savedOnly) Res.string.course_catalog else Res.string.course_saved),
+                        active = state.savedOnly,
+                    ) { viewModel.onIntent(CoursesIntent.ToggleSaved) }
+                    val mine = state.courses.filter { it.id in state.purchasedIds }
+                    if (!state.savedOnly && mine.isNotEmpty()) {
+                        Text(stringResource(Res.string.course_mine), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        mine.forEach { course ->
+                            CompactCourse(course, true) { viewModel.onIntent(CoursesIntent.OpenCourse(course)) }
+                        }
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.course_all), Modifier.weight(1f), color = colors.ink,
+                            fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        androidx.compose.material3.TextButton({ viewModel.onIntent(CoursesIntent.ToggleFilter) }) {
+                            Text(state.level ?: stringResource(Res.string.course_filter), color = colors.brand,
+                                fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                    if (state.filterVisible) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val levels = state.courses.map { it.level }.distinct()
+                            (listOf<String?>(null) + levels).forEach { level ->
+                                androidx.compose.material3.FilterChip(
+                                    state.level == level, { viewModel.onIntent(CoursesIntent.PickLevel(level)) },
+                                    label = { Text(level ?: stringResource(Res.string.lib_filter)) },
+                                )
+                            }
+                        }
+                    }
+                    val visible = state.courses.filter { (!state.savedOnly || it.id in state.saved) &&
+                        (state.level == null || state.level == it.level) }
+                    if (visible.isEmpty()) Text(stringResource(if (state.savedOnly && state.level == null)
+                        Res.string.course_no_saved else Res.string.course_no_level), color = colors.muted)
+                    visible.forEachIndexed { index, c ->
+                        val owned = c.id in state.purchasedIds
+                        val open = { viewModel.onIntent(CoursesIntent.OpenCourse(c)) }
+                        if (index == 0) {
+                            VajehbanCard(Modifier.fillMaxWidth(), borderColor = colors.surface,
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), onClick = open) {
+                                SceneImage(c.cover(), 155.dp)
+                                Spacer(Modifier.height(10.dp))
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Text(c.title, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                                    com.kazemieh.vajehban.designsystem.components.BidiText(c.level, color = colors.brand,
+                                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                                Spacer(Modifier.height(10.dp))
+                                Text(c.meta, color = colors.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(10.dp))
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(if (owned) stringResource(Res.string.course_owned)
+                                        else stringResource(Res.string.course_price, c.priceThousandToman.toFa()),
+                                        Modifier.weight(1f), color = if (owned) colors.success else colors.brand,
+                                        fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                                    Icon(VajehbanIcons.ArrowLeft, null, Modifier.size(23.dp), colors.brand)
+                                }
+                            }
+                        } else CompactCourse(c, owned, open)
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (!state.isPro) VajehbanSecondaryButton(stringResource(Res.string.course_pro),
                             { viewModel.onIntent(CoursesIntent.ShowInfo(CourseInfo.Pro)) }, Modifier.weight(1f))
@@ -242,47 +327,25 @@ fun CoursesScreen(
                     }
                     Text(stringResource(Res.string.course_catalog_note), color = colors.muted, fontSize = 12.sp)
 
-                    // My Courses
-                    val mine = state.courses.filter { it.id in state.purchasedIds }
-                    if (mine.isNotEmpty()) {
-                        Text(stringResource(Res.string.course_mine), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                        mine.forEach { c ->
-                            VajehbanCard(onClick = { viewModel.onIntent(CoursesIntent.OpenCourse(c)) }) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    SceneImage(c.cover(), 64.dp, Modifier.size(64.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(c.title, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                        Text(stringResource(Res.string.course_owned), color = colors.success, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                    Text("‹", color = colors.textFaint, fontSize = 18.sp)
-                                }
-                            }
-                        }
-                    }
-
-                    Text(stringResource(Res.string.course_all), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    state.courses.forEach { c ->
-                        VajehbanCard(onClick = { viewModel.onIntent(CoursesIntent.OpenCourse(c)) }) {
-                            SceneImage(c.cover(), 156.dp)
-                            Spacer(Modifier.height(8.dp))
-                            com.kazemieh.vajehban.designsystem.components.BidiText(c.level, color = colors.brand, fontSize = 13.sp)
-                            Spacer(Modifier.height(10.dp))
-                            Text(c.title, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                            Text(c.longDesc, color = colors.textSecondary, fontSize = 12.sp, maxLines = 2)
-                            Spacer(Modifier.height(8.dp))
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(c.meta, color = colors.textMuted, fontSize = 11.sp)
-                                Text(
-                                    text = if (c.id in state.purchasedIds) stringResource(Res.string.course_owned) else stringResource(Res.string.course_price, c.priceThousandToman.toFa()),
-                                    color = if (c.id in state.purchasedIds) colors.success else colors.brand,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                )
-                            }
-                        }
-                    }
                     Spacer(Modifier.height(16.dp))
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactCourse(course: CourseUi, owned: Boolean, onOpen: () -> Unit) {
+    val colors = VajehbanTheme.colors
+    VajehbanCard(Modifier.fillMaxWidth(), borderColor = colors.surface,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), onClick = onOpen) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SceneImage(course.cover(), 84.dp, Modifier.size(110.dp, 84.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(course.title, color = colors.ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                Text(if (owned) stringResource(Res.string.course_owned)
+                    else stringResource(Res.string.course_price, course.priceThousandToman.toFa()),
+                    color = if (owned) colors.success else colors.brand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

@@ -26,6 +26,8 @@ enum class DictionaryMode(val labelFa: String) {
 }
 
 data class DictionaryState(
+    val historyOnly: Boolean = false,
+    val filtersVisible: Boolean = false,
     val query: String = "",
     val mode: DictionaryMode = DictionaryMode.WORDS,
     val selectedCefr: String = "همه",
@@ -43,6 +45,8 @@ data class DictionaryState(
 enum class EntryPanel { Meaning, Conjugation, Context }
 
 sealed interface DictionaryIntent {
+    data object ToggleHistory : DictionaryIntent
+    data object ToggleFilters : DictionaryIntent
     data object ClearHistory : DictionaryIntent
     data class Panel(val panel: EntryPanel) : DictionaryIntent
     data class QueryChanged(val value: String) : DictionaryIntent
@@ -81,6 +85,8 @@ class DictionaryViewModel(
 
     fun onIntent(intent: DictionaryIntent) {
         when (intent) {
+            DictionaryIntent.ToggleHistory -> _state.update { it.copy(historyOnly = !it.historyOnly) }
+            DictionaryIntent.ToggleFilters -> _state.update { it.copy(filtersVisible = !it.filtersVisible) }
             is DictionaryIntent.QueryChanged -> updateQuery(intent.value)
             is DictionaryIntent.ModeSelected -> _state.update { it.copy(mode = intent.mode) }
             is DictionaryIntent.CefrSelected -> _state.update { s ->

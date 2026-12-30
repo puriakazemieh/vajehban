@@ -71,6 +71,7 @@ fun DictionaryScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         val resultsScroll = rememberScrollState()
+        LaunchedEffect(state.query, state.historyOnly) { resultsScroll.scrollTo(0) }
         val selected = state.selectedEntry
         if (selected != null) {
             WordDetailView(
@@ -89,51 +90,52 @@ fun DictionaryScreen(
                     .padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Text(stringResource(Res.string.tab_dictionary), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
-
+                com.kazemieh.vajehban.designsystem.components.TabHeading(
+                    stringResource(if (state.historyOnly) Res.string.dict_recent else Res.string.tab_dictionary),
+                    stringResource(if (state.historyOnly) Res.string.dict_back else Res.string.dict_recent),
+                    if (state.historyOnly) VajehbanIcons.ChevronBack else VajehbanIcons.History,
+                ) { viewModel.onIntent(DictionaryIntent.ToggleHistory) }
+                if (state.historyOnly) {
+                    if (state.recentEntries.isEmpty()) Text(stringResource(Res.string.dict_no_history), color = colors.muted)
+                    else RecentEntries(state, viewModel::onIntent)
+                    return@Column
+                }
                 VajehbanTextField(
                     value = state.query,
                     onValueChange = { viewModel.onIntent(DictionaryIntent.QueryChanged(it)) },
                     placeholder = stringResource(Res.string.dictionary_search),
                     inputDirection = androidx.compose.ui.text.style.TextDirection.Content,
+                    search = true, clearLabel = stringResource(Res.string.dict_reset),
                 )
-
-                // Mode Tabs (Words / Parallel Examples / Bookmarks)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.surfaceNeutral)
-                        .padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    DictionaryMode.entries.forEach { m ->
-                        val active = state.mode == m
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (active) colors.textPrimary else Color.Transparent)
-                                .clickable { viewModel.onIntent(DictionaryIntent.ModeSelected(m)) }
-                                .padding(vertical = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(m.labelFa, color = if (active) colors.card else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                val expanded = state.query.isBlank() || state.mode != DictionaryMode.WORDS || state.filtersVisible
+                if (expanded) {
+                    // Mode Tabs (Words / Parallel Examples / Bookmarks)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(colors.surfaceNeutral)
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        DictionaryMode.entries.forEach { m ->
+                            val active = state.mode == m
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(if (active) colors.textPrimary else Color.Transparent)
+                                    .clickable { viewModel.onIntent(DictionaryIntent.ModeSelected(m)) }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(m.labelFa, color = if (active) colors.card else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
-
-                // Compound Word Splitter Card (Phase 13)
                 if (state.query.isBlank() && state.mode == DictionaryMode.WORDS && state.recentEntries.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(Res.string.dict_recent), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
-                        androidx.compose.material3.TextButton({ viewModel.onIntent(DictionaryIntent.ClearHistory) }) {
-                            Text(stringResource(Res.string.dict_clear), color = colors.brand)
-                        }
-                    }
-                    state.recentEntries.forEach { entry ->
-                        EntryRow(entry, null, viewModel::onIntent)
-                    }
+                    RecentEntries(state, viewModel::onIntent)
                 }
                 if (state.mode == DictionaryMode.WORDS) state.compoundResult?.let { compound ->
                     Text(stringResource(Res.string.dict_compound), color = colors.ink, fontWeight = FontWeight.Bold)
@@ -151,8 +153,7 @@ fun DictionaryScreen(
                 }
                 when (state.mode) {
                     DictionaryMode.WORDS -> {
-                        // CEFR Filter Chips
-                        Row(
+                        if (expanded) Row(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -171,11 +172,24 @@ fun DictionaryScreen(
                             }
                         }
 
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.dict_result), Modifier.weight(1f), color = colors.ink,
+                                fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                            if (state.query.isNotBlank()) {
+                                val reverse = state.query.any { it in '؀'..'ۿ' }
+                                androidx.compose.material3.TextButton({ viewModel.onIntent(DictionaryIntent.ToggleFilters) }) {
+                                    Text(stringResource(if (reverse) Res.string.dict_to_de else Res.string.dict_to_fa),
+                                        color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        }
                         if (state.hits.isEmpty()) {
                             if (state.compoundResult == null) EmptyStateDashed(stringResource(Res.string.dict_empty, state.query))
                         } else {
-                            Text(stringResource(Res.string.dict_result), color = colors.ink, fontWeight = FontWeight.Bold)
                             state.hits.forEach { hit -> EntryRow(hit.entry, hit.matchedInflectionTag, viewModel::onIntent) }
+                        }
+                        if (state.query.isNotBlank() && state.recentEntries.isNotEmpty()) {
+                            RecentEntries(state, viewModel::onIntent)
                         }
                     }
 
@@ -206,7 +220,7 @@ fun DictionaryScreen(
                     DictionaryMode.BOOKMARKS -> {
                         val bookmarked = state.hits.filter { it.entry.id in state.bookmarkedIds }
                         if (bookmarked.isEmpty()) {
-                            EmptyStateDashed(message = "هنوز واژه‌ای را نشان نکرده‌ای")
+                            EmptyStateDashed(message = stringResource(Res.string.dict_no_bookmark))
                         } else {
                             bookmarked.forEach { hit ->
                                 VajehbanCard(
@@ -227,17 +241,30 @@ fun DictionaryScreen(
 }
 
 @Composable
+private fun RecentEntries(state: DictionaryState, send: (DictionaryIntent) -> Unit) {
+    val c = VajehbanTheme.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        if (!state.historyOnly) Text(stringResource(Res.string.dict_recent), Modifier.weight(1f),
+            color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        androidx.compose.material3.TextButton({ send(DictionaryIntent.ClearHistory) }) {
+            Text(stringResource(Res.string.dict_clear), color = c.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+    state.recentEntries.forEach { EntryRow(it, null, send) }
+}
+
+@Composable
 private fun EntryRow(entry: DictEntryModel, inflection: String?, onIntent: (DictionaryIntent) -> Unit) {
     val c = VajehbanTheme.colors
     VajehbanCard(
-        Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth(), radius = 16.dp, contentPadding = PaddingValues(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
         borderColor = c.surface, onClick = { onIntent(DictionaryIntent.OpenEntry(entry)) },
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(entry.meaningsFa.joinToString("، "), Modifier.weight(1f), color = c.muted, fontSize = 13.sp)
+            Text(entry.meaningsFa.joinToString("، "), Modifier.weight(1f), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             BidiText(listOfNotNull(entry.article, entry.lemma).joinToString(" "), Modifier.weight(1.2f),
-                color = c.ink, fontWeight = FontWeight.Bold)
+                color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
             androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(entry.lemma)) }) {
                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = c.brand)
             }

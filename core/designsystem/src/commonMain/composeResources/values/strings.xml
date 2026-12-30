@@ -548,4 +548,16 @@
     <string name="lib_drill_detail">تمرین و بازی</string>
     <string name="lib_book_detail">همراه کتاب درسی</string>
     <string name="lib_find">جستجو در منابع</string>
+    <string name="course_filter">فیلتر سطح</string>
+    <string name="course_saved">دوره‌های نشان‌شده</string>
+    <string name="course_save">افزودن به نشان‌ها</string>
+    <string name="course_remove">حذف از نشان‌ها</string>
+    <string name="course_no_saved">برای نشان کردن یک دوره، جزئیات آن را باز کن.</string>
+    <string name="course_no_level">در این سطح دوره‌ای یافت نشد.</string>
+    <string name="dict_to_fa">آلمانی به فارسی</string>
+    <string name="dict_to_de">فارسی به آلمانی</string>
+    <string name="dict_no_history">هنوز جست‌وجویی ثبت نشده است.</string>
+    <string name="dict_reset">پاک کردن جست‌وجو</string>
+    <string name="dict_back">بازگشت به نتایج</string>
+    <string name="dict_no_bookmark">نشان منطبق با جست‌وجو پیدا نشد.</string>
 </resources>

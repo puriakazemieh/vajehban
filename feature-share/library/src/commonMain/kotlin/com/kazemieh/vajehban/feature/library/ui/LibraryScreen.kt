@@ -501,14 +501,14 @@ fun LibraryScreen(
                     TileSpec(LibraryCategory.VIDEO, stringResource(Res.string.lib_title_video),
                         stringResource(Res.string.lib_count_video, LibraryCatalog.videos.size.toFa()), VajehbanIcons.Camera, colors.lavender, colors.brand),
                     TileSpec(LibraryCategory.NOTES, stringResource(Res.string.lib_notes),
-                        stringResource(Res.string.lib_count_note, state.noteCount.toFa()), VajehbanIcons.Pencil, colors.mint, colors.success),
+                        stringResource(Res.string.lib_count_note, state.noteCount.toFa()), VajehbanIcons.Notebook, colors.mint, colors.success),
                     TileSpec(LibraryCategory.PRACTICE, stringResource(Res.string.home_quick_practice),
                         stringResource(Res.string.lib_drill_detail), VajehbanIcons.Bolt, colors.amber, colors.orange),
                     TileSpec(LibraryCategory.AI, stringResource(Res.string.lib_tutor),
                         stringResource(Res.string.lib_converse), VajehbanIcons.Chat, colors.rose, colors.pink),
                 )
                 Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     com.kazemieh.vajehban.designsystem.components.TabHeading(
@@ -540,7 +540,7 @@ fun LibraryScreen(
                         contentPadding = PaddingValues(12.dp), onClick = { viewModel.onIntent(LibraryIntent.OpenPersonal) }) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(colors.lavender), contentAlignment = Alignment.Center) {
-                                Icon(VajehbanIcons.Lexicon, null, Modifier.size(23.dp), colors.brand)
+                                Icon(VajehbanIcons.FileText, null, Modifier.size(23.dp), colors.brand)
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(stringResource(Res.string.reader_saved), color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -549,6 +549,7 @@ fun LibraryScreen(
                             Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
                         }
                     }
+                    Spacer(Modifier.height(12.dp))
                     VajehbanSecondaryButton(stringResource(Res.string.lib_media),
                         { viewModel.onIntent(LibraryIntent.OpenCategory(LibraryCategory.MEDIA)) }, Modifier.fillMaxWidth())
                     Spacer(Modifier.height(16.dp))

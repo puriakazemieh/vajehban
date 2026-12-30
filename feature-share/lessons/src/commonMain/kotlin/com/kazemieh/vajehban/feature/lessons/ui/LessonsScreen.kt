@@ -81,7 +81,7 @@ fun LessonsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 18.dp, vertical = 8.dp),
+                        .padding(horizontal = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(11.dp),
                 ) {
                     com.kazemieh.vajehban.designsystem.components.TabHeading(

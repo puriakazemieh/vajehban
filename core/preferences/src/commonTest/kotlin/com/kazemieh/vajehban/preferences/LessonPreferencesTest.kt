@@ -7,6 +7,21 @@ import kotlin.test.assertTrue
 
 class LessonPreferencesTest {
     @Test
+    fun courseBookmarksAreSeparateFromLessonsAndSubscription() {
+        val storage = MapSettings()
+        val prefs = VajehbanPreferences(storage)
+        val subscribed = prefs.snapshot.value.isProSubscriber
+        prefs.toggleSavedCourse("c1")
+        prefs.toggleSavedCourse("c2")
+        prefs.toggleSavedCourse("c1")
+        val restored = VajehbanPreferences(storage)
+        assertEquals(setOf("c2"), restored.savedCourseIds())
+        assertTrue(restored.savedLessonIds().isEmpty())
+        assertEquals(subscribed, restored.snapshot.value.isProSubscriber)
+    }
+
+
+    @Test
     fun savedLessonsSurviveRestartAndDoNotMarkLessonsComplete() {
         val storage = MapSettings()
         val preferences = VajehbanPreferences(storage)

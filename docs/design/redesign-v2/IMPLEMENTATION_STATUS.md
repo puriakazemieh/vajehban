@@ -7,7 +7,7 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۴**. فیلتر و نشان دوره، جست‌وجو و تاریخچهٔ دیکشنری، اصلاح جزئیات بصری تب‌ها.
+**ادامه از ردیف ۶**. معنی، لایتنر، جلسه و پایان مرور را با مرجع و زمان‌بند کنترل کنید.
 
 ## تغییرات و اختلاف‌های هفت مرحله در دور اول
 
@@ -120,6 +120,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [کتابخانه](evidence/library32.jpg) و [اندازه‌های دیگر](evidence/libraryFit.jpg). هشت کارت با آیکن، جست‌وجو و شمار داده‌های محلی. رسانه‌ها پایین متن‌های من در دسترس است. نوار اضافی آمار از بالای تب‌ها حذف شد. قلب، سکه و روزهای پیاپی در خانه در دسترس‌اند. [متن‌های شخصی و ورود به درس، نشان کردن و فیلتر](evidence/saved32.jpg) روی شبیه‌ساز آزمایش شد.
 - فرمان تجمیعی در ۹۳ ثانیه موفق شد. ۵۴ آزمون در گزارش‌های XML بدون خطا، شکست یا پرش. آزمون جدید پایداری نشان درس پس از بازسازی تنظیمات و استقلال آن از اتمام درس و نشان فرهنگ را بررسی می‌کند. در تصاویر اندازه‌های دیگر، ترتیب از چپ ۳۲۰، ۷۲۰ و متن ۱۵۰٪ در عرض ۳۹۰ است. بخش خاکستری فضای خالی قاب مقایسه است.
 
+### دور سوم، دوره‌ها و دیکشنری
+
+- [اصلاح سربرگ مسیر و کادر جست‌وجو، آیکن یادداشت و متن](evidence/updated32.jpg). [مقایسه دوره‌ها](evidence/course34.jpg)، [سه حالت اندازه و متن](evidence/courseFit.jpg) و [فیلتر B1، ذخیره و باز کردن نشان](evidence/courseActions.jpg). فیلتر بر اساس برچسب‌های واقعی کاتالوگ است. مالکیت کاربر از نشان استنباط نمی‌شود. به دلیل نبود سابقه خرید تأییدشده، بخش دوره‌های من و درصد پیشرفت مرجع در این نمونه قابل بررسی نبود.
+- [جست‌وجو](evidence/dict34.jpg)، [سه حالت اندازه و متن](evidence/dictFit.jpg) و [انتخاب Bahnhof، تاریخچه، پاک کردن عبارت و کنترل فیلتر دوره](evidence/dictActions.jpg). با تایپ Bahn در شبیه‌ساز فقط یک رکورد منطبق پیدا شد. تعویض تم و تغییر اندازه متن جست‌وجو را حفظ کردند. فیلترهای فرهنگ هنگام جست‌وجو از لینک جهت ترجمه در دسترس‌اند.
+- بیلد و تست تجمیعی در ۸۱ ثانیه موفق شد. ۵۵ آزمون بدون شکست، خطا یا پرش. آزمون جدید پایداری نشان دوره و استقلال آن از اشتراک و درس است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -127,10 +133,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |شماره|طرح|فریم‌ها|نوع|فایل|ورودی|روشن|تیره|آزمون رابط|مانع یا کار بعدی|
 |---|---|---|---|---|---|---|---|---|---|
 |1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، متن ۱۵۰٪، مرور و Back|تطبیق سربرگ، فاصله‌ها، درس، کارت‌ها و میان‌برها. اختلاف جزئی وزن قلم و جایگاه عمودی، آزمون صفحه‌خوان، صدا و ورودی صفحه‌کلید باز است|
-|2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، نشان، Back|فهرست از وضعیت واقعی پیشرفت. مقایسهٔ حالت قفل و پایان، خوانش صفحه و صفحه‌کلید باز است|
-|3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، متن شخصی و Back|کارت‌ها و مسیر متن‌های من اصلاح شد. جزئیات آیکن، کادر جست‌وجو، فیلتر، خوانش و صفحه‌کلید باز است|
-|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و رفت‌وبرگشت|فهرست محلی و مسیر کلاس و اشتراک. دادهٔ مالکیت و پیشرفت دوره موجود نیست|
-|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|باز کردن در دو تم|مقایسه جست‌وجو، تب‌ها و جزئیات زبانی با داده واقعی|
+|2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، نشان، Back|اصلاح فاصله سربرگ و وضعیت درس اول. بررسی پایان واحد، قفل، صفحه‌خوان و صفحه‌کلید باز است|
+|3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، متن شخصی و Back|کادر جست‌وجو، نشان و آیکن‌ها اصلاح شد. مقایسهٔ حالت فیلتر، صفحه‌خوان و صفحه‌کلید باز است|
+|4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، فیلتر B1، نشان و Back|فهرست محلی. پیشرفت مالکیت کاربر وابسته به سرویس است. پذیرش دسترس‌پذیری باز است|
+|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، تایپ Bahn، جزئیات، تاریخچه، پاک کردن عبارت|یک تطبیق در فرهنگ محلی. خوانایی مثال آلمانی میان ترجمه‌های طولانی، فیلترها و صفحه‌خوان باز است|
 |6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|دو تم و Back|عرض نامتوازن کارت‌های جزئیات، آزمون افزودن و واژهٔ طولانی|
 |7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|مرور و بازگشت|توزیع و فواصل از زمان‌بند فعلی، بازطراحی جزئیات جعبه‌ها باقی است|
 |8|مرور لایتنر|`guSEK` / `VCQIH`|موجود و نیازمند بازطراحی|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|مرور و بازگشت|تصویر ایستگاه تزئینی و مستقل از واژه، جهت و چهار درجه فعلی حفظ شده‌اند|
