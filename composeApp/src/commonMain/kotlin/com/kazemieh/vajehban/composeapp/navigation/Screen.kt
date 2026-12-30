@@ -27,6 +27,8 @@ sealed class Screen {
         val autoSpeak: Boolean = false,
         val reverse: Boolean = false,
         val selectedIds: List<Long> = emptyList(),
+        val dimNight: Boolean = false,
+        val timedNight: Boolean = false,
     ) : Screen()
     @Serializable data object BagExam : Screen()
     @Serializable data object PracticeHub : Screen()

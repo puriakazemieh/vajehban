@@ -531,13 +531,23 @@ fun App(
                         kind = overlay.kind,
                         onBack = { popOverlay() },
                         onSpeak = { tts.speak(it) },
-                        onStart = { kind, speak, reverse, ids ->
-                            pushOverlay(Screen.ReviewSession(kind, autoSpeak = speak, reverse = reverse, selectedIds = ids))
+                        onStart = { kind, options ->
+                            val manage = kind == "manage"
+                            pushOverlay(Screen.ReviewSession(
+                                mode = kind,
+                                autoSpeak = !manage && options.speak,
+                                reverse = !manage && options.reverse,
+                                selectedIds = if (manage) options.selected.toList() else emptyList(),
+                                dimNight = kind == "night" && options.dimNight,
+                                timedNight = kind == "night" && !options.untimedNight,
+                            ))
                         },
                     )
                     is Screen.ReviewSession -> ReviewScreen(
                         notes = noteState.notes,
                         autoSpeak = overlay.autoSpeak,
+                        dimNight = overlay.dimNight,
+                        timedNight = overlay.timedNight,
                         reverse = overlay.reverse,
                         selectedIds = overlay.selectedIds,
                         onStopSpeech = { tts.stop() },

@@ -166,7 +166,7 @@
     <string name="review_audio_hint">گوش بده و معنی را حدس بزن</string>
     <string name="review_pause">توقف هندزفری</string>
     <string name="review_resume">ادامه هندزفری</string>
-    <string name="review_night_title">مرور شبانه (۵ کارت)</string>
+    <string name="review_night_title">مرور شبانه (تا ۵ کارت)</string>
     <string name="review_auto_title">مرور صوتی هندزفری</string>
     <string name="review_bag_title">مرور کیف لغت</string>
     <string name="review_box_title">مرور جعبه %1$s</string>
@@ -409,7 +409,7 @@
     <string name="rv_smart">مرور هوشمند</string>
     <string name="rv_plan">برنامهٔ مرور</string>
     <string name="rv_night">مرور شبانه</string>
-    <string name="rv_night_note">پنج کارت با اولویت واژه‌هایی که بیشتر اشتباه کرده‌ای</string>
+    <string name="rv_night_note">اولویت با واژه‌هایی است که بیشتر اشتباه کرده‌ای</string>
     <string name="rv_auto">پخش خودکار تلفظ</string>
     <string name="rv_reverse">یادآوری معکوس</string>
     <string name="rv_start">شروع مرور</string>
@@ -1091,4 +1091,9 @@
     <string name="goal_invalid">تعداد امتیاز را با یک عدد صحیح مثبت وارد کن.</string>
     <string name="appearance_system_hint">با تغییر تم دستگاه، ظاهر برنامه هم تغییر می‌کند.</string>
     <string name="access_speak_options">خواندن گزینه‌های تعیین سطح با صدا</string>
+    <string name="night_count">مرور %1$s کارت</string>
+    <string name="night_quiet">بدون پخش خودکار</string>
+    <string name="night_dim">کاهش روشنایی</string>
+    <string name="night_untimed">مرور بدون زمان‌سنج</string>
+    <string name="night_elapsed">زمان سپری‌شده %1$s:%2$s</string>
 </resources>

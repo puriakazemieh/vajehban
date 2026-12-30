@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -60,6 +61,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun ReviewScreen(
     autoSpeak: Boolean,
+    dimNight: Boolean = false,
+    timedNight: Boolean = false,
     reverse: Boolean,
     selectedIds: List<Long>,
     onStopSpeech: () -> Unit,
@@ -114,7 +117,11 @@ fun ReviewScreen(
         else -> stringResource(Res.string.review_leitner_title)
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+    val shade = if (mode == "night" && dimNight) Modifier.drawWithContent {
+        drawContent()
+        drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.20f))
+    } else Modifier
+    Box(modifier = Modifier.fillMaxSize().then(shade).background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             val standard = mode == "leitner"
             val canChoose = !state.isDone && !state.writeFailed && !state.isSaving && state.currentItem != null &&
@@ -201,6 +208,7 @@ fun ReviewScreen(
                             color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     ExamProgressBar(progress = state.progress)
+                    if (mode == "night" && timedNight) NightElapsed()
                     if (state.optionsOpen || (!standard && mode != "smart") || state.direction != ReviewDirection.DE_TO_FA) Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
                             ReviewDirection.DE_TO_FA to stringResource(Res.string.review_forward),
@@ -510,4 +518,20 @@ private fun ReversePanel(state: ReviewState, alternatives: List<String>, send: (
                 { send(ReviewIntent.Check) }, Modifier.fillMaxWidth(), enabled = state.reverseChoice != null)
         }
     }
+}
+
+@Composable
+private fun NightElapsed() {
+    val elapsed by androidx.compose.runtime.produceState(0L) {
+        val start = kotlin.time.TimeSource.Monotonic.markNow()
+        while (true) {
+            kotlinx.coroutines.delay(1000)
+            value = start.elapsedNow().inWholeSeconds
+        }
+    }
+    Text(
+        stringResource(Res.string.night_elapsed, (elapsed / 60).toString().toFa(),
+            (elapsed % 60).toString().padStart(2, '0').toFa()),
+        color = VajehbanTheme.colors.muted, fontSize = 13.sp,
+    )
 }

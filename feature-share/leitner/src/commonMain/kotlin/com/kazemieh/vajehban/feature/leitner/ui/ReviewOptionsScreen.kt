@@ -1,6 +1,8 @@
 package com.kazemieh.vajehban.feature.leitner.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -47,6 +49,8 @@ data class ReviewOptionsState(
     val smart: Boolean = false,
     val speak: Boolean = false,
     val reverse: Boolean = false,
+    val dimNight: Boolean = true,
+    val untimedNight: Boolean = true,
     val isLoading: Boolean = true,
 )
 
@@ -58,6 +62,8 @@ sealed interface OptionsIntent {
     data class Algorithm(val smart: Boolean) : OptionsIntent
     data object Speak : OptionsIntent
     data object Reverse : OptionsIntent
+    data object DimNight : OptionsIntent
+    data object UntimedNight : OptionsIntent
     data class Start(val kind: String) : OptionsIntent
 }
 
@@ -97,6 +103,8 @@ class ReviewOptionsViewModel(
             }
             is OptionsIntent.Algorithm -> _state.update { it.copy(smart = intent.smart) }
             OptionsIntent.Speak -> _state.update { it.copy(speak = !it.speak) }
+            OptionsIntent.DimNight -> _state.update { it.copy(dimNight = !it.dimNight) }
+            OptionsIntent.UntimedNight -> _state.update { it.copy(untimedNight = !it.untimedNight) }
             OptionsIntent.Reverse -> _state.update { it.copy(reverse = !it.reverse) }
             is OptionsIntent.Start -> {
                 val current = state.value
@@ -115,7 +123,7 @@ fun ReviewOptionsScreen(
     kind: String,
     onBack: () -> Unit,
     onSpeak: (String) -> Unit,
-    onStart: (String, Boolean, Boolean, List<Long>) -> Unit,
+    onStart: (String, ReviewOptionsState) -> Unit,
     vm: ReviewOptionsViewModel = koinViewModel(),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -130,9 +138,7 @@ fun ReviewOptionsScreen(
     LaunchedEffect(vm) {
         vm.effect.collect { effect ->
             when (effect) {
-                is OptionsEffect.Start -> with(effect.state) {
-                    onStart(effect.kind, !manage && speak, !manage && reverse, if (manage) selected.toList() else emptyList())
-                }
+                is OptionsEffect.Start -> onStart(effect.kind, effect.state)
             }
         }
     }
@@ -192,7 +198,9 @@ fun ReviewOptionsScreen(
                     }
                 } else {
                     if (night) item {
-                        SceneImage(Res.drawable.vb_scene_09, 188.dp)
+                        SceneImage(Res.drawable.vb_scene_09, 221.dp)
+                        Text(stringResource(Res.string.night_count, minOf(5, state.cards.size).toFa()),
+                            color = c.ink, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
                         Text(stringResource(Res.string.rv_night_note), color = c.ink, modifier = Modifier.padding(vertical = 14.dp))
                     } else item {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -214,13 +222,24 @@ fun ReviewOptionsScreen(
                         }
                     }
                     item {
-                        listOf(Triple(Res.string.rv_auto, state.speak, OptionsIntent.Speak),
-                            Triple(Res.string.rv_direction, state.reverse, OptionsIntent.Reverse)).forEach { (label, active, intent) ->
-                            VajehbanCard(Modifier.fillMaxWidth().padding(vertical = 5.dp), contentPadding = PaddingValues(horizontal = 14.dp)) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(label), color = c.ink, modifier = Modifier.weight(1f))
-                                Switch(active, { vm.onIntent(intent) })
+                        val switches = buildList {
+                            if (night) {
+                                add(Triple(Res.string.night_quiet, !state.speak, OptionsIntent.Speak))
+                                add(Triple(Res.string.night_dim, state.dimNight, OptionsIntent.DimNight))
+                                add(Triple(Res.string.night_untimed, state.untimedNight, OptionsIntent.UntimedNight))
+                            } else {
+                                add(Triple(Res.string.rv_auto, state.speak, OptionsIntent.Speak))
                             }
+                            add(Triple(Res.string.rv_direction, state.reverse, OptionsIntent.Reverse))
+                        }
+                        switches.forEach { (label, active, intent) ->
+                            VajehbanCard(Modifier.fillMaxWidth().padding(vertical = 5.dp), contentPadding = PaddingValues(horizontal = 14.dp)) {
+                                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                    .toggleable(active, role = Role.Switch) { vm.onIntent(intent) },
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(label), color = c.ink, modifier = Modifier.weight(1f))
+                                    Switch(active, null)
+                                }
                             }
                         }
                     }
