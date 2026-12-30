@@ -2,12 +2,12 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 92 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 8 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
-- 6 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
+- 100 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 3 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 3 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۷۰**. تعیین سطح، آواها، سرفصل‌ها و آزمون‌های نمونه.
+**ادامه از ردیف ۱۲۹**. ابزارک اندروید، پردازش متن و واردکردن فایل و حالت‌های باقی‌مانده.
 
 ## تغییرات و اختلاف‌های هفت مرحله در دور اول
 
@@ -89,6 +89,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 بیلد تجمیعی در ۲۵ و ۴۴ ثانیه و ۵۲ تست موفق. [گرامر و خواندن](evidence/library10.jpg)، [رسانه‌های من](evidence/media10.jpg)، [فهرست‌ها و زیرنویس اولیه](evidence/resources10.jpg)، [ایستگاه و کافه پس از اصلاح ترتیب واژه‌های آلمانی](evidence/dialogues10.jpg) و [یادداشت و پیشنهاد کارت](evidence/notes10.jpg). پیش‌نمایش چهار جفت را نشان داد. استخراج دو قالب و حذف تکراری‌ها تست خودکار دارد. محتوای تازهٔ کافه و ایستگاه متن آموزشی است. خوانش با صدای دستگاه به فایل صوتی یا ویدیویی نیاز ندارد. منبع فایل و قابلیت دانلود موجود نیست.
 
+### دور سوم، آوا و سنجش
+
+بیلد تجمیعی در ۶۴ ثانیه و ۵۲ تست موفق. [سرفصل‌ها و آواها](evidence/learning11.jpg)، [تعیین سطح](evidence/placement11.jpg) و [تنظیم تمرین و کارنامه](evidence/goethe11.jpg) با دادهٔ آزمایشی بررسی شدند. تعیین سطح موجود ثابت است و با پاسخ به هر چهار سؤال به نتیجه رسید. آزمون گوتهٔ محلی یک پرسش B1 داشت. انتخاب پاسخ نادرست و نشانه‌گذاری سؤال تا کارنامه حفظ شد. این تمرین برای استنباط نتیجهٔ رسمی اعتبار ندارد.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -164,17 +168,17 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |67|کاوش در واژه‌بان|`UrXaF` / `WECPD`|نیازمند توسعه|[ExploreScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/ExploreScreen.kt)|خانه ← قطب‌نما|مشاهده|مشاهده|باز کردن در دو تم|۸ مقصد و جست‌وجوی محلی، پوشش مقصدهای باقی‌مانده و RTL|
 |68|ظاهر برنامه|`XNsVL` / `zTZwx`|موجود و نیازمند بازطراحی|[AppearanceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/AppearanceScreen.kt)|تنظیمات ← ظاهر|مشاهده|مشاهده|پیش‌نمایش و ذخیره|آزمون ذخیره و لغو روی سایر پلتفرم‌ها و تطبیق انتخابگر|
 |69|دسترس‌پذیری|`PCWPC` / `RQ9De`|نیازمند توسعه|[PreferenceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/PreferenceScreen.kt)|تنظیمات ← دسترس‌پذیری|مشاهده|مشاهده|باز کردن در دو تم|آزمون لغو، ذخیره و بازیابی، خوانش صفحه و کاهش حرکت|
-|70|تعیین سطح|`rqkDO` / `u4sWk`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
-|71|تعیین سطح تطبیقی|`nxz61` / `tiKG7`|وابسته به سرویس|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مسدود|مسدود|اجرا نشده|بانک سؤال کالیبره و منطق معتبر تعیین سطح تطبیقی|
-|72|نتیجه تعیین سطح|`pYcmR` / `nar7M`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
+|70|تعیین سطح|`rqkDO` / `u4sWk`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← تعیین سطح|مشاهده|مشاهده|دو تم Android|چهار پرسش محلی با توضیح ذخیره سطح. اعتبارسنجی سطح در دسترس نیست|
+|71|تعیین سطح تطبیقی|`nxz61` / `tiKG7`|وابسته به سرویس|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مسدود|مسدود|آزمون ثابت در دو تم، بدون تطبیق|بانک سؤال کالیبره و منطق معتبر تعیین سطح تطبیقی|
+|72|نتیجه تعیین سطح|`pYcmR` / `nar7M`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← تعیین سطح ← پایان|مشاهده|مشاهده|دو تم Android|۴ از ۴ و B2 در شبیه‌ساز. تفکیک مهارت نیازمند بانک معتبر|
 |73|هدف یادگیری|`LKZKJ` / `nVxJw`|نیازمند توسعه|[StudyPlanScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/StudyPlanScreen.kt)|آموزش ← هدف یادگیری|مشاهده|مشاهده|دو تم و بازگشت|انتخاب تحصیل و تغییر تم. تطبیق چینش تصویر و اهداف باز است|
 |74|برنامه این هفته|`k6WudX` / `BKZYs`|نیازمند توسعه|[StudyPlanScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/StudyPlanScreen.kt)|آموزش ← برنامه این هفته|مشاهده|مشاهده|دو تم و بازگشت|برنامه پیشنهادی محلی متصل به تمرین‌ها. ثبت اتمام هر روز باز است|
-|75|الفبا و آواها|`OBlFd` / `WYBi0`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|هدف و برنامه شخصی، اتصال به درس و جزئیات مسیر|
-|76|سرفصل‌های آلمانی|`vcwMl` / `OEsFP`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|هدف و برنامه شخصی، اتصال به درس و جزئیات مسیر|
-|77|آزمون‌های رسمی|`FJ7gh` / `V2IeQ`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
-|78|شبیه‌ساز گوته|`MMxo9` / `yuF3z`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
-|79|خواندن گوته B1|`hiaWe` / `FPVYB`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
-|80|کارنامه آزمون|`WnfpS` / `pf2PI`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
+|75|الفبا و آواها|`OBlFd` / `WYBi0`|حالت یک صفحه|[SyllabusScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/SyllabusScreen.kt)|آموزش ← الفبا و آوا|مشاهده|مشاهده|دو تم Android|حروف، اوملاوت و ترکیب و پخش نمونه. آزمون صوت و اتصال ضبط باز است|
+|76|سرفصل‌های آلمانی|`vcwMl` / `OEsFP`|حالت یک صفحه|[SyllabusScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/SyllabusScreen.kt)|آموزش ← سرفصل‌ها|مشاهده|مشاهده|دو تم Android|نمایش وضعیت درس‌ها از مسیر موجود. ارزیابی گام‌های قفل و دسترس‌پذیری باز است|
+|77|آزمون‌های رسمی|`FJ7gh` / `V2IeQ`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← آزمون‌ها|مشاهده|مشاهده|دو تم Android|فهرست از بانک محلی. محتوای کامل دوره‌های مرجع موجود نیست|
+|78|شبیه‌ساز گوته|`MMxo9` / `yuF3z`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← آزمون‌ها ← گوته B1|مشاهده|مشاهده|دو تم Android|بخش و بازخورد فعال. زمان‌سنج، بخش‌های دیگر و سطوح ناموجود باز است|
+|79|خواندن گوته B1|`hiaWe` / `FPVYB`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← گوته B1 ← شروع|مشاهده|مشاهده|دو تم Android|نشانه‌گذاری و پاسخ نادرست آزمایش شد. جای نقطه در متن دوزبانه نیاز به اصلاح دارد|
+|80|کارنامه آزمون|`WnfpS` / `pf2PI`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← گوته B1 ← پایان|مشاهده|مشاهده|دو تم Android|کارنامه یک سؤال و مرور پاسخ اشتباه. روند بلندمدت و زمان صرف‌شده باز است|
 |81|مربی هوشمند|`jjNn6` / `jc40s`|موجود و نیازمند بازطراحی|[CoachScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/CoachScreen.kt)|کاوش ← مربی هوشمند|مشاهده|مشاهده|باز کردن ابزارها و بازگشت|تصویر سربرگ به تصویر مدرس تغییر کرد. تست دوبارهٔ تصویر و ترتیب ابزارها باز است|
 |82|مکالمه در شهرداری|`TIL6a` / `Q0tYR`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |83|مربی نگارش|`bUN96` / `EvFg8`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← نگارش|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|

@@ -73,6 +73,7 @@ fun LessonsScreen(
             state.choosingGoal || state.showingPlan -> StudyPlanScreen(state, viewModel::onIntent)
             state.chapter != null -> ChapterScreen(state, viewModel::onIntent)
             state.activeLesson != null -> LessonRunnerView(state, viewModel::onIntent)
+            state.showSyllabus -> SyllabusScreen(state, viewModel::onIntent)
             state.placementRunning -> PlacementView(state, viewModel::onIntent)
             state.activeExamRunning -> OfficialExamView(state, viewModel::onIntent)
             else -> {
@@ -112,6 +113,8 @@ fun LessonsScreen(
                                 stringResource(if (state.studyGoal == null) Res.string.study_goal else Res.string.study_week),
                                 { viewModel.onIntent(LessonsIntent.ShowPlan) }, Modifier.fillMaxWidth(),
                             )
+                            VajehbanSecondaryButton(stringResource(Res.string.lesson_syllabus),
+                                { viewModel.onIntent(LessonsIntent.ShowSyllabus) }, Modifier.fillMaxWidth())
                             // Placement test banner
                             VajehbanCard(backgroundColor = colors.brandTint, borderColor = colors.brand.copy(alpha = 0.25f)) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -176,30 +179,7 @@ fun LessonsScreen(
                             }
                         }
 
-                        LessonsTrackTab.ALPHABET -> {
-                            Text("الفبا، اوملائوت‌ها و ترکیب‌های آوایی آلمانی", color = colors.textSecondary, fontSize = 13.sp)
-                            LessonsCatalog.phonetics.forEach { ph ->
-                                VajehbanCard(contentPadding = PaddingValues(14.dp), onClick = { viewModel.onIntent(LessonsIntent.Speak(ph.exampleDe)) }) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Box(
-                                            modifier = Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(colors.brandTint),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            BidiText(ph.grapheme, color = colors.brand, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                                        }
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                BidiText(ph.ipa, color = colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                                BidiText(ph.exampleDe, color = colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                                            }
-                                            Text(ph.persianGuide, color = colors.textSecondary, fontSize = 12.sp)
-                                            Text("مثال: ${ph.exampleFa}", color = colors.textMuted, fontSize = 11.sp)
-                                        }
-                                        Text("🔊", fontSize = 18.sp)
-                                    }
-                                }
-                            }
-                        }
+                        LessonsTrackTab.ALPHABET -> SoundLesson(state, viewModel::onIntent)
 
                         LessonsTrackTab.TEXTBOOKS -> {
                             com.kazemieh.vajehban.designsystem.components.VajehbanTextField(
@@ -241,22 +221,17 @@ fun LessonsScreen(
 
                         LessonsTrackTab.EXAMS -> {
                             SceneImage(Res.drawable.vb_scene_11, 164.dp)
-                            VajehbanCard(backgroundColor = colors.amberTint, borderColor = colors.orange.copy(alpha = 0.3f)) {
-                                Text("🏛️ شبیه‌ساز آزمون‌های رسمی آلمان", color = colors.orange, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = "شامل نمونه سؤالات استاندارد Goethe-Zertifikat، Telc B1/B2 و بانک سؤالات آزمون شهروندی آلمان (Einbürgerungstest / Leben in Deutschland) با حد نصاب قبولی ۶۰٪.",
-                                    color = colors.textSecondary,
-                                    fontSize = 12.sp,
-                                    lineHeight = 20.sp,
-                                )
-                                Spacer(Modifier.height(12.dp))
-                                VajehbanPrimaryButton(
-                                    text = "شروع آزمون آزمایشی",
-                                    onClick = { viewModel.onIntent(LessonsIntent.StartOfficialExam) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
+                            Text(stringResource(Res.string.lesson_local), color = colors.muted)
+                            LessonsCatalog.officialExams.groupBy { it.examName }.forEach { (name, questions) ->
+                                VajehbanCard(Modifier.fillMaxWidth(), onClick = {
+                                    viewModel.onIntent(LessonsIntent.ConfigureExam(name))
+                                }) {
+                                    BidiText(name, color = colors.ink, fontWeight = FontWeight.Bold)
+                                    BidiText(questions.map { it.level }.distinct().sorted().joinToString(" · "), color = colors.brand)
+                                }
                             }
+                            VajehbanSecondaryButton(stringResource(Res.string.lesson_all),
+                                { viewModel.onIntent(LessonsIntent.ConfigureExam(null)) }, Modifier.fillMaxWidth())
                         }
                     }
                     Spacer(Modifier.height(16.dp))
@@ -338,15 +313,22 @@ private fun LessonRunnerView(state: LessonsState, onIntent: (LessonsIntent) -> U
 private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit) {
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
-        OverlayTopBar(title = "تعیین سطح آلمانی", onClose = { onIntent(LessonsIntent.ClosePlacement) })
+        OverlayTopBar(title = stringResource(Res.string.lesson_place), onClose = { onIntent(LessonsIntent.ClosePlacement) })
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (state.placementResultLevel != null) {
+            if (state.placementIntro) {
+                SceneImage(Res.drawable.vb_scene_11, 188.dp)
+                Text(stringResource(Res.string.lesson_place_info), color = colors.ink, lineHeight = 24.sp)
+                VajehbanPrimaryButton(stringResource(Res.string.lesson_place_start),
+                    { onIntent(LessonsIntent.BeginPlacement) }, Modifier.fillMaxWidth())
+                VajehbanSecondaryButton(stringResource(Res.string.lesson_place_skip),
+                    { onIntent(LessonsIntent.ClosePlacement) }, Modifier.fillMaxWidth())
+            } else if (state.placementResultLevel != null) {
                 VajehbanCard(radius = 20.dp) {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         SceneImage(Res.drawable.vb_scene_08, 162.dp)
-                        Text("سطح پیشنهادی تو: ${state.placementResultLevel}", color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("واحدهای متناسب در مسیر آموزش برای تو باز شدند.", color = colors.textSecondary, fontSize = 13.sp)
-                        VajehbanPrimaryButton(text = "شروع یادگیری", onClick = { onIntent(LessonsIntent.ClosePlacement) }, modifier = Modifier.fillMaxWidth())
+                        Text(stringResource(Res.string.lesson_offer, state.placementResultLevel.orEmpty()), color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(Res.string.book_summary, state.placementScore.toFa(), LessonsCatalog.placementQuestions.size.toFa()), color = colors.textSecondary, fontSize = 13.sp)
+                        VajehbanPrimaryButton(text = stringResource(Res.string.lesson_continue), onClick = { onIntent(LessonsIntent.ClosePlacement) }, modifier = Modifier.fillMaxWidth())
                     }
                 }
             } else {
@@ -377,22 +359,52 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
 private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> Unit) {
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
-        OverlayTopBar(title = "شبیه‌ساز آزمون رسمی", onClose = { onIntent(LessonsIntent.CloseOfficialExam) })
+        OverlayTopBar(title = stringResource(if (state.examDone) Res.string.lesson_report else Res.string.lesson_mock), onClose = { onIntent(LessonsIntent.CloseOfficialExam) })
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (state.examDone) {
-                val pct = (state.examScore * 100) / LessonsCatalog.officialExams.size
-                val passed = pct >= 60
-                VajehbanCard(radius = 20.dp) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SceneImage(Res.drawable.vb_scene_08, 146.dp)
-                        Text(if (passed) "🎉 قبول شدی!" else "📚 نیاز به تمرین بیشتر", color = if (passed) colors.successText else colors.error, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text("نمره: ${pct.toFa()}٪ (حد نصاب قبولی ۶۰٪)", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                        VajehbanPrimaryButton(text = "بستن", onClick = { onIntent(LessonsIntent.CloseOfficialExam) }, modifier = Modifier.fillMaxWidth())
+            if (state.examIntro) {
+                val name = state.examPool.map { it.examName }.distinct().singleOrNull()
+                Text(name ?: stringResource(Res.string.lesson_all), color = colors.ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                if (name != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LessonsCatalog.officialExams.filter { it.examName == name }.map { it.level }.distinct().sorted().forEach { level ->
+                        androidx.compose.material3.FilterChip(state.examPool.all { it.level == level },
+                            { onIntent(LessonsIntent.ExamLevel(level)) }, label = { BidiText(level) })
                     }
                 }
+                state.examPool.groupBy { it.section }.forEach { (section, questions) ->
+                    VajehbanCard(Modifier.fillMaxWidth()) {
+                        BidiText(section, color = colors.ink, fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.lesson_count, questions.size.toFa()), color = colors.muted)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(Res.string.lesson_feedback), Modifier.weight(1f), color = colors.ink)
+                    androidx.compose.material3.Switch(state.examFeedback, { onIntent(LessonsIntent.ToggleFeedback) })
+                }
+                Text(stringResource(Res.string.lesson_local), color = colors.muted)
+                VajehbanPrimaryButton(stringResource(Res.string.lesson_exam_start),
+                    { onIntent(LessonsIntent.StartOfficialExam) }, Modifier.fillMaxWidth())
+            } else if (state.examDone) {
+                val pct = (state.examScore * 100) / state.examPool.size
+                SceneImage(Res.drawable.vb_scene_08, 146.dp)
+                Text(stringResource(Res.string.lesson_total, pct.toFa()), color = colors.brand, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                ExamProgressBar(pct / 100f)
+                Text(stringResource(Res.string.book_summary, state.examScore.toFa(), state.examPool.size.toFa()), color = colors.ink)
+                Text(stringResource(Res.string.lesson_missed, state.examErrors.size.toFa()), color = colors.muted)
+                Text(stringResource(Res.string.lesson_local), color = colors.muted)
+                state.examPool.filter { it.id in state.examErrors || it.id in state.examFlags }.forEach { item ->
+                    VajehbanCard(Modifier.fillMaxWidth()) {
+                        Text(stringResource(if (item.id in state.examErrors) Res.string.lesson_mistakes else Res.string.lesson_flagged), color = colors.brand)
+                        Text(item.prompt, color = colors.ink)
+                        Text(item.options[item.correctIndex], color = colors.successText, fontWeight = FontWeight.Bold)
+                        Text(item.explanationFa, color = colors.muted)
+                    }
+                }
+                VajehbanPrimaryButton(stringResource(Res.string.book_finish),
+                    { onIntent(LessonsIntent.CloseOfficialExam) }, Modifier.fillMaxWidth())
             } else {
-                val q = LessonsCatalog.officialExams[state.examIdx]
-                ExamProgressBar(state.examIdx.toFloat() / LessonsCatalog.officialExams.size)
+                Text(stringResource(Res.string.lesson_exam_progress, (state.examIdx + 1).toFa(), state.examPool.size.toFa()), color = colors.brand)
+                val q = state.examPool[state.examIdx]
+                ExamProgressBar(state.examIdx.toFloat() / state.examPool.size)
                 VajehbanCard(radius = 18.dp) {
                     Text("${q.examName} · ${q.section} (${q.level})", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
@@ -401,8 +413,8 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                 q.options.forEachIndexed { idx, opt ->
                     val ok = idx == q.correctIndex
                     val sel = idx == state.examSelected
-                    val bg = when { !state.examAnswered -> colors.card; ok -> colors.successTint; sel -> colors.errorTint; else -> colors.card }
-                    val border = when { !state.examAnswered -> colors.border; ok -> colors.success; sel -> colors.error; else -> colors.border }
+                    val bg = when { !state.examFeedback && sel -> colors.lavender; !state.examAnswered || !state.examFeedback -> colors.card; ok -> colors.successTint; sel -> colors.errorTint; else -> colors.card }
+                    val border = when { !state.examFeedback && sel -> colors.brand; !state.examAnswered || !state.examFeedback -> colors.border; ok -> colors.success; sel -> colors.error; else -> colors.border }
                     Box(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).border(2.dp, border, RoundedCornerShape(14.dp))
                             .clickable(enabled = !state.examAnswered) { onIntent(LessonsIntent.AnswerOfficialExam(idx)) }.padding(14.dp),
@@ -410,11 +422,15 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                         Text(opt, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Checkbox(q.id in state.examFlags, { onIntent(LessonsIntent.FlagQuestion) })
+                    Text(stringResource(Res.string.lesson_flag), color = colors.ink)
+                }
                 if (state.examAnswered) {
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.brandTint).padding(12.dp)) {
+                    if (state.examFeedback) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(colors.brandTint).padding(12.dp)) {
                         Text("💡 ${q.explanationFa}", color = colors.brand, fontSize = 12.sp)
                     }
-                    VajehbanDarkButton(text = "سؤال بعدی", onClick = { onIntent(LessonsIntent.NextOfficialExam) }, modifier = Modifier.fillMaxWidth())
+                    VajehbanDarkButton(text = stringResource(Res.string.rv_next), onClick = { onIntent(LessonsIntent.NextOfficialExam) }, modifier = Modifier.fillMaxWidth())
                 }
             }
         }

@@ -223,7 +223,7 @@ fun App(
         course.checkoutCourse != null || course.info != null)
     val inLibrary = currentTab == MainTab.LIBRARY && libraryState.activeCategory != null
     val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeLesson != null ||
-        lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
+        lessonState.showSyllabus || lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
         lessonState.choosingGoal || lessonState.showingPlan)
     val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
     val notes = org.koin.compose.viewmodel.koinViewModel<NotesViewModel>()
@@ -243,6 +243,7 @@ fun App(
             }
             inLesson -> lessons.onIntent(when {
                 lessonState.choosingGoal || lessonState.showingPlan -> LessonsIntent.ClosePlan
+                lessonState.showSyllabus && lessonState.activeLesson == null -> LessonsIntent.ShowSyllabus
                 lessonState.chapter != null -> LessonsIntent.ChapterBack
                 lessonState.activeExamRunning -> LessonsIntent.CloseOfficialExam
                 lessonState.placementRunning -> LessonsIntent.ClosePlacement

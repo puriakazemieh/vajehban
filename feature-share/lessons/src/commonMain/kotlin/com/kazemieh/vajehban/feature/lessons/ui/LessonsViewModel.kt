@@ -54,6 +54,15 @@ data class LessonsState(
     val lessonScore: Int = 0,
     val lessonDone: Boolean = false,
     // Placement test
+    val showSyllabus: Boolean = false,
+    val soundGroup: Int = 0,
+    val soundIndex: Int = 0,
+    val placementIntro: Boolean = false,
+    val examIntro: Boolean = false,
+    val examPool: List<OfficialExamItemUi> = LessonsCatalog.officialExams,
+    val examFeedback: Boolean = true,
+    val examFlags: Set<String> = emptySet(),
+    val examErrors: Set<String> = emptySet(),
     val placementRunning: Boolean = false,
     val placementIdx: Int = 0,
     val placementScore: Int = 0,
@@ -95,7 +104,15 @@ sealed interface LessonsIntent {
     data object CloseLesson : LessonsIntent
     data class AddLessonVocabToLeitner(val lesson: LessonNodeUi) : LessonsIntent
     data class AddChapterToBag(val chapter: TextbookChapterUi) : LessonsIntent
+    data object ShowSyllabus : LessonsIntent
+    data class PickSoundGroup(val index: Int) : LessonsIntent
+    data class PickSound(val index: Int) : LessonsIntent
     data object StartPlacement : LessonsIntent
+    data object BeginPlacement : LessonsIntent
+    data class ConfigureExam(val name: String?) : LessonsIntent
+    data class ExamLevel(val level: String) : LessonsIntent
+    data object ToggleFeedback : LessonsIntent
+    data object FlagQuestion : LessonsIntent
     data class AnswerPlacement(val index: Int) : LessonsIntent
     data object ClosePlacement : LessonsIntent
     data object StartOfficialExam : LessonsIntent
@@ -224,10 +241,29 @@ class LessonsViewModel(
             LessonsIntent.CloseLesson -> _state.update { it.copy(activeLesson = null) }
             is LessonsIntent.AddLessonVocabToLeitner -> saveVocab(intent.lesson.vocabToSave, false, "واژگان درس به جعبه لایتنر اضافه شد")
             is LessonsIntent.AddChapterToBag -> saveVocab(intent.chapter.words, true, "واژگان «${intent.chapter.bookTitle}» به کیف لغت اضافه شد")
-            LessonsIntent.StartPlacement -> _state.update { it.copy(placementRunning = true, placementIdx = 0, placementScore = 0, placementResultLevel = null) }
+            LessonsIntent.ShowSyllabus -> _state.update { it.copy(showSyllabus = !it.showSyllabus) }
+            is LessonsIntent.PickSoundGroup -> _state.update { it.copy(soundGroup = intent.index, soundIndex = 0) }
+            is LessonsIntent.PickSound -> _state.update { it.copy(soundIndex = intent.index) }
+            LessonsIntent.StartPlacement -> _state.update { it.copy(placementIntro = true, placementRunning = true, placementResultLevel = null) }
+            LessonsIntent.BeginPlacement -> _state.update { it.copy(placementIntro = false, placementRunning = true, placementIdx = 0, placementScore = 0, placementResultLevel = null) }
             is LessonsIntent.AnswerPlacement -> handlePlacement(intent.index)
             LessonsIntent.ClosePlacement -> _state.update { it.copy(placementRunning = false) }
-            LessonsIntent.StartOfficialExam -> _state.update { it.copy(activeExamRunning = true, examIdx = 0, examSelected = null, examAnswered = false, examScore = 0, examDone = false) }
+            is LessonsIntent.ConfigureExam -> {
+                val pool = LessonsCatalog.officialExams.filter { intent.name == null || it.examName == intent.name }
+                if (pool.isNotEmpty()) _state.update { it.copy(activeExamRunning = true, examIntro = true,
+                    examDone = false, examPool = pool, examIdx = 0, examErrors = emptySet(), examFlags = emptySet()) }
+            }
+            is LessonsIntent.ExamLevel -> _state.update { s ->
+                val exam = s.examPool.firstOrNull()?.examName
+                val pool = LessonsCatalog.officialExams.filter { it.examName == exam && it.level == intent.level }
+                if (pool.isEmpty()) s else s.copy(examPool = pool)
+            }
+            LessonsIntent.ToggleFeedback -> _state.update { it.copy(examFeedback = !it.examFeedback) }
+            LessonsIntent.FlagQuestion -> _state.update { s ->
+                val id = s.examPool.getOrNull(s.examIdx)?.id ?: return@update s
+                s.copy(examFlags = if (id in s.examFlags) s.examFlags - id else s.examFlags + id)
+            }
+            LessonsIntent.StartOfficialExam -> _state.update { it.copy(examIntro = false, activeExamRunning = true, examIdx = 0, examSelected = null, examAnswered = false, examScore = 0, examDone = false) }
             is LessonsIntent.AnswerOfficialExam -> handleOfficialExamAnswer(intent.index)
             LessonsIntent.NextOfficialExam -> handleOfficialExamNext()
             LessonsIntent.CloseOfficialExam -> _state.update { it.copy(activeExamRunning = false) }
@@ -314,17 +350,18 @@ class LessonsViewModel(
 
     private fun handleOfficialExamAnswer(index: Int) {
         val s = _state.value
-        if (s.examAnswered) return
-        val q = LessonsCatalog.officialExams.getOrNull(s.examIdx) ?: return
+        if (!s.activeExamRunning || s.examIntro || s.examAnswered || s.examDone) return
+        val q = s.examPool.getOrNull(s.examIdx) ?: return
+        if (index !in q.options.indices) return
         val ok = index == q.correctIndex
-        _state.update { it.copy(examSelected = index, examAnswered = true, examScore = it.examScore + if (ok) 1 else 0) }
+        _state.update { it.copy(examSelected = index, examAnswered = true, examErrors = if (ok) it.examErrors else it.examErrors + q.id, examScore = it.examScore + if (ok) 1 else 0) }
     }
 
     private fun handleOfficialExamNext() {
         val s = _state.value
         if (!s.examAnswered || s.examDone) return
         val next = s.examIdx + 1
-        if (next >= LessonsCatalog.officialExams.size) {
+        if (next >= s.examPool.size) {
             _state.update { it.copy(examDone = true) }
             awardXp(s.examScore * 10)
         } else {
