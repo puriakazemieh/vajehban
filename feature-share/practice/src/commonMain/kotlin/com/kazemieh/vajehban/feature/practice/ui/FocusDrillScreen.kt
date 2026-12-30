@@ -100,9 +100,9 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                     Column(Modifier.fillMaxWidth().verticalScroll(scroll).heightIn(min = maxHeight),
                         verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         when {
-                            pairs -> PairBoard(s, send)
+                            pairs -> PairBoard(s, send, this@BoxWithConstraints.maxHeight)
                             speed -> SpeedQuestion(s, send)
-                            type == "dictation" -> Dictation(s, send)
+                            type == "dictation" -> Dictation(s, send, this@BoxWithConstraints.maxHeight)
                             else -> AudioCard(s, send, stop, this@BoxWithConstraints.maxHeight)
                         }
                     }
@@ -204,7 +204,7 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
 }
 
 @Composable
-private fun PairBoard(s: PracticeDrillState, send: Send) {
+private fun PairBoard(s: PracticeDrillState, send: Send, available: androidx.compose.ui.unit.Dp) {
     val c = VajehbanTheme.colors
     if (s.drillType == "memory") {
         val columns = if (LocalDensity.current.fontScale >= 1.35f) 2 else 3
@@ -212,7 +212,7 @@ private fun PairBoard(s: PracticeDrillState, send: Send) {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 cards.forEachIndexed { col, card ->
                     val face = card.flipped || card.matched
-                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 104.dp).clip(RoundedCornerShape(18.dp))
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = ((available - 88.dp) / 4).coerceIn(82.dp, 128.dp)).clip(RoundedCornerShape(18.dp))
                         .background(if (face) c.mint else c.lavender)
                         .clickable(enabled = !face && s.openMemoryIds.size < 2, role = Role.Button) {
                             send(PracticeIntent.FlipMemoryCard(card.id))
@@ -232,7 +232,7 @@ private fun PairBoard(s: PracticeDrillState, send: Send) {
                     val german = card === de
                     val selected = (if (german) s.selectedLeftKey else s.selectedRightKey) == card.pairKey
                     val shape = RoundedCornerShape(16.dp)
-                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 54.dp).clip(shape)
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = ((available - 112.dp) / 6).coerceIn(54.dp, 62.dp)).clip(shape)
                         .background(when { card.matched -> c.mint; selected -> c.lavender; else -> c.surface })
                         .then(if (selected) Modifier.border(2.dp, c.brand, shape) else Modifier)
                         .selectable(selected = selected || card.matched, enabled = !card.matched, role = Role.Button) {
@@ -276,10 +276,10 @@ private fun SpeedQuestion(s: PracticeDrillState, send: Send) {
 }
 
 @Composable
-private fun Dictation(s: PracticeDrillState, send: Send) {
+private fun Dictation(s: PracticeDrillState, send: Send, available: androidx.compose.ui.unit.Dp) {
     val c = VajehbanTheme.colors
     val item = s.mcItems.getOrNull(s.currentIndex) ?: return
-    Column(Modifier.fillMaxWidth().heightIn(min = 390.dp).background(c.lavender, RoundedCornerShape(20.dp)).padding(16.dp),
+    Column(Modifier.fillMaxWidth().heightIn(min = (available - 150.dp).coerceIn(156.dp, 490.dp)).background(c.lavender, RoundedCornerShape(20.dp)).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
         Speaker { send(PracticeIntent.Speak(item.germanKey)) }
         Text(stringResource(Res.string.p40_slow), Modifier.clickable(role = Role.Button) {

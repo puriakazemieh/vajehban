@@ -44,6 +44,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -168,7 +169,7 @@ fun PracticeHubScreen(
                                     "match" -> Triple(VajehbanIcons.Link, Res.string.h38_match, Res.string.h38_join)
                                     else -> Triple(VajehbanIcons.Cards, null, null)
                                 }
-                                Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(bg)
+                                Column(Modifier.weight(1f).fillMaxHeight().testTag("practice-item-${item.id}").clip(RoundedCornerShape(20.dp)).background(bg)
                                     .clickable(role = Role.Button) {
                                         when (item.id) {
                                             "speed" -> onOpenDrill(if (selected == -1) "sprint" else "speed")
@@ -255,7 +256,7 @@ fun PracticeDrillScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
+    Box(modifier = Modifier.fillMaxSize().testTag("active-drill-${state.drillType}").background(colors.background)) {
         androidx.compose.runtime.key(state.drillType) {
             when (state.drillType) {
                 "wordday", "families" -> VocabularyDrillScreen(state, viewModel::onIntent)
@@ -619,7 +620,7 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
                     tokens.forEachIndexed { offset, token ->
                         val index = row * columns + offset
                         val available = index !in state.chosenSlots && !state.isAnswered
-                        Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
+                        Box(Modifier.weight(1f).testTag("sentence-slot-$index").heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
                             .background(if (available) colors.lavender else colors.secondary)
                             .clickable(enabled = available, role = Role.Button) { send(PracticeIntent.PickArrangeToken(index)) }
                             .padding(6.dp), contentAlignment = Alignment.Center) {

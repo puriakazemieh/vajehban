@@ -2,6 +2,9 @@ package com.kazemieh.vajehban.feature.practice.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -43,19 +46,19 @@ internal fun VocabularyDrillScreen(state: PracticeDrillState, send: (PracticeInt
                 val scroll = key(state.familyIndex, state.showingHint) { rememberScrollState() }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     if (!daily) {
-                        WordIllustration(family.root, 164.dp)
+                        WordIllustration(family.root, 160.dp)
                         BidiText(family.root, Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
                         Text(family.fa, color = c.muted, fontSize = 15.sp)
                         family.members.forEach { (de, fa, article) ->
                             SpokenRow(listOfNotNull(article, de).joinToString(" "), fa, send)
                         }
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PracticeCatalog.wordFamilies.forEachIndexed { index, entry ->
                                 val active = index == state.familyIndex
                                 BidiText(entry.root, Modifier.clip(RoundedCornerShape(14.dp))
                                     .background(if (active) c.primary else c.secondary)
-                                    .clickable { send(PracticeIntent.SelectFamily(index)) }.padding(14.dp),
+                                    .selectable(active, role = Role.Tab) { send(PracticeIntent.SelectFamily(index)) }.padding(14.dp),
                                     color = if (active) c.inverse else c.ink, fontWeight = FontWeight.Bold)
                             }
                         }
@@ -81,7 +84,7 @@ internal fun VocabularyDrillScreen(state: PracticeDrillState, send: (PracticeInt
 private fun SpokenRow(de: String, fa: String, send: (PracticeIntent) -> Unit) {
     val c = VajehbanTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
-        .background(c.surface).clickable { send(PracticeIntent.Speak(de)) }.padding(14.dp),
+        .background(c.surface).clickable(role = Role.Button) { send(PracticeIntent.Speak(de)) }.padding(14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(fa, Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
         BidiText(de, Modifier.weight(1.3f), color = c.ink, textAlign = TextAlign.Left, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)

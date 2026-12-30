@@ -17,11 +17,11 @@ import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.jetbrains.compose.resources.DrawableResource
 
 fun vocabularyScene(term: String): DrawableResource? = when (term.trim().lowercase()) {
-    "zug", "bahnhof", "hauptbahnhof", "bahn", "gleis", "bahnsteig" -> Res.drawable.vb_scene_05
+    "zug", "fahren", "bahnhof", "hauptbahnhof", "bahn", "gleis", "bahnsteig" -> Res.drawable.vb_scene_05
     "wohnung", "wohnen", "stadt", "kino", "tag", "gehen", "berlin", "straße" -> Res.drawable.vb_scene_01
     "freund", "tee", "essen", "trinken", "kaffee", "café", "restaurant" -> Res.drawable.vb_scene_03
     "see", "wasser", "insel", "boot", "segeln" -> Res.drawable.vb_scene_02
-    "reise", "reisen", "fahren" -> Res.drawable.vb_scene_04
+    "reise", "reisen" -> Res.drawable.vb_scene_04
     "fuchs", "lesen" -> Res.drawable.vb_scene_06
     "arbeit", "brief", "schreiben", "schreibtisch" -> Res.drawable.vb_scene_07
     "schön", "berg", "wandern" -> Res.drawable.vb_scene_08

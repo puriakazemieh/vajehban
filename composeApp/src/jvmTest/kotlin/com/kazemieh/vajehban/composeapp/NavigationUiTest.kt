@@ -3,6 +3,7 @@ package com.kazemieh.vajehban.composeapp
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.getOrNull
 import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.Screen
@@ -36,7 +37,7 @@ class NavigationUiTest {
         }, allowOverride = true)
         val screens = Channel<Screen>(Channel.BUFFERED)
         val incoming = screens.receiveAsFlow()
-        runDesktopComposeUiTest(width = 390, height = 844, testTimeout = 90.seconds) {
+        runDesktopComposeUiTest(width = 390, height = 844, testTimeout = 180.seconds) {
             val rows = "der Bahnhof,ایستگاه قطار\nder Zug,قطار\ndas Gleis,خط راه‌آهن"
             setContent { App(incomingScreens = incoming, onPickWords = { it(rows) }) }
             fun tab(tab: MainTab) = onNodeWithTag("main-tab-${tab.name}")
@@ -181,6 +182,111 @@ class NavigationUiTest {
             awaitText("دقت ۱۰۰٪")
             escape()
             tab(MainTab.HOME).assertIsSelected()
+            fun open(screen: Screen, title: String) {
+                assertTrue(screens.trySend(screen).isSuccess)
+                awaitText(title)
+                tab(MainTab.HOME).assertDoesNotExist()
+            }
+            fun returnHome() {
+                escape()
+                tab(MainTab.HOME).assertIsSelected()
+            }
+            open(Screen.PracticeHub, "تمرین سریع")
+            captureThemes("hub")
+            onNodeWithContentDescription("همه").performClick()
+            val item = SemanticsMatcher("practice item") {
+                it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)
+                    ?.startsWith("practice-item-") == true
+            }
+            onAllNodes(item).assertCountEquals(36)
+            val ids = onAllNodes(item).fetchSemanticsNodes().map {
+                it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag].removePrefix("practice-item-")
+            }.toSet()
+            assertEquals(36, ids.size)
+            for (id in ids) {
+                onNodeWithTag("practice-item-$id").performScrollTo().performClick()
+                if (id in setOf("reverse", "night", "audioOnly")) {
+                    onAllNodes(item).assertCountEquals(0)
+                    onNodeWithContentDescription("بازگشت").assertExists()
+                } else {
+                    waitUntil("opening $id", timeoutMillis = 5000) {
+                        onAllNodesWithTag("active-drill-$id").fetchSemanticsNodes().isNotEmpty()
+                    }
+                    onNodeWithTag("active-drill-$id").assertIsDisplayed()
+                }
+                escape()
+                onAllNodes(item).assertCountEquals(36)
+            }
+            onNodeWithContentDescription("محبوب").performClick()
+            onNodeWithTag("practice-item-sentenceBuild").performScrollTo().performClick()
+            awaitText("بررسی جمله")
+            onNodeWithText("بررسی جمله").assertIsNotEnabled()
+            onNodeWithTag("sentence-slot-0").performClick()
+            onNodeWithTag("sentence-slot-1").performClick()
+            captureThemes("arrange")
+            onNodeWithTag("sentence-slot-0").assertIsNotEnabled()
+            escape()
+            awaitText("تمرین سریع")
+            returnHome()
+            listOf("pronun" to "تلفظ", "shadow" to "سایه‌خوانی", "listeningCard" to "کارت شنیداری").forEach { (id, title) ->
+                open(Screen.Drill(id), title)
+                val requests = spoken.size
+                onNodeWithContentDescription("پخش نمونه").performClick()
+                waitUntil(timeoutMillis = 5000) { spoken.size > requests }
+                captureThemes(id)
+                if (id == "listeningCard") {
+                    onNodeWithText("نمایش پاسخ").performClick()
+                    onNodeWithText(spoken.last(), substring = true).assertIsDisplayed()
+                    onNodeWithText("بعدی").performClick()
+                    onNodeWithText("نمایش پاسخ").assertIsDisplayed()
+                } else {
+                    onNodeWithText("شروع ضبط").assertExists()
+                }
+                returnHome()
+            }
+            open(Screen.Drill("sprint"), "رد کردن")
+            captureThemes("sprint")
+            onNodeWithText("رد کردن").performClick()
+            returnHome()
+            open(Screen.Drill("memory"), "بازی حافظه")
+            onNodeWithContentDescription("کارت ۱").performClick()
+            captureThemes("memory")
+            onNodeWithContentDescription("کارت ۱").assertDoesNotExist()
+            onNodeWithText("شروع دوباره").performClick()
+            onNodeWithContentDescription("کارت ۱").assertExists()
+            returnHome()
+            open(Screen.Drill("match"), "تطبیق واژه‌ها")
+            onAllNodes(isSelectable() and hasClickAction()).assertCountEquals(12).onFirst().performClick()
+            captureThemes("match")
+            onAllNodes(isSelected()).assertCountEquals(1)
+            returnHome()
+            open(Screen.Drill("dictation"), "آنچه می‌شنوی بنویس")
+            val before = spoken.size
+            onNodeWithText("پخش با سرعت کمتر").performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > before }
+            onNode(hasSetTextAction()).performTextReplacement(spoken.last())
+            captureThemes("dictation")
+            onNodeWithText("بررسی پاسخ").performClick()
+            onNodeWithText("بعدی").assertIsDisplayed()
+            returnHome()
+            open(Screen.WordBag, "حالت‌های مطالعه")
+            onNodeWithText("مطالعه").performClick()
+            onNodeWithText("برگرداندن کارت").performClick()
+            captureThemes("study")
+            onNodeWithText("کتابخانه").assertIsDisplayed()
+            repeat(2) { onNodeWithText("بعدی").performClick() }
+            onNodeWithText("پایان مطالعه").performClick()
+            awaitText("حالت‌های مطالعه")
+            returnHome()
+            open(Screen.WordOfDay, "واژه روز")
+            awaitText("افزودن به کیف لغت")
+            captureThemes("daily")
+            returnHome()
+            open(Screen.Families, "تمرین این خانواده")
+            captureThemes("families")
+            onNodeWithText("تمرین این خانواده").performClick()
+            onNodeWithText("تمرین این خانواده").assertDoesNotExist()
+            returnHome()
             // Deliberately fail the second row of a real SQLite import in the isolated test home.
             val database = File(home, ".vajehban/vajehban_user.db")
             check(database.isFile)

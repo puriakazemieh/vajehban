@@ -311,7 +311,7 @@ class PracticeViewModel(
                 _state.value = base.copy(title = "دیکته صوتی 🎧", mcItems = items)
             }
             "match" -> {
-                val pick = GermanDrillPools.practicePool.shuffled().take(6)
+                val pick = GermanDrillPools.practicePool.shuffled().distinctBy { it.de }.distinctBy { it.fa }.take(6)
                 _state.value = base.copy(
                     title = "بازی تطبیق 🔗",
                     matchLeft = pick.map { MatchCard("l_${it.de}", it.de, it.de) }.shuffled(),
@@ -320,7 +320,7 @@ class PracticeViewModel(
                 startPairClock()
             }
             "memory" -> {
-                val pick = GermanDrillPools.practicePool.shuffled().take(6)
+                val pick = GermanDrillPools.practicePool.shuffled().distinctBy { it.de }.distinctBy { it.fa }.take(6)
                 val cards = buildList {
                     var id = 1
                     pick.forEach {
