@@ -329,13 +329,7 @@ private fun WordDetailView(
                 Text(listOfNotNull(entry.pos, stringResource(Res.string.dict_level, entry.cefrLevel),
                     if (plural != null) stringResource(Res.string.dict_plural, plural) else null).joinToString("   •   "),
                     color = colors.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                val scene = when (entry.lemma.lowercase()) {
-                    "zug", "bahnhof", "bahn", "gleis" -> Res.drawable.vb_scene_05
-                    "haus", "wohnung", "stadt", "gehen" -> Res.drawable.vb_scene_01
-                    "essen", "trinken", "kaffee" -> Res.drawable.vb_scene_03
-                    else -> null
-                }
-                if (scene != null) SceneImage(scene, 174.dp)
+                com.kazemieh.vajehban.designsystem.components.WordIllustration(entry.lemma, 174.dp)
                 Text(entry.meaningsFa.joinToString("، "), color = colors.ink,
                     fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
                 entry.examples.firstOrNull()?.let { example ->

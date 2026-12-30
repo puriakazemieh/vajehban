@@ -39,8 +39,8 @@ import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
+import com.kazemieh.vajehban.designsystem.components.WordIllustration
 import com.kazemieh.vajehban.designsystem.components.SceneImage
-import com.kazemieh.vajehban.designsystem.generated.resources.vb_scene_05
 import com.kazemieh.vajehban.designsystem.generated.resources.vb_scene_06
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
@@ -104,7 +104,7 @@ fun WordBagScreen(
                             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
                                 horizontalAlignment = Alignment.CenterHorizontally) {
-                                SceneImage(Res.drawable.vb_scene_05, 200.dp)
+                                WordIllustration(current.word.de, 200.dp)
                                 BidiText(term, color = colors.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                                 IconButton({ send(WordBagIntent.Pronounce(term)) },
                                     Modifier.size(72.dp).background(colors.primary, androidx.compose.foundation.shape.CircleShape)) {

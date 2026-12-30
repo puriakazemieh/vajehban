@@ -69,6 +69,10 @@ class DrillEngineTest {
         assertEquals(6, gender.size)
         assertTrue(gender.all { it.options == listOf("der", "die", "das") })
 
+        val full = DrillEngine.buildImageMatchDrill(100, Random(3))
+        assertEquals(12, full.map { it.germanKey }.distinct().size)
+        assertTrue(full.all { it.options.distinct().size == 3 && it.options[it.correctIndex].substringAfter(" ") == it.germanKey })
+        assertEquals("die Sonne", full.single { it.germanKey == "Sonne" }.run { options[correctIndex] })
         val images = DrillEngine.buildImageMatchDrill(5, Random(2))
         assertEquals(5, images.size)
         assertTrue(images.all { it.correctIndex in it.options.indices })

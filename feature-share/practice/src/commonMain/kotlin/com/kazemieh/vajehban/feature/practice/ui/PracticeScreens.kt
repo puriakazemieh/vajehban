@@ -36,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.layout.heightIn
+import com.kazemieh.vajehban.designsystem.components.WordIllustration
 import com.kazemieh.vajehban.designsystem.components.SceneImage
 import com.kazemieh.vajehban.designsystem.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -277,10 +278,11 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
             onClose = { viewModel.onIntent(PracticeIntent.Close) },
         )
 
+        val practiceScroll = androidx.compose.runtime.key(state.currentIndex, state.isDone) { rememberScrollState() }
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .weight(1f).fillMaxWidth()
+                .verticalScroll(practiceScroll)
                 .padding(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -387,7 +389,11 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                         val item = state.mcItems.getOrNull(state.currentIndex)
                         if (item != null) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(if (state.drillType == "numbers") Res.string.z100_task else Res.string.z100_pick),
+                                Text(stringResource(when (state.drillType) {
+                                    "numbers" -> Res.string.z100_task
+                                    "imageMatch" -> Res.string.z104_pick
+                                    else -> Res.string.z100_pick
+                                }),
                                     Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
                                 Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.mcItems.size.toFa()), color = colors.brand)
                             }
@@ -401,15 +407,20 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                     else -> null
                                 }
                                 if (scene != null) SceneImage(scene, 146.dp)
+                                if (state.drillType == "imageMatch") {
+                                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                        WordIllustration(item.germanKey, if (maxWidth < 285.dp) 96.dp else 156.dp)
+                                    }
+                                }
                                 Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     BidiText(
-                                        text = item.prompt,
+                                        text = if (state.drillType == "imageMatch") stringResource(Res.string.z104_what) else item.prompt,
                                         color = colors.textPrimary,
-                                        fontSize = if (state.drillType == "imageMatch") 48.sp else 24.sp,
+                                        fontSize = 24.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         textAlign = TextAlign.Center,
                                     )
-                                    if (state.drillType != "numbers" || state.isAnswered) Text(item.subtitle, color = colors.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
+                                    if (state.drillType !in setOf("numbers", "imageMatch") || state.isAnswered) Text(item.subtitle, color = colors.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
                                     item.audioText?.let { aud ->
                                         VajehbanSecondaryButton(text = stringResource(Res.string.dr9_repeat), onClick = { viewModel.onIntent(PracticeIntent.Speak(aud)) }, height = 36.dp)
                                     }
@@ -457,11 +468,6 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                     BidiText(opt, Modifier.padding(horizontal = 54.dp), color = fg, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                 }
                             }
-                            if (!state.isAnswered && state.drillType in confirmTypes) {
-                                VajehbanPrimaryButton(stringResource(Res.string.rv_check),
-                                    { viewModel.onIntent(PracticeIntent.CheckOption) },
-                                    Modifier.fillMaxWidth(), enabled = state.selectedOpt != null)
-                            }
                             if (state.isAnswered && state.drillType != "speed") {
                                 Box(
                                     modifier = Modifier
@@ -472,13 +478,17 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                 ) {
                                     Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)
                                 }
-                                VajehbanDarkButton(text = "بعدی", onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
+                                VajehbanDarkButton(text = stringResource(Res.string.rv_next), onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
                 }
             }
             Spacer(Modifier.height(16.dp))
+        }
+        if (!state.isAnswered && !state.isDone && state.drillType in confirmTypes && state.currentIndex in state.mcItems.indices) {
+            VajehbanPrimaryButton(stringResource(Res.string.rv_check), { viewModel.onIntent(PracticeIntent.CheckOption) },
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), enabled = state.selectedOpt != null)
         }
     }
 }

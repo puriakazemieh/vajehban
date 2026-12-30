@@ -7,6 +7,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
+import com.kazemieh.vajehban.designsystem.components.WordIllustration
 import com.kazemieh.vajehban.designsystem.components.SceneImage
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.generated.resources.*
@@ -228,10 +229,10 @@ fun ReviewScreen(
                                     ) {
                                         when (state.direction) {
                                             ReviewDirection.DE_TO_FA -> {
-                                                if (cardHeight >= 330.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f) {
-                                                    SceneImage(if (mode == "smart") Res.drawable.vb_scene_02 else Res.drawable.vb_scene_05, 185.dp)
-                                                }
-                                                Spacer(Modifier.height(16.dp))
+                                                val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                                                val illustrationHeight = (cardHeight - 220.dp * fontScale).coerceIn(72.dp, 162.dp)
+                                                WordIllustration(item.word.de, illustrationHeight)
+                                                Spacer(Modifier.height(12.dp))
                                                 BidiText(
                                                     listOfNotNull(item.word.article, item.word.de).joinToString(" "),
                                                     color = colors.ink, fontSize = 33.sp, fontWeight = FontWeight.Bold,
@@ -249,8 +250,10 @@ fun ReviewScreen(
                                         }
 
                                         Spacer(Modifier.height(16.dp))
-                                        IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
-                                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), tint = colors.brand)
+                                        if (!state.isFlipped || mode != "smart") {
+                                            IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
+                                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), tint = colors.brand)
+                                            }
                                         }
 
                                         if (state.isFlipped) {
@@ -271,6 +274,11 @@ fun ReviewScreen(
                                                         BidiText(fullDe, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                                                         if (state.direction == ReviewDirection.AUDIO_ONLY) {
                                                             Text(item.word.fa, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                                        }
+                                                    }
+                                                    if (mode == "smart") {
+                                                        IconButton(onClick = { viewModel.onIntent(ReviewIntent.SpeakCurrent) }) {
+                                                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(32.dp), tint = colors.brand)
                                                         }
                                                     }
                                                     item.word.exampleDe?.let { ex ->
@@ -372,7 +380,6 @@ private fun GradeButton(
             .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
-            .border(1.5.dp, fg.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -404,7 +411,7 @@ private fun PlaybackPanel(state: ReviewState, send: (ReviewIntent) -> Unit, stop
         verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         ExamProgressBar(state.progress)
         VajehbanCard(Modifier.fillMaxWidth()) {
-            SceneImage(Res.drawable.vb_scene_04, 186.dp)
+            WordIllustration(item.word.de, 186.dp)
             Spacer(Modifier.height(18.dp))
             BidiText(listOfNotNull(item.word.article, item.word.de).joinToString(" "),
                 Modifier.fillMaxWidth(), color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -450,7 +457,7 @@ private fun ReversePanel(state: ReviewState, send: (ReviewIntent) -> Unit) {
         ExamProgressBar(state.progress)
         Text(stringResource(Res.string.rv_choose), color = c.muted)
         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {
-            SceneImage(Res.drawable.vb_scene_05, 148.dp)
+            WordIllustration(word.de, 148.dp)
             Text(word.fa, Modifier.fillMaxWidth().padding(vertical = 14.dp), textAlign = TextAlign.Center,
                 color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }

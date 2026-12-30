@@ -927,4 +927,6 @@
     <string name="z88_instruction">یک نوشیدنی سفارش بده و قیمتش را بپرس.</string>
     <string name="z88_limit">زمان‌سنج با ضبط شروع می‌شود. صدای تمرین با خروج پاک می‌شود.</string>
     <string name="z92_how">یادآوری چقدر آسان بود؟</string>
+    <string name="z104_pick">کدام واژه با تصویر می‌خواند؟</string>
+    <string name="z104_what">Was ist das?</string>
 </resources>

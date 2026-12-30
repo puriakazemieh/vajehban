@@ -50,6 +50,7 @@ data class SentenceArrangeItem(
 
 @Serializable
 data class ImageWordItem(
+    val article: String,
     val emoji: String,
     val de: String,
     val fa: String,
@@ -146,15 +147,18 @@ object GermanDrillPools {
     )
 
     val imagePool = listOf(
-        ImageWordItem("🍎", "Apfel", "سیب"),
-        ImageWordItem("🏠", "Haus", "خانه"),
-        ImageWordItem("🐕", "Hund", "سگ"),
-        ImageWordItem("☀️", "Sonne", "خورشید"),
-        ImageWordItem("📚", "Buch", "کتاب"),
-        ImageWordItem("🚗", "Auto", "خودرو"),
-        ImageWordItem("🌧️", "Regen", "باران"),
-        ImageWordItem("🍞", "Brot", "نان"),
-        ImageWordItem("⏰", "Uhr", "ساعت"),
+        ImageWordItem("der", "🏞️", "See", "دریاچه"),
+        ImageWordItem("der", "🚉", "Bahnhof", "ایستگاه قطار"),
+        ImageWordItem("das", "☕", "Café", "کافه"),
+        ImageWordItem("der", "🍎", "Apfel", "سیب"),
+        ImageWordItem("das", "🏠", "Haus", "خانه"),
+        ImageWordItem("der", "🐕", "Hund", "سگ"),
+        ImageWordItem("die", "☀️", "Sonne", "خورشید"),
+        ImageWordItem("das", "📚", "Buch", "کتاب"),
+        ImageWordItem("das", "🚗", "Auto", "خودرو"),
+        ImageWordItem("der", "🌧️", "Regen", "باران"),
+        ImageWordItem("das", "🍞", "Brot", "نان"),
+        ImageWordItem("die", "⏰", "Uhr", "ساعت"),
     )
 }
 
@@ -289,13 +293,13 @@ object DrillEngine {
 
     fun buildImageMatchDrill(count: Int = 6, random: Random = Random.Default): List<MultipleChoiceDrillItem> =
         GermanDrillPools.imagePool.shuffled(random).take(count).map { item ->
-            val wrong = GermanDrillPools.imagePool.filter { it.de != item.de }.shuffled(random).take(3).map { it.de }
-            val opts = (listOf(item.de) + wrong).shuffled(random)
+            val choices = GermanDrillPools.imagePool.filter { it.de != item.de }.shuffled(random).take(2)
+            val opts = (choices + item).shuffled(random)
             MultipleChoiceDrillItem(
                 prompt = item.emoji,
                 subtitle = "واژه‌ی آلمانی این تصویر چیست؟",
-                options = opts,
-                correctIndex = opts.indexOf(item.de),
+                options = opts.map { "${it.article} ${it.de}" },
+                correctIndex = opts.indexOf(item),
                 explanationFa = "${item.emoji} = ${item.de} (${item.fa})",
                 germanKey = item.de,
                 persianHint = item.fa,
