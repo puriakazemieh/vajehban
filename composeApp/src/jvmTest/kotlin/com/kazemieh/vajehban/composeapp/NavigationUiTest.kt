@@ -869,6 +869,42 @@ class NavigationUiTest {
             assertTrue(screens.trySend(Screen.WordBag).isSuccess)
             awaitText("Hauptbahnhof")
             escape()
+            tab(MainTab.DICTIONARY).performClick()
+            onNode(hasSetTextAction()).performTextReplacement("Bahnsteig")
+            awaitText("der Bahnsteig")
+            onAllNodesWithText("der Bahnsteig", substring = true).onFirst().performScrollTo().performClick()
+            awaitText("معنی واژه")
+            onNodeWithContentDescription("گزینه‌های واژه").performClick()
+            onNodeWithText("معنی در بافت").performClick()
+            awaitText("افزودن واژه با این مثال به کیف")
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    fun entryCount() = sql.executeQuery("SELECT COUNT(*) FROM word WHERE de='Bahnsteig'").use {
+                        check(it.next())
+                        it.getInt(1)
+                    }
+                    val initialCount = entryCount()
+                    sql.execute("CREATE TRIGGER dictionary_failure BEFORE INSERT ON bag_word BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try {
+                        onNodeWithText("افزودن واژه با این مثال به کیف").performScrollTo().performClick()
+                        awaitText("ذخیرهٔ واژه انجام نشد")
+                        captureThemes("dictionaryError")
+                        assertEquals(initialCount, entryCount())
+                    } finally {
+                        sql.execute("DROP TRIGGER dictionary_failure")
+                    }
+                    onNodeWithText("تلاش دوباره").performClick()
+                    awaitText("واژه در کیف است")
+                    sql.executeQuery("SELECT example_de FROM word JOIN bag_word ON word.id=word_id WHERE de='Bahnsteig'").use {
+                        assertTrue(it.next())
+                        assertEquals("Wir warten auf dem Bahnsteig.", it.getString(1))
+                        assertTrue(!it.next())
+                    }
+                }
+            }
+            escape()
+            escape()
+            tab(MainTab.HOME).performClick()
             runOnIdle {
                 narrow.value = true
                 prefs.update { it.copy(fontScale = 1.5f) }
@@ -879,6 +915,10 @@ class NavigationUiTest {
                 onNodeWithContentDescription("تنظیمات").assertIsDisplayed()
                 onNodeWithContentDescription("کاوش در واژه‌بان").assertIsDisplayed()
                 snapshot("$theme-smallHome")
+                tab(MainTab.DICTIONARY).performClick()
+                onNodeWithContentDescription("پخش تلفظ der Bahnsteig").performScrollTo().assertIsDisplayed()
+                snapshot("$theme-smallDictionary")
+                tab(MainTab.HOME).performClick()
                 assertTrue(screens.trySend(Screen.Welcome).isSuccess)
                 awaitText("ادامه بدون حساب")
                 onNodeWithText("حساب دارم، وارد می‌شوم").assertIsDisplayed()

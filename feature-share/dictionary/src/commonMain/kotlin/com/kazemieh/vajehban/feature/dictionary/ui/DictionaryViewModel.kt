@@ -27,9 +27,11 @@ enum class DictionaryMode(val labelFa: String) {
     BOOKMARKS("نشان‌شده‌ها"),
 }
 
+data class FailedDictionarySave(val entry: DictEntryModel, val toBag: Boolean)
+
 data class DictionaryState(
     val saving: Boolean = false,
-    val saveFailed: Boolean = false,
+    val failedSave: FailedDictionarySave? = null,
     val savedToBag: Boolean? = null,
     val expandedDetails: Boolean = false,
     val related: List<DictEntryModel> = emptyList(),
@@ -62,6 +64,7 @@ data class DictionaryState(
 enum class EntryPanel { Meaning, Conjugation, Context }
 
 sealed interface DictionaryIntent {
+    data object RetrySave : DictionaryIntent
     data object ToggleDetails : DictionaryIntent
     data object ToggleHistory : DictionaryIntent
     data object ToggleMatches : DictionaryIntent
@@ -132,7 +135,7 @@ class DictionaryViewModel(
                     it.copy(selectedEntry = intent.entry, expandedDetails = false,
                         entryTrail = if (previous == null) it.entryTrail else (it.entryTrail + previous).takeLast(32),
                         related = OfflineDictionaryEngine.relatedTo(intent.entry),
-                        savedToBag = null, saveFailed = false, selectedExampleLevel = null,
+                        savedToBag = null, failedSave = null, selectedExampleLevel = null,
                         panel = EntryPanel.Meaning, verbPractice = null, selectedTenseIndex = 0, recentEntries = recent,
                     )
                 }
@@ -153,7 +156,7 @@ class DictionaryViewModel(
                 it.copy(
                     selectedEntry = previous, entryTrail = it.entryTrail.dropLast(1),
                     related = previous?.let(OfflineDictionaryEngine::relatedTo).orEmpty(),
-                    expandedDetails = false, savedToBag = null, saveFailed = false,
+                    expandedDetails = false, savedToBag = null, failedSave = null,
                     selectedExampleLevel = null, selectedTenseIndex = 0,
                 )
             }
@@ -174,6 +177,12 @@ class DictionaryViewModel(
             }
             is DictionaryIntent.Speak -> viewModelScope.launch { _effect.send(DictionaryEffect.PlayTts(intent.text)) }
             is DictionaryIntent.AddToLeitner -> saveEntry(intent.entry, toBag = false)
+            DictionaryIntent.RetrySave -> {
+                val current = state.value
+                current.failedSave?.takeIf { it.entry.id == current.selectedEntry?.id }?.let {
+                    saveEntry(it.entry, it.toBag)
+                }
+            }
             is DictionaryIntent.AddToBag -> saveEntry(intent.entry, toBag = true)
         }
     }
@@ -192,7 +201,7 @@ class DictionaryViewModel(
 
     private fun saveEntry(entry: DictEntryModel, toBag: Boolean, compound: Boolean = false) {
         if (_state.value.saving) return
-        _state.update { it.copy(saving = true, saveFailed = false, savedToBag = null, compoundFailed = null) }
+        _state.update { it.copy(saving = true, failedSave = null, savedToBag = null, compoundFailed = null) }
         viewModelScope.launch {
             try {
                 val now = Clock.System.now().toEpochMilliseconds()
@@ -225,7 +234,7 @@ class DictionaryViewModel(
                 _state.update {
                     when {
                         compound -> it.copy(compoundFailed = entry.id)
-                        it.selectedEntry?.id == entry.id -> it.copy(saveFailed = true)
+                        it.selectedEntry?.id == entry.id -> it.copy(failedSave = FailedDictionarySave(entry, toBag))
                         else -> it
                     }
                 }

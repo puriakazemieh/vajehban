@@ -3,6 +3,8 @@ package com.kazemieh.vajehban.feature.dictionary.ui
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
@@ -313,12 +315,21 @@ private fun EntryRow(entry: DictEntryModel, inflection: String?, onIntent: (Dict
         Modifier.fillMaxWidth(), radius = 16.dp, contentPadding = PaddingValues(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
         borderColor = c.surface, onClick = { onIntent(DictionaryIntent.OpenEntry(entry)) },
     ) {
+        val spoken = listOfNotNull(entry.article, entry.lemma).joinToString(" ")
+        val meaning = entry.meaningsFa.firstOrNull().orEmpty()
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(entry.meaningsFa.firstOrNull().orEmpty(), Modifier.weight(1f), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            BidiText(listOfNotNull(entry.article, entry.lemma).joinToString(" "), Modifier.weight(1.2f),
-                color = c.ink, fontSize = 17.sp, fontWeight = FontWeight(650), textAlign = androidx.compose.ui.text.style.TextAlign.Left)
-            val spoken = listOfNotNull(entry.article, entry.lemma).joinToString(" ")
+            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f ||
+                spoken.length > 18 || meaning.length > 22) {
+                Column(Modifier.weight(1f).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    BidiText(spoken, Modifier.fillMaxWidth(), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight(650))
+                    Text(meaning, Modifier.fillMaxWidth(), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                }
+            } else {
+                Text(meaning, Modifier.weight(1f), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                BidiText(spoken, Modifier.weight(1.2f), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight(650),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+            }
             androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(spoken)) }) {
                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_voice_entry, spoken), Modifier.size(20.dp), tint = c.brand)
             }
@@ -661,8 +672,16 @@ private fun WordDetailView(
                 enabled = !next || round.picked != null,
             )
         }
+        if (state.failedSave?.entry?.id == entry.id) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(Res.string.dict_failed),
+                    Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, color = colors.error)
+                androidx.compose.material3.TextButton(
+                    onClick = { onIntent(DictionaryIntent.RetrySave) }, enabled = !state.saving,
+                ) { Text(stringResource(Res.string.drill_retry), color = colors.brand) }
+            }
+        }
         if (panel == EntryPanel.Meaning) {
-            if (state.saveFailed) Text(stringResource(Res.string.dict_failed), Modifier.padding(horizontal = 18.dp), color = colors.error)
             VajehbanPrimaryButton(
                 stringResource(if (state.savedToBag == false) Res.string.dict_added else Res.string.dict_add),
                 { onIntent(DictionaryIntent.AddToLeitner(entry)) },

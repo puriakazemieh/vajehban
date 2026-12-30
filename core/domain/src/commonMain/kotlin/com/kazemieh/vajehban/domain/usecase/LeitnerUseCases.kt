@@ -150,7 +150,7 @@ class AddWordToDestinationUseCase(
 ) {
     suspend fun addAll(words: List<Word>, toBag: Boolean, nowMillis: Long) {
         wordRepository.withWordTransaction {
-            words.forEach { word -> check(invoke(word, toBag, nowMillis) > 0L) }
+            words.forEach { word -> saveToDestination(word, toBag, nowMillis) }
         }
     }
 
@@ -159,10 +159,19 @@ class AddWordToDestinationUseCase(
         toBag: Boolean,
         nowMillis: Long,
     ): Long {
+        var wordId = 0L
+        wordRepository.withWordTransaction {
+            wordId = saveToDestination(word, toBag, nowMillis)
+        }
+        return wordId
+    }
+
+    private suspend fun saveToDestination(word: Word, toBag: Boolean, nowMillis: Long): Long {
         val existing = wordRepository.findByGerman(word.de)
         val wordId = existing?.id ?: wordRepository.saveWord(
             word.copy(createdAt = nowMillis, updatedAt = nowMillis)
         )
+        check(wordId > 0L)
         if (toBag) {
             wordBagRepository.addToBag(wordId, nowMillis)
         } else if (leitnerRepository.getCard(wordId) == null) {
