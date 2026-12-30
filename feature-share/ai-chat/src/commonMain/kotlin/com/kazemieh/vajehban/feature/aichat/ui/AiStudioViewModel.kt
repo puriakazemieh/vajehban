@@ -75,7 +75,22 @@ internal fun AiStudioState.switchScenario(next: RoleplayScenario): AiStudioState
     )
 }
 
+enum class WritingKind { Letter, Message, Essay }
+
+enum class MemorySave { Idle, Saving, Saved, Missing, Failed }
+
+internal fun writingSuggestion(text: String, formal: Boolean, kind: WritingKind): String {
+    val body = text.trim()
+    if (kind != WritingKind.Letter || !formal || body.startsWith("Sehr geehrte", ignoreCase = true))
+        return body.replaceFirstChar { it.uppercaseChar() }
+    val closing = if (body.contains("freundlichen Grüßen", ignoreCase = true)) "" else "\n\nMit freundlichen Grüßen"
+    val start = if (body.startsWith("Ich ")) body.replaceFirstChar { it.lowercaseChar() } else body
+    return "Sehr geehrte Damen und Herren,\n\n$start$closing"
+}
+
 data class AiStudioState(
+    val writingKind: WritingKind = WritingKind.Letter,
+    val memorySave: MemorySave = MemorySave.Idle,
     val sessions: Map<String, RoleplaySession> = emptyMap(),
     val activeTab: AiStudioTab = AiStudioTab.ROLEPLAY,
     val scenarios: List<RoleplayScenario> = defaultScenarios(),
@@ -124,6 +139,8 @@ sealed interface AiStudioIntent {
     data object SendChat : AiStudioIntent
     data class WritingChanged(val value: String) : AiStudioIntent
     data object ToggleRegister : AiStudioIntent
+    data class ChooseWriting(val kind: WritingKind) : AiStudioIntent
+    data object SaveMemory : AiStudioIntent
     data object AnalyzeWriting : AiStudioIntent
     data class Pick(val word: String) : AiStudioIntent
     data class Level(val value: String) : AiStudioIntent
@@ -150,6 +167,7 @@ sealed interface AiStudioEffect {
 }
 
 class AiStudioViewModel(
+    private val words: com.kazemieh.vajehban.domain.repository.WordRepository,
     private val apiClient: VajehbanApiClient,
     private val leitnerRepository: LeitnerRepository,
     private val leitnerUseCases: LeitnerUseCaseGroup,
@@ -179,7 +197,13 @@ class AiStudioViewModel(
                 if (it.isBusy) it else it.copy(readingWeekend = intent.open, weekendAnswer = null, consent = false)
             }
             is AiStudioIntent.WeekendAnswer -> _state.update { it.copy(weekendAnswer = intent.correct) }
-            is AiStudioIntent.ImageChanged -> _state.update { it.copy(memoryImage = intent.text) }
+            is AiStudioIntent.ImageChanged -> _state.update {
+                if (it.memorySave == MemorySave.Saving) it else it.copy(memoryImage = intent.text, memorySave = MemorySave.Idle)
+            }
+            AiStudioIntent.SaveMemory -> saveMemory()
+            is AiStudioIntent.ChooseWriting -> _state.update {
+                it.copy(writingKind = intent.kind, writingRewrite = null, writingIssues = emptyList())
+            }
             is AiStudioIntent.SelectTab -> {
                 _state.update { it.copy(activeTab = intent.tab, readingWeekend = false) }
                 if (intent.tab == AiStudioTab.STORY) loadChoices()
@@ -220,7 +244,7 @@ class AiStudioViewModel(
                 s.copy(scannedWords = s.scannedWords.map { if (it.de == intent.de) it.copy(selected = !it.selected) else it })
             }
             AiStudioIntent.SaveScannedWordsToBag -> saveScannedWords()
-            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, toolResultFa = null, mnemonicTerm = null, memoryImage = "") }
+            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, toolResultFa = null, mnemonicTerm = null, memoryImage = "", memorySave = MemorySave.Idle) }
             AiStudioIntent.GenerateMnemonic -> generateMnemonic()
             AiStudioIntent.AnalyzeSyntax -> analyzeSyntax()
             AiStudioIntent.GenerateWeeklyDigest -> {
@@ -260,11 +284,7 @@ class AiStudioViewModel(
         if (_state.value.formalRegister && Regex("\\b(du|dein|dir|dich)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) {
             issues += "⚠️ لحن رسمی (Sie) انتخاب شده اما از ضمیر دوستانه‌ی «du» استفاده کرده‌ای."
         }
-        val rewrite = if (_state.value.formalRegister && !text.startsWith("Sehr geehrte")) {
-            "Sehr geehrte Damen und Herren,\n${text.replaceFirstChar { it.uppercaseChar() }}\nMit freundlichen Grüßen"
-        } else {
-            text.replaceFirstChar { it.uppercaseChar() }
-        }
+        val rewrite = writingSuggestion(text, state.value.formalRegister, state.value.writingKind)
         _state.update {
             it.copy(
                 writingIssues = issues,
@@ -341,6 +361,30 @@ class AiStudioViewModel(
         }
     }
 
+    private fun saveMemory() {
+        val draft = state.value
+        val term = draft.mnemonicTerm ?: return
+        if (draft.memorySave == MemorySave.Saving || draft.memoryImage.isBlank()) return
+        _state.update { it.copy(memorySave = MemorySave.Saving) }
+        viewModelScope.launch {
+            val result = try {
+                val target = words.findByGerman(term)
+                if (target == null || target.deletedAt != null) MemorySave.Missing else {
+                    val updated = appendMemory(target, draft.memoryImage, Clock.System.now().toEpochMilliseconds())
+                    if (updated != target) words.saveWord(updated)
+                    MemorySave.Saved
+                }
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                MemorySave.Failed
+            }
+            _state.update {
+                if (it.mnemonicTerm == term && it.memoryImage == draft.memoryImage) it.copy(memorySave = result) else it
+            }
+        }
+    }
+
     private fun generateMnemonic() {
         val w = _state.value.toolWordInput.trim()
         if (w.isEmpty()) return
@@ -399,6 +443,13 @@ private fun defaultScenarios() = listOf(
         hintDe = "Guten Tag, ich möchte mich anmelden. Hier ist mein Reisepass.",
     ),
     RoleplayScenario(
+        id = "townhall", title = "ثبت نشانی در شهرداری", level = "A2",
+        openingDe = "Willkommen im Bürgerbüro. Haben Sie einen Termin für die Anmeldung?",
+        openingFa = "به دفتر خدمات شهروندی خوش آمدید. برای ثبت نشانی وقت دارید؟",
+        goals = listOf("گفتن ساعت قرار", "معرفی خود", "پرسیدن دربارهٔ مدارک"),
+        hintDe = "Ja, ich habe um zehn Uhr einen Termin. Welche Unterlagen brauchen Sie?",
+    ),
+    RoleplayScenario(
         id = "doctor", title = "ویزیت پزشک (Beim Arzt)", level = "A2",
         openingDe = "Hallo! Was führt Sie heute zu mir? Wo haben Sie Schmerzen?",
         openingFa = "سلام! چه مشکلی پیش آمده؟ کجا درد دارید؟",
@@ -422,3 +473,10 @@ private fun defaultScenarios() = listOf(
 )
 
 internal val storyLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
+
+internal fun appendMemory(word: Word, image: String, now: Long): Word {
+    val note = image.trim()
+    val existing = word.mnemonic.orEmpty()
+    if (note.isEmpty() || existing == note || existing.endsWith("\n$note")) return word
+    return word.copy(mnemonic = listOf(existing, note).filter(String::isNotBlank).joinToString("\n"), updatedAt = now)
+}

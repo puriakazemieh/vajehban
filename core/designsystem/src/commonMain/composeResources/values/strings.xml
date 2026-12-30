@@ -942,7 +942,7 @@
     <string name="z88_question">با چه وسیله‌ای به جزیره رسیدند؟</string>
     <string name="z88_boat">das Boot</string>
     <string name="z88_bus">der Bus</string>
-    <string name="z88_image">تصویر ذهنی خودت را برای این جلسه بنویس</string>
+    <string name="z88_image">تصویر ذهنی خودت را بنویس</string>
     <string name="z88_cafe">چالش گفتاری · سفارش در کافه</string>
     <string name="z88_challenge">چالش گفتاری</string>
     <string name="z88_request">Ich hätte gern …   Wie viel kostet …?</string>
@@ -999,4 +999,12 @@
     <string name="lib_practice_article">تمرین حرف تعریف</string>
     <string name="lib_minutes">⁦%1$s⁩ • حدود %2$s دقیقه</string>
     <string name="lib_read_time">%1$s واژه • حدود %2$s دقیقه</string>
+    <string name="writing_letter">نامه</string>
+    <string name="writing_message">پیام</string>
+    <string name="writing_essay">انشا</string>
+    <string name="memory_save">افزودن به یادسپار واژه</string>
+    <string name="memory_saved">یادسپار ذخیره شد</string>
+    <string name="memory_saving">در حال ذخیره…</string>
+    <string name="memory_missing">ابتدا واژه را به کیف لغت اضافه کنید و سپس دوباره تلاش کنید.</string>
+    <string name="memory_failed">ذخیرهٔ یادسپار انجام نشد. دوباره تلاش کنید.</string>
 </resources>

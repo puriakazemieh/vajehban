@@ -85,7 +85,7 @@ fun AiStudioScreen(
                     AiStudioTab.WRITING -> if (state.writingRewrite == null) Res.string.coach_write_title else Res.string.z82_review
                     AiStudioTab.STORY -> if (state.readingWeekend) Res.string.z88_title else Res.string.coach_story_title
                     AiStudioTab.SCANNER -> Res.string.coach_scan_title
-                    AiStudioTab.TOOLS -> Res.string.coach_syntax
+                    AiStudioTab.TOOLS -> if (state.mnemonicTerm == null) Res.string.coach_syntax else Res.string.z82_action6
                 }),
                 onClose = { viewModel.onIntent(AiStudioIntent.Close) },
                 closeIcon = "›",
@@ -123,6 +123,23 @@ fun AiStudioScreen(
                 if (state.activeTab == AiStudioTab.STORY && state.readingWeekend) {
                     WeekendReading(state.weekendAnswer, viewModel::onIntent)
                     return@Column
+                }
+                if (state.activeTab == AiStudioTab.WRITING) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        WritingKind.entries.forEach { kind ->
+                            val label = when (kind) {
+                                WritingKind.Letter -> Res.string.writing_letter
+                                WritingKind.Message -> Res.string.writing_message
+                                WritingKind.Essay -> Res.string.writing_essay
+                            }
+                            androidx.compose.material3.FilterChip(
+                                selected = kind == state.writingKind,
+                                onClick = { viewModel.onIntent(AiStudioIntent.ChooseWriting(kind)) },
+                                label = { Text(stringResource(label)) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
                 val scene = when (state.activeTab) {
                     AiStudioTab.ROLEPLAY -> Res.drawable.vb_scene_10
@@ -375,6 +392,21 @@ fun AiStudioScreen(
                             BidiText(term, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                             VajehbanTextField(state.memoryImage, { viewModel.onIntent(AiStudioIntent.ImageChanged(it)) },
                                 stringResource(Res.string.z88_image), singleLine = false)
+                            VajehbanPrimaryButton(
+                                text = stringResource(when (state.memorySave) {
+                                    MemorySave.Saved -> Res.string.memory_saved
+                                    MemorySave.Saving -> Res.string.memory_saving
+                                    else -> Res.string.memory_save
+                                }),
+                                enabled = state.memoryImage.isNotBlank() && state.memorySave != MemorySave.Saving &&
+                                    state.memorySave != MemorySave.Saved,
+                                onClick = { viewModel.onIntent(AiStudioIntent.SaveMemory) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            if (state.memorySave == MemorySave.Missing || state.memorySave == MemorySave.Failed) {
+                                Text(stringResource(if (state.memorySave == MemorySave.Missing)
+                                    Res.string.memory_missing else Res.string.memory_failed), color = colors.error)
+                            }
                         }
                         state.toolResultFa?.let { res ->
                             VajehbanCard(backgroundColor = colors.aiVioletTint, borderColor = colors.aiViolet.copy(alpha = 0.25f)) {
