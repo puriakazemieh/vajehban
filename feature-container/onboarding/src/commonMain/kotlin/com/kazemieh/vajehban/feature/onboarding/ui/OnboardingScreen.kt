@@ -62,8 +62,14 @@ data class OnboardingState(
     val canSubmitSignup: Boolean get() = name.isNotBlank() && canSubmitLogin
     val canSubmitLogin: Boolean get() {
         val value = email.trim()
-        return value.count { it == '@' } == 1 && value.none { it.isWhitespace() } &&
-            value.substringBefore('@').isNotEmpty() && value.substringAfter('@').isNotEmpty()
+        if (value.count { it == '@' } != 1 || value.any { it.isWhitespace() || it.isISOControl() }) return false
+        val local = value.substringBefore('@')
+        val host = value.substringAfter('@')
+        return local.isNotEmpty() && !local.startsWith('.') && !local.endsWith('.') &&
+            ".." !in local && host.split('.').all { label ->
+                label.isNotEmpty() && !label.startsWith('-') && !label.endsWith('-') &&
+                    label.all { it.isLetterOrDigit() || it == '-' }
+            }
     }
 }
 
@@ -209,8 +215,8 @@ fun OnboardingScreen(
                     DetailHeading(stringResource(if (signup) Res.string.o55_signup else Res.string.o55_login),
                         { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.WELCOME)) })
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SceneImage(Res.drawable.vb_scene_01, 174.dp)
+                        verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        SceneImage(Res.drawable.vb_scene_01, 175.dp)
                         if (signup) {
                             Text(stringResource(Res.string.profile_name), color = colors.ink, fontWeight = FontWeight.Bold)
                             VajehbanTextField(state.name, { viewModel.onIntent(OnboardingIntent.NameChanged(it)) },

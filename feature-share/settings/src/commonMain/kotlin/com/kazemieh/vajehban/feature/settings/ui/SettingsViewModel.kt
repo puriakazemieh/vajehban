@@ -80,6 +80,7 @@ sealed interface SettingsIntent {
     data class OpenSection(val key: String) : SettingsIntent
     data object SaveName : SettingsIntent
     data object SaveAlarm : SettingsIntent
+    data object EnterSection : SettingsIntent
     data object Consent : SettingsIntent
     data object Permissions : SettingsIntent
     data object Stats : SettingsIntent
@@ -151,13 +152,13 @@ class SettingsViewModel(
             }
             SettingsIntent.Permissions -> _effect.trySend(SettingsEffect.Permissions)
             SettingsIntent.Stats -> _effect.trySend(SettingsEffect.Stats)
-            is SettingsIntent.OpenSection -> {
+            is SettingsIntent.OpenSection -> _effect.trySend(SettingsEffect.Section(intent.key))
+            SettingsIntent.EnterSection -> {
                 val saved = preferences.snapshot.value
                 _state.update { it.copy(
                     nameDraft = saved.userName, alarm = saved.notificationsEnabled && saved.reminderConfigured,
                     minute = saved.reminderMinute, days = saved.reminderDays, consent = false, exportFailed = false,
                 ) }
-                _effect.trySend(SettingsEffect.Section(intent.key))
             }
             is SettingsIntent.AdjustTime -> _state.update { it.copy(minute = (it.minute + intent.delta).mod(1440)) }
             is SettingsIntent.ToggleDay -> if (intent.index in 0..6) {

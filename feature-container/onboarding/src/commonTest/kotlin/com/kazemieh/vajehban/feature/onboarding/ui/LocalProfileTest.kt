@@ -6,6 +6,14 @@ import kotlin.test.assertTrue
 
 class LocalProfileTest {
     @Test
+    fun rejectBrokenLabelsWithoutRejectingSubdomainsOrInternationalNames() {
+        listOf(".a@example.org", "a..b@example.org", "a@.org", "a@bad..org", "a@bad-.org", "a@a/b").forEach {
+            assertFalse(OnboardingState(email = it).canSubmitLogin)
+        }
+        assertTrue(OnboardingState(email = "learner+1@de.bücher.example").canSubmitLogin)
+    }
+
+    @Test
     fun invalidContactCannotBeSaved() {
         listOf("", "a", "@", "a@", "@site", "ab c@site", "a@b@site").forEach {
             assertFalse(OnboardingState(name = "Test", email = it).canSubmitSignup)

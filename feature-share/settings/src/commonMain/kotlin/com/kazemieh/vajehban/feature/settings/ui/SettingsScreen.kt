@@ -93,6 +93,9 @@ fun SettingsScreen(
     }
 
     val send = viewModel::onIntent
+    LaunchedEffect(viewModel, section) {
+        if (section != null) send(SettingsIntent.EnterSection)
+    }
     val titles = mapOf(
         "profile" to Res.string.profile_section, "alarm" to Res.string.settings_alarm,
         "review" to Res.string.settings_review, "sync" to Res.string.settings_sync,
@@ -143,7 +146,7 @@ fun SettingsScreen(
                         MenuItem(stringResource(Res.string.profile_signin), VajehbanIcons.Pencil, 2) { send(SettingsIntent.OpenOnboarding) }
                     }
                     "alarm" -> {
-                        SceneImage(Res.drawable.vb_scene_06, 188.dp)
+                        SceneImage(Res.drawable.vb_scene_06, 190.dp)
                         ToggleRow(stringResource(Res.string.settings_reminder), state.alarm) { send(SettingsIntent.ToggleNotifications) }
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                             val later = stringResource(Res.string.settings_later)

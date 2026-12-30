@@ -42,7 +42,7 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (isGoal) {
-                    SceneImage(Res.drawable.vb_scene_06, 190.dp)
+                    SceneImage(Res.drawable.vb_scene_06, 199.dp)
                     Text(stringResource(Res.string.o55_prompt), Modifier.align(Alignment.CenterHorizontally),
                         style = MaterialTheme.typography.titleLarge, color = colors.ink)
                     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -62,7 +62,7 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                     Text(if (goal % 10 == 0) stringResource(Res.string.o55_minutes, (goal / 10).toFa(), goal.toFa())
                                         else stringResource(Res.string.goal_option, goal.toFa()),
-                                        Modifier.weight(1f), color = colors.ink)
+                                        Modifier.weight(1f), color = colors.ink, fontSize = 17.sp)
                                     RadioButton(active, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = colors.success))
                                 }
                             }
