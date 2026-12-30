@@ -180,6 +180,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 fun App(
     initialSharedText: String? = null,
     initialScreen: Screen? = null,
+    incomingScreens: kotlinx.coroutines.flow.Flow<Screen>? = null,
     onPickWords: (((String) -> Unit) -> Unit)? = null,
     onPermissions: (() -> Unit)? = null,
     onPinWidget: ((String, Boolean) -> Unit)? = null,
@@ -208,6 +209,13 @@ fun App(
     fun pushOverlay(screen: Screen) {
         if (overlayStack.lastOrNull() != screen) {
             overlayStack = overlayStack + screen
+        }
+    }
+
+    LaunchedEffect(incomingScreens) {
+        incomingScreens?.collect { screen ->
+            popupWordToken = null
+            pushOverlay(screen)
         }
     }
 
@@ -440,6 +448,7 @@ fun App(
                         onPin = onPinWidget, onBack = { popOverlay() },
                     )
                     is Screen.QuickWord -> QuickWordScreen(
+                        vm = org.koin.compose.viewmodel.koinViewModel(key = "quick-${overlayStack.size}"),
                         onSpeak = { tts.speak(it) },
                         text = overlay.text, onBack = { popOverlay() }, toast = { toastMessage = it },
                     )

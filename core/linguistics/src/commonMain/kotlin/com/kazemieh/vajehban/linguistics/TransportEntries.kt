@@ -74,4 +74,20 @@ internal val transportEntries = listOf(
         inflections = mapOf("hauptbahnhöfe" to "Plural"),
         relatedLemmas = listOf("Bahnhof", "Bahnsteig"),
     ),
+    DictEntryModel(
+        id = 75, lemma = "U-Bahn", pos = "اسم", article = "die", plural = "die U-Bahnen",
+        ipa = "ˈuːˌbaːn", cefrLevel = "A1", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("مترو"),
+        examples = listOf(DictExampleSentence("Ich fahre mit der U-Bahn zur Arbeit.", "با مترو به محل کار می‌روم.", "A1")),
+        inflections = mapOf("u-bahnen" to "Plural"),
+        relatedLemmas = listOf("Bahn", "Umstieg"),
+    ),
+    DictEntryModel(
+        id = 76, lemma = "S-Bahn", pos = "اسم", article = "die", plural = "die S-Bahnen",
+        ipa = "ˈɛsˌbaːn", cefrLevel = "A1", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("قطار شهری و حومه"),
+        examples = listOf(DictExampleSentence("Die S-Bahn hält am Flughafen.", "قطار حومه در فرودگاه توقف می‌کند.", "A1")),
+        inflections = mapOf("s-bahnen" to "Plural"),
+        relatedLemmas = listOf("U-Bahn", "Hauptbahnhof"),
+    ),
 )

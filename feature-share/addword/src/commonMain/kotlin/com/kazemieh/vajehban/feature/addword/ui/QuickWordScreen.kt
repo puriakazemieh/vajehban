@@ -48,10 +48,19 @@ fun QuickWordScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (text.isNotBlank()) {
                     Text(stringResource(Res.string.wid_text), color = c.muted)
+                    val expanded = remember(text) { mutableStateOf(false) }
+                    val overflow = remember(text) { mutableStateOf(false) }
                     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {
-                        BidiText(text, Modifier.fillMaxWidth(), color = c.ink, fontWeight = FontWeight.Bold)
+                        BidiText(text, Modifier.fillMaxWidth(), color = c.ink, fontWeight = FontWeight.Bold,
+                            maxLines = if (expanded.value) Int.MAX_VALUE else 4,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            onTextLayout = { if (!expanded.value) overflow.value = it.hasVisualOverflow },
+                        )
+                        if (overflow.value || expanded.value) androidx.compose.material3.TextButton(onClick = { expanded.value = !expanded.value }) {
+                            Text(stringResource(if (expanded.value) Res.string.b36_fewer else Res.string.quick_show_full))
+                        }
                     }
-                    val tokens = remember(text) { Regex("[A-Za-zäöüÄÖÜß]+").findAll(text).map { it.value }.distinct().take(32).toList() }
+                    val tokens = remember(text) { quickWords(text) }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         tokens.forEach { token ->
                             FilterChip(token == state.german, { vm.onIntent(AddWordIntent.Suggest(token)) }, label = { BidiText(token) })

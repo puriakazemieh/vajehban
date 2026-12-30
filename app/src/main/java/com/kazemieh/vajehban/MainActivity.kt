@@ -5,6 +5,8 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import android.graphics.Color
@@ -17,6 +19,27 @@ import com.kazemieh.vajehban.composeapp.App
 import com.kazemieh.vajehban.composeapp.navigation.Screen
 
 class MainActivity : AppCompatActivity() {
+    private val incoming = Channel<Screen>(Channel.BUFFERED)
+    private val incomingScreens = incoming.receiveAsFlow()
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        launchScreen(intent)?.let { screen ->
+            setIntent(intent)
+            incoming.trySend(screen)
+        }
+    }
+
+    private fun launchScreen(intent: Intent): Screen? = when (intent.action) {
+        Intent.ACTION_PROCESS_TEXT -> Screen.QuickWord(intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.take(2048)?.toString().orEmpty())
+        WordWidget.OPEN -> when (intent.getStringExtra("kind")) {
+            "daily" -> Screen.WordOfDay
+            "review" -> Screen.ReviewSession()
+            else -> Screen.QuickWord()
+        }
+        else -> null
+    }
+
     private var wordFile: ((String) -> Unit)? = null
     private val openWords = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val callback = wordFile
@@ -76,19 +99,12 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         val sharedText = extractSharedText(intent)
-        val firstScreen = when (intent.action) {
-            Intent.ACTION_PROCESS_TEXT -> Screen.QuickWord(intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.take(2048)?.toString().orEmpty())
-            WordWidget.OPEN -> when (intent.getStringExtra("kind")) {
-                "daily" -> Screen.WordOfDay
-                "review" -> Screen.ReviewSession()
-                else -> Screen.QuickWord()
-            }
-            else -> null
-        }
+        val firstScreen = launchScreen(intent)
         setContent {
             App(
                 initialSharedText = sharedText,
                 initialScreen = firstScreen,
+                incomingScreens = incomingScreens,
                 onPermissions = {
                     val settings = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                         android.net.Uri.fromParts("package", packageName, null))

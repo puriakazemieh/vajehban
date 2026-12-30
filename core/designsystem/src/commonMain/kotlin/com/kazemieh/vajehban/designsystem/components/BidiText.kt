@@ -41,6 +41,7 @@ fun BidiText(
     overflow: TextOverflow = TextOverflow.Clip,
     forceLtr: Boolean = true,
     style: TextStyle = LocalTextStyle.current,
+    onTextLayout: ((androidx.compose.ui.text.TextLayoutResult) -> Unit)? = null,
 ) {
     val latin = text.any { it in 'A'..'Z' || it in 'a'..'z' } && text.none { it in '؀'..'ۿ' }
     val resolvedStyle = if (latin) {
@@ -62,6 +63,7 @@ fun BidiText(
                 maxLines = maxLines,
                 overflow = overflow,
                 style = resolvedStyle,
+                onTextLayout = onTextLayout,
             )
         }
     } else {
@@ -75,6 +77,7 @@ fun BidiText(
             maxLines = maxLines,
             overflow = overflow,
             style = resolvedStyle,
+            onTextLayout = onTextLayout,
         )
     }
 }

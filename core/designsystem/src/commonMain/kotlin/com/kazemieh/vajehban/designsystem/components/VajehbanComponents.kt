@@ -435,6 +435,8 @@ fun VajehbanTextField(
     trailingAction: (@Composable () -> Unit)? = null,
 ) {
     val colors = VajehbanTheme.colors
+    val fieldShape = RoundedCornerShape(if (search) 16.dp else 12.dp)
+    // Draw the surface in the same composition as the text during live theme changes.
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -452,15 +454,15 @@ fun VajehbanTextField(
         } else null,
         singleLine = singleLine,
         textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(textDirection = inputDirection),
-        shape = RoundedCornerShape(if (search) 16.dp else 12.dp),
+        shape = fieldShape,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = colors.brand,
             unfocusedBorderColor = colors.border,
-            focusedContainerColor = colors.card,
-            unfocusedContainerColor = colors.card,
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
             focusedTextColor = colors.textPrimary,
             unfocusedTextColor = colors.textPrimary,
         ),
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().background(colors.card, fieldShape),
     )
 }

@@ -108,7 +108,8 @@ class AddWordViewModel(
             is AddWordIntent.Quick -> {
                 if (!state.value.quickMode || state.value.selection != intent.selection) {
                     _state.value = AddWordState(quickMode = true, selection = intent.selection, destination = WordDestination.BAG)
-                    onIntent(AddWordIntent.Suggest(intent.selection.trim()))
+                    val term = quickTerm(intent.selection)
+                    if (term.isNotBlank()) onIntent(AddWordIntent.Suggest(term))
                 }
             }
             is AddWordIntent.Suggest -> {
@@ -239,3 +240,18 @@ private fun defaultBulkCandidates() = listOf(
     BulkCandidate("Anmeldung", "ثبت‌نام محل سکونت", "die", "مهاجرت"),
     BulkCandidate("Ausweis", "کارت شناسایی", "der", "مهاجرت"),
 )
+
+private val quickToken = Regex("[A-Za-zäöüÄÖÜßẞ]+(?:[-‐‑][A-Za-zäöüÄÖÜßẞ]+)*")
+
+internal fun quickWords(text: String): List<String> =
+    quickToken.findAll(text).map { it.value.replace('‐', '-').replace('‑', '-') }
+        .distinct().take(32).toList()
+
+internal fun quickTerm(text: String): String {
+    val tokens = quickWords(text)
+    return when {
+        tokens.size == 1 -> tokens.first()
+        tokens.size == 2 && tokens.first().lowercase() in setOf("der", "die", "das") -> tokens.last()
+        else -> ""
+    }
+}
