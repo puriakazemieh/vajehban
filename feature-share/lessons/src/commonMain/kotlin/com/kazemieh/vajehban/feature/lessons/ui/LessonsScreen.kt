@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -205,7 +206,7 @@ private fun TrackDetail(state: LessonsState, send: (LessonsIntent) -> Unit) {
             if (sounds) {
                 SoundLesson(state, send)
             } else {
-                SceneImage(Res.drawable.vb_scene_11, 164.dp)
+                SceneImage(Res.drawable.vb_scene_11, 161.dp)
                 Text(stringResource(Res.string.lesson_local), color = colors.muted)
                 LessonsCatalog.officialExams.groupBy { it.family }.forEach { (name, questions) ->
                     VajehbanCard(Modifier.fillMaxWidth(), onClick = {
@@ -341,7 +342,7 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                         }
                     }
                     done -> {
-                        SceneImage(Res.drawable.vb_scene_08, 162.dp)
+                        SceneImage(Res.drawable.vb_scene_08, 161.dp)
                         Text(stringResource(Res.string.lesson_offer, state.placementResultLevel.orEmpty()),
                             color = c.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(Res.string.book_summary, state.placementScore.toFa(), state.placementPool.size.toFa()), color = c.muted)
@@ -374,7 +375,7 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                         Text(stringResource(Res.string.lesson_exam_progress, (state.placementIdx + 1).toFa(), state.placementPool.size.toFa()), color = c.brand)
                         ExamProgressBar((state.placementIdx + 1f) / state.placementPool.size)
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender, borderColor = c.lavender) {
-                            SceneImage(Res.drawable.vb_scene_02, if (q.audioDe == null) 146.dp else 96.dp)
+                            SceneImage(Res.drawable.vb_scene_02, if (q.audioDe == null) 145.dp else 96.dp)
                             q.audioDe?.let { audio ->
                                 VajehbanSecondaryButton(stringResource(Res.string.review_speak),
                                     { onIntent(LessonsIntent.Speak(audio)) }, Modifier.fillMaxWidth())
@@ -455,7 +456,7 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
 
             } else if (state.examDone) {
                 val pct = (state.examScore * 100) / state.examPool.size
-                SceneImage(Res.drawable.vb_scene_08, 146.dp)
+                SceneImage(Res.drawable.vb_scene_08, 148.dp)
                 Text(stringResource(Res.string.lesson_total, pct.toFa()), color = colors.brand, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 ExamProgressBar(pct / 100f)
                 listOf(
@@ -472,9 +473,15 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                     }
                 }
                 Text(stringResource(Res.string.lesson_local), color = colors.muted)
-                state.examPool.filter { it.id in state.examErrors || it.id in state.examFlags }.forEach { item ->
+                val review = state.reviewPool()
+                if (review.isNotEmpty()) {
+                    VajehbanPrimaryButton(stringResource(Res.string.lesson_retry_review),
+                        { onIntent(LessonsIntent.RetryExamReview) }, Modifier.fillMaxWidth())
+                }
+                review.forEach { item ->
                     VajehbanCard(Modifier.fillMaxWidth()) {
-                        Text(stringResource(if (item.id in state.examErrors) Res.string.lesson_mistakes else Res.string.lesson_flagged), color = colors.brand)
+                        if (item.id in state.examErrors) Text(stringResource(Res.string.lesson_mistakes), color = colors.error)
+                        if (item.id in state.examFlags) Text(stringResource(Res.string.lesson_flagged), color = colors.brand)
                         ExamText(item.prompt)
                         val answer = item.options[item.correctIndex]
                         BidiText(answer, Modifier.fillMaxWidth(), color = colors.successText, fontWeight = FontWeight.Bold,
@@ -509,8 +516,12 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                         BidiText(opt, Modifier.fillMaxWidth(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center, forceLtr = false)
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    androidx.compose.material3.Checkbox(q.id in state.examFlags, { onIntent(LessonsIntent.FlagQuestion) })
+                val flagged = q.id in state.examFlags
+                Row(Modifier.fillMaxWidth().toggleable(flagged, role = androidx.compose.ui.semantics.Role.Checkbox) {
+                    onIntent(LessonsIntent.FlagQuestion)
+                }.padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.Checkbox(flagged, onCheckedChange = null)
                     Text(stringResource(Res.string.lesson_flag), color = colors.ink)
                 }
                 if (state.examAnswered) {

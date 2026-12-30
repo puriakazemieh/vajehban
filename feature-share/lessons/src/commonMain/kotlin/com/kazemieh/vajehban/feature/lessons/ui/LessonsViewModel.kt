@@ -111,7 +111,10 @@ data class LessonsState(
         }
 }
 
+internal fun LessonsState.reviewPool() = examPool.filter { it.id in examFlags || it.id in examErrors }
+
 sealed interface LessonsIntent {
+    data object RetryExamReview : LessonsIntent
     data object ToggleSaved : LessonsIntent
     data object SaveCurrent : LessonsIntent
     data object ChooseGoal : LessonsIntent
@@ -354,8 +357,18 @@ class LessonsViewModel(
             LessonsIntent.ToggleTimer -> _state.update { it.copy(examTimed = !it.examTimed) }
             LessonsIntent.ToggleFeedback -> _state.update { it.copy(examFeedback = !it.examFeedback) }
             LessonsIntent.FlagQuestion -> _state.update { s ->
+                if (!s.activeExamRunning || s.examIntro || s.examDone) return@update s
                 val id = s.examPool.getOrNull(s.examIdx)?.id ?: return@update s
                 s.copy(examFlags = if (id in s.examFlags) s.examFlags - id else s.examFlags + id)
+            }
+            LessonsIntent.RetryExamReview -> {
+                val session = state.value
+                if (!session.activeExamRunning || !session.examDone) return
+                val review = session.reviewPool()
+                if (review.isEmpty()) return
+                _state.update { it.copy(examIntro = true, examDone = false, examPool = review,
+                    examIdx = 0, examFlags = emptySet(), examErrors = emptySet()) }
+                onIntent(LessonsIntent.StartOfficialExam)
             }
             LessonsIntent.StartOfficialExam -> {
                 val current = state.value

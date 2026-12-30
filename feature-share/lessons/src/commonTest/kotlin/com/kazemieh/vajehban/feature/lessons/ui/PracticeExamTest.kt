@@ -6,6 +6,17 @@ import kotlin.test.assertTrue
 
 class PracticeExamTest {
     @Test
+    fun reviewPreservesSessionOrderAndIncludesOverlappingFlagsOnce() {
+        val pool = examQuestions("Goethe-Zertifikat", "B1").take(4)
+        val state = LessonsState(examPool = pool)
+        assertTrue(state.reviewPool().isEmpty())
+        assertEquals(listOf(pool[0], pool[2], pool[3]), state.copy(
+            examFlags = setOf(pool[3].id, pool[2].id),
+            examErrors = setOf(pool[2].id, pool[0].id),
+        ).reviewPool())
+    }
+
+    @Test
     fun familyIncludesAllLevelsAndFiltersToThirtyB1Questions() {
         val name = "Goethe-Zertifikat"
         assertEquals(setOf("A1", "A2", "B1", "B2"), examQuestions(name).map { it.level }.toSet())

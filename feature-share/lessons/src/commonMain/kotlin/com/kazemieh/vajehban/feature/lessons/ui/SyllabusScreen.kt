@@ -29,7 +29,7 @@ internal fun SyllabusScreen(state: LessonsState, send: (LessonsIntent) -> Unit) 
             DetailHeading(stringResource(Res.string.lesson_syllabus), { send(LessonsIntent.ShowSyllabus) })
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SceneImage(Res.drawable.vb_scene_02, 166.dp)
+                SceneImage(Res.drawable.vb_scene_02, 161.dp)
                 state.units.forEach { unit ->
                     Text(unit.title, color = c.ink, fontWeight = FontWeight.Bold)
                     Text(unit.subtitle, color = c.muted, fontSize = 13.sp)

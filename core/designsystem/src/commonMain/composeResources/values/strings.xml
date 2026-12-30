@@ -1118,4 +1118,5 @@
     <string name="night_later">%1$s، ۱۵ دقیقه دیرتر</string>
     <string name="night_earlier">%1$s، ۱۵ دقیقه زودتر</string>
     <string name="night_minus">−</string>
+    <string name="lesson_retry_review">تمرین اشتباه‌ها و نشان‌دارها</string>
 </resources>

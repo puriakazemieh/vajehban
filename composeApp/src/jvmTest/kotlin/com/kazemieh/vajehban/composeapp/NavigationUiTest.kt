@@ -1856,6 +1856,7 @@ class NavigationUiTest {
         onNodeWithText("شروع تمرین").performClick()
         waitFor("نشانه‌گذاری سؤال")
         capture("goethe")
+        onNodeWithText("نشانه‌گذاری سؤال").performScrollTo().performClick().assertIsOn()
         var attempts = 0
         while (onAllNodesWithText("کارنامهٔ تمرین").fetchSemanticsNodes().isEmpty()) {
             check(attempts++ < 40)
@@ -1864,6 +1865,12 @@ class NavigationUiTest {
         }
         assertTrue(attempts >= 5)
         capture("examReport")
+        onNodeWithText("تمرین اشتباه‌ها و نشان‌دارها").performScrollTo().performClick()
+        waitFor("نشانه‌گذاری سؤال")
+        onNodeWithText("نشانه‌گذاری سؤال").assertIsOff()
+        onNodeWithText("بعدی").assertIsNotEnabled()
+        onAllNodes(options).onFirst().performScrollTo().performClick()
+        onNodeWithText("بعدی").assertIsEnabled()
         back()
         open(Screen.AiStudio(), "مربی هوشمند")
         capture("coach")
