@@ -446,6 +446,7 @@ fun App(
                     is Screen.AddWord -> AddWordScreen(
                         onSpeak = { tts.speak(it) },
                         importOnly = overlay.initialMode == "anki",
+                        startBulk = overlay.initialMode == "csv",
                         onPickWords = onPickWords,
                         initialDest = overlay.dest,
                         onNavigateBack = { popOverlay() },
@@ -632,6 +633,7 @@ fun App(
                         section = (overlay as? Screen.SettingsDetail)?.key,
                         onOpenSection = { pushOverlay(Screen.SettingsDetail(it)) },
                         onExport = onExport,
+                        onImport = { pushOverlay(Screen.AddWord("bag", "csv")) },
                         onSchedule = onSchedule,
                         onPermissions = onPermissions,
                         onStats = { pushOverlay(Screen.StatsDashboard) },

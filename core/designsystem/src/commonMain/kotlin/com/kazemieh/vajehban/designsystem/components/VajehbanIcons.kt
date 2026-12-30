@@ -490,6 +490,10 @@ object VajehbanIcons {
             )
         }.build()
 
+    val Mail by lazy { outline("Mail", "M3 5H21V19H3Z M3 6L12 13L21 6") }
+    val Profile by lazy { outline("Profile", "M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7 M5 21V19Q5 14 12 14Q19 14 19 19V21") }
+    val Bell by lazy { outline("Bell", "M4 17H20L18 14V9A6 6 0 0 0 6 9V14Z M10 20Q12 23 14 20") }
+    val CloudOff by lazy { outline("CloudOff", "M3 3L21 21 M6 8A5 5 0 0 0 7 18H18 M9 5Q16 1 18 10Q23 10 22 16") }
     val Gamepad by lazy { outline("Gamepad", "M8 5H16Q20 5 21 12L22 17Q21 22 17 18L15 16H9L7 18Q3 22 2 17L3 12Q4 5 8 5Z M6 11H10 M8 9V13 M15 12H15.4 M18 10H18.4") }
     val Checklist by lazy { outline("Checklist", "M9 4H5V22H19V4H15 M9 2H15V6H9Z M8 12L11 15L16 10") }
     val Puzzle by lazy { outline("Puzzle", "M3 4H9A3 3 0 1 1 15 4H20V9A3 3 0 1 1 20 15V21H15A3 3 0 1 0 9 21H3V15A3 3 0 1 0 3 9Z") }

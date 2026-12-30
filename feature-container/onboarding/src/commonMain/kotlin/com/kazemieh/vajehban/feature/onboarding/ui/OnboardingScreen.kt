@@ -3,6 +3,7 @@ package com.kazemieh.vajehban.feature.onboarding.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.imePadding
 import com.kazemieh.vajehban.designsystem.components.DetailHeading
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -205,11 +206,11 @@ fun OnboardingScreen(
                         if (signup) {
                             Text(stringResource(Res.string.profile_name), color = colors.ink, fontWeight = FontWeight.Bold)
                             VajehbanTextField(state.name, { viewModel.onIntent(OnboardingIntent.NameChanged(it)) },
-                                stringResource(Res.string.profile_name))
+                                stringResource(Res.string.profile_name), fieldIcon = VajehbanIcons.Profile)
                         }
                         Text(stringResource(Res.string.profile_email), color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.email, { viewModel.onIntent(OnboardingIntent.EmailChanged(it)) },
-                            stringResource(Res.string.profile_email), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                            stringResource(Res.string.profile_email), fieldIcon = VajehbanIcons.Mail, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                         if (state.email.isNotBlank() && !state.canSubmitLogin) {
                             Text(stringResource(Res.string.o55_invalid), color = colors.error)
                         }

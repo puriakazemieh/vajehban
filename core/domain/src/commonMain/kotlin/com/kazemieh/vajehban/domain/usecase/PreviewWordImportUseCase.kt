@@ -79,3 +79,13 @@ class PreviewWordImportUseCase {
         }
     }
 }
+
+/** One quoted record per line, matching the importer's three-column vocabulary format. */
+fun exportWordCsv(words: List<Word>): String = words.joinToString("\r\n") { word ->
+    val term = listOfNotNull(word.article, word.de).joinToString(" ")
+    listOf(term, word.fa, word.exampleDe.orEmpty()).joinToString(",") { field ->
+        val flat = field.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ')
+        val safe = if (flat.trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'$flat" else flat
+        "\"" + safe.replace("\"", "\"\"") + "\""
+    }
+}

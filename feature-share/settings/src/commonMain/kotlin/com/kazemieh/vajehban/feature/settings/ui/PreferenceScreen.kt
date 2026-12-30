@@ -59,7 +59,8 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                                 borderColor = if (active) colors.success else colors.border,
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(stringResource(Res.string.o55_minutes, (goal / 10).toFa(), goal.toFa()),
+                                    Text(if (goal % 10 == 0) stringResource(Res.string.o55_minutes, (goal / 10).toFa(), goal.toFa())
+                                        else stringResource(Res.string.goal_option, goal.toFa()),
                                         Modifier.weight(1f), color = colors.ink)
                                     RadioButton(active, onClick = null, colors = RadioButtonDefaults.colors(selectedColor = colors.success))
                                 }

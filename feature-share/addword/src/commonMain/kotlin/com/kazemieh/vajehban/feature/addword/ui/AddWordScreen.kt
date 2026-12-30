@@ -50,20 +50,21 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun AddWordScreen(
     importOnly: Boolean = false,
+    startBulk: Boolean = false,
     onPickWords: (((String) -> Unit) -> Unit)? = null,
     initialDest: String = "leitner",
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
     onSpeak: (String) -> Unit,
-    viewModel: AddWordViewModel = koinViewModel(key = if (importOnly) "anki" else "add-$initialDest"),
+    viewModel: AddWordViewModel = koinViewModel(key = if (importOnly) "anki" else if (startBulk) "csv-$initialDest" else "add-$initialDest"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
     val spacing = VajehbanTheme.spacing
 
-    LaunchedEffect(initialDest) {
+    LaunchedEffect(initialDest, startBulk, importOnly) {
         viewModel.setInitialDestination(initialDest)
-        if (importOnly) viewModel.onIntent(AddWordIntent.SetTab(AddWordTab.BULK))
+        if (importOnly || startBulk) viewModel.onIntent(AddWordIntent.SetTab(AddWordTab.BULK))
     }
 
     LaunchedEffect(viewModel) {

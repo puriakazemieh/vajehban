@@ -5,6 +5,19 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class PreviewWordImportTest {
+    @kotlin.test.Test
+    fun vocabularyExportCanBeReadBackWithQuotesAndCommas() {
+        val words = listOf(
+            com.kazemieh.vajehban.common.model.Word(de = "Zug", article = "der", fa = "قطار، حرکت", exampleDe = "Sie sagt: \"Zug\"."),
+            com.kazemieh.vajehban.common.model.Word(de = "gehen", fa = "رفتن"),
+        )
+        val csv = com.kazemieh.vajehban.domain.usecase.exportWordCsv(words)
+        val parsed = com.kazemieh.vajehban.domain.usecase.PreviewWordImportUseCase()(csv)
+        kotlin.test.assertEquals(words, parsed.words)
+        val odd = words.last().copy(de = "=1+2", fa = "A\nB")
+        kotlin.test.assertEquals("\"'=1+2\",\"A B\",\"\"", com.kazemieh.vajehban.domain.usecase.exportWordCsv(listOf(odd)))
+    }
+
     @Test
     fun acceptsExportedTsvWithExampleAndRejectsEmptyFront() {
         val preview = PreviewWordImportUseCase()("\uFEFF#separator:tab\n#html:false\ndas Haus\tخانه، منزل\tDas Haus ist alt.\n\tناقص\tExample")

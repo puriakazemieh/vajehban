@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.settings.ui
 
+import com.kazemieh.vajehban.domain.usecase.exportWordCsv
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.SrsAlgorithm
@@ -34,6 +35,9 @@ data class SettingsState(
     val alarm: Boolean = settings.notificationsEnabled && settings.reminderConfigured,
     val minute: Int = settings.reminderMinute,
     val days: Int = settings.reminderDays,
+    val noteCount: Int? = null,
+    val coins: Int? = null,
+    val streak: Int? = null,
     val wordCount: Int? = null,
     val consent: Boolean = false,
     val exporting: Boolean = false,
@@ -63,6 +67,7 @@ sealed interface SettingsIntent {
     data object ToggleNotifications : SettingsIntent
     data object ToggleHearts : SettingsIntent
     data object ExportBackupJson : SettingsIntent
+    data object ExportCsv : SettingsIntent
     data object ExportAnkiTsv : SettingsIntent
     data object SyncNow : SettingsIntent
     data object CheckOtaUpdates : SettingsIntent
@@ -96,6 +101,8 @@ class SettingsViewModel(
     private val preferences: VajehbanPreferences,
     private val wordRepository: WordRepository,
     private val apiClient: VajehbanApiClient,
+    private val noteRepository: com.kazemieh.vajehban.domain.repository.NoteRepository,
+    private val stats: com.kazemieh.vajehban.domain.repository.StatsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsState(settings = preferences.snapshot.value))
@@ -105,6 +112,17 @@ class SettingsViewModel(
     val effect = _effect.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            noteRepository.observeNotes().collect { notes ->
+                _state.update { it.copy(noteCount = notes.count { note -> note.deletedAt == null && "vajehban:reader:v2" !in note.tags }) }
+            }
+        }
+        viewModelScope.launch {
+            stats.observeGamification().collect { profile -> _state.update { it.copy(coins = profile.coins) } }
+        }
+        viewModelScope.launch {
+            stats.observeStreak().collect { streak -> _state.update { it.copy(streak = streak.current) } }
+        }
         viewModelScope.launch {
             wordRepository.observeActiveWords().collect { words -> _state.update { it.copy(wordCount = words.size) } }
         }
@@ -190,6 +208,7 @@ class SettingsViewModel(
             SettingsIntent.ToggleNotifications -> _state.update { it.copy(alarm = !it.alarm) }
             SettingsIntent.ToggleHearts -> preferences.update { it.copy(heartsEnabled = !it.heartsEnabled) }
             SettingsIntent.ExportBackupJson -> exportBackup(asAnki = false)
+            SettingsIntent.ExportCsv -> exportBackup(asAnki = false, csv = true)
             SettingsIntent.ExportAnkiTsv -> exportBackup(asAnki = true)
             SettingsIntent.SyncNow -> syncNow()
             SettingsIntent.CheckOtaUpdates -> checkOta()
@@ -198,13 +217,15 @@ class SettingsViewModel(
         }
     }
 
-    private fun exportBackup(asAnki: Boolean) {
+    private fun exportBackup(asAnki: Boolean, csv: Boolean = false) {
         if (state.value.exporting) return
         _state.update { it.copy(exporting = true, exportFailed = false) }
         viewModelScope.launch {
             try {
                 val words = wordRepository.observeActiveWords().first()
-                val (fileName, content) = if (asAnki) {
+                val (fileName, content) = if (csv) {
+                    "vajehban_words.csv" to exportWordCsv(words)
+                } else if (asAnki) {
                     "vajehban_anki_export.tsv" to words.joinToString("\n") { w ->
                         val front = listOfNotNull(w.article, w.de).joinToString(" ")
                         listOf(front, w.fa, w.exampleDe.orEmpty()).joinToString("\t") {

@@ -66,6 +66,7 @@ fun SettingsScreen(
     onOpenOnboarding: () -> Unit,
     onLeague: () -> Unit,
     onCourses: () -> Unit,
+    onImport: () -> Unit,
     onShowToast: (String) -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -103,7 +104,8 @@ fun SettingsScreen(
     val time = stringResource(Res.string.settings_time,
         (s.reminderMinute / 60).toString().padStart(2, '0').toFa(),
         (s.reminderMinute % 60).toString().padStart(2, '0').toFa())
-    key(section) {
+    val scrollStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    scrollStates.SaveableStateProvider(section ?: "settings") {
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             DetailHeading(title = stringResource(titles[section] ?: Res.string.settings_title), onBack = { viewModel.onIntent(SettingsIntent.Close) })
@@ -119,7 +121,10 @@ fun SettingsScreen(
                                 verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Text(s.userName, color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 if (s.userEmail.isNotBlank()) BidiText(s.userEmail, color = colors.muted)
-                                BidiText(s.userLevel, color = colors.brand)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    BidiText(s.userLevel, color = colors.brand)
+                                    state.coins?.let { Text(stringResource(Res.string.stats_coins, it.toFa()), color = colors.brand) }
+                                }
                             }
                         }
                         var editing by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -130,7 +135,8 @@ fun SettingsScreen(
                             VajehbanPrimaryButton(save, { send(SettingsIntent.SaveName) }, Modifier.fillMaxWidth(),
                                 enabled = state.nameDraft.isNotBlank())
                         }
-                        MenuItem(stringResource(Res.string.settings_report), VajehbanIcons.Bolt, 1) { send(SettingsIntent.Stats) }
+                        MenuItem(stringResource(Res.string.settings_report), VajehbanIcons.Bolt, 1,
+                            state.streak?.let { stringResource(Res.string.home_streak_days, it.toFa()) }) { send(SettingsIntent.Stats) }
                         MenuItem(stringResource(Res.string.s52_league), VajehbanIcons.Medal, 2, onClick = onLeague)
                         MenuItem(stringResource(Res.string.course_catalog), VajehbanIcons.TabLessons, 3, onClick = onCourses)
                         MenuItem(stringResource(Res.string.settings_title), VajehbanIcons.Settings, 0, onClick = onNavigateBack)
@@ -140,15 +146,19 @@ fun SettingsScreen(
                         SceneImage(Res.drawable.vb_scene_06, 188.dp)
                         ToggleRow(stringResource(Res.string.settings_reminder), state.alarm) { send(SettingsIntent.ToggleNotifications) }
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                            val later = stringResource(Res.string.settings_later)
+                            val earlier = stringResource(Res.string.settings_earlier)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly,
                                 verticalAlignment = Alignment.CenterVertically) {
-                                TextButton({ send(SettingsIntent.AdjustTime(15)) }) { Text("+") }
+                                TextButton({ send(SettingsIntent.AdjustTime(15)) }, Modifier.semantics { contentDescription = later }) { Text("+") }
                                 BidiText(stringResource(Res.string.settings_time,
                                     (state.minute / 60).toString().padStart(2, '0').toFa(),
                                     (state.minute % 60).toString().padStart(2, '0').toFa()),
                                     color = colors.brand, fontSize = 32.sp, fontWeight = FontWeight.ExtraBold)
-                                TextButton({ send(SettingsIntent.AdjustTime(-15)) }) { Text("−") }
+                                TextButton({ send(SettingsIntent.AdjustTime(-15)) }, Modifier.semantics { contentDescription = earlier }) { Text("−") }
                             }
+                            if (state.days == 127) Text(stringResource(Res.string.settings_everyday),
+                                Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = colors.muted)
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             stringResource(Res.string.settings_week).split('،').forEachIndexed { day, label ->
@@ -181,7 +191,8 @@ fun SettingsScreen(
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                             Text(stringResource(Res.string.o55_device), color = colors.ink, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(8.dp))
-                            state.wordCount?.let { Text(stringResource(Res.string.settings_word_total, it.toFa()),
+                            state.wordCount?.let { Text(if (state.noteCount != null) stringResource(Res.string.settings_both, it.toFa(), state.noteCount!!.toFa())
+                                else stringResource(Res.string.settings_word_total, it.toFa()),
                                 color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
                             Spacer(Modifier.height(8.dp))
                             Text(stringResource(Res.string.settings_backup_description), color = colors.ink)
@@ -189,15 +200,17 @@ fun SettingsScreen(
                         if (onExport == null) Text(unsupported, color = colors.muted)
                         else if (!state.exporting) {
                             MenuItem(stringResource(Res.string.settings_json), VajehbanIcons.Cards, 0) { send(SettingsIntent.ExportBackupJson) }
+                            MenuItem(stringResource(Res.string.settings_csv), VajehbanIcons.FileText, 2) { send(SettingsIntent.ExportCsv) }
                             MenuItem(stringResource(Res.string.settings_tsv), VajehbanIcons.TabLibrary, 1) { send(SettingsIntent.ExportAnkiTsv) }
                         } else androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                        MenuItem(stringResource(Res.string.settings_import), VajehbanIcons.Folder, 3, onClick = onImport)
                         if (state.exportFailed) Text(stringResource(Res.string.settings_export_error), color = colors.error)
                     }
                     "sync" -> {
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                             Column(Modifier.fillMaxWidth().padding(vertical = 36.dp), horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                                Icon(VajehbanIcons.Compass, null, Modifier.size(54.dp), tint = colors.brand)
+                                Icon(VajehbanIcons.CloudOff, null, Modifier.size(54.dp), tint = colors.brand)
                                 Text(state.lastSyncStatus ?: stringResource(Res.string.settings_no_sync), color = colors.ink,
                                     fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             }
@@ -214,7 +227,7 @@ fun SettingsScreen(
                         if (onPermissions != null) MenuItem(stringResource(Res.string.z129_permissions), VajehbanIcons.Lock, 0,
                             stringResource(Res.string.z129_system)) { send(SettingsIntent.Permissions) }
                         MenuItem(stringResource(Res.string.settings_files), VajehbanIcons.Cards, 1) { send(SettingsIntent.OpenSection("files")) }
-                        MenuItem(stringResource(Res.string.settings_sync), VajehbanIcons.Compass, 0) { send(SettingsIntent.OpenSection("sync")) }
+                        MenuItem(stringResource(Res.string.settings_sync), VajehbanIcons.Repeat, 0) { send(SettingsIntent.OpenSection("sync")) }
                     }
                     "about" -> {
                         MenuItem(stringResource(Res.string.settings_ota), VajehbanIcons.Compass, 0, state.lastOtaVersion) { send(SettingsIntent.CheckOtaUpdates) }
@@ -224,7 +237,7 @@ fun SettingsScreen(
                     else -> {
                         MenuItem(stringResource(Res.string.goal_title), VajehbanIcons.Compass, 0,
                             stringResource(Res.string.goal_option, s.dailyGoal.toFa())) { send(SettingsIntent.OpenDailyGoal) }
-                        MenuItem(stringResource(Res.string.settings_alarm), VajehbanIcons.Bolt, 1,
+                        MenuItem(stringResource(Res.string.settings_alarm), VajehbanIcons.Bell, 1,
                             if (s.notificationsEnabled && s.reminderConfigured) time else stringResource(Res.string.settings_off)) {
                             send(SettingsIntent.OpenSection("alarm"))
                         }
@@ -235,7 +248,7 @@ fun SettingsScreen(
                                 ThemeMode.Dark -> Res.string.appearance_dark
                                 ThemeMode.System -> Res.string.appearance_system
                             })) { send(SettingsIntent.OpenAppearance) }
-                        MenuItem(stringResource(Res.string.settings_sync), VajehbanIcons.Compass, 0, state.lastSyncStatus) { send(SettingsIntent.OpenSection("sync")) }
+                        MenuItem(stringResource(Res.string.settings_sync), VajehbanIcons.Repeat, 0, state.lastSyncStatus) { send(SettingsIntent.OpenSection("sync")) }
                         MenuItem(stringResource(Res.string.settings_files), VajehbanIcons.Cards, 1) { send(SettingsIntent.OpenSection("files")) }
                         MenuItem(stringResource(Res.string.settings_about), VajehbanIcons.TabLibrary, 2) { send(SettingsIntent.OpenSection("about")) }
                         MenuItem(stringResource(Res.string.access_title), VajehbanIcons.TabDictionary, 0) { send(SettingsIntent.OpenAccessibility) }

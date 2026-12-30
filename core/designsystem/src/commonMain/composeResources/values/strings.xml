@@ -204,6 +204,12 @@
     <string name="settings_ota">بررسی به‌روزرسانی محتوا</string>
     <string name="settings_backup_description">فقط واژه‌های فعال صادر می‌شوند. این فایل شامل تاریخچهٔ مرور، تنظیمات یا یادداشت‌ها نیست.</string>
     <string name="settings_word_total">%1$s واژه روی این دستگاه</string>
+    <string name="settings_csv">خروجی واژگان (CSV)</string>
+    <string name="settings_import">ورود واژگان از فایل</string>
+    <string name="settings_both">%1$s واژه و %2$s یادداشت</string>
+    <string name="settings_later">۱۵ دقیقه دیرتر</string>
+    <string name="settings_earlier">۱۵ دقیقه زودتر</string>
+    <string name="settings_everyday">هر روز</string>
     <string name="settings_json">گرفتن نسخهٔ واژه‌ها (JSON)</string>
     <string name="settings_tsv">خروجی آنکی (TSV)</string>
     <string name="settings_privacy_note">واژه‌ها در دستگاه ذخیره می‌شوند. ارسال دستی به سرور و درخواست‌های مربی به تأیید شما نیاز دارند. خروجی واژه‌ها ممکن است شامل یادداشت شخصی باشد.</string>
