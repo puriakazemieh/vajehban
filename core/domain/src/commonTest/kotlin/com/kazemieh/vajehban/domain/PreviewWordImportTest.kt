@@ -7,6 +7,22 @@ import kotlin.test.assertEquals
 
 class PreviewWordImportTest {
     @Test
+    fun mappedAnkiRowsKeepRawTextForRetryAndRejectMissingRequiredFields() {
+        val preview = PreviewWordImportUseCase()
+        val default = com.kazemieh.vajehban.domain.usecase.ImportColumns()
+        val swapped = default.assign(0, 1)
+        assertEquals(default, swapped.assign(1, 1))
+        val text = "خانه\tdas Haus\tDas ist ein Haus.\nقطار\tder Zug"
+        val imported = preview(text, swapped)
+        assertEquals(listOf("Haus", "Zug"), imported.words.map { it.de })
+        assertEquals("خانه", imported.words.first().fa)
+        assertEquals("Das ist ein Haus.", imported.words.first().exampleDe)
+        assertEquals("der", imported.words.last().article)
+        assertEquals(imported.words.last(), preview(imported.sourceRows.last(), swapped).words.single())
+        assertEquals(listOf(2), preview(text, swapped.assign(0, 2)).invalidLines)
+    }
+
+    @Test
     fun parsesLeadingArticlesWithoutChangingSentences() {
         assertEquals("der" to "Bahnhof", splitGermanNoun(" Der   Bahnhof "))
         assertEquals(null to "Das ist schön.", splitGermanNoun("Das ist schön."))

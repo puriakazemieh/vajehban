@@ -110,9 +110,6 @@ fun NotesScreen(
                             }
                         }
                         if (state.conversionFailed) Text(stringResource(Res.string.nt_error), color = colors.error)
-                        VajehbanPrimaryButton(stringResource(Res.string.nt_make, state.chosen.size.toFa()),
-                            { viewModel.onIntent(NotesIntent.SaveCards) }, Modifier.fillMaxWidth(),
-                            enabled = !state.converting && state.chosen.isNotEmpty())
                         return@Column
                     }
                     if (state.isEditing) {
@@ -155,6 +152,11 @@ fun NotesScreen(
                             }
                         }
                     }
+                }
+                if (state.preview != null) {
+                    VajehbanPrimaryButton(stringResource(Res.string.nt_make, state.chosen.size.toFa()),
+                        { viewModel.onIntent(NotesIntent.SaveCards) }, Modifier.fillMaxWidth().padding(18.dp),
+                        enabled = !state.converting && state.chosen.isNotEmpty())
                 }
                 if (state.isEditing && state.preview == null) {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

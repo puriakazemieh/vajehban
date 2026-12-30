@@ -489,6 +489,21 @@ class NavigationUiTest {
             escape()
             tab(MainTab.LIBRARY).assertIsSelected()
             verifyResourcesAndSettings(screens, ::captureThemes)
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    sql.executeQuery("SELECT fa,article,example_de FROM word WHERE de='Museum'").use {
+                        assertTrue(it.next())
+                        assertEquals("موزه", it.getString(1))
+                        assertEquals("das", it.getString(2))
+                        assertEquals("Das Museum ist heute geöffnet.", it.getString(3))
+                    }
+                    sql.executeQuery("SELECT fa,source_ref FROM word JOIN leitner_card ON word.id=word_id WHERE de='Fahrkarte'").use {
+                        assertTrue(it.next())
+                        assertEquals("بلیت قطار", it.getString(1))
+                        assertTrue(it.getString(2).startsWith("note:"))
+                    }
+                }
+            }
             if (onAllNodesWithTag("main-tab-LESSONS").fetchSemanticsNodes().isEmpty()) escape()
             tab(MainTab.DICTIONARY).performClick()
             onNode(hasSetTextAction()).performTextReplacement("Hauptbahnhof")
@@ -605,7 +620,7 @@ class NavigationUiTest {
         onNodeWithText("ذخیره").assertIsNotEnabled()
         val fields = onAllNodes(hasSetTextAction())
         fields[0].performTextReplacement("ایستگاه قطار")
-        fields[1].performTextReplacement("Wo ist der Bahnhof?\nBahnhof :: ایستگاه قطار")
+        fields[1].performTextReplacement("Wo ist der Bahnhof?\nFahrkarte :: بلیت قطار")
         capture("newNote")
         onNodeWithText("ذخیره").performClick()
         waitFor("یادداشت جدید")
@@ -614,7 +629,8 @@ class NavigationUiTest {
         onNodeWithText("پیش‌نمایش کارت‌ها").performScrollTo().performClick()
         waitFor("یادداشت هوشمند")
         capture("cards")
-        back()
+        onNodeWithText("ساخت ۱ کارت").assertIsEnabled().performClick()
+        waitFor("یادداشت جدید")
         back()
         page(Screen.AiStudio("ROLEPLAY"), "گفتگوی هوشمند", "chat")
         onNodeWithContentDescription("متن‌های من").performClick()
@@ -663,11 +679,37 @@ class NavigationUiTest {
         back()
         page(Screen.SettingsDetail("privacy"), "حریم خصوصی", "privacy")
         page(Screen.WidgetOptions, "ابزارک صفحهٔ اصلی", "widget")
-        page(Screen.AddWord("bag", "anki"), "ورود کارت‌های آنکی", "anki")
+        open(Screen.AddWord("bag", "anki"), "ورود کارت‌های آنکی")
+        onNode(hasSetTextAction()).performTextReplacement("موزه\tdas Museum\tDas Museum ist heute geöffnet.")
+        onNodeWithText("واژه آلمانی").performScrollTo().performClick()
+        onAllNodesWithText("Back", substring = true).onLast().performClick()
+        onNodeWithText("\u2066das Museum\u2069").assertExists()
+        capture("anki")
+        onNodeWithText("ذخیره ۱ واژه").assertIsEnabled().performClick()
+        waitUntil(timeoutMillis = 5000) {
+            onAllNodesWithText("ورود کارت‌های آنکی").fetchSemanticsNodes().isEmpty()
+        }
         page(Screen.StatsDetail("QUESTS"), "مأموریت‌های روزانه", "quests")
-        page(Screen.StatsDetail("SHOP"), "فروشگاه سکه", "shop")
+        open(Screen.StatsDetail("SHOP"), "فروشگاه سکه")
+        waitFor("محافظ زنجیره · ۱ عدد")
+        onNodeWithText("شارژ قلب‌ها", substring = true).performClick()
+        onNodeWithText("قلب‌ها پر هستند").assertIsNotEnabled()
+        onNodeWithText("محافظ زنجیره · ۱ عدد").performClick()
+        capture("shop")
+        onNodeWithText("خرید محافظ زنجیره با ۸۰ سکه").assertIsEnabled().performClick()
+        waitFor("موجودی به‌روز شد")
+        waitFor("محافظ زنجیره · ۲ عدد")
+        back()
         page(Screen.StatsDetail("CALENDAR"), "تقویم یادگیری", "calendar")
-        page(Screen.StatsDetail("WEEK"), "گزارش هفتگی", "weekly")
+        open(Screen.StatsDetail("WEEK"), "گزارش هفتگی")
+        capture("weekly")
+        onNodeWithText("شروع تمرین پیشنهادی").performScrollTo().performClick()
+        waitUntil(timeoutMillis = 5000) {
+            listOf("listeningCard", "sentenceBuild").any { onAllNodesWithTag("active-drill-$it").fetchSemanticsNodes().isNotEmpty() }
+        }
+        back()
+        waitFor("گزارش هفتگی")
+        back()
         open(Screen.StatsDetail("CHALLENGE"), "ساخت چالش")
         capture("challenge")
         onNodeWithText("ساخت چالش").performScrollTo().performClick()

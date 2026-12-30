@@ -646,7 +646,7 @@ private fun WordDetailView(
                 }),
                 { onIntent(if (next) DictionaryIntent.NextForm else DictionaryIntent.StartVerbPractice) },
                 Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
-                enabled = !next || round?.picked != null,
+                enabled = !next || round.picked != null,
             )
         }
         if (panel == EntryPanel.Meaning) {

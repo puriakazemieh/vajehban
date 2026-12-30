@@ -151,7 +151,7 @@ class NotesViewModel(
             try {
                 for (index in current.chosen) {
                     val (de, fa) = current.candidates[index]
-                    leitnerUseCases.addWord(Word(de = de, fa = fa, tags = listOf("یادداشت", note.title)),
+                    leitnerUseCases.addWord(Word(de = de, fa = fa, tags = listOf("یادداشت", note.title), sourceRef = "note:${note.id}"),
                         toBag = false, nowMillis = Clock.System.now().toEpochMilliseconds())
                     _state.update { it.copy(chosen = it.chosen - index) }
                 }

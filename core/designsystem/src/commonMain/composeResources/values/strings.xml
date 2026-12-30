@@ -376,6 +376,9 @@
     <string name="stats_community">تالار تصحیح</string>
     <string name="stats_claim">دریافت %1$s سکه</string>
     <string name="stats_taken">دریافت شد</string>
+    <string name="shop_buy">خرید %1$s با %2$s سکه</string>
+    <string name="shop_refill">شارژ قلب‌ها</string>
+    <string name="shop_available">سکهٔ قابل استفاده</string>
     <string name="stats_balance">%1$s سکهٔ قابل استفاده</string>
     <string name="stats_no_coin">موجودی کافی نیست</string>
     <string name="stats_full">قلب‌ها پر هستند</string>

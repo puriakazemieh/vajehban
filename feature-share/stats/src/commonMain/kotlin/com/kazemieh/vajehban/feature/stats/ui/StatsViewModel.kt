@@ -48,6 +48,7 @@ data class StatsDashboardState(
     val bestRun: Int = 0,
     val claimed: Set<WalletItem> = emptySet(),
     val processing: Boolean = false,
+    val shopItem: WalletItem = WalletItem.Freeze,
     val walletResult: WalletResult? = null,
     val period: ActivityPeriod = ActivityPeriod.Week,
     val selectedDay: String? = null,
@@ -70,6 +71,7 @@ sealed interface StatsIntent {
     data class Search(val value: String) : StatsIntent
     data class Period(val value: ActivityPeriod) : StatsIntent
     data class SelectTab(val tab: StatsTab) : StatsIntent
+    data class SelectOffer(val item: WalletItem) : StatsIntent
     data class Wallet(val item: WalletItem) : StatsIntent
     data class Day(val date: String) : StatsIntent
     data class NewPostChanged(val value: String) : StatsIntent
@@ -147,6 +149,9 @@ class StatsViewModel(
             is StatsIntent.Search -> _state.update { it.copy(postQuery = intent.value) }
             is StatsIntent.Period -> _state.update { it.copy(period = intent.value) }
             is StatsIntent.SelectTab -> _state.update { it.copy(activeTab = intent.tab, walletResult = null) }
+            is StatsIntent.SelectOffer -> if (intent.item == WalletItem.Freeze || intent.item == WalletItem.Refill) {
+                _state.update { if (it.processing) it else it.copy(shopItem = intent.item, walletResult = null) }
+            }
             is StatsIntent.Wallet -> changeWallet(intent.item)
             is StatsIntent.Day -> _state.update { it.copy(selectedDay = intent.date) }
             is StatsIntent.NewPostChanged -> _state.update { it.copy(newPostInput = intent.value) }

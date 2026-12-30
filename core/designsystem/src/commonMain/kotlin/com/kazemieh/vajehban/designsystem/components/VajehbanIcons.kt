@@ -490,6 +490,8 @@ object VajehbanIcons {
             )
         }.build()
 
+    val Shield by lazy { outline("Shield", "M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5Z M8 11L11 14L16 9") }
+    val Heart by lazy { outline("Heart", "M12 21L4 13C-2 6 7 0 12 6C17 0 26 6 20 13Z") }
     val Mail by lazy { outline("Mail", "M3 5H21V19H3Z M3 6L12 13L21 6") }
     val Profile by lazy { outline("Profile", "M16 7A4 4 0 1 1 8 7A4 4 0 1 1 16 7 M5 21V19Q5 14 12 14Q19 14 19 19V21") }
     val Bell by lazy { outline("Bell", "M4 17H20L18 14V9A6 6 0 0 0 6 9V14Z M10 20Q12 23 14 20") }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import com.kazemieh.vajehban.domain.usecase.ImportColumns
 
 enum class AddWordTab { MANUAL, BULK }
 enum class WordDestination { LEITNER, BAG }
@@ -41,6 +42,7 @@ data class AddWordState(
     val selectedCategory: String = "افعال",
     val bulkCandidates: List<BulkCandidate> = defaultBulkCandidates(),
     val selectedBulkDe: Set<String> = emptySet(),
+    val columns: ImportColumns = ImportColumns(),
     val pasted: String = "",
     val preview: com.kazemieh.vajehban.domain.usecase.WordImportPreview = com.kazemieh.vajehban.domain.usecase.WordImportPreview(),
     val saveFailed: Boolean = false,
@@ -75,6 +77,7 @@ sealed interface AddWordIntent {
     data class ToggleBulkItem(val de: String) : AddWordIntent
     data object SaveManual : AddWordIntent
     data class Paste(val text: String) : AddWordIntent
+    data class MapColumn(val target: Int, val source: Int) : AddWordIntent
     data object SaveBulk : AddWordIntent
     data object Close : AddWordIntent
 }
@@ -143,8 +146,14 @@ class AddWordViewModel(
             }
             AddWordIntent.SaveManual -> saveManual()
             is AddWordIntent.Paste -> if (!_state.value.isSaving) {
-                val preview = useCases.previewImport(intent.text)
+                val preview = useCases.previewImport(intent.text, _state.value.columns)
                 _state.update { it.copy(pasted = intent.text, preview = preview, saveFailed = false) }
+            }
+            is AddWordIntent.MapColumn -> _state.update { state ->
+                if (state.isSaving || state.saveFailed) state else {
+                    val mapping = state.columns.assign(intent.target, intent.source)
+                    state.copy(columns = mapping, preview = useCases.previewImport(state.pasted, mapping))
+                }
             }
             AddWordIntent.SaveBulk -> saveBulk()
             AddWordIntent.Close -> viewModelScope.launch { _effect.send(AddWordEffect.NavigateBack) }
@@ -216,7 +225,7 @@ class AddWordViewModel(
                 _state.update {
                     it.copy(
                         isSaving = false, saveFailed = true, completedCount = completed,
-                        pasted = remainder, preview = useCases.previewImport(remainder),
+                        pasted = remainder, preview = useCases.previewImport(remainder, s.columns),
                         selectedBulkDe = if (s.pasted.isBlank()) toAdd.drop(completed).map { word -> word.de }.toSet()
                             else s.selectedBulkDe,
                     )
@@ -224,7 +233,7 @@ class AddWordViewModel(
                 return@launch
             }
             val destLabel = if (s.destination == WordDestination.BAG) "کیف لغت" else "جعبه لایتنر"
-            _state.update { it.copy(isSaving = false, selectedBulkDe = emptySet(), pasted = "", preview = useCases.previewImport("")) }
+            _state.update { it.copy(isSaving = false, selectedBulkDe = emptySet(), pasted = "", columns = ImportColumns(), preview = useCases.previewImport("")) }
             _effect.send(AddWordEffect.ShowToast("${toAdd.size.toFa()} لغت به $destLabel اضافه شد"))
             _effect.send(AddWordEffect.NavigateBack)
         }

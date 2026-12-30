@@ -347,22 +347,37 @@ fun StatsDashboardScreen(
                     StatsTab.SHOP -> {
                         val wallet = state.gamification
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.primary, borderColor = colors.primary) {
-                            Text(stringResource(Res.string.stats_balance, wallet.coins.toFa()), textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = colors.inverse,
-                                fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp))
+                            Text(wallet.coins.toFa(), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                color = colors.inverse, fontSize = 36.sp, lineHeight = 50.sp,
+                                fontWeight = FontWeight.ExtraBold, modifier = Modifier.fillMaxWidth())
+                            Text(stringResource(Res.string.shop_available), Modifier.fillMaxWidth(),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = colors.inverse)
                         }
                         listOf(WalletItem.Freeze, WalletItem.Refill).forEach { item ->
                             val price = -WalletUseCase.offer(item, "").coins
                             val freeze = item == WalletItem.Freeze
-                            val full = !freeze && wallet.hearts >= wallet.maxHearts
-                            VajehbanCard(Modifier.fillMaxWidth()) {
-                                Text(if (freeze) stringResource(Res.string.stats_freeze_count, state.streak.freezeCount.toFa())
-                                    else stringResource(Res.string.stats_refill, wallet.hearts.toFa(), wallet.maxHearts.toFa()),
-                                    color = colors.ink, fontWeight = FontWeight.Bold)
-                                Spacer(Modifier.height(12.dp))
-                                VajehbanSecondaryButton(
-                                    if (full) stringResource(Res.string.stats_full) else stringResource(Res.string.stats_coins, price.toFa()),
-                                    { viewModel.onIntent(StatsIntent.Wallet(item)) }, Modifier.fillMaxWidth(),
-                                    enabled = !state.processing && !full && wallet.coins >= price)
+                            val selected = state.shopItem == item
+                            val shape = RoundedCornerShape(18.dp)
+                            Row(
+                                Modifier.fillMaxWidth().clip(shape).background(colors.surface)
+                                    .then(if (selected) Modifier.border(1.dp, colors.brand, shape) else Modifier)
+                                    .selectable(selected, enabled = !state.processing, role = Role.RadioButton) {
+                                        viewModel.onIntent(StatsIntent.SelectOffer(item))
+                                    }.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(if (freeze) VajehbanIcons.Shield else VajehbanIcons.Heart, null,
+                                    Modifier.size(44.dp).background(if (freeze) colors.lavender else colors.rose,
+                                        RoundedCornerShape(14.dp)).padding(10.dp),
+                                    tint = if (freeze) colors.brand else colors.pink)
+                                Column(Modifier.weight(1f)) {
+                                    Text(if (freeze) stringResource(Res.string.stats_freeze_count, state.streak.freezeCount.toFa())
+                                        else stringResource(Res.string.stats_refill, wallet.hearts.toFa(), wallet.maxHearts.toFa()),
+                                        color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(Res.string.stats_coins, price.toFa()), color = colors.muted)
+                                }
+                                Icon(if (selected) VajehbanIcons.Checked else VajehbanIcons.Next, null, tint = colors.brand)
                             }
                         }
                     }
@@ -442,6 +457,22 @@ fun StatsDashboardScreen(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+            }
+            if (section == StatsTab.SHOP) {
+                val item = state.shopItem
+                val price = -WalletUseCase.offer(item, "").coins
+                val wallet = state.gamification
+                val full = item == WalletItem.Refill && wallet.hearts >= wallet.maxHearts
+                val title = stringResource(if (item == WalletItem.Freeze) Res.string.stats_freeze else Res.string.shop_refill)
+                VajehbanPrimaryButton(
+                    when {
+                        full -> stringResource(Res.string.stats_full)
+                        wallet.coins < price -> stringResource(Res.string.stats_no_coin)
+                        else -> stringResource(Res.string.shop_buy, title, price.toFa())
+                    },
+                    { viewModel.onIntent(StatsIntent.Wallet(item)) }, Modifier.fillMaxWidth().padding(18.dp),
+                    enabled = !state.processing && !full && wallet.coins >= price,
+                )
             }
             if (section == StatsTab.SKILLS) {
                 VajehbanPrimaryButton(stringResource(Res.string.s52_talk), { onPractice("shadow") },
