@@ -48,6 +48,10 @@ VIEWPORTS = {"reference": (390, 844), "compact": (320, 640), "wide": (1024, 900)
 def check_captures(directory, blocked, viewport="reference"):
     """Detect missing theme pairs and identical PNGs, without asserting visual fidelity."""
     require(len(CAPTURES) == len(set(CAPTURES)) == COUNT, "Capture map must have 132 distinct names")
+    profile = directory / "viewport.txt"
+    if profile.is_file() or viewport == "largeText":
+        require(profile.is_file() and profile.read_text().strip() == viewport,
+                f"Missing or mismatched test viewport for {directory}: expected {viewport}")
     seen = {}
     missing = []
     for row, name in enumerate(CAPTURES, 1):

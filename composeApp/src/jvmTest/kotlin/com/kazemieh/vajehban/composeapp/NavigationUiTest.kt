@@ -968,6 +968,26 @@ class NavigationUiTest {
             escape()
             escape()
             tab(MainTab.HOME).performClick()
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    val where = "word_id=(SELECT id FROM word WHERE de='Bahnsteig')"
+                    assertEquals(1, sql.executeUpdate("UPDATE bag_word SET mastered_in_bag=1 WHERE $where"))
+                    fun storedEntry() = sql.executeQuery(
+                        "SELECT added_at,mastered_in_bag,fa,example_de FROM bag_word JOIN word ON word.id=word_id WHERE $where"
+                    ).use {
+                        check(it.next())
+                        listOf(it.getLong(1), it.getLong(2), it.getString(3), it.getString(4))
+                    }
+                    val beforeImport = storedEntry()
+                    open(Screen.AddWord("bag", "csv"), "ورود دسته‌ای")
+                    onNode(hasSetTextAction()).performTextReplacement("der Bahnsteig,معنی دیگر")
+                    onNodeWithText("ذخیره ۱ واژه").assertIsEnabled().performClick()
+                    awaitText("۱ واژه در کیف لغت است")
+                    tab(MainTab.HOME).assertIsSelected()
+                    assertEquals(beforeImport, storedEntry())
+                    mainClock.advanceTimeBy(3000)
+                }
+            }
             for (type in listOf("prep", "cases", "collocations", "numbers", "imageMatch", "cloze")) {
                 open(Screen.Drill(type), "بررسی پاسخ")
                 var answered = 0
@@ -1032,6 +1052,8 @@ class NavigationUiTest {
                 escape()
             }
         }
+        // Reference and largeText have the same image dimensions.
+        File(home, "viewport.txt").writeText(viewport)
     }
 
     private fun ComposeUiTest.verifyCoachAndReview(screens: Channel<Screen>, capture: (String) -> Unit) {

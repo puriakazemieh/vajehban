@@ -15,8 +15,9 @@ INNER JOIN word w ON w.id = b.word_id
 WHERE w.deleted_at IS NULL
 ORDER BY b.added_at DESC;
 
-upsertBagWord:
-INSERT OR REPLACE INTO bag_word(word_id, added_at, mastered_in_bag) VALUES (?, ?, ?);
+-- Re-importing an existing word must preserve its progress and insertion time.
+insertBagWordIfMissing:
+INSERT OR IGNORE INTO bag_word(word_id, added_at, mastered_in_bag) VALUES (?, ?, 0);
 
 updateMastered:
 UPDATE bag_word SET mastered_in_bag = ? WHERE word_id = ?;

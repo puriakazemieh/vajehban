@@ -3,7 +3,6 @@ package com.kazemieh.vajehban.feature.addword.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.Word
-import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup
 import com.kazemieh.vajehban.domain.usecase.splitGermanNoun
 import kotlinx.coroutines.channels.Channel
@@ -84,7 +83,8 @@ sealed interface AddWordIntent {
 
 sealed interface AddWordEffect {
     data class Pronounce(val text: String) : AddWordEffect
-    data class ShowToast(val message: String) : AddWordEffect
+    data class SavedWord(val term: String, val destination: WordDestination) : AddWordEffect
+    data class SavedBatch(val count: Int, val destination: WordDestination) : AddWordEffect
     data object NavigateBack : AddWordEffect
 }
 
@@ -188,9 +188,8 @@ class AddWordViewModel(
                 _state.update { it.copy(isSaving = false, saveFailed = true) }
                 return@launch
             }
-            val destLabel = if (s.destination == WordDestination.BAG) "کیف لغت" else "جعبه ۱ لایتنر"
             _state.update { it.copy(isSaving = false, german = "", persian = "", exampleDe = "", mnemonic = "", selection = "", selectedArticle = null, tagInput = "") }
-            _effect.send(AddWordEffect.ShowToast("«${s.german.trim()}» به $destLabel اضافه شد"))
+            _effect.send(AddWordEffect.SavedWord(s.german.trim(), s.destination))
             _effect.send(AddWordEffect.NavigateBack)
         }
     }
@@ -232,9 +231,8 @@ class AddWordViewModel(
                 }
                 return@launch
             }
-            val destLabel = if (s.destination == WordDestination.BAG) "کیف لغت" else "جعبه لایتنر"
             _state.update { it.copy(isSaving = false, selectedBulkDe = emptySet(), pasted = "", columns = ImportColumns(), preview = useCases.previewImport("")) }
-            _effect.send(AddWordEffect.ShowToast("${toAdd.size.toFa()} لغت به $destLabel اضافه شد"))
+            _effect.send(AddWordEffect.SavedBatch(toAdd.size, s.destination))
             _effect.send(AddWordEffect.NavigateBack)
         }
     }

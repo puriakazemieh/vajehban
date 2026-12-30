@@ -1097,4 +1097,6 @@
     <string name="night_untimed">مرور بدون زمان‌سنج</string>
     <string name="night_elapsed">زمان سپری‌شده %1$s:%2$s</string>
     <string name="practice_no_mistakes">آفرین! در حال حاضر هیچ نقطه‌ضعف فعالی نداری.</string>
+    <string name="add_word_saved">«%1$s» در %2$s است</string>
+    <string name="add_batch_saved">%1$s واژه در %2$s است</string>
 </resources>

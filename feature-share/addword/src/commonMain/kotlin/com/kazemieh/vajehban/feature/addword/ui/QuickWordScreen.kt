@@ -34,11 +34,7 @@ fun QuickWordScreen(
     LaunchedEffect(text) { vm.onIntent(AddWordIntent.Quick(text)) }
     LaunchedEffect(vm) {
         vm.effect.collect {
-            when (it) {
-                AddWordEffect.NavigateBack -> onBack()
-                is AddWordEffect.Pronounce -> onSpeak(it.text)
-                is AddWordEffect.ShowToast -> toast(it.message)
-            }
+            it.dispatch(onSpeak, toast, onBack)
         }
     }
     Box(Modifier.fillMaxSize().background(c.background)) {

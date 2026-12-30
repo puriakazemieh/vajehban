@@ -49,6 +49,7 @@ import com.kazemieh.vajehban.designsystem.generated.resources.add_word_title
 import com.kazemieh.vajehban.designsystem.generated.resources.save
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.getString
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -73,11 +74,7 @@ fun AddWordScreen(
 
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
-            when (effect) {
-                is AddWordEffect.Pronounce -> onSpeak(effect.text)
-                is AddWordEffect.ShowToast -> onShowToast(effect.message)
-                AddWordEffect.NavigateBack -> onNavigateBack()
-            }
+            effect.dispatch(onSpeak, onShowToast, onNavigateBack)
         }
     }
 
@@ -324,4 +321,22 @@ internal fun DraftPronunciation(term: String, send: (AddWordIntent) -> Unit) {
 @Composable
 private fun FieldLabel(label: String) {
     Text(label, color = VajehbanTheme.colors.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+}
+
+private fun WordDestination.label() = when (this) {
+    WordDestination.LEITNER -> Res.string.home_leitner_title
+    WordDestination.BAG -> Res.string.home_wordbag_title
+}
+
+internal suspend fun AddWordEffect.dispatch(
+    speak: (String) -> Unit,
+    toast: (String) -> Unit,
+    back: () -> Unit,
+) {
+    when (this) {
+        is AddWordEffect.Pronounce -> speak(text)
+        is AddWordEffect.SavedWord -> toast(getString(Res.string.add_word_saved, term, getString(destination.label())))
+        is AddWordEffect.SavedBatch -> toast(getString(Res.string.add_batch_saved, count.toFa(), getString(destination.label())))
+        AddWordEffect.NavigateBack -> back()
+    }
 }

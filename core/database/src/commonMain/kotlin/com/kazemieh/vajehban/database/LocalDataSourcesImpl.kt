@@ -290,7 +290,7 @@ class BagLocalDataSourceImpl(
         }
 
     override suspend fun addToBag(wordId: Long, addedAt: Long) {
-        db.bagWordQueries.upsertBagWord(wordId, addedAt, 0L)
+        db.bagWordQueries.insertBagWordIfMissing(wordId, addedAt)
     }
 
     override suspend fun removeFromBag(wordId: Long) {
