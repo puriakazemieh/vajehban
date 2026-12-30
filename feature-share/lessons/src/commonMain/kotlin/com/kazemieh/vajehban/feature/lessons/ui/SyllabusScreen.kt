@@ -26,8 +26,8 @@ internal fun SyllabusScreen(state: LessonsState, send: (LessonsIntent) -> Unit) 
     val c = VajehbanTheme.colors
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column {
-            OverlayTopBar(stringResource(Res.string.lesson_syllabus), { send(LessonsIntent.ShowSyllabus) }, closeIcon = "›")
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+            DetailHeading(stringResource(Res.string.lesson_syllabus), { send(LessonsIntent.ShowSyllabus) })
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SceneImage(Res.drawable.vb_scene_02, 166.dp)
                 state.units.forEach { unit ->
@@ -50,6 +50,10 @@ internal fun SyllabusScreen(state: LessonsState, send: (LessonsIntent) -> Unit) 
                         }
                     }
                 }
+            }
+            state.currentLesson?.takeIf { it.status != LessonStatus.LOCKED }?.let { next ->
+                VajehbanPrimaryButton(stringResource(Res.string.lesson_continue) + " · " + next.level,
+                    { send(LessonsIntent.OpenLesson(next)) }, Modifier.fillMaxWidth().padding(18.dp))
             }
         }
     }
@@ -78,9 +82,10 @@ internal fun SoundLesson(state: LessonsState, send: (LessonsIntent) -> Unit) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val symbol = if (selected.length == 1 && selected != "ß") selected.uppercase() + "  " + selected.lowercase() else selected
-            BidiText(symbol, color = c.brand, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
-            IconButton({ send(LessonsIntent.Speak(sound?.exampleDe ?: selected)) }) {
-                Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = c.brand)
+            BidiText(symbol, color = c.brand, fontSize = 54.sp, fontWeight = FontWeight.ExtraBold)
+            IconButton({ send(LessonsIntent.Speak(sound?.exampleDe ?: selected)) },
+                modifier = Modifier.size(66.dp), colors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(containerColor = c.primary)) {
+                Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = c.inverse)
             }
             if (sound != null) {
                 BidiText(sound.exampleDe, color = c.ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)

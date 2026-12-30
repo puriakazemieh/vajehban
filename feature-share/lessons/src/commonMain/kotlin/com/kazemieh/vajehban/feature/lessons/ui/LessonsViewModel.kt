@@ -77,6 +77,8 @@ data class LessonsState(
     val soundGroup: Int = 0,
     val soundIndex: Int = 0,
     val placementIntro: Boolean = false,
+    val examTimed: Boolean = false,
+    val examSeconds: Int = 0,
     val examIntro: Boolean = false,
     val examPool: List<OfficialExamItemUi> = LessonsCatalog.officialExams,
     val examFeedback: Boolean = true,
@@ -138,6 +140,8 @@ sealed interface LessonsIntent {
     data object BeginPlacement : LessonsIntent
     data class ConfigureExam(val name: String?) : LessonsIntent
     data class ExamLevel(val level: String) : LessonsIntent
+    data object ToggleTimer : LessonsIntent
+    data object PracticeSound : LessonsIntent
     data object ToggleFeedback : LessonsIntent
     data object FlagQuestion : LessonsIntent
     data class SelectPlacement(val index: Int) : LessonsIntent
@@ -308,25 +312,53 @@ class LessonsViewModel(
             }
             LessonsIntent.CheckPlacement -> state.value.placementChoice?.let { handlePlacement(it) } ?: Unit
             LessonsIntent.ClosePlacement -> _state.update { it.copy(placementRunning = false) }
+            LessonsIntent.PracticeSound -> _effect.trySend(LessonsEffect.Drill("pronun"))
             is LessonsIntent.ConfigureExam -> {
-                val pool = LessonsCatalog.officialExams.filter { intent.name == null || it.examName == intent.name }
+                val pool = examQuestions(intent.name)
                 if (pool.isNotEmpty()) _state.update { it.copy(activeExamRunning = true, examIntro = true,
                     examDone = false, examPool = pool, examIdx = 0, examErrors = emptySet(), examFlags = emptySet()) }
             }
             is LessonsIntent.ExamLevel -> _state.update { s ->
-                val exam = s.examPool.firstOrNull()?.examName
-                val pool = LessonsCatalog.officialExams.filter { it.examName == exam && it.level == intent.level }
+                val exam = s.examPool.firstOrNull()?.family ?: return@update s
+                val pool = examQuestions(exam, intent.level)
                 if (pool.isEmpty()) s else s.copy(examPool = pool)
             }
+            LessonsIntent.ToggleTimer -> _state.update { it.copy(examTimed = !it.examTimed) }
             LessonsIntent.ToggleFeedback -> _state.update { it.copy(examFeedback = !it.examFeedback) }
             LessonsIntent.FlagQuestion -> _state.update { s ->
                 val id = s.examPool.getOrNull(s.examIdx)?.id ?: return@update s
                 s.copy(examFlags = if (id in s.examFlags) s.examFlags - id else s.examFlags + id)
             }
-            LessonsIntent.StartOfficialExam -> _state.update { it.copy(examIntro = false, activeExamRunning = true, examIdx = 0, examSelected = null, examAnswered = false, examScore = 0, examDone = false) }
+            LessonsIntent.StartOfficialExam -> {
+                val current = state.value
+                if (!current.examIntro || current.examPool.isEmpty()) return
+                val timerStart = kotlin.time.TimeSource.Monotonic.markNow()
+                val limit = current.examPool.size * 60
+                _state.update { it.copy(examIntro = false, activeExamRunning = true, examIdx = 0,
+                    examSeconds = 0, examSelected = null, examAnswered = false, examScore = 0, examDone = false) }
+                timer?.cancel()
+                timer = viewModelScope.launch {
+                    while (state.value.activeExamRunning && !state.value.examDone) {
+                        val elapsed = timerStart.elapsedNow().inWholeSeconds.toInt()
+                        if (current.examTimed && elapsed >= limit) {
+                            val session = state.value
+                            val remaining = session.examPool.drop(session.examIdx + if (session.examAnswered) 1 else 0)
+                            _state.update { it.copy(examSeconds = limit, examDone = true,
+                                examErrors = it.examErrors + remaining.map { item -> item.id }) }
+                            if (session.examScore > 0) awardXp(session.examScore * 10)
+                            break
+                        }
+                        _state.update { it.copy(examSeconds = elapsed) }
+                        kotlinx.coroutines.delay(1000L)
+                    }
+                }
+            }
             is LessonsIntent.AnswerOfficialExam -> handleOfficialExamAnswer(intent.index)
             LessonsIntent.NextOfficialExam -> handleOfficialExamNext()
-            LessonsIntent.CloseOfficialExam -> _state.update { it.copy(activeExamRunning = false) }
+            LessonsIntent.CloseOfficialExam -> {
+                timer?.cancel()
+                _state.update { it.copy(activeExamRunning = false) }
+            }
             is LessonsIntent.Speak -> viewModelScope.launch { _effect.send(LessonsEffect.PlayTts(intent.text)) }
         }
     }
@@ -410,6 +442,8 @@ class LessonsViewModel(
         }
     }
 
+    private var timer: kotlinx.coroutines.Job? = null
+
     private fun handleOfficialExamAnswer(index: Int) {
         val s = _state.value
         if (!s.activeExamRunning || s.examIntro || s.examAnswered || s.examDone) return
@@ -424,6 +458,7 @@ class LessonsViewModel(
         if (!s.examAnswered || s.examDone) return
         val next = s.examIdx + 1
         if (next >= s.examPool.size) {
+            timer?.cancel()
             _state.update { it.copy(examDone = true) }
             awardXp(s.examScore * 10)
         } else {

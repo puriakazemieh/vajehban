@@ -57,6 +57,11 @@ data class OfficialExamItemUi(
     val explanationFa: String,
 )
 
+internal val OfficialExamItemUi.family: String get() = examName.removeSuffix(" $level")
+
+internal fun examQuestions(family: String?, level: String? = null) =
+    LessonsCatalog.officialExams.filter { (family == null || it.family == family) && (level == null || it.level == level) }
+
 object LessonsCatalog {
     val initialUnits = listOf(
         LearningUnitUi(
@@ -180,6 +185,23 @@ object LessonsCatalog {
             correctIndex = 0,
             explanationFa = "عبارت «Wegen Bauarbeiten» به معنای «به‌علت عملیات عمرانی/تعمیرات» است.",
         ),
+        // Original practice items. These are not published examination questions.
+        OfficialExamItemUi("goethe_b1_2", "Goethe-Zertifikat B1", "B1", "Lesen",
+            "Der Nähkurs beginnt wie geplant am Mittwoch. Da die Werkstatt renoviert wird, treffen wir uns in Raum 15 der Stadtbibliothek. Die Uhrzeit bleibt gleich.\n\nWas hat sich geändert?",
+            listOf("Der Beginn des Kurses", "Der Kursort", "Der Wochentag"), 1,
+            "زمان همان است و کلاس به اتاق ۱۵ کتابخانه منتقل شده است."),
+        OfficialExamItemUi("goethe_b1_3", "Goethe-Zertifikat B1", "B1", "Lesen",
+            "Wer sein Fahrrad am Bahnhof abstellt, muss es bis Montagabend abholen. Ab Dienstag wird der Platz gesperrt. Hinter der Post stehen Ersatzplätze zur Verfügung.\n\nWo kann man ab Dienstag sein Fahrrad abstellen?",
+            listOf("Vor dem Bahnhof", "Auf dem Marktplatz", "Hinter der Post"), 2,
+            "جایگزین محل پارک دوچرخه پشت ادارهٔ پست است."),
+        OfficialExamItemUi("goethe_b1_4", "Goethe-Zertifikat B1", "B1", "Lesen",
+            "Liebe Fahrgäste, die Fahrkartenautomaten werden heute gewartet. Bitte kaufen Sie Ihre Fahrkarte vor dem Einsteigen über die App oder am Schalter. Im Zug ist kein Verkauf möglich.\n\nWie bekommt man heute eine Fahrkarte?",
+            listOf("Nur beim Zugpersonal", "Am Schalter oder per App", "Wie gewohnt am Automaten"), 1,
+            "فروش در قطار انجام نمی‌شود و دستگاه‌ها در حال سرویس هستند."),
+        OfficialExamItemUi("goethe_b1_5", "Goethe-Zertifikat B1", "B1", "Lesen",
+            "Unser Lesekreis findet jeden zweiten Freitag statt. Wer neu dabei ist, braucht das Buch noch nicht gelesen zu haben. Eine kurze Anmeldung per E-Mail genügt.\n\nWas müssen neue Mitglieder vor dem ersten Treffen tun?",
+            listOf("Eine E-Mail schreiben", "Das Buch zu Ende lesen", "Eine Gebühr bezahlen"), 0,
+            "اعضای تازه فقط باید با ایمیل ثبت‌نام کنند."),
         OfficialExamItemUi(
             id = "telc_b1_1", examName = "Telc Deutsch B1", level = "B1", section = "Sprachbausteine",
             prompt = "Sehr geehrte Damen und Herren, ich interessiere mich ___ Ihre Stellenanzeige als Softwareentwickler.",

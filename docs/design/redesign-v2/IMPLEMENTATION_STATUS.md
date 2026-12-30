@@ -7,9 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۷۵**. الفبا و آواها، سرفصل، شبیه‌ساز و کارنامه. ردیف ۱۰۸ در دور سوم بررسی شده است.
+**ادامه از ردیف ۸۱**. مربی، مکالمه، نگارش، تحلیل و دیگر ابزارهای هوشمند. ردیف ۱۰۸ قبلاً همراه ۴۸ بررسی شد.
 
-در دور سوم ۶۶ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۵۵، ۵۸ تا ۶۱، ۶۳ تا ۶۵، ۶۷ تا ۷۰، ۷۲ تا ۷۴ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰، ۵۴، ۵۶، ۵۷، ۶۲ و ۷۱ تغییر و دوباره بررسی شد. برای ۴۰ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
+در دور سوم ۷۲ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۵۵، ۵۸ تا ۶۱، ۶۳ تا ۶۵، ۶۷ تا ۷۰، ۷۲ تا ۸۰ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰، ۵۴، ۵۶، ۵۷، ۶۲ و ۷۱ تغییر و دوباره بررسی شد. برای ۳۴ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
@@ -237,6 +237,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [شواهد Android](evidence/flow70.jpg). جایگاه‌های ۲، ۱، ۴ و ۳ به چهار پاسخ صحیح و نتیجهٔ پیشنهادی B2 رسیدند. با تغییر تم انتخاب اول باقی ماند. تغییر پیش‌نویس به کار و تأیید مجدد تحصیل، تمرین هم‌آیندها را برای چهارشنبه باز کرد. بازگشت، همان برنامه را نشان داد.
 - بیلد تجمیعی در ۱ دقیقه و ۵۲ ثانیه موفق شد. ۸۱ تست JVM و سرور بدون خطا یا پرش. دو تست جدید، ثبات متن پاسخ و توزیع موقعیت در ۳۲ جلسه و آغاز هفته از شنبه در برنامه‌های هفت‌روزه را بررسی کردند. JS و iOS Simulator فقط کامپایل شدند.
 
+### دور سوم، الفبا، سرفصل و آزمون
+
+- [الفبا](evidence/alpha75.jpg)، [سرفصل‌ها](evidence/outline75.jpg)، [فهرست](evidence/list75.jpg)، [تنظیمات شبیه‌ساز](evidence/setup75.jpg)، [خواندن](evidence/read75.jpg) و [کارنامه](evidence/result75.jpg). عنوان خانواده از پسوند سطح جدا شد تا انتخاب سطح کار کند. چهار سؤال تألیفی به خواندن B1 اضافه شد. این محتوا تمرینی است. زمان استفاده با ساعت یکنواخت اندازه‌گیری می‌شود.
+- [تعامل‌ها](evidence/flow75.jpg). در اجرای اول با زمان‌سنج روشن و بازخورد خاموش، چهار پاسخ درست و یک خطا در ۳۷ ثانیه به امتیاز ۸۰ رسید. سؤال اول نشان‌دار و سؤال آخر نادرست در گزارش بازبینی شدند. پس از اصلاح چپ‌چین بودن بند آلمانی و راست‌چین بودن پرسش فارسی، اجرای دوم با سه پاسخ درست و دو خطا در ۲۲ ثانیه امتیاز ۶۰ را در هر دو تم نشان داد. در این اجرا سؤال اول نشان نداشت.
+- بیلد تجمیعی در ۴۳ ثانیه و پس از اصلاح متن دوزبانه در ۱۰ ثانیه موفق شد. ۸۳ تست JVM و سرور بدون خطا یا پرش. تست‌های جدید سطوح موجود، پنج سؤال خواندن، یکتایی شناسه و اعتبار جایگاه پاسخ را بررسی کردند. JS و iOS Simulator فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -317,12 +323,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |72|نتیجه تعیین سطح|`pYcmR` / `nar7M`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← تعیین سطح ← پایان|مشاهده|مشاهده|نتیجهٔ واقعی و مسیر ساخت برنامه|درستی هر سؤال مشخص است. داده برای درصد معتبر هر مهارت موجود نیست|
 |73|هدف یادگیری|`LKZKJ` / `nVxJw`|نیازمند توسعه|[StudyPlanScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/StudyPlanScreen.kt)|آموزش ← هدف یادگیری|مشاهده|مشاهده|انتخاب و تأیید مسیر در دو تم|پیش‌نویس جدا از هدف ذخیره‌شده. آزمون تغییر اندازه و متن درشت باقی است|
 |74|برنامه این هفته|`k6WudX` / `BKZYs`|نیازمند توسعه|[StudyPlanScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/StudyPlanScreen.kt)|آموزش ← برنامه این هفته|مشاهده|مشاهده|دو تم و شروع تمرین امروز|انتخاب تمرین بر اساس روز محلی است. ثبت خودکار اتمام روزها و حفظ سابقهٔ هفته باز است|
-|75|الفبا و آواها|`OBlFd` / `WYBi0`|حالت یک صفحه|[SyllabusScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/SyllabusScreen.kt)|آموزش ← الفبا و آوا|مشاهده|مشاهده|دو تم Android|حروف، اوملاوت و ترکیب و پخش نمونه. آزمون صوت و اتصال ضبط باز است|
-|76|سرفصل‌های آلمانی|`vcwMl` / `OEsFP`|حالت یک صفحه|[SyllabusScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/SyllabusScreen.kt)|آموزش ← سرفصل‌ها|مشاهده|مشاهده|دو تم Android|نمایش وضعیت درس‌ها از مسیر موجود. ارزیابی گام‌های قفل و دسترس‌پذیری باز است|
-|77|آزمون‌های رسمی|`FJ7gh` / `V2IeQ`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← آزمون‌ها|مشاهده|مشاهده|دو تم Android|فهرست از بانک محلی. محتوای کامل دوره‌های مرجع موجود نیست|
-|78|شبیه‌ساز گوته|`MMxo9` / `yuF3z`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← آزمون‌ها ← گوته B1|مشاهده|مشاهده|دو تم Android|بخش و بازخورد فعال. زمان‌سنج، بخش‌های دیگر و سطوح ناموجود باز است|
-|79|خواندن گوته B1|`hiaWe` / `FPVYB`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← گوته B1 ← شروع|مشاهده|مشاهده|دو تم Android|نشانه‌گذاری و پاسخ نادرست آزمایش شد. جای نقطه در متن دوزبانه نیاز به اصلاح دارد|
-|80|کارنامه آزمون|`WnfpS` / `pf2PI`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← گوته B1 ← پایان|مشاهده|مشاهده|دو تم Android|کارنامه یک سؤال و مرور پاسخ اشتباه. روند بلندمدت و زمان صرف‌شده باز است|
+|75|الفبا و آواها|`OBlFd` / `WYBi0`|حالت یک صفحه|[SyllabusScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/SyllabusScreen.kt)|آموزش ← الفبا و آوا|مشاهده|مشاهده|الفبا و اوملاوت در دو تم|ورود به تمرین تلفظ عمومی اضافه شد. ضبط و ارزیابی همان حرف و تأیید شنیداری باز است|
+|76|سرفصل‌های آلمانی|`vcwMl` / `OEsFP`|حالت یک صفحه|[SyllabusScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/SyllabusScreen.kt)|آموزش ← سرفصل‌ها|مشاهده|مشاهده|سرفصل‌ها در دو تم|ادامهٔ درس جاری فعال است. آزمون حالت قفل و تکمیل همهٔ واحدها باقی است|
+|77|آزمون‌های رسمی|`FJ7gh` / `V2IeQ`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← آزمون‌ها|مشاهده|مشاهده|فهرست خانواده‌ها در دو تم|فهرست از بانک تمرینی محلی است. همهٔ مؤسسات و سطوح طرح موجود نیستند|
+|78|شبیه‌ساز گوته|`MMxo9` / `yuF3z`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← آزمون‌ها ← گوته B1|مشاهده|مشاهده|انتخاب سطح و شروع آزمون|زمان‌سنج تمرینی یک دقیقه برای هر سؤال. زمان‌بندی رسمی، مهارت‌های دیگر و آزمون پایان مهلت باز است|
+|79|خواندن گوته B1|`hiaWe` / `FPVYB`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← گوته B1 ← شروع|مشاهده|مشاهده|پنج سؤال خواندن و تغییر تم|پرسش دوزبانه به بندهای جدا تقسیم شد. آزمون فونت درشت و خط‌خوان باز است|
+|80|کارنامه آزمون|`WnfpS` / `pf2PI`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← گوته B1 ← پایان|مشاهده|مشاهده|پایان آزمون و کارنامه|درصد بر اساس بانک محلی است. کارنامهٔ رسمی و پوشش همهٔ مهارت‌ها موجود نیست|
 |81|مربی هوشمند|`jjNn6` / `jc40s`|موجود و نیازمند بازطراحی|[CoachScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/CoachScreen.kt)|کاوش ← مربی هوشمند|مشاهده|مشاهده|باز کردن ابزارها و بازگشت|تصویر سربرگ به تصویر مدرس تغییر کرد. تست دوبارهٔ تصویر و ترتیب ابزارها باز است|
 |82|مکالمه در شهرداری|`TIL6a` / `Q0tYR`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |83|مربی نگارش|`bUN96` / `EvFg8`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← نگارش|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|

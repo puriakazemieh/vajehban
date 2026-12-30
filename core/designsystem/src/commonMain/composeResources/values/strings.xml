@@ -839,4 +839,8 @@
     <string name="p70_trip">شنیدن، اعداد و تلفظ</string>
     <string name="p70_confirm">ادامه با مسیر %1$s</string>
     <string name="p70_today">شروع تمرین امروز</string>
+    <string name="e75_record">تمرین تلفظ و ضبط صدا</string>
+    <string name="e75_countdown">شمارش معکوس تمرینی، هر سؤال یک دقیقه</string>
+    <string name="e75_elapsed">زمان استفاده‌شده %1$s ثانیه</string>
+    <string name="e75_missed">نادرست یا بدون پاسخ %1$s</string>
 </resources>
