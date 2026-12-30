@@ -32,6 +32,27 @@ import org.jetbrains.compose.resources.stringResource
 private typealias Send = (LibraryIntent) -> Unit
 private typealias Speak = (String, Float) -> Unit
 
+internal fun ReadingStoryUi.wordCount() = paragraphs.sumOf { (de, _) ->
+    de.splitToSequence(' ', '\n', '\t').count { token -> token.any(Char::isLetter) }
+}
+
+// Suggested time for the guided exercise, independent of any user's recorded activity.
+internal fun GrammarTopicUi.studyMinutes() = when (id) {
+    1L -> 5
+    2L -> 8
+    7L -> 12
+    11L -> 15
+    else -> 4 + examples.size * 2 + if (level in listOf("B1", "B2", "C1")) 4 else 0
+}
+
+@Composable
+internal fun GrammarTopicUi.shortTitle() = when (id) {
+    1L -> stringResource(Res.string.l42_article)
+    2L -> stringResource(Res.string.lib_word_order)
+    11L -> stringResource(Res.string.lib_simple_past)
+    else -> title.substringBefore(" (")
+}
+
 internal fun GrammarTopicUi.matches(filter: String?, query: String) =
     (filter == null || level == filter) && (title.contains(query, true) || summaryFa.contains(query, true) ||
         examples.any { it.first.contains(query, true) || it.second.contains(query) })
@@ -100,15 +121,16 @@ internal fun StudyExample(de: String, fa: String, speak: Speak) {
 @Composable
 internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak, drill: (String) -> Unit) {
     val c = VajehbanTheme.colors
-    val topics = LibraryCatalog.grammarTopics
+    val foundation = topic.id in LibraryCatalog.foundations
+    val topics = LibraryCatalog.grammarTopics.filter { (it.id in LibraryCatalog.foundations) == foundation }
     val index = topics.indexOf(topic) + 1
-    val title = if (topic.id == 1L) stringResource(Res.string.l42_article) else topic.title.substringBefore(" (")
+    val title = topic.shortTitle()
     Column(Modifier.fillMaxSize()) {
         DetailHeading(title, close)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row {
-                Text(topic.level, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = c.ink)
+                Text(if (foundation) stringResource(Res.string.lib_foundation) else topic.level, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = c.ink)
                 Text(stringResource(Res.string.review_queue_position, index.toFa(), topics.size.toFa()), color = c.brand)
             }
             ExamProgressBar(index.toFloat() / topics.size)
@@ -117,6 +139,18 @@ internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak
                 val label = topic.title.substringAfter(" (", "").removeSuffix(")")
                 if (label.isNotBlank()) BidiText(label.replace(" / ", "  ·  "), Modifier.fillMaxWidth(),
                     color = c.brand, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                Text(if (topic.id == 1L) stringResource(Res.string.lib_article_intro) else topic.summaryFa, color = c.ink, fontSize = 16.sp, lineHeight = 26.sp)
+            }
+            if (topic.id == 1L) {
+                StudyExample(stringResource(Res.string.lib_example_m), stringResource(Res.string.lib_article_m), speak)
+                StudyExample(stringResource(Res.string.lib_example_f), stringResource(Res.string.lib_article_f), speak)
+                StudyExample(stringResource(Res.string.lib_example_n), stringResource(Res.string.lib_article_n), speak)
+                Text(stringResource(Res.string.l42_example), color = c.ink, fontWeight = FontWeight.ExtraBold)
+                val trip = stringResource(Res.string.lib_trip_de)
+                VajehbanCard(Modifier.fillMaxWidth(), onClick = { speak(trip, 1f) }) {
+                    BidiText(trip, Modifier.fillMaxWidth(), color = c.ink, fontWeight = FontWeight.Bold)
+                    Text(stringResource(Res.string.lib_trip_example), color = c.muted)
+                }
                 Text(topic.summaryFa, color = c.ink, fontSize = 16.sp, lineHeight = 26.sp)
             }
             topic.examples.forEach { (de, fa) ->
@@ -126,11 +160,7 @@ internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak
                     terms.zip(meanings).forEach { (term, meaning) -> StudyExample(term, meaning, speak) }
                 } else StudyExample(de, fa, speak)
             }
-            val example = topic.context ?: remember(topic) {
-                topic.examples.asSequence().flatMap { it.first.split(' ') }
-                    .mapNotNull { OfflineDictionaryEngine.lookupExactOrInflected(it)?.entry }
-                    .flatMap { it.examples }.firstOrNull()
-            }
+            val example = topic.context
             if (example != null) {
                 Text(stringResource(Res.string.l42_example), color = c.ink, fontWeight = FontWeight.ExtraBold)
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.surface)
@@ -140,7 +170,7 @@ internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak
                 }
             }
         }
-        VajehbanPrimaryButton(stringResource(Res.string.l42_practice), { drill(topic.relatedDrillId) }, Modifier.fillMaxWidth().padding(18.dp))
+        VajehbanPrimaryButton(stringResource(if (topic.id == 1L) Res.string.lib_practice_article else Res.string.l42_practice), { drill(topic.relatedDrillId) }, Modifier.fillMaxWidth().padding(18.dp))
     }
 }
 

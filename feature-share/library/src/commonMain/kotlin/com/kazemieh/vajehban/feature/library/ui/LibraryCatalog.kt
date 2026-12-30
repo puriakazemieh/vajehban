@@ -38,6 +38,8 @@ data class VideoLessonUi(
 )
 
 object LibraryCatalog {
+    // A compact foundation path. IDs remain stable for saved references and search.
+    val foundations = listOf(1L, 2L, 7L, 11L)
     val grammarTopics = listOf(
         GrammarTopicUi(
             1, "A1", "حروف تعریف و جنسیت اسم‌ها (der / die / das)",
@@ -76,31 +78,31 @@ object LibraryCatalog {
             6, "A1", "صرف افعال حال ساده (Präsens)",
             "ریشه‌ی فعل + پایانه‌های ثابت: ich -e، du -st، er/sie/es -t، wir -en، ihr -t، sie/Sie -en.",
             listOf("ich lerne / du lernst / er lernt" to "یاد می‌گیرم / می‌گیری / می‌گیرد"),
-            "cloze",
+            "presentVerb",
         ),
         GrammarTopicUi(
             7, "A1", "افعال جداشدنی (Trennbare Verben)",
             "پیشوندهای تأکیدی (an-, auf-, aus-, ein-, mit-, vor-, zurück-) در جمله‌ی خبری حال به انتهای جمله می‌روند.",
             listOf("Ich stehe um 7 Uhr auf." to "ساعت ۷ بیدار می‌شوم.", "Er ruft mich morgen an." to "او فردا به من زنگ می‌زند."),
-            "sentenceBuild",
+            "separable",
         ),
         GrammarTopicUi(
             8, "A1", "افعال مدال (Modalverben)",
             "können، müssen، dürfen، wollen، sollen، möchten: فعل مدال صرف‌شده جایگاه ۲ و مصدر فعل اصلی در انتهای جمله.",
             listOf("Ich muss heute arbeiten." to "باید امروز کار کنم.", "Wir können Deutsch sprechen." to "می‌توانیم آلمانی صحبت کنیم."),
-            "sentenceBuild",
+            "modalVerb",
         ),
         GrammarTopicUi(
             9, "A1", "ساختن جمع اسم‌ها (Pluralbildung)",
             "حرف تعریف جمع برای همه‌ی اسم‌ها «die» است. الگوهای رایج: -e، -er، -n/-en، -s و تغییر اوملائوت.",
             listOf("der Tag → die Tage" to "روز → روزها", "das Haus → die Häuser" to "خانه → خانه‌ها"),
-            "gender",
+            "pluralForm",
         ),
         GrammarTopicUi(
             10, "A2", "زمان گذشته‌ی کامل محاوره‌ای (Perfekt)",
             "haben/sein (جایگاه ۲) + Partizip II (آخر جمله). افعال حرکتی و تغییر حالت با sein ساخته می‌شوند.",
             listOf("Ich habe Deutsch gelernt." to "آلمانی یاد گرفتم.", "Wir sind nach Berlin gefahren." to "به برلین رفتیم."),
-            "cloze",
+            "pastAux",
         ),
         GrammarTopicUi(
             11, "A2", "گذشته‌ی ساده (Präteritum) برای sein/haben/Modalverben",
@@ -112,13 +114,13 @@ object LibraryCatalog {
             12, "A2", "ضمایر شخصی و ملکی در Akkusativ و Dativ",
             "ضمیر mich/dich/ihn/uns در مفعول بی‌واسطه و mir/dir/ihm/ihr/uns در مفعول باواسطه (Dativ).",
             listOf("Er hilft mir." to "او به من کمک می‌کند.", "Ich sehe dich." to "تو را می‌بینم."),
-            "cases",
+            "pronouns",
         ),
         GrammarTopicUi(
             13, "A2", "صفت تفضیلی و عالی (Komparativ & Superlativ)",
             "برای مقایسه: Komparativ + als (schneller als)؛ برای برابری: so ... wie؛ برای عالی: am ...-sten.",
             listOf("Berlin ist größer als Bonn." to "برلین بزرگ‌تر از بن است.", "gut → besser → am besten" to "خوب → بهتر → بهترین"),
-            "cloze",
+            "comparison",
         ),
         GrammarTopicUi(
             14, "B1", "آینده‌ی ساده (Futur I)",
@@ -162,7 +164,31 @@ object LibraryCatalog {
             listOf("Wegen des Regens bleiben wir hier." to "به‌علت باران اینجا می‌مانیم.", "Er sagte, er habe keine Zeit." to "او گفت وقت ندارد."),
             "cloze",
         ),
-    )
+        GrammarTopicUi(
+            21, "A1", "پرسیدن زمان و مکان (Fragewörter)",
+            "در سؤال با واژهٔ پرسشی، واژهٔ پرسشی پیش از فعل صرف‌شده می‌آید. برای مبدأ از woher، برای مقصد از wohin و برای محل از wo استفاده می‌کنیم.",
+            listOf("Wo ist das Gleis?" to "خط قطار کجاست؟", "Wohin fährst du?" to "کجا می‌روی؟"),
+            "questionWord",
+        ),
+        GrammarTopicUi(
+            22, "A1", "منفی کردن اسم (kein)",
+            "اگر اسم با حرف تعریف نامعین یا بدون حرف تعریف آمده باشد، معمولاً آن را با kein منفی می‌کنیم. پایان آن به جنس، شمار و حالت اسم وابسته است.",
+            listOf("Ich habe keine Fahrkarte." to "بلیت ندارم.", "Das ist kein Zug." to "این قطار نیست."),
+            "negativeForm",
+        ),
+        GrammarTopicUi(
+            23, "A2", "فعل‌های انعکاسی (Reflexive Verben)",
+            "وقتی فاعل کاری را روی خودش انجام می‌دهد، ضمیر انعکاسی با فاعل هماهنگ می‌شود. در جملهٔ دوم، چون دندان‌ها مفعول مستقیم‌اند، از mir استفاده می‌کنیم.",
+            listOf("Ich wasche mich." to "خودم را می‌شویم.", "Ich putze mir die Zähne." to "دندان‌هایم را مسواک می‌زنم."),
+            "reflexive",
+        ),
+        GrammarTopicUi(
+            24, "A2", "ساخت اسم مفعول (Partizip II)",
+            "در بسیاری از فعل‌های باقاعده، ge به آغاز ریشه و t به پایان آن اضافه می‌شود. در فعل‌های قوی، ریشه می‌تواند تغییر کند و معمولاً پایان en داریم.",
+            listOf("Ich habe Brot gekauft." to "نان خریدم.", "Wir haben viel gelesen." to "زیاد مطالعه کردیم."),
+            "participle",
+        ),
+    ).sortedBy { topic -> foundations.indexOf(topic.id).takeIf { it >= 0 } ?: foundations.size }
 
     val stories = listOf(
         ReadingStoryUi(
@@ -171,6 +197,30 @@ object LibraryCatalog {
                 "Am Morgen trinke ich Kaffee und esse frisches Brot." to "صبح قهوه می‌نوشم و نان تازه می‌خورم.",
                 "Dann gehe ich zu Fuß in die Bibliothek und lerne Deutsch." to "سپس پیاده به کتابخانه می‌روم و آلمانی می‌خوانم.",
                 "Am Abend treffe ich meinen Freund im Café. Das Wetter ist sehr schön." to "عصر دوستم را در کافه می‌بینم. هوا خیلی خوب است.",
+            ),
+        ),
+        ReadingStoryUi(
+            4, "A1", "Frühstück im Café", "صبحانه در کافه",
+            listOf(
+                "Heute gehe ich mit meinem Freund ins Café. Wir sitzen am Fenster." to "امروز با دوستم به کافه می‌روم. کنار پنجره می‌نشینیم.",
+                "Ich bestelle Kaffee und ein Brot mit Käse. Mein Freund trinkt Wasser." to "قهوه و نان و پنیر سفارش می‌دهم. دوستم آب می‌نوشد.",
+                "Auf dem Tisch liegt ein Buch. Wir lesen die erste Seite zusammen." to "کتابی روی میز است. صفحهٔ اول را با هم می‌خوانیم.",
+            ),
+        ),
+        ReadingStoryUi(
+            5, "A2", "Der Zug nach München", "قطار مونیخ",
+            listOf(
+                "Am Bahnhof kaufe ich eine Fahrkarte nach München. Mein Zug fährt erst in einer Stunde." to "در ایستگاه بلیتی به مقصد مونیخ می‌خرم. تا حرکت قطارم هنوز یک ساعت مانده است.",
+                "Auf dem Fahrplan steht Gleis drei. Dann höre ich eine Durchsage und gehe zu Gleis fünf." to "در برنامهٔ حرکت خط سه نوشته شده است. سپس اطلاعیه‌ای می‌شنوم و به خط پنج می‌روم.",
+                "Eine Frau auf dem Bahnsteig fragt mich nach der Zeit. Wir fahren mit demselben Zug." to "خانمی روی سکو از من ساعت را می‌پرسد. هر دو با یک قطار می‌رویم.",
+            ),
+        ),
+        ReadingStoryUi(
+            6, "A2", "Am See", "کنار دریاچه",
+            listOf(
+                "Heute ist das Wetter schön. Meine Schwester und ich fahren mit der Bahn an einen See." to "امروز هوا خوب است. من و خواهرم با قطار کنار دریاچه می‌رویم.",
+                "Am Wasser steht ein kleines Haus. Auf einer Bank liegt ein rotes Buch." to "کنار آب خانهٔ کوچکی است. یک کتاب قرمز روی نیمکتی است.",
+                "Ein Kind kommt zurück und holt das Buch. Wir bleiben bis zum Abend." to "کودکی برمی‌گردد و کتاب را برمی‌دارد. ما تا عصر می‌مانیم.",
             ),
         ),
         ReadingStoryUi(

@@ -961,4 +961,19 @@
     <string name="drill_questionword_tip">زمان، مکان و علت</string>
     <string name="drill_separable">فعل‌های جداشدنی</string>
     <string name="drill_separable_tip">پیشوند در پایان جمله</string>
+    <string name="lib_example_m">der Bahnhof</string>
+    <string name="lib_example_f">die Reise</string>
+    <string name="lib_example_n">das Gleis</string>
+    <string name="lib_trip_de">Die Reise beginnt am Bahnhof.</string>
+    <string name="lib_word_order">ترتیب کلمات</string>
+    <string name="lib_simple_past">زمان گذشتهٔ ساده</string>
+    <string name="lib_foundation">گرامر مقدماتی</string>
+    <string name="lib_article_intro">در آلمانی اسم‌ها سه جنس دارند. حرف تعریف را همراه هر اسم یاد بگیر.</string>
+    <string name="lib_article_m">مذکر • ایستگاه</string>
+    <string name="lib_article_f">مؤنث • سفر</string>
+    <string name="lib_article_n">خنثی • خط قطار</string>
+    <string name="lib_trip_example">سفر از ایستگاه قطار شروع می‌شود.</string>
+    <string name="lib_practice_article">تمرین حرف تعریف</string>
+    <string name="lib_minutes">⁦%1$s⁩ • حدود %2$s دقیقه</string>
+    <string name="lib_read_time">%1$s واژه • حدود %2$s دقیقه</string>
 </resources>

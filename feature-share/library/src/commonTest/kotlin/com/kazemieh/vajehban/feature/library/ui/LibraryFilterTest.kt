@@ -7,6 +7,22 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun grammarAndReadingCatalogsPreserveIdsAndSearch() {
+        val topics = LibraryCatalog.grammarTopics
+        assertEquals(24, topics.map { it.id }.distinct().size)
+        assertEquals(LibraryCatalog.foundations, topics.take(4).map { it.id })
+        assertEquals("separable", topics.single { it.id == 7L }.relatedDrillId)
+        assertEquals("pluralForm", topics.single { it.id == 9L }.relatedDrillId)
+        assertTrue(topics.all { it.studyMinutes() > 0 })
+        val stories = LibraryCatalog.stories
+        assertEquals(6, stories.map { it.id }.distinct().size)
+        val train = stories.single { it.matches("A2", "Gleis drei") }
+        assertEquals(5L, train.id)
+        assertTrue(localWords(train.paragraphs).any { it.lemma == "Fahrkarte" })
+        assertEquals(2, train.copy(paragraphs = listOf(" Der   Zug! –  " to "قطار")).wordCount())
+    }
+
+    @Test
     fun longImportKeepsEveryTokenAcrossSections() {
         val tokens = (1..161).map { "Wort$it" }
         val sections = readerSections(listOf(tokens.joinToString("  ") to "", "  " to ""))

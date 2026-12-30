@@ -108,7 +108,13 @@ fun LibraryScreen(
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(readerScroll).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        SceneImage(Res.drawable.vb_scene_01, 166.dp)
+                        SceneImage(when (story.id) {
+                            4L -> Res.drawable.vb_scene_03
+                            5L -> Res.drawable.vb_scene_05
+                            6L -> Res.drawable.vb_scene_02
+                            2L -> Res.drawable.vb_scene_10
+                            else -> Res.drawable.vb_scene_01
+                        }, 166.dp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(story.level, color = colors.brand, fontWeight = FontWeight.Bold)
                             BidiText(story.titleDe, Modifier.weight(1f), color = colors.ink, fontSize = 22.sp,
@@ -162,7 +168,7 @@ fun LibraryScreen(
                             }
                         }
                         entries.take(3).forEach { entry ->
-                            StudyExample(entry.lemma, entry.meaningsFa.firstOrNull().orEmpty(), onPlayTts)
+                            StudyExample(listOfNotNull(entry.article, entry.lemma).joinToString(" "), entry.meaningsFa.firstOrNull().orEmpty(), onPlayTts)
                         }
                     }
                     if (entries.isNotEmpty()) {
@@ -306,9 +312,8 @@ fun LibraryScreen(
                                 val items = LibraryCatalog.grammarTopics.filter { it.matches(state.level, query) }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, topic ->
-                                    StudyListRow(index, VajehbanIcons.Notebook,
-                                        if (topic.id == 1L) stringResource(Res.string.l42_article) else topic.title.substringBefore(" ("),
-                                        topic.level) { viewModel.onIntent(LibraryIntent.OpenGrammar(topic)) }
+                                    StudyListRow(index, VajehbanIcons.TabLibrary, topic.shortTitle(),
+                                        stringResource(Res.string.lib_minutes, topic.level, topic.studyMinutes().toFa())) { viewModel.onIntent(LibraryIntent.OpenGrammar(topic)) }
                                 }
                             }
                             LibraryCategory.READING -> {
@@ -333,8 +338,10 @@ fun LibraryScreen(
                                 if (items.isEmpty()) Text(stringResource(if (available.isEmpty()) Res.string.reader_empty else Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, story ->
                                     StudyListRow(index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
-                                        if (personal) stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa()) else listOf(story.level, story.titleDe.takeIf { story.titleFa.isNotBlank() }.orEmpty())
-                                            .filter { it.isNotBlank() }.joinToString(" · ")) {
+                                        if (personal) stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa()) else {
+                                            val count = story.wordCount()
+                                            stringResource(Res.string.lib_read_time, count.toFa(), ((count + 29) / 30).coerceAtLeast(1).toFa())
+                                        }) {
                                         viewModel.onIntent(LibraryIntent.OpenStory(story))
                                     }
                                 }

@@ -289,7 +289,7 @@ private fun Dictation(s: PracticeDrillState, send: Send) {
     }
     if (!s.isAnswered) {
         VajehbanTextField(s.dictationInput, { send(PracticeIntent.DictationChanged(it)) },
-            stringResource(Res.string.drill_hint), inputDirection = TextDirection.Ltr)
+            stringResource(Res.string.drill_hint), inputDirection = TextDirection.Ltr, fieldIcon = VajehbanIcons.Pencil)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("ß", "ü", "ö", "ä").forEach { letter ->
                 Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(c.surface)
