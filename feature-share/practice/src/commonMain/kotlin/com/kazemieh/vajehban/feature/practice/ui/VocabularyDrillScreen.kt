@@ -33,20 +33,26 @@ import org.jetbrains.compose.resources.stringResource
 internal fun VocabularyDrillScreen(state: PracticeDrillState, send: (PracticeIntent) -> Unit) {
     val c = VajehbanTheme.colors
     val daily = state.drillType == "wordday"
+    val saved = state.familyIndex in state.savedFamilies
     val family = PracticeCatalog.wordFamilies[state.familyIndex]
     val prompt = stringResource(Res.string.dr9_meaning)
     Box(Modifier.fillMaxSize().background(c.canvas)) {
         Column(Modifier.fillMaxSize().imePadding()) {
             DetailHeading(stringResource(if (daily) Res.string.daily_word else Res.string.d41_family),
                 { send(PracticeIntent.Close) },
-                if (daily) stringResource(Res.string.daily_word_sentence) else stringResource(Res.string.dr9_add_all),
-                { send(if (daily) PracticeIntent.ToggleHint else PracticeIntent.AddFamilyToLeitner(family)) })
+                when {
+                    daily -> stringResource(Res.string.daily_word_sentence)
+                    state.savingFamily || saved -> null
+                    else -> stringResource(Res.string.dr9_add_all)
+                },
+                { send(if (daily) PracticeIntent.ToggleHint else PracticeIntent.AddFamilyToLeitner) },
+                if (daily) VajehbanIcons.Pencil else VajehbanIcons.Add)
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val scroll = key(state.familyIndex, state.showingHint) { rememberScrollState() }
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     if (!daily) {
-                        WordIllustration(family.root, 160.dp)
+                        WordIllustration(family.root, 164.dp)
                         BidiText(family.root, Modifier.fillMaxWidth(), color = c.ink, fontSize = 30.sp,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
                         Text(family.fa, color = c.muted, fontSize = 15.sp)
@@ -58,15 +64,20 @@ internal fun VocabularyDrillScreen(state: PracticeDrillState, send: (PracticeInt
                                 val active = index == state.familyIndex
                                 BidiText(entry.root, Modifier.clip(RoundedCornerShape(14.dp))
                                     .background(if (active) c.primary else c.secondary)
-                                    .selectable(active, role = Role.Tab) { send(PracticeIntent.SelectFamily(index)) }.padding(14.dp),
+                                    .selectable(active, enabled = !state.savingFamily, role = Role.Tab) { send(PracticeIntent.SelectFamily(index)) }.padding(14.dp),
                                     color = if (active) c.inverse else c.ink, fontWeight = FontWeight.Bold)
                             }
                         }
                     } else DailyEntry(state, send)
                 }
                 if (!daily) {
+                    when {
+                        state.savingFamily -> Text(stringResource(Res.string.d41_saving), color = c.muted)
+                        saved -> Text(stringResource(Res.string.family_saved), color = c.success)
+                        state.familySaveFailed -> Text(stringResource(Res.string.family_failed), color = c.error)
+                    }
                     VajehbanPrimaryButton(stringResource(Res.string.dr9_family),
-                        { send(PracticeIntent.DrillWords(family.members, prompt)) }, Modifier.fillMaxWidth())
+                        { send(PracticeIntent.DrillWords(family.members, prompt)) }, Modifier.fillMaxWidth(), enabled = !state.savingFamily)
                 } else if (state.dailyWord != null) {
                     if (state.dailySaveFailed) Text(stringResource(Res.string.d41_save_error), color = c.error)
                     VajehbanPrimaryButton(stringResource(when {
@@ -88,7 +99,7 @@ private fun SpokenRow(de: String, fa: String, send: (PracticeIntent) -> Unit) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(fa, Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
         BidiText(de, Modifier.weight(1.3f), color = c.ink, textAlign = TextAlign.Left, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-        Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(20.dp), c.brand)
+        Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, de), Modifier.size(20.dp), c.brand)
     }
 }
 
@@ -120,7 +131,7 @@ private fun DailyEntry(state: PracticeDrillState, send: (PracticeIntent) -> Unit
     val term = listOfNotNull(word.article ?: entry?.article, word.de).joinToString(" ")
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { send(PracticeIntent.Speak(term)) },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        BidiText(term, Modifier.weight(1f), fontSize = 31.sp, fontWeight = FontWeight.Bold, color = c.ink, textAlign = TextAlign.Left)
+        BidiText(term, Modifier.weight(1f), fontSize = 32.sp, fontWeight = FontWeight.Bold, color = c.ink, textAlign = TextAlign.Left)
         Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(30.dp), c.brand)
     }
     val plural = word.plural ?: entry?.plural
@@ -141,8 +152,9 @@ private fun DailyEntry(state: PracticeDrillState, send: (PracticeIntent) -> Unit
         }
     }
     val related = remember(word, entry) {
-        val family = PracticeCatalog.wordFamilies.firstOrNull { group ->
-            group.members.any { it.first.equals(word.de, true) }
+        val saved = state.familyIndex in state.savedFamilies
+    val family = PracticeCatalog.wordFamilies.firstOrNull { group ->
+            group.root.equals(word.de, true) || group.members.any { it.first.equals(word.de, true) }
         }
         val siblings = family?.members.orEmpty().filterNot { it.first.equals(word.de, true) }
             .map { (de, fa, article) -> listOfNotNull(article, de).joinToString(" ") to fa }

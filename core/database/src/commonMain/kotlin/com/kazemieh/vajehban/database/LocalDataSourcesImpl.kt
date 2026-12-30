@@ -55,6 +55,7 @@ private fun decodeLongList(raw: String): List<Long> =
 class WordLocalDataSourceImpl(
     private val db: VajehbanDatabase,
 ) : WordLocalDataSource {
+    override suspend fun withWordTransaction(write: suspend () -> Unit) = db.transaction { write() }
     override fun observeActiveWords(): Flow<List<Word>> =
         db.wordQueries.selectAllActive().asFlow().mapToList(Dispatchers.Default).map { rows ->
             rows.map { it.toDomain() }

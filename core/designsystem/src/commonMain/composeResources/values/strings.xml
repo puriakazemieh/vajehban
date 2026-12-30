@@ -1062,4 +1062,6 @@
     <string name="challenge_cost">Was kostet …?</string>
     <string name="challenge_order">درخواست مؤدبانه</string>
     <string name="challenge_ask">پرسیدن قیمت</string>
+    <string name="family_saved">همهٔ واژه‌ها در لایتنر هستند</string>
+    <string name="family_failed">ذخیرهٔ گروه انجام نشد. دوباره تلاش کن.</string>
 </resources>

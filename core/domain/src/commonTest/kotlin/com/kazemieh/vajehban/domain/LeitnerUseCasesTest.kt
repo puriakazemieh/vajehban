@@ -43,6 +43,7 @@ class LeitnerUseCasesTest {
     private val gamFlow = MutableStateFlow(GamificationProfile(coins = 100, dailyXp = 0, weeklyXp = 0))
 
     private val fakeWordRepo = object : WordRepository {
+        override suspend fun withWordTransaction(write: suspend () -> Unit) = write()
         private var nextId = 1L
         override fun observeActiveWords() = wordsFlow
         override suspend fun getWordById(id: Long) = wordsFlow.value.firstOrNull { it.id == id }

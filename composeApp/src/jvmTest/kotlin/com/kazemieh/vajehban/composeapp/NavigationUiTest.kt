@@ -475,6 +475,11 @@ class NavigationUiTest {
             onNodeWithText("مطالعه").performClick()
             onNodeWithText("برگرداندن کارت").performClick()
             captureThemes("study")
+            val studyRequests = spoken.size
+            onNodeWithContentDescription("پخش تلفظ").performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > studyRequests }
+            assertEquals("die Bibliothek", spoken.last())
+            smallPreview("smallStudy", "برگرداندن کارت")
             onNodeWithText("کتابخانه").assertIsDisplayed()
             repeat(2) { onNodeWithText("بعدی").performClick() }
             onNodeWithText("پایان مطالعه").performClick()
@@ -483,9 +488,46 @@ class NavigationUiTest {
             open(Screen.WordOfDay, "واژه روز")
             awaitText("افزودن به کیف لغت")
             captureThemes("daily")
+            val dailyRequests = spoken.size
+            onNodeWithContentDescription("پخش تلفظ").performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > dailyRequests }
+            onNodeWithText("افزودن به کیف لغت").performClick()
+            awaitText("به کیف لغت اضافه شد")
+            onNodeWithText("به کیف لغت اضافه شد").assertIsNotEnabled()
+            captureThemes("dailySaved")
             returnHome()
             open(Screen.Families, "تمرین این خانواده")
             captureThemes("families")
+            val familyRequests = spoken.size
+            onNodeWithContentDescription("die Fahrt", substring = true).performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > familyRequests }
+            assertEquals("die Fahrt", spoken.last())
+            val familyDb = File(home, ".vajehban/vajehban_user.db")
+            check(familyDb.isFile)
+            DriverManager.getConnection("jdbc:sqlite:${familyDb.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    val members = "('Fahrt','Fahrer','abfahren','Abfahrt','Fahrrad')"
+                    fun count(join: String) = sql.executeQuery("SELECT COUNT(*) FROM word $join WHERE de IN $members")
+                        .use { check(it.next()); it.getInt(1) }
+                    val cards = "JOIN leitner_card ON word.id=word_id"
+                    val beforeWords = count("")
+                    val beforeCards = count(cards)
+                    sql.execute("CREATE TRIGGER family_failure BEFORE INSERT ON word WHEN NEW.de = 'Abfahrt' BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try {
+                        onNodeWithContentDescription("افزودن به لایتنر").performClick()
+                        awaitText("ذخیرهٔ گروه انجام نشد")
+                        assertEquals(beforeWords, count(""))
+                        assertEquals(beforeCards, count(cards))
+                        captureThemes("familyError")
+                    } finally {
+                        sql.execute("DROP TRIGGER family_failure")
+                    }
+                    onNodeWithContentDescription("افزودن به لایتنر").performClick()
+                    awaitText("همهٔ واژه‌ها در لایتنر هستند")
+                    assertEquals(5, count(cards))
+                    captureThemes("familySaved")
+                }
+            }
             onNodeWithText("تمرین این خانواده").performClick()
             onNodeWithText("تمرین این خانواده").assertDoesNotExist()
             returnHome()

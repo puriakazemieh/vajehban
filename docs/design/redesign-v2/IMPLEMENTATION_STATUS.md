@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۲۸**. مطالعهٔ کیف، واژهٔ روز و خانوادهٔ واژه‌ها.
+**ادامه از ردیف ۲۸**. فاصلهٔ واژهٔ چندخطی، تصویر مرتبط با مثال و فهرست‌های کتابخانه از ردیف ۳۱.
 
 ### مقایسهٔ تصویری دور هفتم
 
@@ -717,6 +717,16 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۴۲ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
 
+### دور هشتم، مطالعه، واژهٔ روز و خانواده
+
+[مطالعه کیف لغت](evidence/pass88study.jpg)، [واژه روز](evidence/pass88daily.jpg)، [خانواده واژه‌ها](evidence/pass88families.jpg)
+
+در [قاب ۳۲۰ با قلم ۱۵۰٪](evidence/pass88smallStudy.jpg) واژه و دکمه‌ها شکسته می‌شوند و فاصلهٔ دو سطر آلمانی کم است. [واژهٔ روز پس از افزودن](evidence/pass88dailySaved.jpg) دکمهٔ غیرفعال دارد. برای تلفظ واژه و عبارت خانوادگی درخواست پخش در آزمون JVM بررسی شد.
+
+در SQLite آزمایشی، درج عضو چهارم خانوادهٔ fahren عمداً متوقف شد. تعداد واژه‌ها و کارت‌های این گروه ثابت ماند. پس از [خطای قابل بازیابی](evidence/pass88familyError.jpg)، تلاش مجدد به [پنج کارت](evidence/pass88familySaved.jpg) و ورود به تمرین منجر شد. ذخیرهٔ گروهی از مسیر دامنه و تراکنش مشترک انجام می‌شود. برای واژه‌های موجود معنی و زمان‌بندی قبلی حفظ می‌شود.
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۴۲ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -750,9 +760,9 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 |25|بازی حافظه|`wpT67` / `kQGHS`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← حافظه|مشاهده|مشاهده|دو تم، رو کردن کارت و زمان واقعی، دو تم JVM و چرخاندن و شروع مجدد · [مقایسه](evidence/pass87memory.jpg)|کنترل کارت با Enter و بازنشانی با حفظ وضعیت در دو تم JVM بررسی شد. صفحه‌خوان دستگاه باز است|
 |26|تطبیق واژه‌ها|`Z9aeOM` / `LVp2P`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تطبیق|مشاهده|مشاهده|هر دو تم، شروع با فارسی و تکمیل ۶ از ۶، تست هر دو ترتیب، دو تم JVM و حفظ انتخاب · [مقایسه](evidence/pass87match.jpg)|انتخاب هر دو ستون و لغو انتخاب با Enter در JVM تست شد. پیمایش کامل با صفحه‌خوان و متن بزرگ باز است|
 |27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← املا|مشاهده|مشاهده|دو تم، ورودی و بررسی پاسخ، بازبینی آیکون مداد، دو تم JVM و تایپ و بررسی · [مقایسه](evidence/pass87dictation.jpg)|درج حرف در محل انتخاب و ارسال با Done در JVM تست شد. صفحه‌کلید و سرعت پخش واقعی موبایل باز است|
-|28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|دو تم، مطالعه از کیف، دو تم JVM و پایان سه کارت · [مقایسه](evidence/pass74study.jpg)|تصویر ردیف وابسته به واژه، متن بلند و صدای خروجی باز است|
-|29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← واژهٔ روز|مشاهده|مشاهده|دو تم، واژهٔ روز از خانه، دو تم JVM با دادهٔ آغازین · [مقایسه](evidence/pass78daily.jpg)|اولویت کارت شخصی و جایگزین فرهنگ برای لایتنر خالی آزموده شد. تصویر و پیوند موضوعی برای همهٔ واژه‌ها موجود نیست|
-|30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← تمرین ← واژگان ← کارت‌های هم‌خانواده|مشاهده|مشاهده|دو تم، خانوادهٔ fahren، دو تم JVM و ورود به تمرین گروه · [مقایسه](evidence/pass74families.jpg)|پنج واژه با فعل و اسم. آزمون ذخیرهٔ گروهی و صدا باز است|
+|28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|دو تم، مطالعه از کیف، دو تم JVM و پایان سه کارت · [مقایسه](evidence/pass88study.jpg)|پخش درخواستی die Bibliothek و اندازهٔ کوچک تست شد. فاصلهٔ سطرهای واژهٔ چندخطی، شنیدن و صفحه‌خوان باز است|
+|29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← واژهٔ روز|مشاهده|مشاهده|دو تم، واژهٔ روز از خانه، دو تم JVM با دادهٔ آغازین · [مقایسه](evidence/pass88daily.jpg)|پخش درخواستی، ذخیره در کیف و غیرفعال شدن دکمه تست شد. واژهٔ klein تصویر مستقیم ندارد|
+|30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← تمرین ← واژگان ← کارت‌های هم‌خانواده|مشاهده|مشاهده|دو تم، خانوادهٔ fahren، دو تم JVM و ورود به تمرین گروه · [مقایسه](evidence/pass88families.jpg)|درخواست پخش die Fahrt، شکست درج چهارم و بازگشت کامل، تلاش مجدد و ورود به تمرین گذشت. شنیدن و خوانش دستگاه باز است|
 |31|گرامر|`Ob1Wo` / `idAMU`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← گرامر|مشاهده|مشاهده|دو تم، فیلتر سطح و نتیجهٔ خالی، باز کردن درس سوم و تمرین، دو تم JVM و شناسهٔ نامعتبر · [مقایسه](evidence/desktop66grammar.jpg)|زمان پیشنهادی اضافه شد. تراکم ردیف‌ها بیشتر از مرجع است. آزمون صفحه‌خوان باز است|
 |32|حرف تعریف اسم‌ها|`WzduQ` / `QVaVV`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← گرامر ← حرف تعریف|مشاهده|مشاهده|دو تم، معرفی، سه اسم، جمله و تمرین، دو تم JVM و ورود مستقیم · [مقایسه](evidence/desktop66articles.jpg)|توضیح تکمیلی قبلی حفظ شده، فاصلهٔ عمودی و وزن متن با مرجع فرق دارد. پخش و متن بزرگ باز است|
 |33|متن‌های خواندنی|`JfpEA` / `kUKtQ`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های خواندنی|مشاهده|مشاهده|دو تم، فیلتر و باز کردن برلین و قطار مونیخ، دو تم JVM و برگشت به فهرست · [مقایسه](evidence/desktop66reading.jpg)|تراکم فهرست، متن بلند و سطح متن شخصی باز است. زمان خواندن از طول متن تخمین زده می‌شود|

@@ -34,6 +34,7 @@ import org.koin.dsl.module
 class WordRepositoryImpl(
     private val local: WordLocalDataSource,
 ) : WordRepository {
+    override suspend fun withWordTransaction(write: suspend () -> Unit) = local.withWordTransaction(write)
     override fun observeActiveWords(): Flow<List<Word>> = local.observeActiveWords()
     override suspend fun getWordById(id: Long): Word? = local.getWordById(id)
     override suspend fun findByGerman(de: String): Word? = local.findByGerman(de)

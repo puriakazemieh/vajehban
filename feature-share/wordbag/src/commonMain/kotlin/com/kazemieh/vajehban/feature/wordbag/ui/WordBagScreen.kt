@@ -106,14 +106,17 @@ fun WordBagScreen(
                                 verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
                                 horizontalAlignment = Alignment.CenterHorizontally) {
                                 WordIllustration(current.word.de, 200.dp)
-                                BidiText(term, color = colors.ink, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                                BidiText(term, color = colors.ink, fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 IconButton({ send(WordBagIntent.Pronounce(term)) },
                                     Modifier.size(72.dp).background(colors.primary, androidx.compose.foundation.shape.CircleShape)) {
                                     Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(34.dp), colors.inverse)
                                 }
                                 Text(if (state.studyFlipped) current.word.fa else stringResource(Res.string.review_hint),
                                     color = if (state.studyFlipped) colors.brand else colors.muted,
-                                    fontSize = if (state.studyFlipped) 22.sp else 16.sp, fontWeight = FontWeight.SemiBold)
+                                    fontSize = if (state.studyFlipped) 22.sp else 16.sp, fontWeight = FontWeight.SemiBold,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                if (state.studyFlipped) com.kazemieh.vajehban.designsystem.components.NoteLinks(current.word, notes)
                             }
                         }
                     }

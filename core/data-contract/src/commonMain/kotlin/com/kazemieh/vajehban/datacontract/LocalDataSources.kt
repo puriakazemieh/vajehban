@@ -19,6 +19,7 @@ import com.kazemieh.vajehban.common.model.WordWithCard
 import kotlinx.coroutines.flow.Flow
 
 interface WordLocalDataSource {
+    suspend fun withWordTransaction(write: suspend () -> Unit)
     fun observeActiveWords(): Flow<List<Word>>
     suspend fun getWordById(id: Long): Word?
     suspend fun findByGerman(de: String): Word?

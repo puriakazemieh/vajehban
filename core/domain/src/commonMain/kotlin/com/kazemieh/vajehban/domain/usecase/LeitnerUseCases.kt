@@ -148,6 +148,12 @@ class AddWordToDestinationUseCase(
     private val leitnerRepository: LeitnerRepository,
     private val wordBagRepository: WordBagRepository,
 ) {
+    suspend fun addAll(words: List<Word>, toBag: Boolean, nowMillis: Long) {
+        wordRepository.withWordTransaction {
+            words.forEach { word -> check(invoke(word, toBag, nowMillis) > 0L) }
+        }
+    }
+
     suspend operator fun invoke(
         word: Word,
         toBag: Boolean,

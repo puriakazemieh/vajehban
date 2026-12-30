@@ -86,6 +86,9 @@ data class PracticeDrillState(
     val dailySaved: Boolean = false,
     val dailySaveFailed: Boolean = false,
     val familyIndex: Int = 0,
+    val savingFamily: Boolean = false,
+    val familySaveFailed: Boolean = false,
+    val savedFamilies: Set<Int> = emptySet(),
     val userSentence: String = "",
     val sentenceFeedback: String? = null,
 ) {
@@ -119,7 +122,7 @@ sealed interface PracticeIntent {
     data object PauseAudio : PracticeIntent
     data object PlayRecordedClip : PracticeIntent
     data class AddPackToBag(val pack: SituationPack) : PracticeIntent
-    data class AddFamilyToLeitner(val family: WordFamily) : PracticeIntent
+    data object AddFamilyToLeitner : PracticeIntent
     data class UserSentenceChanged(val value: String) : PracticeIntent
     data object CheckUserSentence : PracticeIntent
     data object SaveDaily : PracticeIntent
@@ -203,12 +206,12 @@ class PracticeViewModel(
             }
             PracticeIntent.PlayRecordedClip -> _state.value.lastClip?.let { voiceRecorder.playClip(it) }
             is PracticeIntent.AddPackToBag -> addPack(intent.pack)
-            is PracticeIntent.AddFamilyToLeitner -> addFamily(intent.family)
+            PracticeIntent.AddFamilyToLeitner -> addFamily()
             is PracticeIntent.UserSentenceChanged -> _state.update { it.copy(userSentence = intent.value) }
             PracticeIntent.CheckUserSentence -> evaluateSentence()
             PracticeIntent.SaveDaily -> saveDaily()
             is PracticeIntent.SelectFamily -> if (intent.index in PracticeCatalog.wordFamilies.indices) {
-                _state.update { it.copy(familyIndex = intent.index) }
+                _state.update { if (it.savingFamily) it else it.copy(familyIndex = intent.index, familySaveFailed = false) }
             }
             PracticeIntent.ToggleHint -> _state.update { it.copy(showingHint = !it.showingHint) }
             is PracticeIntent.Speak -> if (!state.value.isRecording) viewModelScope.launch {
@@ -602,13 +605,27 @@ class PracticeViewModel(
         }
     }
 
-    private fun addFamily(family: WordFamily) {
+    private fun addFamily() {
+        val current = state.value
+        val index = current.familyIndex
+        if (current.drillType != "families" || current.savingFamily || index in current.savedFamilies) return
+        val family = PracticeCatalog.wordFamilies.getOrNull(index) ?: return
+        val session = generation
+        _state.update { it.copy(savingFamily = true, familySaveFailed = false) }
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            family.members.forEach { (de, fa, art) ->
-                leitnerUseCases.addWord(Word(de = de, fa = fa, article = art, tags = listOf("هم‌خانواده", family.root)), toBag = false, nowMillis = now)
+            try {
+                val members = family.members.map { (de, fa, article) ->
+                    Word(de = de, fa = fa, article = article, tags = listOf(family.root))
+                }
+                leitnerUseCases.addWord.addAll(members, toBag = false, nowMillis = Clock.System.now().toEpochMilliseconds())
+                if (session == generation) _state.update {
+                    it.copy(savingFamily = false, savedFamilies = it.savedFamilies + index)
+                }
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                if (session == generation) _state.update { it.copy(savingFamily = false, familySaveFailed = true) }
             }
-            _effect.send(PracticeEffect.ShowToast("خانواده‌ی «${family.root}» به جعبه ۱ لایتنر اضافه شد"))
         }
     }
 
