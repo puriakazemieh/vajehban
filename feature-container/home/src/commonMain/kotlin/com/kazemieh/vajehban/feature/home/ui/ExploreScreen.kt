@@ -35,10 +35,9 @@ fun ExploreScreen(
     }
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
         Column(Modifier.fillMaxSize()) {
-            OverlayTopBar(
+            DetailHeading(
                 stringResource(Res.string.home_explore),
-                onClose = { viewModel.onIntent(ExploreIntent.Back) },
-                closeIcon = "›",
+                onBack = { viewModel.onIntent(ExploreIntent.Back) },
             )
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
@@ -47,42 +46,68 @@ fun ExploreScreen(
                 VajehbanTextField(
                     state.query,
                     { viewModel.onIntent(ExploreIntent.Search(it)) },
-                    stringResource(Res.string.explore_query),
+                    stringResource(Res.string.explore_query), search = true, clearLabel = stringResource(Res.string.dict_clear),
                 )
                 val items = listOf(
-                    Triple(ExploreTarget.Lessons, stringResource(Res.string.learning_path), VajehbanIcons.TabLessons),
-                    Triple(ExploreTarget.Practice, stringResource(Res.string.explore_practice), VajehbanIcons.Bolt),
-                    Triple(ExploreTarget.Coach, stringResource(Res.string.explore_trainer), VajehbanIcons.Speaker),
-                    Triple(ExploreTarget.Stats, stringResource(Res.string.explore_stats), VajehbanIcons.Compass),
-                    Triple(ExploreTarget.Leitner, stringResource(Res.string.home_leitner_title), VajehbanIcons.TabDictionary),
-                    Triple(ExploreTarget.Library, stringResource(Res.string.tab_library), VajehbanIcons.TabLibrary),
-                    Triple(ExploreTarget.Notes, stringResource(Res.string.explore_notes), VajehbanIcons.Pencil),
-                    Triple(ExploreTarget.Settings, stringResource(Res.string.settings_title), VajehbanIcons.Settings),
-                    Triple(ExploreTarget.Quick, stringResource(Res.string.wid_quick), VajehbanIcons.Add),
-                    Triple(ExploreTarget.Widget, stringResource(Res.string.wid_home), VajehbanIcons.TabHome),
-                    Triple(ExploreTarget.Anki, stringResource(Res.string.wid_anki), VajehbanIcons.Cards),
-                    Triple(ExploreTarget.Welcome, stringResource(Res.string.wid_welcome), VajehbanIcons.Compass),
-                ).filter { it.second.contains(state.query.trim()) }
+                    Triple(ExploreTarget.Lessons, Res.string.e67_path, VajehbanIcons.Path),
+                    Triple(ExploreTarget.Exams, Res.string.e67_exams, VajehbanIcons.TabCourses),
+                    Triple(ExploreTarget.Coach, Res.string.explore_trainer, VajehbanIcons.Brain),
+                    Triple(ExploreTarget.Situations, Res.string.e67_life, VajehbanIcons.TabLibrary),
+                    Triple(ExploreTarget.Leitner, Res.string.e67_review, VajehbanIcons.Cards),
+                    Triple(ExploreTarget.Media, Res.string.lib_media, VajehbanIcons.AudioLines),
+                    Triple(ExploreTarget.League, Res.string.e67_league, VajehbanIcons.Medal),
+                    Triple(ExploreTarget.Anki, Res.string.wid_anki, VajehbanIcons.Cards),
+                    Triple(ExploreTarget.Access, Res.string.access_title, VajehbanIcons.Adjust),
+                    Triple(ExploreTarget.Settings, Res.string.settings_title, VajehbanIcons.Settings),
+                    Triple(ExploreTarget.Practice, Res.string.explore_practice, VajehbanIcons.Bolt),
+                    Triple(ExploreTarget.Stats, Res.string.explore_stats, VajehbanIcons.Compass),
+                    Triple(ExploreTarget.Library, Res.string.tab_library, VajehbanIcons.TabLibrary),
+                    Triple(ExploreTarget.Notes, Res.string.explore_notes, VajehbanIcons.Pencil),
+                    Triple(ExploreTarget.Quick, Res.string.wid_quick, VajehbanIcons.Add),
+                    Triple(ExploreTarget.Widget, Res.string.wid_home, VajehbanIcons.TabHome),
+                    Triple(ExploreTarget.Welcome, Res.string.wid_welcome, VajehbanIcons.Compass),
+                ).map { (target, key, icon) ->
+                    val detail = when (target) {
+                        ExploreTarget.Lessons -> Res.string.e67_plan
+                        ExploreTarget.Exams -> Res.string.e67_test
+                        ExploreTarget.Coach -> Res.string.e67_coach
+                        ExploreTarget.Situations -> Res.string.dr9_situations
+                        ExploreTarget.Leitner -> Res.string.home_leitner_title
+                        ExploreTarget.Media -> Res.string.e67_media
+                        ExploreTarget.League -> Res.string.s52_league
+                        ExploreTarget.Anki -> Res.string.e67_import
+                        ExploreTarget.Access -> Res.string.access_size
+                        else -> null
+                    }
+                    Triple(target, stringResource(key) to (detail?.let { stringResource(it) } ?: ""), icon)
+                }.filter { state.matches(it.second.first, it.second.second) }
                 if (items.isEmpty()) Text(stringResource(Res.string.library_no_match), color = colors.muted)
                 items.chunked(2).forEach { pair ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        pair.forEach { (target, title, icon) ->
+                        pair.forEach { (target, labels, icon) ->
                             val tint = when (target) {
                                 ExploreTarget.Lessons, ExploreTarget.Leitner -> colors.lavender
-                                ExploreTarget.Library, ExploreTarget.Practice -> colors.mint
-                                ExploreTarget.Coach, ExploreTarget.Notes -> colors.amber
-                                ExploreTarget.Stats, ExploreTarget.Settings -> colors.rose
+                                ExploreTarget.Library, ExploreTarget.Practice, ExploreTarget.Exams, ExploreTarget.Media -> colors.mint
+                                ExploreTarget.Coach, ExploreTarget.Notes, ExploreTarget.League -> colors.amber
+                                ExploreTarget.Stats, ExploreTarget.Settings, ExploreTarget.Situations, ExploreTarget.Anki -> colors.rose
                                 ExploreTarget.Widget, ExploreTarget.Welcome -> colors.lavender
-                                ExploreTarget.Quick, ExploreTarget.Anki -> colors.mint
+                                ExploreTarget.Quick, ExploreTarget.Access -> colors.mint
                             }
                             VajehbanCard(
                                 modifier = Modifier.weight(1f).heightIn(min = 104.dp),
                                 backgroundColor = tint, borderColor = tint,
                                 onClick = { viewModel.onIntent(ExploreIntent.Open(target)) },
                             ) {
-                                Icon(icon, null, tint = colors.ink)
+                                Icon(icon, null, tint = when (tint) {
+                                    colors.lavender -> colors.brand
+                                    colors.mint -> colors.success
+                                    colors.amber -> colors.onAmber
+                                    else -> colors.pink
+                                })
                                 Spacer(Modifier.height(10.dp))
-                                Text(title, color = colors.ink, style = MaterialTheme.typography.titleMedium)
+                                Text(labels.first, color = colors.ink, style = MaterialTheme.typography.titleMedium)
+                                if (labels.second.isNotBlank()) Text(labels.second, color = colors.muted,
+                                    style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }

@@ -6,9 +6,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 
-enum class ExploreTarget { Lessons, Practice, Coach, Stats, Leitner, Library, Notes, Settings, Widget, Quick, Anki, Welcome }
+enum class ExploreTarget { Exams, Media, Situations, League, Access, Lessons, Practice, Coach, Stats, Leitner, Library, Notes, Settings, Widget, Quick, Anki, Welcome }
 
-data class ExploreState(val query: String = "")
+data class ExploreState(val query: String = "") {
+    fun matches(title: String, detail: String): Boolean {
+        fun String.normalize() = replace('ي', 'ی').replace('ك', 'ک').replace('‌', ' ')
+        val tokens = query.normalize().split(' ').filter(String::isNotBlank)
+        val text = (title + " " + detail).normalize()
+        return tokens.all { text.contains(it, ignoreCase = true) }
+    }
+}
 
 sealed interface ExploreIntent {
     data class Search(val query: String) : ExploreIntent

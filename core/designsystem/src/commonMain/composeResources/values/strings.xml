@@ -814,4 +814,16 @@
     <string name="o55_more">هدف‌های بیشتر</string>
     <string name="o55_less">نمایش کمتر</string>
     <string name="o55_device">داده‌های این دستگاه</string>
+    <string name="e67_path">مسیر من</string>
+    <string name="e67_exams">آزمون رسمی</string>
+    <string name="e67_life">زبان در زندگی</string>
+    <string name="e67_review">مرور هوشمند</string>
+    <string name="e67_league">باشگاه</string>
+    <string name="e67_plan">تعیین سطح و برنامه</string>
+    <string name="e67_test">آزمون و شبیه‌ساز</string>
+    <string name="e67_coach">خواندن و نگارش</string>
+    <string name="e67_media">خبر و پادکست</string>
+    <string name="e67_access">اندازه متن و دسترس‌پذیری</string>
+    <string name="e67_sub">نمایش ترجمهٔ زیرنویس ویدیو</string>
+    <string name="e67_import">ورود از فایل</string>
 </resources>

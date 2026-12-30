@@ -7,9 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۶۷**. ۶۴ و ۶۵ قبلاً بازبینی شده‌اند. ۶۶ مانند ۵۱ در انتظار نتیجهٔ معتبر پرداخت است. ۱۰۸ نیز در مرحلهٔ ۴۸ بررسی شد.
+**ادامه از ردیف ۷۰**. تعیین سطح، برنامه، الفبا، سرفصل و آزمون. ردیف ۱۰۸ قبلاً همراه ۴۸ بررسی شده است.
 
-در دور سوم ۵۹ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۵۵، ۵۸ تا ۶۱، ۶۳ تا ۶۵ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰، ۵۴، ۵۶، ۵۷ و ۶۲ تغییر و دوباره بررسی شد. برای ۴۷ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
+در دور سوم ۶۲ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۹، ۵۲، ۵۳، ۵۵، ۵۸ تا ۶۱، ۶۳ تا ۶۵، ۶۷ تا ۶۹ و ۱۰۸) و بخش محلی ردیف‌های ۴۵، ۵۰، ۵۴، ۵۶، ۵۷ و ۶۲ تغییر و دوباره بررسی شد. برای ۴۴ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
@@ -225,6 +225,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [حساب](evidence/profile55.jpg)، [تنظیمات](evidence/settings55.jpg)، [اعلان](evidence/alarm55.jpg)، [همگام‌سازی](evidence/sync55.jpg) و [پشتیبان](evidence/files55.jpg). هیچ همگام‌سازی یا تحویل اعلان انجام نشد. [کنترل‌های محلی](evidence/flow55.jpg). هدف آزمایشی از ۵۰ به ۱۰۰ تغییر یافت، مقدار ذخیره‌شده بازخوانی و سپس به ۵۰ بازگردانده شد. خروج بدون ذخیره زمان اعلان را از ۲۰:۳۰ به ۲۰:۱۵ برگرداند. نام و ایمیل آزمایشی هنگام تغییر تم باقی ماندند، با ادامه به عنوان مهمان وارد حساب محلی شدیم و مسیر لیگ باز شد. تغییر نام و ذخیرهٔ نمایه انجام نشد.
 - بیلد تجمیعی در ۱ دقیقه و ۱۹ ثانیه موفق شد. ۷۷ تست JVM و سرور بدون خطا یا پرش. دو تست جدید الزامی بودن نام در فرم ساخت و اعتبار اولیهٔ ایمیل را بررسی می‌کنند. JS و iOS Simulator فقط کامپایل شدند.
 
+### دور سوم، کاوش، ظاهر و دسترس‌پذیری
+
+- [کاوش](evidence/explore67.jpg)، [ظاهر](evidence/theme67.jpg) و [دسترس‌پذیری](evidence/access67.jpg). جست‌وجو با کاف و یای عربی و فارسی و چند عبارت در عنوان و توضیح آزمایش شد. انتخابگر اندازه پنج مقدار پیشین را حفظ کرد. کنترل ترجمهٔ فارسی در درس ویدیو به تنظیمات پایدار اضافه شد و مقدار قبلی به طور پیش‌فرض روشن است.
+- [آزمون‌های Android](evidence/flow67.jpg). کاوش به فهرست آزمون‌ها رسید. خروج بدون ذخیره، پیش‌نمایش ۱۱۵ درصد و خاموش کردن ترجمه را به ۱۰۰ درصد و روشن بازگرداند. پیوند دسترس‌پذیری از ظاهر و لغو پیش‌نمایش روشن نیز بررسی شد.
+- بیلد تجمیعی در ۱ دقیقه و ۳۹ ثانیه موفق شد. ۷۹ تست JVM و سرور، بدون خطا یا پرش. تست‌های جدید جست‌وجوی چندواژه‌ای و پیش‌فرض و ذخیرهٔ ترجمهٔ ویدیو را پوشش دادند. JS و iOS Simulator فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -297,9 +303,9 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |64|کیف خالی|`Av7SB` / `yEzRh`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|خانه ← کیف ← انتقال همه|مشاهده|مشاهده|دو تم، کیف خالی و ورود به فرم|کنترل تمرین سریع و افزودن حفظ شد. Back از تب فرهنگ به خانه می‌رود. آزمون متن ۱۵۰٪ باقی است|
 |65|پایان مرور|`HuOLi` / `uuQAe`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|پایان صف مرور|مشاهده|مشاهده|دو تم، جلسه ۱۲ کارتی و برگشت به خانه|تغییر واقعی جعبه؛ آزمایش افزایش متن، صفحه‌خوان و مرزهای FSRS در UI باقی است|
 |66|پرداخت ناموفق|`QOfsx` / `DzPLy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
-|67|کاوش در واژه‌بان|`UrXaF` / `WECPD`|نیازمند توسعه|[ExploreScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/ExploreScreen.kt)|خانه ← قطب‌نما|مشاهده|مشاهده|باز کردن در دو تم|۸ مقصد و جست‌وجوی محلی، پوشش مقصدهای باقی‌مانده و RTL|
-|68|ظاهر برنامه|`XNsVL` / `zTZwx`|موجود و نیازمند بازطراحی|[AppearanceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/AppearanceScreen.kt)|تنظیمات ← ظاهر|مشاهده|مشاهده|پیش‌نمایش و ذخیره|آزمون ذخیره و لغو روی سایر پلتفرم‌ها و تطبیق انتخابگر|
-|69|دسترس‌پذیری|`PCWPC` / `RQ9De`|نیازمند توسعه|[PreferenceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/PreferenceScreen.kt)|تنظیمات ← دسترس‌پذیری|مشاهده|مشاهده|باز کردن در دو تم|آزمون لغو، ذخیره و بازیابی، خوانش صفحه و کاهش حرکت|
+|67|کاوش در واژه‌بان|`UrXaF` / `WECPD`|نیازمند توسعه|[ExploreScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/ExploreScreen.kt)|خانه ← قطب‌نما|مشاهده|مشاهده|دو تم و پیمایش به ابزار|۱۷ مقصد و جست‌وجو در عنوان و توضیح، چیدمان دو ستونی. آزمون همهٔ مقصدها در عرض کم باقی است|
+|68|ظاهر برنامه|`XNsVL` / `zTZwx`|موجود و نیازمند بازطراحی|[AppearanceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/AppearanceScreen.kt)|تنظیمات ← ظاهر|مشاهده|مشاهده|دو تم و ورود به دسترس‌پذیری|تغییر خودکار هنگام غروب و آزمون لغو و ذخیره روی سایر پلتفرم‌ها باز است|
+|69|دسترس‌پذیری|`PCWPC` / `RQ9De`|نیازمند توسعه|[PreferenceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/PreferenceScreen.kt)|تنظیمات ← دسترس‌پذیری|مشاهده|مشاهده|دو تم و پیش‌نمایش اندازه|ترجمهٔ زیرنویس قابل ذخیره است. آزمون صفحه‌خوان، کاهش حرکت و خوانش خودکار کارت باز است|
 |70|تعیین سطح|`rqkDO` / `u4sWk`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← تعیین سطح|مشاهده|مشاهده|دو تم Android|چهار پرسش محلی با توضیح ذخیره سطح. اعتبارسنجی سطح در دسترس نیست|
 |71|تعیین سطح تطبیقی|`nxz61` / `tiKG7`|وابسته به سرویس|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مسدود|مسدود|آزمون ثابت در دو تم، بدون تطبیق|بانک سؤال کالیبره و منطق معتبر تعیین سطح تطبیقی|
 |72|نتیجه تعیین سطح|`pYcmR` / `nar7M`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← تعیین سطح ← پایان|مشاهده|مشاهده|دو تم Android|۴ از ۴ و B2 در شبیه‌ساز. تفکیک مهارت نیازمند بانک معتبر|

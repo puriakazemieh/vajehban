@@ -7,6 +7,15 @@ import kotlin.test.assertTrue
 
 class LessonPreferencesTest {
     @Test
+    fun subtitlesKeepPreviousDefaultAndPersistChanges() {
+        val storage = MapSettings()
+        val prefs = VajehbanPreferences(storage)
+        assertTrue(prefs.snapshot.value.videoTranslation)
+        prefs.update { it.copy(videoTranslation = false) }
+        assertEquals(false, VajehbanPreferences(storage).snapshot.value.videoTranslation)
+    }
+
+    @Test
     fun courseBookmarksAreSeparateFromLessonsAndSubscription() {
         val storage = MapSettings()
         val prefs = VajehbanPreferences(storage)

@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,6 +26,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
+    LaunchedEffect(isGoal) { if (!isGoal) viewModel.onIntent(SettingsIntent.ResetAccessDraft) }
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { if (it == SettingsEffect.NavigateBack) onBack() }
     }
@@ -74,19 +76,19 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                         BidiText(stringResource(Res.string.access_german), fontSize = size, color = colors.ink)
                         Text(stringResource(Res.string.access_persian), fontSize = size, color = if (state.highContrast) colors.ink else colors.muted)
                     }
-                    Text(stringResource(Res.string.access_size), color = colors.ink)
-                    Column(Modifier.selectableGroup()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(stringResource(Res.string.access_size), color = colors.ink)
+                        Text((state.scale * 100 + 0.5f).toInt().toFa() + "٪", color = colors.brand)
+                    }
+                    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         listOf(90, 100, 115, 130, 150).forEach { percent ->
                             val scale = percent / 100f
                             val selected = state.scale == scale
-                            Row(
-                                Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected, role = Role.RadioButton) {
-                                    viewModel.onIntent(SettingsIntent.SetFontScale(scale))
-                                },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                RadioButton(selected, onClick = null)
-                                Text(percent.toFa() + "٪", Modifier.padding(horizontal = 12.dp), color = colors.ink)
+                            Box(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                .background(if (selected) colors.primary else colors.secondary)
+                                .selectable(selected, role = Role.RadioButton) { viewModel.onIntent(SettingsIntent.SetFontScale(scale)) }
+                                .heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+                                Text(percent.toFa() + "٪", color = if (selected) colors.inverse else colors.ink, fontSize = 14.sp)
                             }
                         }
                     }
@@ -95,6 +97,9 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                     }
                     ToggleRow(stringResource(Res.string.access_motion), state.reducedMotion) {
                         viewModel.onIntent(SettingsIntent.ToggleMotion)
+                    }
+                    ToggleRow(stringResource(Res.string.e67_sub), state.videoTranslation) {
+                        viewModel.onIntent(SettingsIntent.ToggleVideoTranslation)
                     }
                 }
             }

@@ -16,7 +16,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
+import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import com.kazemieh.vajehban.designsystem.components.SceneImage
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.generated.resources.*
@@ -26,7 +26,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
+fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { if (it == SettingsEffect.NavigateBack) onBack() }
@@ -35,7 +35,7 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinView
     val colors = VajehbanTheme.colors
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
         Column(Modifier.fillMaxSize()) {
-            OverlayTopBar(stringResource(Res.string.appearance_title), onBack, closeIcon = "›")
+            DetailHeading(stringResource(Res.string.appearance_title), onBack)
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -67,6 +67,10 @@ fun AppearanceScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinView
                             )
                         }
                     }
+                }
+                com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(), onClick = onAccess) {
+                    Text(stringResource(Res.string.e67_access), color = colors.ink, style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(Res.string.access_size), color = colors.muted)
                 }
                 TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.appearance_cancel), color = colors.brand)

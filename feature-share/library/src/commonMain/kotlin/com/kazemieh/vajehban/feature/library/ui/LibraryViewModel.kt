@@ -57,6 +57,7 @@ data class LibraryState(
     val stories: List<ReadingStoryUi> = LibraryCatalog.stories,
     val readerOffset: Int = 0,
     val selectedStory: ReadingStoryUi? = null,
+    val videoTranslation: Boolean = true,
     val bilingualParallel: Boolean = true,
     val showImportBox: Boolean = false,
     val importing: Boolean = false,
@@ -139,6 +140,9 @@ class LibraryViewModel(
     )
 
     init {
+        viewModelScope.launch {
+            preferences.snapshot.collect { prefs -> _state.update { it.copy(videoTranslation = prefs.videoTranslation) } }
+        }
         viewModelScope.launch {
             notes.observeNotes().collect { rows ->
                 val personal = rows.filter { READER_TAG in it.tags && it.deletedAt == null }.map(::asReaderText)

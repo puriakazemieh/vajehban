@@ -561,6 +561,7 @@ fun App(
                         onOpen = { target ->
                             when (target) {
                                 ExploreTarget.Lessons -> {
+                                    lessons.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.PATH))
                                     clearOverlays()
                                     currentTab = MainTab.LESSONS
                                 }
@@ -568,6 +569,19 @@ fun App(
                                     clearOverlays()
                                     currentTab = MainTab.LIBRARY
                                 }
+                                ExploreTarget.Exams -> {
+                                    lessons.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.EXAMS))
+                                    currentTab = MainTab.LESSONS
+                                    clearOverlays()
+                                }
+                                ExploreTarget.Media -> {
+                                    library.onIntent(LibraryIntent.OpenCategory(com.kazemieh.vajehban.feature.library.ui.LibraryCategory.MEDIA))
+                                    currentTab = MainTab.LIBRARY
+                                    clearOverlays()
+                                }
+                                ExploreTarget.Situations -> pushOverlay(Screen.Drill("situations"))
+                                ExploreTarget.League -> pushOverlay(Screen.StatsDetail(StatsTab.LEAGUE.name))
+                                ExploreTarget.Access -> pushOverlay(Screen.Accessibility)
                                 ExploreTarget.Practice -> pushOverlay(Screen.PracticeHub)
                                 ExploreTarget.Notes -> pushOverlay(Screen.Notes)
                                 ExploreTarget.Leitner -> pushOverlay(Screen.LeitnerHome)
@@ -587,6 +601,7 @@ fun App(
                             onBack = { popOverlay() },
                         )
                     is Screen.Appearance -> com.kazemieh.vajehban.feature.settings.ui.AppearanceScreen(
+                        onAccess = { pushOverlay(Screen.Accessibility) },
                         onBack = { popOverlay() },
                     )
                     is Screen.Settings, is Screen.SettingsDetail -> SettingsScreen(

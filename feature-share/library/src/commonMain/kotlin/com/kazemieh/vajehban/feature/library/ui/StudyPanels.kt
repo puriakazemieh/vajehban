@@ -335,7 +335,7 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                                     }
                                 }
                             }
-                            Text(fa, color = c.muted, fontSize = 14.sp)
+                            if (s.videoTranslation) Text(fa, color = c.muted, fontSize = 14.sp)
                         }
                     }
                     Text(v.descFa, color = c.muted)
