@@ -241,6 +241,19 @@ class NavigationUiTest {
                     snapshot("$theme-$name")
                 }
             }
+            fun smallPreview(name: String, button: String) {
+                runOnIdle {
+                    narrow.value = true
+                    prefs.update { it.copy(fontScale = 1.5f) }
+                }
+                onNodeWithText(button).assertIsDisplayed()
+                captureThemes(name)
+                runOnIdle {
+                    narrow.value = false
+                    prefs.update { it.copy(fontScale = 1f) }
+                }
+                onNodeWithText(button).assertIsDisplayed()
+            }
             fun visibleText(value: String) = onAllNodesWithText(value, substring = true).fetchSemanticsNodes().isNotEmpty()
             val words = mapOf("Bibliothek" to "کتابخانه", "Reise" to "سفر", "wichtig" to "مهم")
             val radio = SemanticsMatcher.expectValue(
@@ -260,7 +273,7 @@ class NavigationUiTest {
                     }
                     2, 3 -> {
                         val word = words.entries.single { visibleText(it.value) }.key
-                        onNode(hasSetTextAction()).performTextReplacement(if (index == 2) word.dropLast(1) else word)
+                        onNode(hasSetTextAction()).performTextReplacement(if (index == 2) "xx" + word.drop(2) else word)
                     }
                     4, 5 -> {
                         waitUntil(timeoutMillis = 5000) { spoken.size >= index - 3 }
@@ -273,9 +286,19 @@ class NavigationUiTest {
                 val next = if (index == 7) "دیدن نتیجه" else "سؤال بعدی"
                 awaitText(next)
                 when (index) {
-                    0 -> captureThemes("translation")
-                    2 -> captureThemes("spelling")
-                    6 -> captureThemes("gender")
+                    0 -> {
+                        captureThemes("translation")
+                        smallPreview("smallTranslation", next)
+                    }
+                    2 -> {
+                        onAllNodesWithText("حرف شمارهٔ", substring = true, useUnmergedTree = true).assertCountEquals(2)
+                        captureThemes("spelling")
+                        smallPreview("smallSpelling", next)
+                    }
+                    6 -> {
+                        captureThemes("gender")
+                        smallPreview("smallGender", next)
+                    }
                 }
                 onNodeWithText(next).performClick()
             }
@@ -284,6 +307,7 @@ class NavigationUiTest {
             captureThemes("result")
             onNodeWithText("مرور اشتباهات").performClick()
             awaitText("۲ واژه برای تمرین")
+            onAllNodesWithText("حرف شمارهٔ", substring = true, useUnmergedTree = true).assertCountEquals(2)
             captureThemes("mistakes")
             onNodeWithText("تمرین دوباره").assertIsEnabled().performClick()
             awaitText("معنی واژه چیست؟")
@@ -340,6 +364,7 @@ class NavigationUiTest {
             onNodeWithTag("sentence-slot-0").performClick()
             onNodeWithTag("sentence-slot-1").performClick()
             captureThemes("arrange")
+            smallPreview("smallArrange", "بررسی جمله")
             onNodeWithTag("sentence-slot-0").assertIsNotEnabled()
             escape()
             awaitText("تمرین سریع")
@@ -434,6 +459,9 @@ class NavigationUiTest {
                         onNodeWithText("تک‌واژه").performClick()
                         fields[2].assertTextContains(example)
                     }
+                    smallPreview("smallManual", "ذخیره واژه")
+                    fields[0].assertTextContains(sample, substring = true)
+                    fields[2].assertTextContains(example)
                     onNodeWithText("ذخیره واژه").performClick()
                     waitUntil(timeoutMillis = 8000) { onAllNodesWithTag("main-tab-HOME").fetchSemanticsNodes().isNotEmpty() }
                     sql.executeQuery("SELECT article,example_de FROM word JOIN leitner_card ON word.id=word_id WHERE de='$sample'").use {

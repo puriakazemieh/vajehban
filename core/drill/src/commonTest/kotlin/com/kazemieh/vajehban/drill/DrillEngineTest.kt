@@ -8,6 +8,33 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DrillEngineTest {
+    @Test fun multipleHintsCanBeAppliedWithoutReindexingTheAnswer() {
+        for ((input, target) in listOf(
+            "Banhhofx" to "Bahnhof", "Huasx" to "Haus", "Bnhof" to "Bahnhof",
+            "Stadttx" to "Stadt", "Schlißen" to "schließen", "Bisliothak" to "Bibliothek",
+        )) {
+            var text = input
+            for (hint in spellingCorrections(input, target)) {
+                val start = hint.position - 1
+                val width = when (hint.issue) {
+                    SpellingIssue.MISSING -> 0
+                    SpellingIssue.SWAPPED -> 2
+                    else -> 1
+                }
+                text = text.replaceRange(start, start + width, hint.expected)
+            }
+            assertTrue(target.equals(text, ignoreCase = true), "$input -> $text")
+        }
+    }
+
+    @Test fun multipleHintsSkipDistantAndAcceptedSpellings() {
+        for (input in listOf("strasse", "Straße", "", "Lampe", "x".repeat(5000))) {
+            assertTrue(spellingCorrections(input, "Straße").isEmpty())
+        }
+        assertEquals(2, spellingCorrections("Huasx", "Haus").size)
+        assertTrue(spellingCorrections("Zug", "Tag").isEmpty())
+    }
+
     @Test
     fun spellingHintsLocateExactlyOneEditAndRespectAcceptedAnswers() {
         assertEquals(SpellingHint(SpellingIssue.MISSING, 3, "h"), spellingHint("BanHof", "Bahnhof"))

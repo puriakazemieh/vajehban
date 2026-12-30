@@ -180,7 +180,7 @@ fun AddWordScreen(
                         stringResource(Res.string.b36_sentence), modifier = Modifier.heightIn(max = 144.dp), singleLine = false, fieldIcon = VajehbanIcons.Chat, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                     if (state.extra) {
                         // Article selector (der / die / das)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("der", "die", "das").forEach { art ->
                                 val selected = state.selectedArticle == art
                                 val artColor = colors.genderColor(art)
@@ -190,8 +190,8 @@ fun AddWordScreen(
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(if (selected) artColor.copy(alpha = 0.16f) else colors.card)
                                         .border(1.5.dp, if (selected) artColor else colors.border, RoundedCornerShape(10.dp))
-                                        .clickable { viewModel.onIntent(AddWordIntent.ArticleSelected(art)) }
-                                        .padding(vertical = 10.dp),
+                                        .selectable(selected, role = Role.RadioButton) { viewModel.onIntent(AddWordIntent.ArticleSelected(art)) }
+                                        .heightIn(min = 48.dp).padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     BidiText(art, color = if (selected) artColor else colors.textSecondary, fontWeight = FontWeight.ExtraBold)

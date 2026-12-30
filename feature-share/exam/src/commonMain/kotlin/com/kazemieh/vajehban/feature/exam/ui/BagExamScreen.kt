@@ -141,14 +141,20 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
             val questionHeight = (maxHeight - controlsHeight - extraTextSpace).coerceAtLeast(92.dp)
             val scroll = androidx.compose.runtime.key(state.currentIndex, q.skill) { rememberScrollState() }
             Column(Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth().semantics { isTraversalGroup = true }, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    ExamSkill.entries.forEach { skill ->
-                        val active = skill == q.skill
-                        Box(Modifier.weight(1f).semantics { selected = active }.clip(RoundedCornerShape(12.dp))
-                            .background(if (active) c.primary else c.secondary).padding(vertical = 10.dp),
-                            contentAlignment = Alignment.Center) {
-                            Text(skill.labelFa, color = if (active) c.inverse else c.ink, fontSize = 13.sp,
-                                fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium)
+                val perRow = if (this@BoxWithConstraints.maxWidth < 340.dp && scale >= 1.25f || scale >= 1.5f) 2 else 4
+                Column(Modifier.fillMaxWidth().semantics { isTraversalGroup = true },
+                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    ExamSkill.entries.chunked(perRow).forEach { skills ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            skills.forEach { skill ->
+                                val active = skill == q.skill
+                                Box(Modifier.weight(1f).semantics { selected = active }.clip(RoundedCornerShape(12.dp))
+                                    .background(if (active) c.primary else c.secondary).padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center) {
+                                    Text(skill.labelFa, color = if (active) c.inverse else c.ink, fontSize = 13.sp,
+                                        fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium)
+                                }
+                            }
                         }
                     }
                 }
@@ -196,9 +202,10 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                     if (state.isAnswered) {
                         val ok = state.isLastCorrect
                         VajehbanCard(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }, backgroundColor = if (ok) c.positive else c.danger, borderColor = Color.Transparent) {
-                            Text(state.spellingHints[state.currentIndex]?.let { spellingMessage(it) }
-                                ?: stringResource(if (ok) Res.string.exam_hit else Res.string.exam_miss),
+                            val hints = state.spellingHints[state.currentIndex].orEmpty()
+                            if (hints.isEmpty()) Text(stringResource(if (ok) Res.string.exam_hit else Res.string.exam_miss),
                                 color = if (ok) c.success else c.error, fontWeight = FontWeight.Bold)
+                            hints.forEach { Text(spellingMessage(it), color = c.error, fontWeight = FontWeight.Bold) }
                             BidiText(q.expectedInput ?: q.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.success, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -286,7 +293,7 @@ private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                             Text(stringResource(Res.string.ex37_selected, answer), color = c.error)
                             Spacer(Modifier.height(6.dp))
                             Text(stringResource(Res.string.ex37_right, correct), color = c.success)
-                            state.spellingHints[index]?.let {
+                            state.spellingHints[index].orEmpty().forEach {
                                 Text(spellingMessage(it), color = c.muted, fontSize = 14.sp)
                             }
                         }
