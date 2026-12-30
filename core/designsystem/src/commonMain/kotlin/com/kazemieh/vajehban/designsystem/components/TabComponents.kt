@@ -67,9 +67,11 @@ fun DetailHeading(
     action: String? = null,
     onAction: (() -> Unit)? = null,
     icon: ImageVector = VajehbanIcons.More,
+    modifier: Modifier = Modifier,
+    trailingText: String? = null,
 ) {
     val c = VajehbanTheme.colors
-    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onBack) {
             Icon(VajehbanIcons.ArrowRight, org.jetbrains.compose.resources.stringResource(
                 com.kazemieh.vajehban.designsystem.generated.resources.Res.string.review_back
@@ -77,6 +79,10 @@ fun DetailHeading(
         }
         Text(title, Modifier.weight(1f).semantics { heading() }, color = c.ink, fontSize = 24.sp,
             fontWeight = FontWeight(850), lineHeight = 34.sp)
+        if (trailingText != null) {
+            Text(trailingText, Modifier.padding(horizontal = 12.dp), color = c.muted,
+                fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
         if (action != null && onAction != null) {
             IconButton(onAction) { Icon(icon, action, Modifier.size(23.dp), c.ink) }
         }

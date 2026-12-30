@@ -43,7 +43,7 @@ fun WidgetOptionsScreen(
     val choices = mapOf("daily" to Res.string.daily_word_title, "review" to Res.string.wid_review, "add" to Res.string.wid_quick)
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column {
-            OverlayTopBar(stringResource(Res.string.wid_home), { vm.onIntent(WidgetIntent.Back) }, closeIcon = "›")
+            OverlayTopBar(stringResource(Res.string.wid_home), { vm.onIntent(WidgetIntent.Back) })
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

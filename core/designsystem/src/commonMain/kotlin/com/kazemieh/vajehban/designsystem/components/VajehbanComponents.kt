@@ -2,7 +2,6 @@ package com.kazemieh.vajehban.designsystem.components
 
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.kazemieh.vajehban.designsystem.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -344,55 +343,8 @@ fun OverlayTopBar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     trailingText: String? = null,
-    closeIcon: String = "×",
 ) {
-    val colors = VajehbanTheme.colors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(role = Role.Button, onClick = onClose),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(colors.surfaceNeutral),
-                contentAlignment = Alignment.Center,
-            ) {
-                val isBack = closeIcon == "›" || closeIcon == "<" || closeIcon == ">"
-                Icon(
-                    imageVector = if (isBack) VajehbanIcons.ChevronBack else VajehbanIcons.Close,
-                    contentDescription = stringResource(if (isBack) Res.string.review_back else Res.string.close),
-                    tint = colors.textPrimary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = title,
-            color = colors.textPrimary,
-            fontSize = 24.sp,
-            fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        if (trailingText != null) {
-            Text(
-                text = trailingText,
-                color = colors.textSecondary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-    }
+    DetailHeading(title = title, onBack = onClose, modifier = modifier, trailingText = trailingText)
 }
 
 @Composable

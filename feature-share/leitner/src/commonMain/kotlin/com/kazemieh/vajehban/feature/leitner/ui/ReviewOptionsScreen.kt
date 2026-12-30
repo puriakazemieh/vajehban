@@ -147,7 +147,7 @@ fun ReviewOptionsScreen(
     }
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize()) {
-            OverlayTopBar(stringResource(title), onClose = onBack, closeIcon = "›")
+            OverlayTopBar(stringResource(title), onClose = onBack)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (manage) {

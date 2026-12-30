@@ -121,20 +121,37 @@ fun HomeScreen(
                 .padding(start = spacing.pagePadding, end = spacing.pagePadding, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.home_greeting, state.userName),
-                    Modifier.weight(1f).semantics { heading() }, color = colors.ink, fontSize = 25.sp,
-                    fontWeight = FontWeight(850), lineHeight = 35.sp,
-                )
-                Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
-                Text(stringResource(Res.string.home_streak_days, state.streak.toFa()),
-                    Modifier.padding(horizontal = 6.dp), color = colors.orange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenExplore) }, Modifier.size(48.dp)) {
-                    Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), Modifier.size(23.dp), tint = colors.brand)
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stacked = maxWidth < 340.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
+                val greeting: @Composable (Modifier) -> Unit = { modifier ->
+                    Text(
+                        stringResource(Res.string.home_greeting, state.userName),
+                        modifier.semantics { heading() }, color = colors.ink, fontSize = 25.sp,
+                        fontWeight = FontWeight(850), lineHeight = 35.sp,
+                    )
                 }
-                androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenSettings) }, Modifier.size(48.dp)) {
-                    Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
+                val actions: @Composable () -> Unit = {
+                    Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
+                    Text(stringResource(Res.string.home_streak_days, state.streak.toFa()),
+                        Modifier.padding(horizontal = 10.dp), color = colors.orange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenExplore) }, Modifier.size(48.dp)) {
+                        Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), Modifier.size(23.dp), tint = colors.brand)
+                    }
+                    androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenSettings) }, Modifier.size(48.dp)) {
+                        Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
+                    }
+                }
+                if (stacked) {
+                    Column {
+                        greeting(Modifier.fillMaxWidth())
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically) { actions() }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        greeting(Modifier.weight(1f))
+                        actions()
+                    }
                 }
             }
             Column(
@@ -230,7 +247,7 @@ fun HomeScreen(
                             color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight(650),
                             textAlign = androidx.compose.ui.text.style.TextAlign.Left)
                         androidx.compose.material3.IconButton(onClick = { viewModel.onIntent(HomeIntent.SpeakWord) }) {
-                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = colors.brand)
+                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(20.dp), tint = colors.brand)
                         }
                     }
                 }

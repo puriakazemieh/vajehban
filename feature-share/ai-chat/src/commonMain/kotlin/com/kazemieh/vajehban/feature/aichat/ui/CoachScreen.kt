@@ -24,7 +24,7 @@ fun CoachScreen(onBack: () -> Unit, onTool: (AiStudioTab) -> Unit, onVoice: () -
     val c = VajehbanTheme.colors
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column {
-            OverlayTopBar(title = stringResource(Res.string.explore_trainer), onClose = onBack, closeIcon = "›")
+            OverlayTopBar(title = stringResource(Res.string.explore_trainer), onClose = onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SceneImage(Res.drawable.vb_scene_11, 162.dp)

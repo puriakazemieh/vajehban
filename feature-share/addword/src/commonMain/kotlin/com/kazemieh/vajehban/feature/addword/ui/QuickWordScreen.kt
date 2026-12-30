@@ -43,7 +43,7 @@ fun QuickWordScreen(
     }
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize().imePadding()) {
-            OverlayTopBar(stringResource(Res.string.wid_quick), onBack, closeIcon = "›")
+            OverlayTopBar(stringResource(Res.string.wid_quick), onBack)
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 if (text.isNotBlank()) {

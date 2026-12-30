@@ -96,7 +96,6 @@ fun AiStudioScreen(
                     AiStudioTab.TOOLS -> if (state.mnemonicTerm == null) Res.string.coach_syntax else Res.string.z82_action6
                 }),
                 onClose = { viewModel.onIntent(AiStudioIntent.Close) },
-                closeIcon = "›",
             )
 
             // AI Mode Tabs

@@ -875,6 +875,10 @@ class NavigationUiTest {
             }
             for (theme in listOf(ThemeMode.Light, ThemeMode.Dark)) {
                 runOnIdle { prefs.update { it.copy(themeMode = theme) } }
+                onNodeWithText("سلام،", substring = true).performScrollTo().assertIsDisplayed()
+                onNodeWithContentDescription("تنظیمات").assertIsDisplayed()
+                onNodeWithContentDescription("کاوش در واژه‌بان").assertIsDisplayed()
+                snapshot("$theme-smallHome")
                 assertTrue(screens.trySend(Screen.Welcome).isSuccess)
                 awaitText("ادامه بدون حساب")
                 onNodeWithText("حساب دارم، وارد می‌شوم").assertIsDisplayed()
@@ -962,6 +966,7 @@ class NavigationUiTest {
         page(Screen.ReviewOptions("manage"), "مدیریت کارت‌ها", "manage")
         open(Screen.ReviewOptions("night"), "مرور شبانه")
         capture("night")
+        onNodeWithContentDescription("بازگشت").assertHasClickAction().assertIsDisplayed()
         onNodeWithText("کاهش روشنایی").performScrollTo().assertIsOn().performClick().assertIsOff().performClick()
         onNodeWithText("مرور بدون زمان‌سنج").performScrollTo().assertIsOn().performClick().assertIsOff()
         onNodeWithText("شروع مرور").performClick()
