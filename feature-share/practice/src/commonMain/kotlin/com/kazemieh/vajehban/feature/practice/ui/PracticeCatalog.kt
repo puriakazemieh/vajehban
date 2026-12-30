@@ -26,6 +26,22 @@ data class SituationPack(
     val words: List<Triple<String, String, String?>>,
 )
 
+// Suggested practice bands for these sets, not official CEFR classifications.
+internal val dailyBands = linkedMapOf(
+    "sp_cafe" to "A1", "sp_transit" to "A2", "sp_hotel" to "A1", "sp_doctor" to "A2",
+    "sp_shop" to "A1", "sp_job" to "B1",
+)
+
+internal fun situationList(daily: Boolean, level: String?, search: String): List<SituationPack> {
+    val all = PracticeCatalog.situationPacks
+    val pool = if (daily) dailyBands.keys.mapNotNull { id -> all.find { it.id == id } } else all
+    val query = search.trim()
+    return pool.filter { pack ->
+        (!daily || level == null || dailyBands[pack.id] == level) &&
+            (pack.title.contains(query, true) || pack.words.any { it.first.contains(query, true) || it.second.contains(query) })
+    }
+}
+
 object PracticeCatalog {
     val groups = listOf(
         PracticeFeatureGroup(
@@ -154,6 +170,14 @@ object PracticeCatalog {
             Triple("Trinkgeld", "انعام", "das"),
             Triple("bestellen", "سفارش دادن", null),
             Triple("lecker", "خوشمزه", null),
+        )),
+        SituationPack("sp_hotel", "هتل و تحویل اتاق", "", listOf(
+            Triple("Zimmer", "اتاق", "das"),
+            Triple("Schlüssel", "کلید", "der"),
+            Triple("Rezeption", "پذیرش", "die"),
+            Triple("Frühstück", "صبحانه", "das"),
+            Triple("buchen", "رزرو کردن", null),
+            Triple("übernachten", "شب ماندن", null),
         )),
         SituationPack("sp_bank", "بانک و حساب بانکی (Bank)", "🏦", listOf(
             Triple("Girokonto", "حساب جاری", "das"),

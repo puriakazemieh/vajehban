@@ -32,6 +32,8 @@ data class MemoryCard(val id: Int, val text: String, val pairKey: String, val fl
 
 data class PracticeDrillState(
     val search: String = "",
+    val packSearch: Boolean = false,
+    val packLevel: String? = null,
     val expanded: String? = null,
     val sentenceDraft: String = "",
     val sourceWords: List<Triple<String, String, String?>> = emptyList(),
@@ -87,6 +89,8 @@ data class PracticeDrillState(
 sealed interface PracticeIntent {
     data class SelectGroup(val index: Int) : PracticeIntent
     data class StartDrill(val type: String) : PracticeIntent
+    data object TogglePackSearch : PracticeIntent
+    data class FilterPacks(val level: String?) : PracticeIntent
     data class FindPack(val query: String) : PracticeIntent
     data class ExpandPack(val id: String) : PracticeIntent
     data class DailyDraft(val value: String) : PracticeIntent
@@ -155,6 +159,8 @@ class PracticeViewModel(
         when (intent) {
             is PracticeIntent.SelectGroup -> _state.update { it.copy(groupIndex = intent.index) }
             is PracticeIntent.StartDrill -> startDrill(intent.type)
+            PracticeIntent.TogglePackSearch -> _state.update { it.copy(packSearch = !it.packSearch, search = "") }
+            is PracticeIntent.FilterPacks -> _state.update { it.copy(packLevel = intent.level, expanded = null) }
             is PracticeIntent.FindPack -> _state.update { it.copy(search = intent.query) }
             is PracticeIntent.ExpandPack -> _state.update { it.copy(expanded = intent.id.takeUnless { id -> id == it.expanded }) }
             is PracticeIntent.DailyDraft -> _state.update { it.copy(sentenceDraft = intent.value) }

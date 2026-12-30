@@ -769,4 +769,7 @@
     <string name="r45_reply">پاسخ به آلمانی</string>
     <string name="r45_fa">نمایش ترجمه</string>
     <string name="r45_hide">پنهان کردن ترجمه</string>
+    <string name="p48_count">%1$s واژه</string>
+    <string name="p48_band">پیشنهادی %1$s · %2$s</string>
+    <string name="p48_migration">یک موقعیت را انتخاب کن و با واژه‌های کاربردی آن تمرین کن.</string>
 </resources>

@@ -253,13 +253,16 @@ fun PracticeDrillScreen(
 private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewModel, onPlayTts: (String) -> Unit) {
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
-        OverlayTopBar(
-            title = when (state.drillType) {
-                "everyday" -> stringResource(Res.string.dr9_situations)
-                "situations" -> stringResource(Res.string.dr9_migration)
-                "sentenceDaily" -> stringResource(Res.string.dr9_sentence)
-                else -> state.title
-            },
+        val migration = state.drillType == "situations"
+        val packsVisible = migration || state.drillType == "everyday"
+        if (packsVisible) {
+            com.kazemieh.vajehban.designsystem.components.DetailHeading(
+                stringResource(if (migration) Res.string.dr9_migration else Res.string.dr9_situations),
+                { viewModel.onIntent(PracticeIntent.Close) },
+                if (migration) stringResource(Res.string.dr9_find) else null,
+                { viewModel.onIntent(PracticeIntent.TogglePackSearch) }, VajehbanIcons.TabDictionary)
+        } else OverlayTopBar(
+            title = if (state.drillType == "sentenceDaily") stringResource(Res.string.dr9_sentence) else state.title,
             onClose = { viewModel.onIntent(PracticeIntent.Close) },
         )
 
@@ -273,22 +276,49 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
             when (state.drillType) {
                 "situations", "everyday" -> {
                     val daily = state.drillType == "everyday"
-                    SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, 146.dp)
-                    VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
-                        stringResource(Res.string.dr9_find), Modifier.fillMaxWidth())
-                    val q = state.search.trim()
-                    val packs = PracticeCatalog.situationPacks.filter { pack ->
-                        (!daily || pack.id in setOf("sp_cafe", "sp_shop", "sp_doctor", "sp_job")) &&
-                            (pack.title.contains(q, true) || pack.words.any { it.first.contains(q, true) || it.second.contains(q) })
+                    if (daily || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
+                        stringResource(Res.string.dr9_find), Modifier.fillMaxWidth(), search = true)
+                    if (daily) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            (listOf<String?>(null) + dailyBands.values.distinct()).forEach { level ->
+                                val selected = state.packLevel == level
+                                Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    .background(if (selected) colors.primary else colors.secondary)
+                                    .selectable(selected, role = Role.Tab) { viewModel.onIntent(PracticeIntent.FilterPacks(level)) }
+                                    .heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                                    Text(level ?: stringResource(Res.string.drill_all),
+                                        color = if (selected) Color.White else colors.muted, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
+                    SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 152.dp else 162.dp)
+                    if (!daily) Text(stringResource(Res.string.p48_migration), color = colors.ink)
+                    val packs = situationList(daily, state.packLevel, state.search)
                     if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
                     val prompt = stringResource(Res.string.dr9_meaning)
-                    packs.forEach { pack ->
+                    packs.forEachIndexed { index, pack ->
+                        val (ink, tint) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
+                            colors.orange to colors.amber, colors.pink to colors.rose)[index % 4]
                         VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(PracticeIntent.ExpandPack(pack.id)) }) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Icon(VajehbanIcons.TabLibrary, null, tint = colors.brand)
-                                Text(pack.title, color = colors.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                Text(if (pack.id == state.expanded) "−" else "‹", color = colors.muted)
+                                Box(Modifier.size(44.dp).background(tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                                    Icon(when {
+                                        daily -> VajehbanIcons.Chat
+                                        pack.id == "sp_housing" -> VajehbanIcons.TabHome
+                                        pack.id == "sp_job" -> VajehbanIcons.Bag
+                                        pack.id == "sp_doctor" -> VajehbanIcons.Chat
+                                        else -> VajehbanIcons.TabLibrary
+                                    }, null, tint = ink)
+                                }
+                                Column(Modifier.weight(1f)) {
+                                    Text(pack.title.substringBefore(" ("), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    val count = stringResource(Res.string.p48_count, pack.words.size.toFa())
+                                    Text(if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
+                                        color = colors.muted, fontSize = 13.sp)
+                                }
+                                Icon(if (pack.id == state.expanded) VajehbanIcons.Close else VajehbanIcons.Next, null,
+                                    Modifier.size(18.dp), tint = colors.muted)
                             }
                             if (pack.id == state.expanded) {
                                 pack.words.forEach { (de, fa, article) ->

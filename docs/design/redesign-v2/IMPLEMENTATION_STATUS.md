@@ -7,9 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۴۸**. موقعیت‌های روزمره و فهرست مشترک بسته‌های مهاجرت، سپس دوره و پرداخت.
+**ادامه از ردیف ۴۹**. جزئیات دوره، پرداخت و وضعیت‌های خرید.
 
-در دور سوم ۴۸ ردیف غیرمسدود (۱ تا ۴۴، ۴۶، ۴۷، ۶۴ و ۶۵) و بخش محلی ردیف ۴۵ تغییر و دوباره بررسی شد. برای ۵۸ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
+در دور سوم ۵۰ ردیف غیرمسدود (۱ تا ۴۴، ۴۶ تا ۴۸، ۶۴، ۶۵ و ۱۰۸) و بخش محلی ردیف ۴۵ تغییر و دوباره بررسی شد. برای ۵۶ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
@@ -201,6 +201,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [آزمون روی Android](evidence/flow45.jpg). متن آزمایشی Berlin ذخیره شد. پس از رفتن به بخش دوم، تغییر تم و بازگشت به فهرست، باز کردن همان متن بخش دوم را نشان داد. جداسازی خودکار در مرز ۸۰ واژه ممکن است جمله را بین بخش‌ها تقسیم کند.
 - پس از اصلاح دو خطای کامپایل، بیلد تجمیعی در ۲۵ ثانیه موفق شد. ۶۹ تست JVM و سرور بدون خطا یا پرش. حفظ ترتیب ۱۶۱ واژه و بازیابی مستقل شمارهٔ بخش در تنظیمات آزموده شد. JS و iOS شبیه‌ساز فقط کامپایل شدند.
 
+### دور سوم، تمرین موقعیتی و مهاجرت
+
+- [موقعیت‌ها](evidence/day48.jpg) و [بسته‌های مهاجرت](evidence/migration48.jpg). فهرست روزمره اکنون شش بسته دارد. قطار و هتل به آن اضافه شدند و همهٔ موضوع‌های مهاجرت حفظ شدند. شش واژهٔ جدید هتل و سطح پیشنهادی محلی‌اند.
+- [تعامل‌های Android](evidence/flow48.jpg). انتخاب A1 و باز کردن هتل آزمایش شد. جستجوی Fahrkarte به بستهٔ قطار رسید. پس از تطبیق نوار بالا و انتقال جستجوی مهاجرت به آیکون، تصاویر هر دو تم دوباره گرفته شدند.
+- بیلد تجمیعی در ۱ دقیقه و ۱۲ ثانیه و پس از اصلاح نوار بالا در ۳۵ ثانیه موفق شد. ۷۱ تست JVM و سرور بدون خطا یا پرش. تست‌های جدید ترکیب سطح با جستجوی دوزبانه، یکتایی شناسه‌ها و حداقل سه گزینهٔ متمایز برای هر بسته را کنترل می‌کنند. JS و iOS Simulator فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -254,7 +260,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|نمایش ترجمه، پیشنهاد متن و عدم ارسال بدون اجازه|تب‌ها و تأیید ارسال در فرم حفظ شده‌اند. پاسخ، سهمیه، صدای ورودی و خطای شبکه آزمایش نشده‌اند|
 |46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های من|مشاهده|مشاهده|فهرست شخصی، افزودن متن و تغییر تم|سطح آموزشی متن واردشده نامعلوم است. شمار بخش‌ها جایگزین سطح و درصد غیرمستند شد|
 |47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← متن‌های من ← انتخاب متن|مشاهده|مشاهده|ذخیره، بخش دوم، دو تم و بازیابی موقعیت|بررسی تغییر عرض، فونت درشت، متون چندپاراگرافی و خوانش واقعی باقی است|
-|48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← روزمره|مشاهده|مشاهده|دو تم Android|جست‌وجو و بسته‌های قابل بازشدن. سطح‌بندی معتبر بسته‌ها موجود نیست|
+|48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← همه ← موقعیت‌های روزمره|مشاهده|مشاهده|دو تم، فیلتر سطح و بازکردن بسته|سطح پیشنهادی تألیفی است. اعتبارسنجی آموزشی و آزمون افزودن گروهی باقی است|
 |49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و بازگشت از تمرین|تمرین مرتبط به سرفصل آزاد متصل است. منبع دوره و محتوای سفر مرجع در کاتالوگ موجود نیست|
 |50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |51|خرید موفق|`NuLB3` / `ahkf8`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
@@ -314,7 +320,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |105|جای خالی|`HdlGI` / `gl2q5`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← گرامر|مشاهده|مشاهده|دو تم Android|پایان مجموعه و زمان‌ها و تکرار آزمون باز است|
 |106|گوش کن و بچین|`glvJl` / `JBII9`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← صدا|مشاهده|مشاهده|دو تم Android|آزمون تلفظ صوتی، ترتیب و کنترل‌های پخش باقی است|
 |107|جمله روز|`ZnhDX` / `bnwRo`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← روزمره|مشاهده|مشاهده|دو تم Android|جمله بر اساس تاریخ و مخزن محلی، نوشتن و خوانش متن. تحلیل الگوی زبانی باز است|
-|108|بسته‌های مهاجرت|`Zqbfp` / `LkeED`|نیازمند توسعه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← روزمره|مشاهده|مشاهده|دو تم Android|جست‌وجو، بازکردن بسته و ساخت تمرین. ذخیرهٔ گروهی آزموده نشده|
+|108|بسته‌های مهاجرت|`Zqbfp` / `LkeED`|نیازمند توسعه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← همه ← بسته‌های مهاجرت|مشاهده|مشاهده|دو تم و جست‌وجوی واژه|جست‌وجو در فهرست قابل استفاده است. آیکون اختصاصی هر موضوع و آزمون ذخیرهٔ گروهی باز است|
 |109|رسانه‌های من|`WimqK` / `LriYR`|نیازمند توسعه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← رسانه‌های من|مشاهده|مشاهده|دو تم و Back|مسیرهای محلی فعال، اتصال فهرست به کارت‌های دریافت‌شده باز است|
 |110|اخبار آهسته|`rMK7o` / `osXLC`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← رسانه‌های من ← اخبار|مشاهده|مشاهده|دو تم و Back|متن محلی با کنترل سرعت و خوانش، دریافت خبر و پخش واقعی باز است|
 |111|پادکست روزانه|`G583R` / `rPSFI`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← رسانه‌های من ← پادکست|مشاهده|مشاهده|دو تم و Back|خوانش متن موجود. دریافت قسمت‌های تازه و نشانگر زمان باز است|
