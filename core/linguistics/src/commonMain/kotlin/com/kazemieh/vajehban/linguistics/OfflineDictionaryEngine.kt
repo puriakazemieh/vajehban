@@ -496,6 +496,12 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("رانندگی کردن", "رفتن با وسیله نقلیه"),
             examples = listOf(DictExampleSentence("Ich fahre mit dem Bus zur Arbeit.", "با اتوبوس سر کار می‌روم.", "A1")),
             inflections = mapOf("fährt" to "Präsens 3.Sg", "fährst" to "Präsens 2.Sg", "fuhr" to "Präteritum", "gefahren" to "Partizip II"),
+            conjugation = VerbConjugationTable(
+                praesens = listOf("ich" to "fahre", "du" to "fährst", "er/sie/es" to "fährt", "wir" to "fahren", "ihr" to "fahrt", "sie/Sie" to "fahren"),
+                praeteritum = listOf("ich" to "fuhr", "du" to "fuhrst", "er/sie/es" to "fuhr", "wir" to "fuhren", "ihr" to "fuhrt", "sie/Sie" to "fuhren"),
+                perfekt = listOf("ich" to "bin gefahren", "du" to "bist gefahren", "er/sie/es" to "ist gefahren", "wir" to "sind gefahren", "ihr" to "seid gefahren", "sie/Sie" to "sind gefahren"),
+                konjunktiv2 = listOf("ich" to "führe", "du" to "führest", "er/sie/es" to "führe", "wir" to "führen", "ihr" to "führet", "sie/Sie" to "führen"),
+            ),
         ),
         DictEntryModel(
             id = 35, lemma = "wohnen", pos = "فعل (باقاعده)", syllables = "woh·nen",

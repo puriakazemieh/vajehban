@@ -352,7 +352,12 @@ private fun WordDetailView(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (panel != EntryPanel.Meaning) {
-                BidiText(entry.lemma, color = colors.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    BidiText(entry.lemma, Modifier.weight(1f), color = colors.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                    androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(entry.lemma)) }) {
+                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_speech), tint = colors.brand)
+                    }
+                }
                 Text(entry.meaningsFa.joinToString("، "), color = colors.muted)
             }
             if (panel == EntryPanel.Meaning) {
@@ -372,15 +377,7 @@ private fun WordDetailView(
                 com.kazemieh.vajehban.designsystem.components.WordIllustration(entry.lemma, 174.dp)
                 Text(entry.meaningsFa.joinToString("، "), color = colors.ink,
                     fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
-                entry.examples.firstOrNull()?.let { example ->
-                    VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender, borderColor = colors.lavender,
-                        onClick = { onIntent(DictionaryIntent.Speak(example.de)) }) {
-                        BidiText(example.de, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 21.sp,
-                            fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
-                        Spacer(Modifier.height(10.dp))
-                        Text(example.fa, color = colors.muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                    }
-                }
+                EntryExample(entry, onIntent)
                 if (state.related.isNotEmpty()) {
                     Text(stringResource(Res.string.dict_related), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                     state.related.forEach { EntryRow(it, null, onIntent) }
@@ -511,16 +508,14 @@ private fun WordDetailView(
                 )
                 val activeRows = tenses.getOrElse(selectedTenseIndex) { tenses.first() }.second
                 VajehbanCard(Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.dict_conjugate), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(8.dp))
-                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         tenses.forEachIndexed { idx, (label, _) ->
                             val active = idx == selectedTenseIndex
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(if (active) colors.primary else colors.surfaceNeutral)
-                                    .clickable { onIntent(DictionaryIntent.TenseSelected(idx)) }
+                                    .selectable(active, role = Role.Tab) { onIntent(DictionaryIntent.TenseSelected(idx)) }
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                             ) {
                                 BidiText(label, color = if (active) colors.card else colors.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
@@ -541,6 +536,7 @@ private fun WordDetailView(
                 }
             }
 
+                EntryExample(entry, onIntent)
             }
             if (panel == EntryPanel.Context) {
             if (entry.examples.isNotEmpty()) {
@@ -614,5 +610,20 @@ private fun TagChip(text: String, bg: Color, fg: Color) {
             .padding(horizontal = 8.dp, vertical = 3.dp),
     ) {
         Text(text, color = fg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+
+@Composable
+private fun EntryExample(entry: DictEntryModel, onIntent: (DictionaryIntent) -> Unit) {
+    val colors = VajehbanTheme.colors
+    entry.examples.firstOrNull()?.let { example ->
+        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender, borderColor = colors.lavender,
+            onClick = { onIntent(DictionaryIntent.Speak(example.de)) }) {
+            BidiText(example.de, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 21.sp,
+                fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+            Spacer(Modifier.height(10.dp))
+            Text(example.fa, color = colors.muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        }
     }
 }

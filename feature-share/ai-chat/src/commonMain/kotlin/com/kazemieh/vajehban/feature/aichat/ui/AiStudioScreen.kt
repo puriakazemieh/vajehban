@@ -57,12 +57,20 @@ fun AiStudioScreen(
     onNavigateBack: () -> Unit,
     onPlayTts: (String) -> Unit,
     onShowToast: (String) -> Unit,
+    initialScenarioId: String? = null,
     viewModel: AiStudioViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
 
-    LaunchedEffect(initialTab) { viewModel.onIntent(AiStudioIntent.SelectTab(initialTab)) }
+    LaunchedEffect(initialTab, initialScenarioId) {
+        viewModel.onIntent(AiStudioIntent.SelectTab(initialTab))
+        if (initialTab == AiStudioTab.ROLEPLAY && initialScenarioId != null) {
+            state.scenarios.firstOrNull { it.id == initialScenarioId }?.let {
+                viewModel.onIntent(AiStudioIntent.SelectScenario(it))
+            }
+        }
+    }
     DisposableEffect(viewModel) {
         onDispose { viewModel.onIntent(AiStudioIntent.CancelRequest) }
     }

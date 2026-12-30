@@ -88,6 +88,7 @@ class NavigationUiTest {
                 onNodeWithContentDescription("گزینه‌های واژه").performClick()
                 onNodeWithText("معنی در بافت").performClick()
                 onNodeWithText("معنی در بافت").assertIsDisplayed()
+                snapshot("$theme-context")
                 escape()
                 awaitText("der Zug")
                 onNodeWithText("der Zug", substring = true).performScrollTo().performClick()
@@ -97,6 +98,21 @@ class NavigationUiTest {
                 awaitText("der Bahnhof")
                 escape()
                 onNode(hasSetTextAction()).assertTextContains("Bahn", substring = true)
+                onNode(hasSetTextAction()).performTextReplacement("Hauptbahnhof")
+                awaitText("واژه‌های مرکب")
+                snapshot("$theme-compound")
+                onNode(hasSetTextAction()).performTextReplacement("fahren")
+                val verb = hasText("رانندگی کردن", substring = true)
+                waitUntil(timeoutMillis = 6000) { onAllNodes(verb).fetchSemanticsNodes().isNotEmpty() }
+                onAllNodes(verb).onFirst().performScrollTo().performClick()
+                onNodeWithContentDescription("گزینه‌های واژه").performClick()
+                onNodeWithText("صرف فعل").performClick()
+                awaitText("fährst")
+                snapshot("$theme-verb")
+                onNodeWithText("Perfekt", substring = true).performClick()
+                awaitText("bist gefahren")
+                escape()
+                escape()
                 tab(MainTab.HOME).performClick()
                 assertTrue(screens.trySend(Screen.LeitnerHome).isSuccess)
                 awaitText("۱۵ واژه")
@@ -218,6 +234,8 @@ class NavigationUiTest {
                         onAllNodesWithTag("active-drill-$id").fetchSemanticsNodes().isNotEmpty()
                     }
                     onNodeWithTag("active-drill-$id").assertIsDisplayed()
+                    if (id in setOf("prep", "cases", "collocations", "numbers", "imageMatch", "cloze",
+                            "listenArrange", "sentenceDaily", "situations")) captureThemes(id)
                 }
                 escape()
                 onAllNodes(item).assertCountEquals(36)
@@ -292,6 +310,7 @@ class NavigationUiTest {
             onNodeWithText("تمرین این خانواده").performClick()
             onNodeWithText("تمرین این خانواده").assertDoesNotExist()
             returnHome()
+            verifyCoachAndReview(screens, ::captureThemes)
             // Deliberately fail the second row of a real SQLite import in the isolated test home.
             val database = File(home, ".vajehban/vajehban_user.db")
             check(database.isFile)
@@ -396,6 +415,60 @@ class NavigationUiTest {
             tab(MainTab.LIBRARY).assertIsSelected()
             verifyResourcesAndSettings(screens, ::captureThemes)
         }
+    }
+
+    private fun ComposeUiTest.verifyCoachAndReview(screens: Channel<Screen>, capture: (String) -> Unit) {
+        fun waitFor(text: String) {
+            waitUntil(text, timeoutMillis = 6000) {
+                onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        fun open(screen: Screen, title: String) {
+            assertTrue(screens.trySend(screen).isSuccess)
+            waitFor(title)
+        }
+        fun back() = onRoot().performKeyInput { pressKey(Key.Escape) }
+        fun page(screen: Screen, title: String, name: String) {
+            open(screen, title)
+            capture(name)
+            back()
+        }
+        open(Screen.AiStudio("ROLEPLAY", "townhall"), "Willkommen im Bürgerbüro")
+        capture("town")
+        back()
+        open(Screen.AiWritingCoach, "مربی نگارش")
+        onNode(hasSetTextAction()).performTextReplacement("Ich mochte ein Termin vereinbaren.")
+        capture("write")
+        onNodeWithText("بررسی متن").performScrollTo().performClick()
+        waitFor("اصلاح نگارش")
+        capture("rewrite")
+        back()
+        open(Screen.AiStudio("TOOLS"), "واژه یا جملهٔ آلمانی")
+        onNode(hasSetTextAction()).performTextReplacement("Ich fahre mit dem Zug.")
+        onNode(hasClickAction() and hasText("تحلیل جمله")).performScrollTo().performClick()
+        capture("syntax")
+        onNode(hasSetTextAction()).performTextReplacement("Bahnhof")
+        onNode(hasClickAction() and hasText("تصویر ذهنی")).performScrollTo().performClick()
+        waitFor("تصویر ذهنی خودت را بنویس")
+        capture("mental")
+        back()
+        val story = "خواندن داستان آفلاین · سفر آخر هفته"
+        open(Screen.AiStudio("STORY"), story)
+        capture("story")
+        onNodeWithText(story).performScrollTo().performClick()
+        capture("offline")
+        back()
+        page(Screen.Drill("speakingChallenge"), "چالش گفتاری", "speaking")
+        page(Screen.AiScanner, "استخراج واژه‌ها", "scanner")
+        page(Screen.ReviewOptions("smart"), "ذخیره و شروع", "smart")
+        open(Screen.ReviewSession("smart"), "نمایش معنی")
+        onNodeWithText("نمایش معنی").performClick()
+        capture("rating")
+        back()
+        page(Screen.ReviewOptions("manage"), "مدیریت کارت‌ها", "manage")
+        page(Screen.ReviewOptions("night"), "مرور شبانه", "night")
+        page(Screen.ReviewSession("handsfree"), "توقف هندزفری", "handsfree")
+        page(Screen.ReviewSession("reverse", reverse = true), "یادآوری معکوس", "reverse")
     }
 
     private fun ComposeUiTest.verifyResourcesAndSettings(screens: Channel<Screen>, capture: (String) -> Unit) {
