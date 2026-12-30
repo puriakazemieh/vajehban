@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۲۴**. تمرین سرعتی، حافظه و تطبیق، سپس موارد باز جدول.
+**ادامه از ردیف ۲۸**. مطالعهٔ کیف، واژهٔ روز و خانوادهٔ واژه‌ها.
 
 ### مقایسهٔ تصویری دور هفتم
 
@@ -707,6 +707,16 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۴۲ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
 
+### دور هشتم، سرعت، حافظه، تطبیق و دیکته
+
+[تمرین سرعتی](evidence/pass87sprint.jpg)، [بازی حافظه](evidence/pass87memory.jpg)، [تطبیق واژه‌ها](evidence/pass87match.jpg)، [دیکته](evidence/pass87dictation.jpg)
+
+ابعاد کارت‌های حافظه و تطبیق به ۱۰۸ و ۵۴ و فاصله‌ها به ۱۴ نزدیک شدند. کارت‌ها برای قلم بزرگ رشد می‌کنند. نماد زمان‌سنج و اندازهٔ ۳۲ برای واژه در تمرین سرعتی اعمال شد. با تمرکز مستقیم و کلید Enter کارت حافظه، دو ستون تطبیق و لغو انتخاب آزموده شد. تمرکز مستقیم، آزمون ترتیب Tab نیست.
+
+تست اول در دیکته به جای جایگزینی دو حرف انتخابی، حرف را بعد از آن‌ها درج کرد. محدودهٔ انتخاب پیش از انتقال تمرکز ثبت شد و تست Bxxr به Bür، تغییر تم، ارسال با Done و ورود به پاسخ بعدی در اجرای بعدی موفق بود. محتوای نمونه، زمان و تعداد حرکت‌ها با داده و اقدام آزمون فرق دارند.
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۴۲ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -736,10 +746,10 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 |21|تلفظ|`spKUQ` / `ChYd6`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تلفظ|مشاهده|مشاهده|دو تم JVM، پخش نمونه، رد دسترسی، شروع و توقف آزمایشی، بازپخش، خروج حین ضبط · [مقایسه](evidence/pass86pronun.jpg)|ضبط ورودی و شنیدن واقعی روی دستگاه و خوانش باز است. تصویر سکو با مرجع فرق دارد. موج پس از توقف از دامنهٔ کلیپ ساخته می‌شود|
 |22|سایه‌خوانی|`am74O` / `ZC9Gn`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← سایه‌خوانی|مشاهده|مشاهده|دو تم JVM، پخش نمونه، رد دسترسی، شروع و توقف آزمایشی، بازپخش، خروج حین ضبط · [مقایسه](evidence/pass86shadow.jpg)|ضبط ورودی و شنیدن واقعی روی دستگاه و خوانش باز است. تصویر سکو با مرجع فرق دارد. موج پس از توقف از دامنهٔ کلیپ ساخته می‌شود|
 |23|کارت شنیداری|`yxGym` / `RlMeK`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← کارت شنیداری|مشاهده|مشاهده|دو تم، سؤال و نمایش پاسخ schön، دو تم JVM و نمایش پاسخ · [مقایسه](evidence/pass86listeningCard.jpg)|تصویر وابسته به واژه است. تولید فایل نمونهٔ آلمانی با صدای Anna در macOS بررسی شد. شنیدن واقعی و صفحه‌خوان باز است|
-|24|تمرین سرعتی|`jo9Cm` / `gG1zl`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← سرعتی|مشاهده|مشاهده|دو تم، عبور خودکار از سؤال پس از انقضای زمان، دو تم JVM و رد کردن · [مقایسه](evidence/pass74sprint.jpg)|زمان غیرفعال از تمرین کسر نمی‌شود. توقف و ازسرگیری ساعت با منبع زمان کنترل‌شده تست شد. پس‌زمینهٔ واقعی دستگاه باز است|
-|25|بازی حافظه|`wpT67` / `kQGHS`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← حافظه|مشاهده|مشاهده|دو تم، رو کردن کارت و زمان واقعی، دو تم JVM و چرخاندن و شروع مجدد · [مقایسه](evidence/pass74memory.jpg)|پایان بازی و جلوگیری از امتیاز تکراری با تست حالت و کارت انتخابی در دسکتاپ بررسی شد. خوانش دستگاه باز است|
-|26|تطبیق واژه‌ها|`Z9aeOM` / `LVp2P`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تطبیق|مشاهده|مشاهده|هر دو تم، شروع با فارسی و تکمیل ۶ از ۶، تست هر دو ترتیب، دو تم JVM و حفظ انتخاب · [مقایسه](evidence/pass74match.jpg)|رفع خطای شروع از ستون فارسی، نمایش زمان واقعی. آزمون صفحه‌کلید باز است|
-|27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← املا|مشاهده|مشاهده|دو تم، ورودی و بررسی پاسخ، بازبینی آیکون مداد، دو تم JVM و تایپ و بررسی · [مقایسه](evidence/pass74dictation.jpg)|ارتفاع کارت پخش با فضا تنظیم می‌شود. کیفیت و سرعت واقعی پخش و صفحه‌کلید موبایل باز است|
+|24|تمرین سرعتی|`jo9Cm` / `gG1zl`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← سرعتی|مشاهده|مشاهده|دو تم، عبور خودکار از سؤال پس از انقضای زمان، دو تم JVM و رد کردن · [مقایسه](evidence/pass87sprint.jpg)|نماد زمان، اندازهٔ واژه و انتخاب گزینه تنظیم شد. زمان پس‌زمینهٔ واقعی دستگاه و خوانش باز است|
+|25|بازی حافظه|`wpT67` / `kQGHS`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← حافظه|مشاهده|مشاهده|دو تم، رو کردن کارت و زمان واقعی، دو تم JVM و چرخاندن و شروع مجدد · [مقایسه](evidence/pass87memory.jpg)|کنترل کارت با Enter و بازنشانی با حفظ وضعیت در دو تم JVM بررسی شد. صفحه‌خوان دستگاه باز است|
+|26|تطبیق واژه‌ها|`Z9aeOM` / `LVp2P`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تطبیق|مشاهده|مشاهده|هر دو تم، شروع با فارسی و تکمیل ۶ از ۶، تست هر دو ترتیب، دو تم JVM و حفظ انتخاب · [مقایسه](evidence/pass87match.jpg)|انتخاب هر دو ستون و لغو انتخاب با Enter در JVM تست شد. پیمایش کامل با صفحه‌خوان و متن بزرگ باز است|
+|27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← املا|مشاهده|مشاهده|دو تم، ورودی و بررسی پاسخ، بازبینی آیکون مداد، دو تم JVM و تایپ و بررسی · [مقایسه](evidence/pass87dictation.jpg)|درج حرف در محل انتخاب و ارسال با Done در JVM تست شد. صفحه‌کلید و سرعت پخش واقعی موبایل باز است|
 |28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|دو تم، مطالعه از کیف، دو تم JVM و پایان سه کارت · [مقایسه](evidence/pass74study.jpg)|تصویر ردیف وابسته به واژه، متن بلند و صدای خروجی باز است|
 |29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← واژهٔ روز|مشاهده|مشاهده|دو تم، واژهٔ روز از خانه، دو تم JVM با دادهٔ آغازین · [مقایسه](evidence/pass78daily.jpg)|اولویت کارت شخصی و جایگزین فرهنگ برای لایتنر خالی آزموده شد. تصویر و پیوند موضوعی برای همهٔ واژه‌ها موجود نیست|
 |30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← تمرین ← واژگان ← کارت‌های هم‌خانواده|مشاهده|مشاهده|دو تم، خانوادهٔ fahren، دو تم JVM و ورود به تمرین گروه · [مقایسه](evidence/pass74families.jpg)|پنج واژه با فعل و اسم. آزمون ذخیرهٔ گروهی و صدا باز است|

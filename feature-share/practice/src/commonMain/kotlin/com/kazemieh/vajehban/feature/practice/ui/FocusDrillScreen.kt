@@ -13,6 +13,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -21,7 +27,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kazemieh.vajehban.common.toFa
@@ -81,8 +91,8 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                 }
                 return@Column
             }
-            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(when {
                         speed -> Res.string.p40_time
@@ -103,9 +113,9 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                 val scroll = key(type, s.currentIndex) { rememberScrollState() }
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().verticalScroll(scroll).heightIn(min = maxHeight),
-                        verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         when {
-                            pairs -> PairBoard(s, send, this@BoxWithConstraints.maxHeight)
+                            pairs -> PairBoard(s, send)
                             speed -> SpeedQuestion(s, send, this@BoxWithConstraints.maxHeight)
                             type == "dictation" -> Dictation(s, send, this@BoxWithConstraints.maxHeight)
                             type == "voiceCheck" -> {
@@ -268,7 +278,7 @@ private fun RecordingControls(s: PracticeDrillState, send: Send, stop: () -> Uni
 }
 
 @Composable
-private fun PairBoard(s: PracticeDrillState, send: Send, available: androidx.compose.ui.unit.Dp) {
+private fun PairBoard(s: PracticeDrillState, send: Send) {
     val c = VajehbanTheme.colors
     if (s.drillType == "memory") {
         val columns = if (LocalDensity.current.fontScale >= 1.35f) 2 else 3
@@ -276,9 +286,9 @@ private fun PairBoard(s: PracticeDrillState, send: Send, available: androidx.com
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 cards.forEachIndexed { col, card ->
                     val face = card.flipped || card.matched
-                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = ((available - 88.dp) / 4).coerceIn(82.dp, 128.dp)).clip(RoundedCornerShape(18.dp))
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 108.dp).clip(RoundedCornerShape(20.dp))
                         .background(if (face) c.mint else c.lavender)
-                        .then(if (card.matched) Modifier.border(2.dp, c.success, RoundedCornerShape(18.dp)) else Modifier)
+                        .then(if (card.matched) Modifier.border(2.dp, c.success, RoundedCornerShape(20.dp)) else Modifier)
                         .selectable(selected = face, enabled = !face && s.openMemoryIds.size < 2, role = Role.Button) {
                             send(PracticeIntent.FlipMemoryCard(card.id))
                         }.padding(5.dp), contentAlignment = Alignment.Center) {
@@ -297,7 +307,7 @@ private fun PairBoard(s: PracticeDrillState, send: Send, available: androidx.com
                     val german = card === de
                     val selected = (if (german) s.selectedLeftKey else s.selectedRightKey) == card.pairKey
                     val shape = RoundedCornerShape(16.dp)
-                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = ((available - 112.dp) / 6).coerceIn(54.dp, 62.dp)).clip(shape)
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 54.dp).clip(shape)
                         .background(when { card.matched -> c.mint; selected -> c.lavender; else -> c.surface })
                         .then(if (selected) Modifier.border(2.dp, c.brand, shape) else Modifier)
                         .selectable(selected = selected || card.matched, enabled = !card.matched, role = Role.Button) {
@@ -311,19 +321,19 @@ private fun PairBoard(s: PracticeDrillState, send: Send, available: androidx.com
             }
         }
     }
-    Text(stringResource(Res.string.drill_moves, s.moves.toFa(), s.pairClock()), color = c.muted, fontSize = 13.sp)
+    Text(stringResource(Res.string.drill_moves, s.moves.toFa(), s.pairClock()), color = c.muted, fontSize = 15.sp)
 }
 
 @Composable
 private fun SpeedQuestion(s: PracticeDrillState, send: Send, available: androidx.compose.ui.unit.Dp) {
     val c = VajehbanTheme.colors
     val item = s.mcItems.getOrNull(s.currentIndex) ?: return
-    val optionsHeight = (56.dp + 12.dp) * item.options.size
+    val optionsHeight = (56.dp + 14.dp) * item.options.size
     Column(Modifier.fillMaxWidth().heightIn(min = (available - optionsHeight).coerceIn(144.dp, 320.dp)).background(c.lavender, RoundedCornerShape(20.dp)).padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
-        Icon(if (s.drillType == "sprint") VajehbanIcons.Streak else VajehbanIcons.Timer, null, Modifier.size(32.dp), c.brand)
-        BidiText(item.prompt, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
-        if (s.drillType == "sprint") Text(stringResource(Res.string.dr9_meaning), color = c.muted)
+        Icon(VajehbanIcons.Timer, null, Modifier.size(32.dp), c.brand)
+        BidiText(item.prompt, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 32.sp, textAlign = TextAlign.Center)
+        if (s.drillType == "sprint") Text(stringResource(Res.string.dr9_meaning), color = c.muted, fontSize = 16.sp)
         else if (item.subtitle.isNotBlank()) Text(item.subtitle, color = c.muted, textAlign = TextAlign.Center)
     }
     item.options.forEachIndexed { index, text ->
@@ -333,8 +343,10 @@ private fun SpeedQuestion(s: PracticeDrillState, send: Send, available: androidx
         Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape)
             .background(when { correct -> c.mint; wrong -> c.danger; else -> c.surface })
             .border(1.dp, when { correct -> c.success; wrong -> c.error; else -> c.border }, shape)
-            .clickable(enabled = !s.isAnswered, role = Role.Button) { send(PracticeIntent.SelectOption(index)) }.padding(12.dp)) {
-            Text(text, Modifier.fillMaxWidth().padding(horizontal = 24.dp), color = c.ink, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+            .selectable(selected = index == s.selectedOpt, enabled = !s.isAnswered, role = Role.RadioButton) {
+                send(PracticeIntent.SelectOption(index))
+            }.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Text(text, Modifier.fillMaxWidth().padding(horizontal = 24.dp), color = c.ink, fontSize = 17.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
             Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, c.subdued, CircleShape)
                 .background(when { correct -> c.success; wrong -> c.error; else -> c.surface }, CircleShape))
         }
@@ -354,12 +366,33 @@ private fun Dictation(s: PracticeDrillState, send: Send, available: androidx.com
         if (s.showingHint) Text(item.persianHint, color = c.muted)
     }
     if (!s.isAnswered) {
-        VajehbanTextField(s.dictationInput, { send(PracticeIntent.DictationChanged(it)) },
-            stringResource(Res.string.drill_hint), inputDirection = TextDirection.Ltr, fieldIcon = VajehbanIcons.Pencil)
+        var editor by remember(s.currentIndex, item.germanKey) {
+            mutableStateOf(TextFieldValue(s.dictationInput, TextRange(s.dictationInput.length)))
+        }
+        val update: (TextFieldValue) -> Unit = {
+            if (it.text != editor.text) send(PracticeIntent.DictationChanged(it.text))
+            editor = it
+        }
+        VajehbanTextField(editor, update, stringResource(Res.string.drill_hint), VajehbanIcons.Pencil) {
+            send(PracticeIntent.CheckDictation)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("ß", "ü", "ö", "ä").forEach { letter ->
+                // Capture the range before a pointer press moves focus away from the editor.
+                var pressed by remember { mutableStateOf<TextFieldValue?>(null) }
                 Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(c.surface)
-                    .clickable(role = Role.Button) { send(PracticeIntent.DictationChanged(s.dictationInput + letter)) },
+                    .pointerInput(s.currentIndex) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                            pressed = editor
+                            if (waitForUpOrCancellation(pass = PointerEventPass.Initial) == null) pressed = null
+                        }
+                    }
+                    .clickable(role = Role.Button) {
+                        val input = pressed?.takeIf { it.text == editor.text } ?: editor
+                        pressed = null
+                        update(input.insertLetter(letter))
+                    },
                     contentAlignment = Alignment.Center) {
                     BidiText(letter, color = c.ink, fontWeight = FontWeight.Bold)
                 }
@@ -370,4 +403,9 @@ private fun Dictation(s: PracticeDrillState, send: Send, available: androidx.com
         Text(stringResource(if (s.isCorrect) Res.string.p40_yes else Res.string.p40_sub), color = c.ink)
         if (!s.isCorrect) BidiText(item.germanKey, color = c.success, fontWeight = FontWeight.Bold)
     }
+}
+
+internal fun TextFieldValue.insertLetter(letter: String): TextFieldValue {
+    val start = selection.min
+    return TextFieldValue(text.replaceRange(start, selection.max, letter), TextRange(start + letter.length))
 }

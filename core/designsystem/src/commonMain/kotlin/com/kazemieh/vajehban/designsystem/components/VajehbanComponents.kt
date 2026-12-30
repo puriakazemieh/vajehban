@@ -464,14 +464,55 @@ fun VajehbanTextField(
             fontWeight = if (search) FontWeight.Medium else androidx.compose.material3.MaterialTheme.typography.bodyLarge.fontWeight,
         ),
         shape = fieldShape,
-        colors = OutlinedTextFieldDefaults.colors(
+        colors = inputColors(search),
+        modifier = modifier.fillMaxWidth().background(colors.card, fieldShape),
+    )
+}
+
+
+@Composable
+private fun inputColors(search: Boolean): androidx.compose.material3.TextFieldColors {
+    val colors = VajehbanTheme.colors
+    return OutlinedTextFieldDefaults.colors(
             focusedBorderColor = colors.brand,
             unfocusedBorderColor = if (search) Color.Transparent else colors.border,
             focusedContainerColor = Color.Transparent,
             unfocusedContainerColor = Color.Transparent,
             focusedTextColor = colors.textPrimary,
             unfocusedTextColor = colors.textPrimary,
+        )
+}
+
+@Composable
+fun VajehbanTextField(
+    value: androidx.compose.ui.text.input.TextFieldValue,
+    onValueChange: (androidx.compose.ui.text.input.TextFieldValue) -> Unit,
+    placeholder: String,
+    fieldIcon: androidx.compose.ui.graphics.vector.ImageVector,
+    onDone: () -> Unit,
+) {
+    val colors = VajehbanTheme.colors
+    val shape = RoundedCornerShape(16.dp)
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth().background(colors.card, shape),
+        placeholder = { Text(placeholder, color = colors.textMuted) },
+        trailingIcon = { Icon(fieldIcon, null, Modifier.size(21.dp), colors.muted) },
+        singleLine = true,
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+            imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+            autoCorrectEnabled = false,
         ),
-        modifier = modifier.fillMaxWidth().background(colors.card, fieldShape),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = {
+            focus.clearFocus()
+            onDone()
+        }),
+        textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(
+            textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+        ),
+        colors = inputColors(false),
+        shape = shape,
     )
 }
