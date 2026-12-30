@@ -848,4 +848,22 @@
     <string name="e75_countdown">شمارش معکوس تمرینی، هر سؤال یک دقیقه</string>
     <string name="e75_elapsed">زمان استفاده‌شده %1$s ثانیه</string>
     <string name="e75_missed">نادرست یا بدون پاسخ %1$s</string>
+    <string name="z82_words">%1$s واژه</string>
+    <string name="z82_du">دوستانه (du)</string>
+    <string name="z82_sie">رسمی (Sie)</string>
+    <string name="z82_review">اصلاح نگارش</string>
+    <string name="z82_apply">پذیرش پیشنهاد</string>
+    <string name="z82_draft">متن آلمانی خود را بنویس</string>
+    <string name="z82_used">واژه‌های داستان · %1$s</string>
+    <string name="z82_action0">بررسی متن</string>
+    <string name="z82_action1">شنیدن داستان</string>
+    <string name="z82_action2">استخراج واژه‌ها</string>
+    <string name="z82_action3">افزودن واژه‌های انتخابی به کیف</string>
+    <string name="z82_action4">واژه‌ها و معنی در جمله</string>
+    <string name="z82_action5">واژه یا جملهٔ آلمانی</string>
+    <string name="z82_action6">تصویر ذهنی</string>
+    <string name="z82_action7">تحلیل جمله</string>
+    <string name="z82_action8">گزارش هفتگی</string>
+    <string name="z82_action9">متن را بچسبان تا واژه‌ها را از فرهنگ محلی پیدا کنیم. اسکن با دوربین در دسترس نیست.</string>
+    <string name="z82_action10">متن آلمانی کتاب</string>
 </resources>
