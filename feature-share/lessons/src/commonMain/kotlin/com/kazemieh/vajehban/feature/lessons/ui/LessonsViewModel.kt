@@ -24,7 +24,26 @@ enum class LessonsTrackTab(val labelFa: String) {
     EXAMS("آزمون‌های رسمی"),
 }
 
+enum class StudyGoal(val drills: List<String>) {
+    Migration(listOf("situations", "numbers", "listeningCard", "sentenceBuild", "pronun", "dictation", "mistakes")),
+    Degree(listOf("cloze", "families", "cases", "dictation", "collocations", "listenArrange", "mistakes")),
+    Work(listOf("collocations", "sentenceBuild", "pronun", "numbers", "cases", "dictation", "mistakes")),
+    Travel(listOf("listeningCard", "numbers", "pronun", "memory", "match", "sentenceBuild", "mistakes")),
+}
+
+enum class ChapterMode { Overview, Study, Quiz, Result }
+
 data class LessonsState(
+    val studyGoal: StudyGoal? = null,
+    val choosingGoal: Boolean = false,
+    val showingPlan: Boolean = false,
+    val chapter: TextbookChapterUi? = null,
+    val chapterMode: ChapterMode = ChapterMode.Overview,
+    val chapterIndex: Int = 0,
+    val chapterChoice: String? = null,
+    val chapterScore: Int = 0,
+    val bookQuery: String = "",
+    val bookLevel: String? = null,
     val activeTab: LessonsTrackTab = LessonsTrackTab.PATH,
     val units: List<LearningUnitUi> = LessonsCatalog.initialUnits,
     val activeLesson: LessonNodeUi? = null,
@@ -54,6 +73,20 @@ data class LessonsState(
 }
 
 sealed interface LessonsIntent {
+    data object ChooseGoal : LessonsIntent
+    data class PickGoal(val goal: StudyGoal) : LessonsIntent
+    data object ShowPlan : LessonsIntent
+    data object ClosePlan : LessonsIntent
+    data class StartDay(val index: Int) : LessonsIntent
+    data class FindBook(val query: String) : LessonsIntent
+    data class FilterBook(val level: String?) : LessonsIntent
+    data class OpenChapter(val chapter: TextbookChapterUi) : LessonsIntent
+    data object ChapterBack : LessonsIntent
+    data object StudyChapter : LessonsIntent
+    data object QuizChapter : LessonsIntent
+    data class AnswerChapter(val choice: String) : LessonsIntent
+    data object NextChapterWord : LessonsIntent
+    data object SaveChapterWord : LessonsIntent
     data class SelectTrack(val tab: LessonsTrackTab) : LessonsIntent
     data class OpenLesson(val lesson: LessonNodeUi) : LessonsIntent
     data object DismissGrammarTip : LessonsIntent
@@ -73,6 +106,7 @@ sealed interface LessonsIntent {
 }
 
 sealed interface LessonsEffect {
+    data class Drill(val id: String) : LessonsEffect
     data class PlayTts(val text: String) : LessonsEffect
     data class ShowToast(val message: String) : LessonsEffect
 }
@@ -83,7 +117,27 @@ class LessonsViewModel(
     private val preferences: VajehbanPreferences,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(LessonsState())
+    private fun restoredUnits(): List<LearningUnitUi> {
+        val completed = preferences.completedLessons()
+        val placement = preferences.passedPlacement
+        var previousDone = false
+        return LessonsCatalog.initialUnits.map { unit ->
+            unit.copy(lessons = unit.lessons.map { lesson ->
+                val status = when {
+                    lesson.id in completed -> LessonStatus.DONE
+                    lesson.status == LessonStatus.LOCKED && (previousDone || placement) -> LessonStatus.CURRENT
+                    else -> lesson.status
+                }
+                previousDone = lesson.id in completed
+                lesson.copy(status = status)
+            })
+        }
+    }
+
+    private val _state = MutableStateFlow(LessonsState(
+        units = restoredUnits(),
+        studyGoal = StudyGoal.entries.find { it.name == preferences.learningGoal },
+    ))
     val state: StateFlow<LessonsState> = _state.asStateFlow()
 
     private val _effect = Channel<LessonsEffect>(Channel.BUFFERED)
@@ -91,6 +145,61 @@ class LessonsViewModel(
 
     fun onIntent(intent: LessonsIntent) {
         when (intent) {
+            LessonsIntent.ChooseGoal -> _state.update { it.copy(choosingGoal = true) }
+            is LessonsIntent.PickGoal -> {
+                preferences.learningGoal = intent.goal.name
+                _state.update { it.copy(studyGoal = intent.goal, choosingGoal = false, showingPlan = true) }
+            }
+            LessonsIntent.ShowPlan -> _state.update { it.copy(showingPlan = it.studyGoal != null, choosingGoal = it.studyGoal == null) }
+            LessonsIntent.ClosePlan -> _state.update {
+                if (it.choosingGoal) it.copy(choosingGoal = false) else it.copy(showingPlan = false)
+            }
+            is LessonsIntent.StartDay -> state.value.studyGoal?.drills?.getOrNull(intent.index)?.let {
+                _effect.trySend(LessonsEffect.Drill(it))
+            } ?: Unit
+            is LessonsIntent.FindBook -> _state.update { it.copy(bookQuery = intent.query) }
+            is LessonsIntent.FilterBook -> _state.update { it.copy(bookLevel = intent.level) }
+            is LessonsIntent.OpenChapter -> {
+                if (intent.chapter.words.isEmpty()) return
+                _state.update { it.copy(chapter = intent.chapter, chapterMode = ChapterMode.Overview,
+                    chapterIndex = 0, chapterChoice = null, chapterScore = 0) }
+            }
+            LessonsIntent.ChapterBack -> _state.update {
+                if (it.chapterMode == ChapterMode.Overview) it.copy(chapter = null)
+                else it.copy(chapterMode = ChapterMode.Overview, chapterChoice = null)
+            }
+            LessonsIntent.StudyChapter -> {
+                val chapter = state.value.chapter ?: return
+                val index = preferences.chapterIndex(chapter.id).coerceAtMost(chapter.words.lastIndex)
+                _state.update { it.copy(chapterMode = ChapterMode.Study, chapterIndex = index) }
+            }
+            LessonsIntent.QuizChapter -> _state.update { it.copy(
+                chapterMode = ChapterMode.Quiz, chapterIndex = 0, chapterChoice = null, chapterScore = 0) }
+            is LessonsIntent.AnswerChapter -> _state.update { s ->
+                val words = s.chapter?.words.orEmpty()
+                if (s.chapterMode != ChapterMode.Quiz || s.chapterChoice != null || words.none { it.second == intent.choice }) s
+                else s.copy(chapterChoice = intent.choice,
+                    chapterScore = s.chapterScore + if (words[s.chapterIndex].second == intent.choice) 1 else 0)
+            }
+            LessonsIntent.NextChapterWord -> {
+                val s = state.value
+                val chapter = s.chapter ?: return
+                val quiz = s.chapterMode == ChapterMode.Quiz
+                if (quiz && s.chapterChoice == null || !quiz && s.chapterMode != ChapterMode.Study) return
+                val last = s.chapterIndex == chapter.words.lastIndex
+                val next = if (last) 0 else s.chapterIndex + 1
+                if (!quiz) preferences.saveChapterIndex(chapter.id, next)
+                _state.update { it.copy(chapterIndex = next, chapterChoice = null, chapterMode = when {
+                    !last -> s.chapterMode
+                    quiz -> ChapterMode.Result
+                    else -> ChapterMode.Overview
+                }) }
+            }
+            LessonsIntent.SaveChapterWord -> {
+                val s = state.value
+                val word = s.chapter?.words?.getOrNull(s.chapterIndex) ?: return
+                saveVocab(listOf(word), true, "به کیف لغت اضافه شد")
+            }
             is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab) }
             is LessonsIntent.OpenLesson -> {
                 if (intent.lesson.status == LessonStatus.LOCKED) {
@@ -138,8 +247,10 @@ class LessonsViewModel(
     private fun nextLessonStep() {
         val s = _state.value
         val lesson = s.activeLesson ?: return
+        if (!s.stepAnswered || s.lessonDone) return
         val next = s.stepIndex + 1
         if (next >= lesson.steps.size) {
+            preferences.markLessonComplete(lesson.id)
             unlockNextLesson(lesson.id)
             _state.update { it.copy(lessonDone = true) }
             awardXp(20)
@@ -171,6 +282,7 @@ class LessonsViewModel(
 
     private fun handlePlacement(index: Int) {
         val s = _state.value
+        if (!s.placementRunning || s.placementResultLevel != null) return
         val q = LessonsCatalog.placementQuestions.getOrNull(s.placementIdx) ?: return
         val nextScore = s.placementScore + if (index == q.correctIndex) 1 else 0
         val nextIdx = s.placementIdx + 1
@@ -181,6 +293,7 @@ class LessonsViewModel(
                 3 -> "B1"
                 else -> "B2"
             }
+            if (nextScore >= 2) preferences.passedPlacement = true
             preferences.update { it.copy(userLevel = level) }
             _state.update { cur ->
                 cur.copy(
@@ -209,6 +322,7 @@ class LessonsViewModel(
 
     private fun handleOfficialExamNext() {
         val s = _state.value
+        if (!s.examAnswered || s.examDone) return
         val next = s.examIdx + 1
         if (next >= LessonsCatalog.officialExams.size) {
             _state.update { it.copy(examDone = true) }

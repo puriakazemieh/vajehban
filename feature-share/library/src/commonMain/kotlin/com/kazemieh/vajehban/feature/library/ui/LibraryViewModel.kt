@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
+private const val READER_TAG = "vajehban:reader:v2"
+
 enum class LibraryCategory {
     GRAMMAR,
     READING,
@@ -32,9 +34,14 @@ data class LibraryState(
     val grammarQuery: String = "",
     val selectedGrammar: GrammarTopicUi? = null,
     val stories: List<ReadingStoryUi> = LibraryCatalog.stories,
+    val readerOffset: Int = 0,
     val selectedStory: ReadingStoryUi? = null,
     val bilingualParallel: Boolean = true,
     val showImportBox: Boolean = false,
+    val importing: Boolean = false,
+    val importFailed: Boolean = false,
+    val personal: List<ReadingStoryUi> = emptyList(),
+    val personalOnly: Boolean = false,
     val importTitle: String = "",
     val importBodyDe: String = "",
     val knownLexemes: Map<String, LexemeStatus> = emptyMap(),
@@ -54,8 +61,11 @@ sealed interface LibraryIntent {
     data class GrammarQueryChanged(val value: String) : LibraryIntent
     data class OpenGrammar(val topic: GrammarTopicUi) : LibraryIntent
     data object CloseDetail : LibraryIntent
+    data class SavePosition(val id: Long, val offset: Int) : LibraryIntent
     data class OpenStory(val story: ReadingStoryUi) : LibraryIntent
     data object ToggleBilingual : LibraryIntent
+    data object SavePersonalStory : LibraryIntent
+    data object TogglePersonal : LibraryIntent
     data object ToggleImportBox : LibraryIntent
     data class ImportTitleChanged(val value: String) : LibraryIntent
     data class ImportBodyChanged(val value: String) : LibraryIntent
@@ -78,7 +88,9 @@ sealed interface LibraryEffect {
 }
 
 class LibraryViewModel(
+    private val notes: com.kazemieh.vajehban.domain.repository.NoteRepository,
     private val statsRepository: StatsRepository,
+    private val preferences: com.kazemieh.vajehban.preferences.VajehbanPreferences,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LibraryState())
@@ -87,7 +99,18 @@ class LibraryViewModel(
     private val _effect = Channel<LibraryEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
+    private fun asReaderText(note: com.kazemieh.vajehban.common.model.UserNote) = ReadingStoryUi(
+        id = -note.id, level = "", titleDe = note.title, titleFa = "",
+        paragraphs = note.body.lines().filter { it.isNotBlank() }.map { it to "" },
+    )
+
     init {
+        viewModelScope.launch {
+            notes.observeNotes().collect { rows ->
+                val personal = rows.filter { READER_TAG in it.tags && it.deletedAt == null }.map(::asReaderText)
+                _state.update { it.copy(personal = personal) }
+            }
+        }
         viewModelScope.launch {
             statsRepository.observeKnownLexemes().collect { map ->
                 _state.update { it.copy(knownLexemes = map) }
@@ -114,8 +137,41 @@ class LibraryViewModel(
             LibraryIntent.CloseDetail -> _state.update {
                 it.copy(selectedGrammar = null, selectedStory = null, selectedAudio = null, selectedVideo = null, lyricsGameInput = "", lyricsGameChecked = false)
             }
-            is LibraryIntent.OpenStory -> _state.update { it.copy(selectedStory = intent.story) }
+            is LibraryIntent.SavePosition -> preferences.saveReaderPosition(intent.id, intent.offset)
+            is LibraryIntent.OpenStory -> {
+                val position = preferences.readerPosition(intent.story.id)
+                _state.update { it.copy(selectedStory = intent.story, readerOffset = position) }
+            }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }
+            LibraryIntent.TogglePersonal -> _state.update { it.copy(personalOnly = !it.personalOnly) }
+            LibraryIntent.SavePersonalStory -> {
+                val draft = state.value
+                if (draft.importing || draft.importBodyDe.isBlank()) return
+                _state.update { it.copy(importing = true, importFailed = false) }
+                viewModelScope.launch {
+                    try {
+                        val now = Clock.System.now().toEpochMilliseconds()
+                        val note = com.kazemieh.vajehban.common.model.UserNote(
+                            title = draft.importTitle.trim().ifBlank { draft.importBodyDe.trim().take(48) },
+                            body = draft.importBodyDe, tags = listOf(READER_TAG), createdAt = now, updatedAt = now,
+                        )
+                        val id = notes.saveNote(note)
+                        check(id > 0)
+                        _state.update { current ->
+                            if (current.importBodyDe != draft.importBodyDe || current.importTitle != draft.importTitle ||
+                                current.activeCategory != LibraryCategory.READING || !current.showImportBox) current
+                            else current.copy(personalOnly = true, selectedStory = asReaderText(note.copy(id = id)),
+                                readerOffset = 0, showImportBox = false, importBodyDe = "", importTitle = "")
+                        }
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        _state.update { it.copy(importFailed = true) }
+                    } finally {
+                        _state.update { it.copy(importing = false) }
+                    }
+                }
+            }
             LibraryIntent.ToggleImportBox -> _state.update { it.copy(showImportBox = !it.showImportBox) }
             is LibraryIntent.ImportTitleChanged -> _state.update { it.copy(importTitle = intent.value) }
             is LibraryIntent.ImportBodyChanged -> _state.update { it.copy(importBodyDe = intent.value) }
@@ -123,7 +179,7 @@ class LibraryViewModel(
                 val s = _state.value
                 if (s.importBodyDe.isBlank()) return
                 val story = ReadingStoryUi(
-                    id = 100L + s.stories.size,
+                    id = -kotlin.time.Clock.System.now().toEpochMilliseconds(),
                     level = "متن من",
                     titleDe = s.importTitle.ifBlank { "متن ایمپورت‌شده" },
                     titleFa = "متن شخصی کاربر",
@@ -132,7 +188,7 @@ class LibraryViewModel(
                 _state.update {
                     it.copy(
                         stories = listOf(story) + it.stories,
-                        selectedStory = story,
+                        selectedStory = story, readerOffset = 0,
                         showImportBox = false,
                         importTitle = "",
                         importBodyDe = "",

@@ -86,6 +86,8 @@ import com.kazemieh.vajehban.feature.lessons.ui.LessonsIntent
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsViewModel
 import com.kazemieh.vajehban.feature.library.di.libraryPresentationModule
 import com.kazemieh.vajehban.feature.library.ui.LibraryScreen
+import com.kazemieh.vajehban.feature.library.ui.LibraryIntent
+import com.kazemieh.vajehban.feature.lessons.ui.LessonsTrackTab
 import com.kazemieh.vajehban.feature.notes.di.notesPresentationModule
 import com.kazemieh.vajehban.feature.notes.ui.NotesScreen
 import com.kazemieh.vajehban.feature.practice.di.practicePresentationModule
@@ -203,12 +205,32 @@ fun App(
     // Intercept system Back button everywhere except when resting on Home with no overlay/popup
     val dictionary = org.koin.compose.viewmodel.koinViewModel<DictionaryViewModel>()
     val dictionaryState by dictionary.state.collectAsStateWithLifecycle()
+    val lessons = org.koin.compose.viewmodel.koinViewModel<LessonsViewModel>()
+    val lessonState by lessons.state.collectAsStateWithLifecycle()
+    val library = org.koin.compose.viewmodel.koinViewModel<com.kazemieh.vajehban.feature.library.ui.LibraryViewModel>()
+    val libraryState by library.state.collectAsStateWithLifecycle()
+    val inLibrary = currentTab == MainTab.LIBRARY && libraryState.activeCategory != null
+    val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeLesson != null ||
+        lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
+        lessonState.choosingGoal || lessonState.showingPlan)
     val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
     val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
     PlatformBackHandler(enabled = shouldHandleBack) {
         when {
             popupWordToken != null -> popupWordToken = null
             overlayStack.isNotEmpty() -> popOverlay()
+            inLibrary -> {
+                val detail = libraryState.selectedGrammar != null || libraryState.selectedStory != null ||
+                    libraryState.selectedVideo != null || libraryState.selectedAudio != null
+                library.onIntent(if (detail) LibraryIntent.CloseDetail else LibraryIntent.BackToGrid)
+            }
+            inLesson -> lessons.onIntent(when {
+                lessonState.choosingGoal || lessonState.showingPlan -> LessonsIntent.ClosePlan
+                lessonState.chapter != null -> LessonsIntent.ChapterBack
+                lessonState.activeExamRunning -> LessonsIntent.CloseOfficialExam
+                lessonState.placementRunning -> LessonsIntent.ClosePlacement
+                else -> LessonsIntent.CloseLesson
+            })
             inWord -> dictionary.onIntent(DictionaryIntent.CloseDetail)
             currentTab != MainTab.HOME -> currentTab = MainTab.HOME
         }
@@ -221,8 +243,6 @@ fun App(
         }
     }
 
-    val lessons = org.koin.compose.viewmodel.koinViewModel<LessonsViewModel>()
-    val lessonState by lessons.state.collectAsStateWithLifecycle()
     val mode = if (activeOverlay == Screen.Appearance) {
         val settings = org.koin.compose.viewmodel.koinViewModel<com.kazemieh.vajehban.feature.settings.ui.SettingsViewModel>()
         settings.state.collectAsStateWithLifecycle().value.preview
@@ -253,7 +273,7 @@ fun App(
             ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Gamification Top Strip (hidden when overlay is open)
-                if (activeOverlay == null && currentTab != MainTab.HOME && !inWord) {
+                if (activeOverlay == null && currentTab != MainTab.HOME && !inWord && !inLibrary && !inLesson) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -303,14 +323,19 @@ fun App(
                         )
                         MainTab.LESSONS -> LessonsScreen(
                             viewModel = lessons,
+                            onOpenDrill = { pushOverlay(Screen.Drill(it)) },
                             onPlayTts = { tts.speak(it) },
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LIBRARY -> LibraryScreen(
+                            viewModel = library,
                             onOpenWordPopup = { token -> popupWordToken = token },
                             onPlayTts = { text, speed -> tts.speak(text, speed) },
                             onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
-                            onNavigateToBooks = { currentTab = MainTab.LESSONS },
+                            onNavigateToBooks = {
+                                lessons.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.TEXTBOOKS))
+                                currentTab = MainTab.LESSONS
+                            },
                             onNavigateToNotes = { pushOverlay(Screen.Notes) },
                             onNavigateToPracticeHub = { pushOverlay(Screen.PracticeHub) },
                             onNavigateToAiChat = { pushOverlay(Screen.AiStudio()) },
@@ -328,7 +353,7 @@ fun App(
                 }
 
                 // 5-Tab Bottom Bar (hidden when any overlay is open)
-                if (activeOverlay == null && !inWord) {
+                if (activeOverlay == null && !inWord && !inLibrary && !inLesson) {
                     VajehbanNavigationBar(
                         currentTab = currentTab,
                         onSelectTab = { tab ->

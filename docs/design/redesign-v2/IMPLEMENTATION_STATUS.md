@@ -2,12 +2,12 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 42 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 29 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
-- 35 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
+- 50 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 27 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 29 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۳۷**. کتاب‌های مرجع، بازگشت از فصل و پیشرفت ماندگار را اجرا و بررسی کنید.
+**ادامه از ردیف ۸۱**. منوی مربی و پیش‌نمایش واژه‌ها و رضایت هر درخواست بررسی شود.
 
 ## تغییرات و اختلاف‌های هفت مرحله
 
@@ -61,6 +61,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 بیلد تجمیعی آفلاین در ۲ دقیقه و ۴۴ ثانیه موفق شد. ۴۶ تست XML بدون خطا یا پرش. [فیلتر و تمرین‌های زبانی](evidence/drill-a.jpg) و [بازی، سرعت، دیکته و خطاها](evidence/drill-b.jpg) روی Android با داده‌های آزمایشی اجرا شدند. تغییر تم و برگشت بررسی شد. Android با مجوز و لمس کاربر تا ۳۰ ثانیه ضبط می‌کند. فایل موقت هنگام باز شدن از پوشه حذف می‌شود و با خروج، توصیفگر فایل بسته می‌شود. [رد مجوز](evidence/mic.jpg) و بازگشت به تمرین تأیید شد. هیچ صدای واقعی در این آزمون ضبط نشد. پذیرش ضبط، تلفظ و ارزیابی شنیداری باز است.
 
+### دور دوم، مرحلهٔ آموزش و منابع
+
+دو اجرای فرمان تجمیعی در ۲ دقیقه و ۵۰ ثانیه و ۱ دقیقه و ۱۴ ثانیه موفق شد. ۴۷ تست بدون خطا یا پرش. [هدف، برنامه و کتاب](evidence/goals-books.jpg)، [فصل](evidence/chapters.jpg)، [برگشت به واژهٔ دوم و پاسخ](evidence/resume.jpg) و [متن شخصی](evidence/personal.jpg) روی Android ثبت شد. در متن ترکیبی نشانه‌گذاری عنوان آلمانی و چینش فهرست نیاز به اصلاح دارد. آزمون ذخیره و بازخوانی شناسه‌ها در preferences اجرا شد. محتوای مرجع جدیدی به‌عنوان دادهٔ کاربر ساخته نشد.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -103,17 +107,17 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |34|یک روز در برلین|`zqspn` / `e8ypy`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
 |35|شنیداری و آهنگ|`mx0fd` / `R0TBq`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|اولیه|اولیه|اجرا نشده|پخش فایل و بازیابی موقعیت، گفتار مصنوعی به‌تنهایی کافی نیست|
 |36|در ایستگاه|`PeoU3` / `w7izW`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|پخش فایل و بازیابی موقعیت، گفتار مصنوعی به‌تنهایی کافی نیست|
-|37|لغات کتاب‌ها|`uzibD` / `kbpE3`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|تفکیک مسیر کتاب از تب آموزش، اتصال فصل و آزمون به داده واقعی|
-|38|داستان‌های برلین|`d9LTcM` / `z5Os18`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|تفکیک مسیر کتاب از تب آموزش، اتصال فصل و آزمون به داده واقعی|
-|39|مطالعه فصل سوم|`aUYi4` / `QP1C9`|نیازمند توسعه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|تفکیک مسیر کتاب از تب آموزش، اتصال فصل و آزمون به داده واقعی|
-|40|آزمون فصل سوم|`x9mgN` / `Eq1RB`|نیازمند توسعه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|تفکیک مسیر کتاب از تب آموزش، اتصال فصل و آزمون به داده واقعی|
+|37|لغات کتاب‌ها|`uzibD` / `kbpE3`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← کتاب‌های مرجع|مشاهده|مشاهده|دو تم و بازگشت|جست‌وجو و سطح موجود است. حالت خالی و تطبیق فهرست باقی است|
+|38|داستان‌های برلین|`d9LTcM` / `z5Os18`|حالت یک صفحه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتاب‌های مرجع ← فصل|مشاهده|مشاهده|دو تم و بازگشت|نمای فصل محلی با تصویر عمومی. محتوای مرجع داستان‌های برلین موجود نیست|
+|39|مطالعه فصل سوم|`aUYi4` / `QP1C9`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|فصل ← مطالعه|مشاهده|مشاهده|دو تم و بازگشت|بازگشت به واژه دوم تأیید شد. آزمون پایان فصل و واژه‌های بلند باز است|
+|40|آزمون فصل سوم|`x9mgN` / `Eq1RB`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|فصل ← آزمون|مشاهده|مشاهده|دو تم و بازگشت|بازخورد پاسخ صحیح تأیید شد. اتمام آزمون و خطای پاسخ باقی است|
 |41|ویدیوها|`x7t6cn` / `aoKu7`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|اولیه|اولیه|اجرا نشده|پخش فایل و بازیابی موقعیت، گفتار مصنوعی به‌تنهایی کافی نیست|
 |42|سفارش در کافه|`TaOZ3` / `x58XLi`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|پخش فایل و بازیابی موقعیت، گفتار مصنوعی به‌تنهایی کافی نیست|
 |43|یادداشت‌ها|`Tq8G1` / `s0jha`|موجود و نیازمند بازطراحی|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت|اولیه|اولیه|اجرا نشده|آزمون ذخیره و بازیابی یادداشت، پیوند هوشمند و صفحه‌کلید|
 |44|یادداشت جدید|`n7HnV9` / `y5NcLZ`|حالت یک صفحه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت|اولیه|اولیه|اجرا نشده|آزمون ذخیره و بازیابی یادداشت، پیوند هوشمند و صفحه‌کلید|
 |45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
-|46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|اولیه|اولیه|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
-|47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|اولیه|اولیه|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
+|46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|ثبت و فهرست در دو تم|متن شخصی با انتخاب کاربر در یادداشت‌ها ذخیره می‌شود. کارت‌ها هم‌عرض نیستند|
+|47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|متن واردشده در دو تم|ذخیرهٔ موقعیت پیاده شد. آزمون متن طولانی و بازیابی موقعیت در تغییر اندازه باز است|
 |48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
 |49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|اولیه|اولیه|اجرا نشده|کاور مشترک، اتصال مالکیت و بخش‌های جزئیات باز است|
 |50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
@@ -139,8 +143,8 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |70|تعیین سطح|`rqkDO` / `u4sWk`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
 |71|تعیین سطح تطبیقی|`nxz61` / `tiKG7`|وابسته به سرویس|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مسدود|مسدود|اجرا نشده|بانک سؤال کالیبره و منطق معتبر تعیین سطح تطبیقی|
 |72|نتیجه تعیین سطح|`pYcmR` / `nar7M`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
-|73|هدف یادگیری|`LKZKJ` / `nVxJw`|نیازمند توسعه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|هدف و برنامه شخصی، اتصال به درس و جزئیات مسیر|
-|74|برنامه این هفته|`k6WudX` / `BKZYs`|نیازمند توسعه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|هدف و برنامه شخصی، اتصال به درس و جزئیات مسیر|
+|73|هدف یادگیری|`LKZKJ` / `nVxJw`|نیازمند توسعه|[StudyPlanScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/StudyPlanScreen.kt)|آموزش ← هدف یادگیری|مشاهده|مشاهده|دو تم و بازگشت|انتخاب تحصیل و تغییر تم. تطبیق چینش تصویر و اهداف باز است|
+|74|برنامه این هفته|`k6WudX` / `BKZYs`|نیازمند توسعه|[StudyPlanScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/StudyPlanScreen.kt)|آموزش ← برنامه این هفته|مشاهده|مشاهده|دو تم و بازگشت|برنامه پیشنهادی محلی متصل به تمرین‌ها. ثبت اتمام هر روز باز است|
 |75|الفبا و آواها|`OBlFd` / `WYBi0`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|هدف و برنامه شخصی، اتصال به درس و جزئیات مسیر|
 |76|سرفصل‌های آلمانی|`vcwMl` / `OEsFP`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|هدف و برنامه شخصی، اتصال به درس و جزئیات مسیر|
 |77|آزمون‌های رسمی|`FJ7gh` / `V2IeQ`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
@@ -183,7 +187,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |114|اسکن متن|`IbNVK` / `OTffO`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|فعلاً متن چسبانده‌شده، نیازمند OCR و مجوز دوربین|
 |115|یادداشت هوشمند|`JOe90` / `U8x2s`|نیازمند توسعه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت|باز|باز|اجرا نشده|آزمون ذخیره و بازیابی یادداشت، پیوند هوشمند و صفحه‌کلید|
 |116|دانلودها|`ReISK` / `qf0Uj`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|خانه ← تنظیمات|باز|باز|اجرا نشده|اتصال دانلود واقعی، لغو، بررسی فایل و مصرف فضا|
-|117|همراه کتاب درسی|`gK17r` / `D6s8Tm`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← کتاب‌های مرجع|اولیه|اولیه|اجرا نشده|تفکیک مسیر کتاب از تب آموزش، اتصال فصل و آزمون به داده واقعی|
+|117|همراه کتاب درسی|`gK17r` / `D6s8Tm`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← کتاب‌های مرجع|اولیه|اولیه|اجرا نشده|مسیر فصل و کارت مشترک فعال، جزئیات اختصاصی همراه کتاب باز است|
 |118|ورود کارت‌های آنکی|`zNWcH` / `KfWAq`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|باز|باز|اجرا نشده|پیش‌نمایش TSV سه‌ستونه از متن فعال، انتخاب فایل و بستهٔ آنکی باز است|
 |119|اشتراک حرفه‌ای|`Qi7VZ` / `Q1RRy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |120|کلاس زنده|`u7mNs` / `OiEMy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|زمان‌بندی، مجوز ورود و اتصال کلاس زنده|

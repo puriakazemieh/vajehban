@@ -43,6 +43,31 @@ class VajehbanPreferences(
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
 
+    fun completedLessons(): Set<Long> = readIds("completed_lessons").toSet()
+
+    fun markLessonComplete(id: Long) {
+        settings.putString("completed_lessons", (completedLessons() + id).joinToString(","))
+    }
+
+    var learningGoal: String?
+        get() = settings.getStringOrNull("learning_goal")
+        set(value) {
+            if (value.isNullOrBlank()) settings.remove("learning_goal")
+            else settings.putString("learning_goal", value)
+        }
+
+    var passedPlacement: Boolean
+        get() = settings.getBoolean("passed_placement", false)
+        set(value) = settings.putBoolean("passed_placement", value)
+
+    fun chapterIndex(id: String) = settings.getInt("chapter_index_$id", 0).coerceAtLeast(0)
+
+    fun saveChapterIndex(id: String, index: Int) = settings.putInt("chapter_index_$id", index.coerceAtLeast(0))
+
+    fun readerPosition(id: Long) = settings.getInt("reader_$id", 0).coerceAtLeast(0)
+
+    fun saveReaderPosition(id: Long, position: Int) = settings.putInt("reader_$id", position.coerceAtLeast(0))
+
     fun recentEntryIds(): List<Long> = readIds("dictionary_recent").take(6)
 
     fun bookmarkedEntryIds(): Set<Long> = readIds("dictionary_books").toSet()

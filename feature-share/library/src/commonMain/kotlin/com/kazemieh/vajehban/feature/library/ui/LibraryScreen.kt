@@ -121,7 +121,12 @@ fun LibraryScreen(
                     )
                     val readerScroll = androidx.compose.runtime.saveable.rememberSaveable(
                         story.id, saver = androidx.compose.foundation.ScrollState.Saver,
-                    ) { androidx.compose.foundation.ScrollState(0) }
+                    ) { androidx.compose.foundation.ScrollState(state.readerOffset) }
+                    androidx.compose.runtime.DisposableEffect(story.id, readerScroll) {
+                        onDispose {
+                            viewModel.onIntent(LibraryIntent.SavePosition(story.id, readerScroll.value))
+                        }
+                    }
                     Column(modifier = Modifier.fillMaxSize().verticalScroll(readerScroll).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         SceneImage(Res.drawable.vb_scene_01, 166.dp)
                         BidiText(story.titleDe, color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -323,25 +328,37 @@ fun LibraryScreen(
                             }
                             LibraryCategory.READING -> {
                                 VajehbanSecondaryButton(
-                                    text = if (state.showImportBox) "بستن فرم ایمپورت" else "＋ ایمپورت متن / کتاب دلخواه",
+                                    text = stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add),
                                     onClick = { viewModel.onIntent(LibraryIntent.ToggleImportBox) },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
+                                VajehbanSecondaryButton(
+                                    stringResource(if (state.personalOnly) Res.string.reader_other else Res.string.reader_saved),
+                                    { viewModel.onIntent(LibraryIntent.TogglePersonal) }, Modifier.fillMaxWidth(),
+                                )
                                 if (state.showImportBox) {
                                     VajehbanCard {
-                                        VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, "عنوان متن")
+                                        VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, stringResource(Res.string.reader_name))
                                         Spacer(Modifier.height(8.dp))
-                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, "متن آلمانی را اینجا بچسبان...", singleLine = false)
+                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                                         Spacer(Modifier.height(8.dp))
-                                        VajehbanPrimaryButton("باز کردن در خواننده‌ی ۴ رنگ", { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, modifier = Modifier.fillMaxWidth())
+                                        Text(stringResource(Res.string.reader_hint), color = colors.muted, fontSize = 12.sp)
+                                        if (state.importFailed) Text(stringResource(Res.string.reader_failed), color = colors.error)
+                                        VajehbanPrimaryButton(stringResource(Res.string.reader_save),
+                                            { viewModel.onIntent(LibraryIntent.SavePersonalStory) }, Modifier.fillMaxWidth(),
+                                            enabled = !state.importing && state.importBodyDe.isNotBlank())
+                                        if (!state.importing) VajehbanSecondaryButton(stringResource(Res.string.reader_open),
+                                            { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, Modifier.fillMaxWidth())
                                     }
                                 }
                                 SceneImage(Res.drawable.vb_scene_01, 148.dp)
-                                state.stories.filter { it.titleDe.contains(query, true) || it.titleFa.contains(query) }.forEach { st ->
+                                val available = if (state.personalOnly) state.personal else state.stories
+                                if (available.isEmpty()) Text(stringResource(Res.string.reader_empty), color = colors.muted)
+                                available.filter { it.titleDe.contains(query, true) || it.titleFa.contains(query) }.forEach { st ->
                                     VajehbanCard(onClick = { viewModel.onIntent(LibraryIntent.OpenStory(st)) }) {
-                                        Text(st.level, color = colors.successText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(st.level.ifBlank { stringResource(Res.string.reader_tag) }, color = colors.successText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                         BidiText(st.titleDe, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text(st.titleFa, color = colors.textSecondary, fontSize = 12.sp)
+                                        if (st.titleFa.isNotBlank()) Text(st.titleFa, color = colors.textSecondary, fontSize = 12.sp)
                                     }
                                 }
                             }

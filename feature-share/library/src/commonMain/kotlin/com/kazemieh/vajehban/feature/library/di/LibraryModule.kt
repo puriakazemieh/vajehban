@@ -5,5 +5,5 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val libraryPresentationModule = module {
-    viewModel { LibraryViewModel(get()) }
+    viewModel { LibraryViewModel(get(), get(), get()) }
 }
