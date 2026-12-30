@@ -470,13 +470,26 @@ class NavigationUiTest {
             listOf("pronun" to "تلفظ", "shadow" to "سایه‌خوانی", "listeningCard" to "کارت شنیداری").forEach { (id, title) ->
                 open(Screen.Drill(id), title)
                 val requests = spoken.size
-                onNodeWithContentDescription("پخش نمونه").performClick()
+                onNodeWithContentDescription("پخش نمونه").performScrollTo().performClick()
                 waitUntil(timeoutMillis = 5000) { spoken.size > requests }
                 captureThemes(id)
                 if (id == "listeningCard") {
-                    onNodeWithText("نمایش پاسخ").performClick()
-                    onNodeWithText(spoken.last(), substring = true).assertIsDisplayed()
-                    onNodeWithText("بعدی").performClick()
+                    repeat(10) { index ->
+                        if (index > 0) {
+                            val previous = spoken.size
+                            onNodeWithContentDescription("پخش نمونه").performScrollTo().performClick()
+                            waitUntil(timeoutMillis = 5000) { spoken.size > previous }
+                        }
+                        val word = spoken.last()
+                        val answer = onNodeWithText(com.kazemieh.vajehban.designsystem.components.isolateLtr(word))
+                        answer.assertDoesNotExist()
+                        onNodeWithText("نمایش پاسخ").performClick()
+                        answer.performScrollTo().assertIsDisplayed()
+                        if (index == 0) captureThemes("listeningRevealed")
+                        onNodeWithText("بعدی").performClick()
+                    }
+                    awaitText("تمرین تمام شد")
+                    onNodeWithText("تلاش دوباره").performScrollTo().performClick()
                     onNodeWithText("نمایش پاسخ").assertIsDisplayed()
                 } else {
                     assertEquals("Wo ist der Bahnhof?", spoken.last())
@@ -497,6 +510,20 @@ class NavigationUiTest {
                     val before = recorder.plays
                     onNodeWithText("پخش صدای من").performScrollTo().performClick()
                     assertEquals(before + 1, recorder.plays)
+                    val phrases = com.kazemieh.vajehban.feature.practice.ui.PracticeCatalog.shadowingSentences
+                    for ((phrase, translation) in phrases.drop(1)) {
+                        onNodeWithText("جملهٔ بعدی").performScrollTo().performClick()
+                        onNodeWithText("پخش صدای من").assertDoesNotExist()
+                        val previous = spoken.size
+                        onNodeWithContentDescription("پخش نمونه").performScrollTo().performClick()
+                        waitUntil(timeoutMillis = 5000) { spoken.size > previous }
+                        assertEquals(phrase, spoken.last())
+                        onNodeWithContentDescription("نمایش ترجمه").performClick()
+                        onNodeWithText(translation).performScrollTo().assertIsDisplayed()
+                    }
+                    onNodeWithText("جملهٔ بعدی").performScrollTo().performClick()
+                    awaitText("تمرین تمام شد")
+                    onNodeWithText("تلاش دوباره").performScrollTo().performClick()
                     onNodeWithText("شروع ضبط").performClick()
                     awaitText("توقف ضبط")
                 }

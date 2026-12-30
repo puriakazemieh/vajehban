@@ -193,26 +193,27 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
         return
     }
     val pair = PracticeCatalog.shadowingSentences.getOrNull(s.currentIndex)
-    val phrase = if (listen) item?.germanKey ?: return else pair?.first ?: return
+    val phrase = if (listen) item?.germanKey ?: return else pair?.german ?: return
     val play = { send(PracticeIntent.Speak(phrase)) }
     val cardHeight = if (listen) available else (available - 168.dp).coerceAtLeast(320.dp)
     Column(Modifier.heightIn(min = cardHeight).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)
         .then(if (listen) Modifier.clickable(onClick = play) else Modifier).padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (listen) 16.dp else 10.dp, Alignment.CenterVertically)) {
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
         if (listen) WordIllustration(phrase, 178.dp)
-        else SceneImage(when {
-            "Anmeldung" in phrase -> Res.drawable.vb_scene_10
-            "bahnhof" in phrase.lowercase() -> Res.drawable.vb_scene_05
-            else -> Res.drawable.vb_scene_11
-        }, 156.dp)
+        else SceneImage(when (pair?.scene ?: return) {
+            PracticeCatalog.Scene.PLATFORM -> Res.drawable.vb_scene_04
+            PracticeCatalog.Scene.CITY -> Res.drawable.vb_scene_10
+            PracticeCatalog.Scene.STATION -> Res.drawable.vb_scene_05
+            PracticeCatalog.Scene.STUDY -> Res.drawable.vb_scene_07
+        }, 178.dp)
         Speaker(enabled = !s.isRecording, play = play)
         if (listen && !s.isAnswered) {
-            Text(stringResource(Res.string.drill_listen_prompt), color = c.ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        } else BidiText(phrase, color = c.ink, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, textAlign = TextAlign.Center)
+            Text(stringResource(Res.string.drill_listen_prompt), color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        } else BidiText(phrase, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
         Text(when {
             listen && s.isAnswered -> item?.persianHint.orEmpty()
             listen -> stringResource(Res.string.p40_again)
-            s.showingHint -> pair?.second.orEmpty()
+            s.showingHint -> pair?.persian.orEmpty()
             s.drillType == "shadow" -> stringResource(Res.string.p40_shadow)
             else -> stringResource(Res.string.p40_record)
         }, color = c.muted, textAlign = TextAlign.Center, fontSize = 15.sp)
@@ -251,11 +252,14 @@ private fun RecordingControls(s: PracticeDrillState, send: Send, stop: () -> Uni
     val challenge = s.drillType == "speakingChallenge"
     if (s.recorderSupported) {
         val bins = s.lastClip?.amplitudes.orEmpty()
-        if (!challenge || bins.isNotEmpty()) Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
+        val travel = s.drillType == "pronun" || s.drillType == "shadow"
+        val bars = if (travel) 44 else 36
+        val waveHeight = if (travel) 60 else 38
+        if (!challenge || bins.isNotEmpty()) Row(Modifier.fillMaxWidth().height(waveHeight.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            repeat(36) { i ->
-                val level = bins.getOrNull(i * bins.size / 36)?.coerceIn(0f, 1f)
-                Box(Modifier.weight(1f).height((5 + (level ?: 0f) * 33).dp)
+            repeat(bars) { i ->
+                val level = bins.getOrNull(i * bins.size / bars)?.coerceIn(0f, 1f)
+                Box(Modifier.weight(1f).height((5 + (level ?: 0f) * (waveHeight - 5)).dp)
                     .background(if (level == null) c.rail else c.brand, CircleShape))
             }
         }

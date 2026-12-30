@@ -8,6 +8,15 @@ import kotlin.test.assertTrue
 
 class FocusDrillTest {
     @Test
+    fun shadowingHasTenDistinctTranslatedPrompts() {
+        val prompts = PracticeCatalog.shadowingSentences
+        assertEquals(10, prompts.size)
+        assertEquals(prompts.size, prompts.distinctBy { it.german }.size)
+        assertTrue(prompts.all { it.german.isNotBlank() && it.persian.isNotBlank() })
+        assertEquals(PracticeCatalog.Scene.PLATFORM, prompts.first().scene)
+    }
+
+    @Test
     fun elapsedPairTimeAndConfirmationGates() {
         assertEquals("۰۱:۰۷", PracticeDrillState(pairSeconds = 67).pairClock())
         assertTrue(PracticeDrillState(drillType = "sprint").canAdvance())

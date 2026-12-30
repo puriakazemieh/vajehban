@@ -315,11 +315,20 @@ object PracticeCatalog {
         )),
     )
 
+    enum class Scene { PLATFORM, CITY, STATION, STUDY }
+
+    data class ShadowingSentence(val german: String, val persian: String, val scene: Scene)
+
     val shadowingSentences = listOf(
-        "Wo ist der Bahnhof?" to "ایستگاه قطار کجاست؟",
-        "Guten Tag, ich hätte gern einen Termin zur Anmeldung." to "روز بخیر، یک وقت برای ثبت آدرس می‌خواهم.",
-        "Entschuldigung, wie komme ich zum Hauptbahnhof?" to "ببخشید، چطور به ایستگاه مرکزی قطار بروم؟",
-        "Ich lerne seit sechs Monaten Deutsch und es macht mir Spaß." to "شش ماه است آلمانی یاد می‌گیرم و برایم لذت‌بخش است.",
-        "Könnten Sie das bitte etwas langsamer wiederholen?" to "لطفاً می‌توانید کمی آهسته‌تر تکرار کنید؟",
+        ShadowingSentence("Wo ist der Bahnhof?", "ایستگاه قطار کجاست؟", Scene.PLATFORM),
+        ShadowingSentence("Guten Tag, ich hätte gern einen Termin zur Anmeldung.", "روز بخیر، یک وقت برای ثبت آدرس می‌خواهم.", Scene.CITY),
+        ShadowingSentence("Entschuldigung, wie komme ich zum Hauptbahnhof?", "ببخشید، چطور به ایستگاه مرکزی قطار بروم؟", Scene.STATION),
+        ShadowingSentence("Ich lerne seit sechs Monaten Deutsch und es macht mir Spaß.", "شش ماه است آلمانی یاد می‌گیرم و برایم لذت‌بخش است.", Scene.STUDY),
+        ShadowingSentence("Auf welchem Gleis fährt der Zug nach Berlin ab?", "قطار برلین از کدام سکو حرکت می‌کند؟", Scene.STATION),
+        ShadowingSentence("Ich hätte gern eine Fahrkarte nach München.", "یک بلیط به مقصد مونیخ می‌خواهم.", Scene.STATION),
+        ShadowingSentence("Muss ich unterwegs umsteigen?", "آیا باید در مسیر قطار عوض کنم؟", Scene.STATION),
+        ShadowingSentence("Wie lange dauert die Fahrt?", "سفر چقدر طول می‌کشد؟", Scene.STATION),
+        ShadowingSentence("Ist dieser Platz noch frei?", "این صندلی هنوز خالی است؟", Scene.STATION),
+        ShadowingSentence("Könnten Sie das bitte etwas langsamer wiederholen?", "لطفاً می‌توانید کمی آهسته‌تر تکرار کنید؟", Scene.STUDY),
     )
 }

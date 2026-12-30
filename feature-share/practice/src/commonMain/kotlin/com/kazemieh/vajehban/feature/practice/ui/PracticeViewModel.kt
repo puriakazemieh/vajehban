@@ -312,7 +312,8 @@ class PracticeViewModel(
                 )
             }
             "dictation", "listeningCard" -> {
-                val items = GermanDrillPools.practicePool.shuffled().take(6).map {
+                val count = if (type == "listeningCard") 10 else 6
+                val items = GermanDrillPools.practicePool.shuffled().take(count).map {
                     MultipleChoiceDrillItem(
                         prompt = "به تلفظ گوش بده و بنویس",
                         subtitle = it.fa,
