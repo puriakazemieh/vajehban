@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۱**. دور ششم تا ردیف ۱۳۲ پیش رفت. ابتدا اختلاف ارتفاع سربرگ و خوانش خانه را روی دستگاه بررسی کن. ۱۰۶ ردیف نیازمند بررسی یا اصلاح و ۲۶ ردیف مسدودند. پذیرش نهایی ۰ از ۱۳۲.
+**ادامه از ردیف ۲**. تب‌های آموزش تا دیکشنری.
 
 دور چهارم به ردیف ۱۳۲ رسید. برای ردیف‌های ۸۱ تا ۱۳۲، ۵۲ مقایسهٔ محلی Android با دو تم ثبت شده است. ۳۵ ردیف از این بخش در انتظار اصلاح و بررسی تکمیلی و ۱۷ ردیف مسدود هستند. در ردیف‌های وابسته به سرویس، تصویر مربوط به نزدیک‌ترین مسیر محلی است و اجرای عملیات آنلاین را تأیید نمی‌کند. وضعیت کل پروژه در بالای گزارش و اختلاف‌ها در ستون آخر هر ردیف آمده‌اند.
 
@@ -611,13 +611,21 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۳۵ تست موفق، بدون پرش یا خطا. تصاویر خروجی واقعی تست Compose روی JVM در ۳۹۰×۸۴۴ با دادهٔ موقت هستند. اجرای دستگاه و تأیید نهایی باز است.
 
+### دور هفتم، خانه و واژهٔ روز، ردیف‌های ۱ و ۲۹
+
+[خانه](evidence/pass78HOME.jpg)، [واژه روز](evidence/pass78daily.jpg)
+
+مرجع و خروجی APK در شبیه‌ساز مختص پروژه با ابعاد ۷۸۰×۱۶۸۸ و چگالی ۲ مقایسه شدند. در حالت پیروی از سیستم، خانه و تمرین واژهٔ روز در هر دو تم der Tag را نشان دادند و بازگشت انجام شد. دادهٔ لایتنر بعد از شروع برنامه بارگذاری می‌شود. آزمون دامنه جداگانه حالت خالی، حذف نرم، اولویت واژهٔ شخصی، نمونه‌جمله و تغییر روز را کنترل می‌کند. واژهٔ پیشنهادی شناسهٔ رکورد کاربر را ندارد. ارتفاع کارت و فاصلهٔ نوار پایین با مرجع به‌ویژه به علت حاشیهٔ سیستم تفاوت دارند. خروجی صوتی و TalkBack تأیید نشدند.
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۳۶ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
 
 |شماره|طرح|فریم‌ها|نوع|فایل|ورودی|روشن|تیره|آزمون رابط|مانع یا کار بعدی|
 |---|---|---|---|---|---|---|---|---|---|
-|1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، متن ۱۵۰٪، مرور و Back، بازگشت با Escape، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73HOME.jpg)|وزن قلم و ارتفاع تصویر اصلاح شد. خوانش صفحه، تلفظ واقعی و تطبیق ارتفاع سربرگ باقی است|
+|1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، متن ۱۵۰٪، مرور و Back، بازگشت با Escape، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass78HOME.jpg)|سربرگ ۲۵ با وزن ۸۵۰ و تصویر ۱۴۸، سطح لمس هدف و نوار یکپارچه شد. فاصلهٔ آیکن‌ها، شنیدن خروجی واقعی و خوانش صفحه باز است|
 |2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، نشان، Back، Alt+2، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73LESSONS.jpg)|پیشرفت در درخت Android تأیید شد. پایان واحد، قفل و خوانش واقعی باز است|
 |3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، متن شخصی و Back، Alt+3، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73LIBRARY.jpg)|کادر جست‌وجو و عنوان اصلاح شد. مقایسهٔ حالت فیلتر و خوانش واقعی باز است|
 |4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، فیلتر B1، نشان و Back، Alt+4، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73COURSES.jpg)|فهرست محلی، پیشرفت مالکیت وابسته به سرویس. خوانش واقعی باز است|
@@ -645,7 +653,7 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 |26|تطبیق واژه‌ها|`Z9aeOM` / `LVp2P`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تطبیق|مشاهده|مشاهده|هر دو تم، شروع با فارسی و تکمیل ۶ از ۶، تست هر دو ترتیب، دو تم JVM و حفظ انتخاب · [مقایسه](evidence/pass74match.jpg)|رفع خطای شروع از ستون فارسی، نمایش زمان واقعی. آزمون صفحه‌کلید باز است|
 |27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← املا|مشاهده|مشاهده|دو تم، ورودی و بررسی پاسخ، بازبینی آیکون مداد، دو تم JVM و تایپ و بررسی · [مقایسه](evidence/pass74dictation.jpg)|ارتفاع کارت پخش با فضا تنظیم می‌شود. کیفیت و سرعت واقعی پخش و صفحه‌کلید موبایل باز است|
 |28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|دو تم، مطالعه از کیف، دو تم JVM و پایان سه کارت · [مقایسه](evidence/pass74study.jpg)|تصویر ردیف وابسته به واژه، متن بلند و صدای خروجی باز است|
-|29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← واژهٔ روز|مشاهده|مشاهده|دو تم، واژهٔ روز از خانه، دو تم JVM با دادهٔ آغازین · [مقایسه](evidence/pass74daily.jpg)|تصویر و پیوند موضوعی وابسته به واژه، بعضی واژه‌ها تصویر ندارند. حالت خالی و خطای نوشتن باز است|
+|29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← واژهٔ روز|مشاهده|مشاهده|دو تم، واژهٔ روز از خانه، دو تم JVM با دادهٔ آغازین · [مقایسه](evidence/pass78daily.jpg)|اولویت کارت شخصی و جایگزین فرهنگ برای لایتنر خالی آزموده شد. تصویر و پیوند موضوعی برای همهٔ واژه‌ها موجود نیست|
 |30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← تمرین ← واژگان ← کارت‌های هم‌خانواده|مشاهده|مشاهده|دو تم، خانوادهٔ fahren، دو تم JVM و ورود به تمرین گروه · [مقایسه](evidence/pass74families.jpg)|پنج واژه با فعل و اسم. آزمون ذخیرهٔ گروهی و صدا باز است|
 |31|گرامر|`Ob1Wo` / `idAMU`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← گرامر|مشاهده|مشاهده|دو تم، فیلتر سطح و نتیجهٔ خالی، باز کردن درس سوم و تمرین، دو تم JVM و شناسهٔ نامعتبر · [مقایسه](evidence/desktop66grammar.jpg)|زمان پیشنهادی اضافه شد. تراکم ردیف‌ها بیشتر از مرجع است. آزمون صفحه‌خوان باز است|
 |32|حرف تعریف اسم‌ها|`WzduQ` / `QVaVV`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← گرامر ← حرف تعریف|مشاهده|مشاهده|دو تم، معرفی، سه اسم، جمله و تمرین، دو تم JVM و ورود مستقیم · [مقایسه](evidence/desktop66articles.jpg)|توضیح تکمیلی قبلی حفظ شده، فاصلهٔ عمودی و وزن متن با مرجع فرق دارد. پخش و متن بزرگ باز است|

@@ -118,14 +118,14 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.pagePadding, vertical = 6.dp),
+                .padding(start = spacing.pagePadding, end = spacing.pagePadding, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.home_greeting, state.userName),
-                    Modifier.weight(1f).semantics { heading() }, color = colors.ink, fontSize = 24.sp,
-                    fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp,
+                    Modifier.weight(1f).semantics { heading() }, color = colors.ink, fontSize = 25.sp,
+                    fontWeight = FontWeight(850), lineHeight = 35.sp,
                 )
                 Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
                 Text(stringResource(Res.string.home_streak_days, state.streak.toFa()),
@@ -137,15 +137,23 @@ fun HomeScreen(
                     Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
                 }
             }
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(Res.string.stats_overview)) { viewModel.onIntent(HomeIntent.OpenStats) },
-                horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(Res.string.home_daily_goal), color = colors.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(Res.string.home_points, state.dailyXp.toFa(), state.dailyGoal.toFa()),
-                    color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.stats_overview)) {
+                        viewModel.onIntent(HomeIntent.OpenStats)
+                    },
+                verticalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterVertically),
+            ) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(Res.string.home_daily_goal), color = colors.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(Res.string.home_points, state.dailyXp.toFa(), state.dailyGoal.toFa()),
+                        Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+                ExamProgressBar(state.dailyProgress)
             }
-            ExamProgressBar(state.dailyProgress)
             VajehbanCard(contentPadding = PaddingValues(10.dp), borderColor = colors.surface) {
-                SceneImage(Res.drawable.vb_scene_01, 142.dp)
+                SceneImage(Res.drawable.vb_scene_01, 148.dp)
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
