@@ -29,6 +29,12 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.kermit)
         }
+        jvmMain.dependencies {
+            implementation(libs.ktor.client.apache)
+        }
+        jsMain.dependencies {
+            implementation(libs.ktor.client.js)
+        }
         androidMain.dependencies {
             implementation(libs.ktor.client.android)
         }

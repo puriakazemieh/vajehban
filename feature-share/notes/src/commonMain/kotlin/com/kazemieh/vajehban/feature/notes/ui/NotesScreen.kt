@@ -119,14 +119,8 @@ fun NotesScreen(
                             stringResource(Res.string.note_title), fieldIcon = VajehbanIcons.Pencil)
                         Text(stringResource(Res.string.note_body), color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.bodyInput, { viewModel.onIntent(NotesIntent.BodyChanged(it)) },
-                            stringResource(Res.string.note_body), Modifier.fillMaxWidth().heightIn(min = 300.dp), singleLine = false)
+                            stringResource(Res.string.note_body), Modifier.fillMaxWidth().heightIn(min = 300.dp, max = 460.dp), singleLine = false)
                         if (state.saveFailed) Text(stringResource(Res.string.v44_failed), color = colors.error)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            VajehbanPrimaryButton(stringResource(Res.string.save), { viewModel.onIntent(NotesIntent.SaveNote) },
-                                Modifier.weight(1f), enabled = !state.saving && state.titleInput.isNotBlank() && state.bodyInput.isNotBlank())
-                            VajehbanSecondaryButton(stringResource(Res.string.nt_cancel), { viewModel.onIntent(NotesIntent.CancelEdit) },
-                                Modifier.weight(1f), height = 54.dp, enabled = !state.saving)
-                        }
                     } else {
                         VajehbanTextField(state.searchQuery, { viewModel.onIntent(NotesIntent.SearchChanged(it)) },
                             stringResource(Res.string.note_search), search = true)
@@ -157,6 +151,14 @@ fun NotesScreen(
                                 }
                             }
                         }
+                    }
+                }
+                if (state.isEditing && state.preview == null) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        VajehbanPrimaryButton(stringResource(Res.string.save), { viewModel.onIntent(NotesIntent.SaveNote) },
+                            Modifier.weight(1f), enabled = !state.saving && state.titleInput.isNotBlank() && state.bodyInput.isNotBlank())
+                        VajehbanSecondaryButton(stringResource(Res.string.nt_cancel), { viewModel.onIntent(NotesIntent.CancelEdit) },
+                            Modifier.weight(1f), height = 54.dp, enabled = !state.saving)
                     }
                 }
                 if (!state.isEditing && state.preview == null) {

@@ -296,7 +296,7 @@ fun LibraryScreen(
                                 VajehbanCard {
                                     VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, stringResource(Res.string.reader_name))
                                         Spacer(Modifier.height(8.dp))
-                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), modifier = Modifier.heightIn(min = 120.dp, max = 260.dp), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                                         Spacer(Modifier.height(8.dp))
                                         Text(stringResource(Res.string.reader_level), color = colors.ink)
                                         LevelChooser(personalLevels, state.importLevel, viewModel::onIntent, importing = true)
@@ -323,7 +323,7 @@ fun LibraryScreen(
                                     VajehbanCard {
                                         VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, stringResource(Res.string.reader_name))
                                         Spacer(Modifier.height(8.dp))
-                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), modifier = Modifier.heightIn(min = 120.dp, max = 260.dp), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                                         Spacer(Modifier.height(8.dp))
                                         Text(stringResource(Res.string.reader_level), color = colors.ink)
                                         LevelChooser(personalLevels, state.importLevel, viewModel::onIntent, importing = true)

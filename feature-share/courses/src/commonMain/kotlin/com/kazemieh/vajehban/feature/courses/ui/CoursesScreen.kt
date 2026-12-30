@@ -29,6 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -168,7 +169,7 @@ class CoursesViewModel(
                 }
             }
             CoursesIntent.ToggleOutline -> _state.update { it.copy(outlineExpanded = !it.outlineExpanded) }
-            is CoursesIntent.OpenCourse -> _state.update { it.copy(selectedCourse = intent.course, outlineExpanded = false) }
+            is CoursesIntent.OpenCourse -> _state.update { it.copy(selectedCourse = intent.course, checkoutCourse = null, info = null, outlineExpanded = false) }
             CoursesIntent.CloseDetail -> _state.update { it.copy(selectedCourse = null) }
             is CoursesIntent.StartCheckout -> _state.update {
                 if (intent.course.localPractice || intent.course.id in it.purchasedIds ||
@@ -250,7 +251,7 @@ fun CoursesScreen(
                                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                                         .background(if (active) colors.brandTint else colors.card)
                                         .border(1.5.dp, if (active) colors.brand else colors.border, RoundedCornerShape(12.dp))
-                                        .clickable { viewModel.onIntent(CoursesIntent.SelectGateway(gw)) }
+                                        .selectable(active, role = androidx.compose.ui.semantics.Role.RadioButton) { viewModel.onIntent(CoursesIntent.SelectGateway(gw)) }
                                         .padding(vertical = 12.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {

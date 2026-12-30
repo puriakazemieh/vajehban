@@ -124,6 +124,11 @@ class NavigationUiTest {
             fun captureThemes(name: String) {
                 for (theme in listOf(ThemeMode.Light, ThemeMode.Dark)) {
                     runOnIdle { prefs.update { it.copy(themeMode = theme) } }
+                    if (name == "appearance") {
+                        val mode = onNodeWithText(if (theme == ThemeMode.Light) "روشن" else "تیره")
+                        mode.performClick().assertIsSelected()
+                    }
+                    if (name == "emptyBag") mainClock.advanceTimeBy(2800)
                     snapshot("$theme-$name")
                 }
             }
@@ -389,6 +394,96 @@ class NavigationUiTest {
             onNodeWithText("تمرین حرف تعریف").assertDoesNotExist()
             escape()
             tab(MainTab.LIBRARY).assertIsSelected()
+            verifyResourcesAndSettings(screens, ::captureThemes)
         }
+    }
+
+    private fun ComposeUiTest.verifyResourcesAndSettings(screens: Channel<Screen>, capture: (String) -> Unit) {
+        fun waitFor(text: String) {
+            waitUntil(text, timeoutMillis = 6000) {
+                onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        fun open(screen: Screen, title: String) {
+            assertTrue(screens.trySend(screen).isSuccess)
+            waitFor(title)
+        }
+        fun back() = onRoot().performKeyInput { pressKey(Key.Escape) }
+        fun page(screen: Screen, title: String, name: String) {
+            open(screen, title)
+            capture(name)
+            back()
+        }
+        open(Screen.Notes, "یادداشت جدید")
+        capture("notes")
+        onNodeWithText("یادداشت جدید").performClick()
+        onNodeWithText("ذخیره").assertIsNotEnabled()
+        val fields = onAllNodes(hasSetTextAction())
+        fields[0].performTextReplacement("ایستگاه قطار")
+        fields[1].performTextReplacement("Wo ist der Bahnhof?\nBahnhof :: ایستگاه قطار")
+        capture("newNote")
+        onNodeWithText("ذخیره").performClick()
+        waitFor("یادداشت جدید")
+        onNode(hasSetTextAction()).performTextReplacement("ایستگاه")
+        onNodeWithText("ایستگاه قطار").assertIsDisplayed()
+        back()
+        page(Screen.AiStudio("ROLEPLAY"), "گفتگوی هوشمند", "chat")
+        onNodeWithContentDescription("متن‌های من").performClick()
+        waitFor("افزودن متن")
+        onNodeWithText("افزودن متن").performClick()
+        fields.assertCountEquals(3)
+        fields[1].performTextReplacement("Ein Tag in Berlin")
+        fields[2].performTextReplacement("Heute bin ich in Berlin. Am Bahnhof treffe ich meine Freundin Mia.")
+        onNodeWithText("ذخیره در یادداشت‌ها و مطالعه").performScrollTo().performClick()
+        waitFor("متن‌خوان")
+        capture("reader")
+        back()
+        waitFor("افزودن متن")
+        onNodeWithText("Ein Tag in Berlin", substring = true).assertExists()
+        capture("personal")
+        back()
+        page(Screen.Drill("everyday"), "موقعیت‌های روزمره", "everyday")
+        onNodeWithTag("main-tab-COURSES").performClick()
+        onNodeWithText("آلمانی برای سفر", substring = true).performScrollTo().performClick()
+        waitFor("شروع تمرین سفر")
+        capture("travel")
+        back()
+        page(Screen.Checkout(1), "درگاه پرداخت و تأیید خرید هنوز متصل نیست", "checkout")
+        back()
+        onNodeWithTag("main-tab-HOME").performClick()
+        page(Screen.SkillMap, "نقشهٔ مهارت‌ها", "skills")
+        page(Screen.StatsDashboard, "آمار یادگیری", "stats")
+        page(Screen.StatsDetail("LEAGUE"), "لیگ و نشان‌ها", "league")
+        page(Screen.Welcome, "آلمانی را در موقعیت‌های واقعی یاد بگیر", "welcome")
+        page(Screen.Login, "ورود", "login")
+        page(Screen.Register, "ثبت‌نام", "signup")
+        page(Screen.DailyGoal, "هدف روزانه", "goal")
+        page(Screen.SettingsDetail("profile"), "حساب من", "profile")
+        page(Screen.Settings, "تنظیمات", "settings")
+        page(Screen.SettingsDetail("alarm"), "اعلان‌ها", "alarm")
+        page(Screen.SettingsDetail("sync"), "همگام‌سازی", "sync")
+        page(Screen.SettingsDetail("files"), "پشتیبان و خروجی", "files")
+        open(Screen.WordBag, "انتقال همه به لایتنر")
+        onNodeWithText("انتقال همه به لایتنر").performClick()
+        waitFor("کیف خالی")
+        capture("emptyBag")
+        back()
+        open(Screen.ReviewSession(), "نمایش معنی")
+        var graded = 0
+        while (onAllNodesWithText("مرور امروز تمام شد").fetchSemanticsNodes().isEmpty()) {
+            check(graded++ < 32)
+            onNodeWithText("نمایش معنی").performClick()
+            onNodeWithText("بلدم", substring = true).performClick()
+            waitUntil(timeoutMillis = 5000) {
+                onAllNodesWithText("نمایش معنی").fetchSemanticsNodes().isNotEmpty() ||
+                    onAllNodesWithText("مرور امروز تمام شد").fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        assertTrue(graded >= 9)
+        capture("reviewDone")
+        back()
+        page(Screen.Explore, "کاوش در واژه‌بان", "explore")
+        page(Screen.Appearance, "ظاهر برنامه", "appearance")
+        page(Screen.Accessibility, "دسترس‌پذیری", "access")
     }
 }
