@@ -42,6 +42,7 @@ data class ReviewOptionsState(
     val cards: List<WordWithCard> = emptyList(),
     val selected: Set<Long> = emptySet(),
     val filter: CardFilter = CardFilter.All,
+    val boxes: Set<Int> = emptySet(),
     val query: String = "",
     val smart: Boolean = false,
     val speak: Boolean = false,
@@ -51,6 +52,7 @@ data class ReviewOptionsState(
 
 sealed interface OptionsIntent {
     data class Find(val text: String) : OptionsIntent
+    data class ToggleBox(val box: Int) : OptionsIntent
     data class Filter(val filter: CardFilter) : OptionsIntent
     data class Select(val id: Long) : OptionsIntent
     data class Algorithm(val smart: Boolean) : OptionsIntent
@@ -86,6 +88,9 @@ class ReviewOptionsViewModel(
     fun onIntent(intent: OptionsIntent) {
         when (intent) {
             is OptionsIntent.Find -> _state.update { it.copy(query = intent.text) }
+            is OptionsIntent.ToggleBox -> _state.update {
+                it.copy(boxes = if (intent.box in it.boxes) it.boxes - intent.box else it.boxes + intent.box)
+            }
             is OptionsIntent.Filter -> _state.update { it.copy(filter = intent.filter) }
             is OptionsIntent.Select -> _state.update {
                 it.copy(selected = if (intent.id in it.selected) it.selected - intent.id else it.selected + intent.id)
@@ -131,18 +136,8 @@ fun ReviewOptionsScreen(
             }
         }
     }
-    val shown = remember(state.cards, state.query, state.filter) {
-        val now = Clock.System.now().toEpochMilliseconds()
-        val q = state.query.trim()
-        state.cards.filter { row ->
-            (row.word.de.contains(q, true) || row.word.fa.contains(q) || row.word.tags.any { it.contains(q, true) }) &&
-                when (state.filter) {
-                    CardFilter.All -> true
-                    CardFilter.Due -> row.card.dueAtMillis <= now
-                    CardFilter.New -> row.card.lastReviewAtMillis == null
-                    CardFilter.Difficult -> row.card.lapses > 0
-                }
-        }
+    val shown = remember(state.cards, state.query, state.filter, state.boxes) {
+        state.filteredCards(Clock.System.now().toEpochMilliseconds())
     }
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize()) {
@@ -163,6 +158,12 @@ fun ReviewOptionsScreen(
                                 }
                                 FilterChip(state.filter == filter, { vm.onIntent(OptionsIntent.Filter(filter)) },
                                     label = { Text(stringResource(label)) })
+                            }
+                        }
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            (1..5).forEach { box ->
+                                FilterChip(box in state.boxes, { vm.onIntent(OptionsIntent.ToggleBox(box)) },
+                                    label = { Text(stringResource(Res.string.rv_box, box.toFa())) })
                             }
                         }
                     }
@@ -235,5 +236,19 @@ fun ReviewOptionsScreen(
                 enabled = !state.isLoading && (!manage || state.selected.isNotEmpty()),
             )
         }
+    }
+}
+
+internal fun ReviewOptionsState.filteredCards(now: Long): List<WordWithCard> {
+    val q = query.trim()
+    return cards.filter { row ->
+        (boxes.isEmpty() || row.card.box in boxes) &&
+            (row.word.de.contains(q, true) || row.word.fa.contains(q) || row.word.tags.any { it.contains(q, true) }) &&
+            when (filter) {
+                CardFilter.All -> true
+                CardFilter.Due -> row.card.dueAtMillis <= now
+                CardFilter.New -> row.card.lastReviewAtMillis == null
+                CardFilter.Difficult -> row.card.lapses > 0
+            }
     }
 }

@@ -143,6 +143,9 @@ fun DictionaryScreen(
                 }
                 if (state.mode == DictionaryMode.WORDS) state.compoundResult?.let { compound ->
                     Text(stringResource(Res.string.dict_compound), color = colors.ink, fontWeight = FontWeight.Bold)
+                    if (compound.original.equals("Hauptbahnhof", ignoreCase = true)) {
+                        SceneImage(Res.drawable.vb_scene_05, 158.dp)
+                    }
                     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                         BidiText(listOfNotNull(compound.inferredArticle, compound.original).joinToString(" "),
                             color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
@@ -481,6 +484,7 @@ private fun WordDetailView(
                     "Präsens" to conj.praesens,
                     "Präteritum" to conj.praeteritum,
                     "Perfekt" to conj.perfekt,
+                    "Futur I" to conj.futurI(entry.lemma),
                     "Konjunktiv II" to conj.konjunktiv2,
                 )
                 val activeRows = tenses.getOrElse(selectedTenseIndex) { tenses.first() }.second
@@ -493,7 +497,7 @@ private fun WordDetailView(
                             Box(
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (active) colors.textPrimary else colors.surfaceNeutral)
+                                    .background(if (active) colors.primary else colors.surfaceNeutral)
                                     .clickable { onIntent(DictionaryIntent.TenseSelected(idx)) }
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                             ) {

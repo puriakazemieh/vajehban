@@ -15,7 +15,12 @@ data class VerbConjugationTable(
     val praeteritum: List<Pair<String, String>>,
     val perfekt: List<Pair<String, String>>,
     val konjunktiv2: List<Pair<String, String>>,
-)
+) {
+    fun futurI(infinitive: String): List<Pair<String, String>> = listOf(
+        "ich" to "werde $infinitive", "du" to "wirst $infinitive", "er/sie/es" to "wird $infinitive",
+        "wir" to "werden $infinitive", "ihr" to "werdet $infinitive", "sie/Sie" to "werden $infinitive",
+    )
+}
 
 @Serializable
 data class NounDeclensionTable(

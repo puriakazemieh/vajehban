@@ -42,6 +42,7 @@ data class ReviewState(
     val handsFreePlaying: Boolean = false,
     val automaticGrade: Boolean = false,
     val speed: Int = 1,
+    val reversePool: List<WordWithCard> = emptyList(),
     val reverseChoice: String? = null,
     val reverseChecked: Boolean = false,
 ) {
@@ -133,6 +134,7 @@ class ReviewViewModel(
         loading = viewModelScope.launch {
             _state.value = ReviewState(isLoading = true, mode = mode)
             val now = Clock.System.now().toEpochMilliseconds()
+            var reversePool = emptyList<WordWithCard>()
             val queue = try {
                 when (mode) {
                     "bag" -> wordBagRepository.observeBagWords().first().map { b ->
@@ -141,6 +143,9 @@ class ReviewViewModel(
                     "manage" -> {
                         val ids = intent.selectedIds.toSet()
                         repository.observeAllCards().first().filter { it.word.id in ids }
+                    }
+                    "reverse" -> leitnerUseCases.buildTodayQueue(nowMillis = now).also { due ->
+                        if (due.isNotEmpty()) reversePool = repository.observeAllCards().first()
                     }
                     "night" -> leitnerUseCases.buildTodayQueue(nowMillis = now, nightModeLimit = 5)
                     "box" -> leitnerUseCases.buildTodayQueue(nowMillis = now, boxNum = boxNum)
@@ -157,6 +162,7 @@ class ReviewViewModel(
                 isLoading = false,
                 mode = mode,
                 queue = queue,
+                reversePool = reversePool,
                 currentIndex = 0,
                 isFlipped = false,
                 direction = when (mode) {
@@ -258,4 +264,12 @@ internal fun ReviewState.countMove(from: Int, to: Int?): ReviewState = when {
     to > from -> copy(movedUp = movedUp + 1)
     to < from -> copy(movedBack = movedBack + 1)
     else -> copy(unchanged = unchanged + 1)
+}
+
+internal fun ReviewState.reverseAlternatives(): List<String> {
+    val prompt = currentItem?.word ?: return emptyList()
+    return reversePool.asSequence().map { it.word }
+        .filter { it.deletedAt == null && it.de.isNotBlank() &&
+            !it.fa.trim().equals(prompt.fa.trim(), true) && !it.de.trim().equals(prompt.de.trim(), true) }
+        .map { it.de.trim() }.distinctBy { it.lowercase() }.toList()
 }

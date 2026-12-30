@@ -71,6 +71,9 @@ fun ReviewScreen(
     viewModel: ReviewViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val alternatives = androidx.compose.runtime.remember(state.reversePool, state.currentItem) {
+        if (mode == "reverse") state.reverseAlternatives().shuffled().take(2) else emptyList()
+    }
     val colors = VajehbanTheme.colors
 
     DisposableEffect(viewModel) {
@@ -114,7 +117,7 @@ fun ReviewScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             val standard = mode == "leitner"
             val canChoose = !state.isDone && !state.isSaving && state.currentItem != null &&
-                mode != "handsfree" && !(mode == "reverse" && state.queue.size > 1)
+                mode != "handsfree" && !(alternatives.isNotEmpty())
             com.kazemieh.vajehban.designsystem.components.DetailHeading(
                 title = when {
                     state.isDone -> stringResource(Res.string.review_end)
@@ -171,8 +174,8 @@ fun ReviewScreen(
                     )
                 } else if (mode == "handsfree") {
                     PlaybackPanel(state, viewModel::onIntent, onStopSpeech)
-                } else if (mode == "reverse" && state.queue.size > 1) {
-                    ReversePanel(state, viewModel::onIntent)
+                } else if (alternatives.isNotEmpty()) {
+                    ReversePanel(state, alternatives, viewModel::onIntent)
                 } else {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         state.currentItem?.let {
@@ -451,12 +454,11 @@ private fun PlaybackPanel(state: ReviewState, send: (ReviewIntent) -> Unit, stop
 }
 
 @Composable
-private fun ReversePanel(state: ReviewState, send: (ReviewIntent) -> Unit) {
+private fun ReversePanel(state: ReviewState, alternatives: List<String>, send: (ReviewIntent) -> Unit) {
     val c = VajehbanTheme.colors
     val word = state.currentItem?.word ?: return
-    val options = androidx.compose.runtime.remember(state.queue, state.currentIndex) {
-        val others = state.queue.filter { it.word.fa != word.fa }.map { it.word.de }.distinct().filter { it != word.de }
-        (others.shuffled().take(2) + word.de).shuffled()
+    val options = androidx.compose.runtime.remember(alternatives, word.de) {
+        (alternatives + word.de).shuffled()
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ExamProgressBar(state.progress)
