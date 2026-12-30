@@ -8,6 +8,22 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class DrillEngineTest {
+    @Test
+    fun practiceSetsPreserveAnswersAndIncludeCalendarDates() {
+        val pool = with(GermanDrillPools) {
+            prepositionPool + casePool + collocationPool + numbersPool + clozePool
+        }
+        assertTrue(GermanDrillPools.numbersPool.count { it.options.all { option -> '.' in option } } >= 3)
+        val shuffled = DrillEngine.practiceSet(pool, Random(82))
+        assertEquals(pool.size, shuffled.size)
+        assertTrue(shuffled.map { it.correctIndex }.distinct().size > 1)
+        shuffled.forEach { item ->
+            val original = pool.first { it.prompt == item.prompt && it.germanKey == item.germanKey }
+            assertEquals(original.options.sorted(), item.options.sorted())
+            assertEquals(original.options[original.correctIndex], item.options[item.correctIndex])
+        }
+    }
+
 
     @Test
     fun buildBagExamCreatesEightFourSkillQuestionsEvenWhenBagEmpty() {

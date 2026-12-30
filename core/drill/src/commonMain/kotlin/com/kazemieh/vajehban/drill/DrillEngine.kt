@@ -124,6 +124,12 @@ object GermanDrillPools {
     )
 
     val numbersPool = listOf(
+        MultipleChoiceDrillItem("der dritte Oktober", "سوم اکتبر", listOf("۰۳.۱۰", "۱۰.۰۳", "۱۳.۱۰", "۰۳.۱۱"), 0,
+            "در تاریخ آلمانی روز را پیش از ماه می‌نویسیم. Oktober ماه دهم است.", "der dritte Oktober", audioText = "der dritte Oktober"),
+        MultipleChoiceDrillItem("der einundzwanzigste März", "بیست و یکم مارس", listOf("۲۱.۰۳", "۱۲.۰۳", "۲۱.۰۵", "۰۱.۰۳"), 0,
+            "einundzwanzigste یعنی بیست و یکم و März ماه سوم است.", "der einundzwanzigste März", audioText = "der einundzwanzigste März"),
+        MultipleChoiceDrillItem("der zwölfte Mai", "دوازدهم مه", listOf("۱۲.۰۵", "۰۵.۱۲", "۱۲.۰۳", "۰۲.۰۵"), 0,
+            "zwölfte عدد ترتیبی دوازدهم است و Mai ماه پنجم است.", "der zwölfte Mai", audioText = "der zwölfte Mai"),
         MultipleChoiceDrillItem("siebzehn", "هفده", listOf("۱۷", "۷۰", "۷", "۷۱"), 0, "siebzehn = 7 + 10 = ۱۷ (هفتاد می‌شود siebzig).", "siebzehn", audioText = "siebzehn"),
         MultipleChoiceDrillItem("dreiundvierzig", "چهل‌وسه", listOf("۴۳", "۳۴", "۴۴", "۳۳"), 0, "در آلمانی یکان قبل از دهگان خوانده می‌شود: drei-und-vierzig = ۴۳.", "dreiundvierzig", audioText = "dreiundvierzig"),
         MultipleChoiceDrillItem("neunzig", "نود", listOf("۹۰", "۱۹", "۹", "۹۹"), 0, "پسوند -zig نشانه‌ی دهگان است: neunzig = ۹۰.", "neunzig", audioText = "neunzig"),
@@ -153,6 +159,16 @@ object GermanDrillPools {
 }
 
 object DrillEngine {
+    fun practiceSet(
+        pool: List<MultipleChoiceDrillItem>,
+        random: Random = Random.Default,
+    ): List<MultipleChoiceDrillItem> = pool.shuffled(random).map { item ->
+        require(item.correctIndex in item.options.indices)
+        val order = item.options.indices.shuffled(random)
+        item.copy(options = order.map(item.options::get), correctIndex = order.indexOf(item.correctIndex))
+    }
+
+
     /**
      * Builds the exact 4-skill WordBag exam from design spec:
      * 2 Translation MC + 2 Spelling Input + 2 Listening MC + 2 Gender MC = 8 questions.

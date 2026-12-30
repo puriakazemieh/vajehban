@@ -870,4 +870,10 @@
     <string name="z91_clear">پاک کردن جست‌وجو</string>
     <string name="z91_target">احتمال یادآوری هدف · ۹۰٪</string>
     <string name="z91_example">افزودن واژه با این مثال به کیف</string>
+    <string name="z100_numbers">اعداد و تاریخ</string>
+    <string name="z100_cases">حالت‌های دستوری</string>
+    <string name="z100_collocations">هم‌آیندها</string>
+    <string name="z100_image">تصویر و واژه</string>
+    <string name="z100_task">عدد، ساعت یا تاریخ درست را پیدا کن</string>
+    <string name="z100_pick">گزینهٔ درست را انتخاب کن</string>
 </resources>

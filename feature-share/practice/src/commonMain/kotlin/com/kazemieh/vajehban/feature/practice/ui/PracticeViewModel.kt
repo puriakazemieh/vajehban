@@ -255,14 +255,14 @@ class PracticeViewModel(
         }
         when (type) {
             "gender" -> _state.value = base.copy(title = "مربی جنسیت (der / die / das)", mcItems = DrillEngine.buildGenderDrill(8))
-            "prep" -> _state.value = base.copy(title = "تمرین حروف اضافه", mcItems = GermanDrillPools.prepositionPool.shuffled())
-            "cases" -> _state.value = base.copy(title = "حالت‌های چهارگانه (Kasus)", mcItems = GermanDrillPools.casePool.shuffled())
-            "cloze" -> _state.value = base.copy(title = "خالی‌جای‌پرکن (Cloze)", mcItems = GermanDrillPools.clozePool.shuffled())
-            "collocations" -> _state.value = base.copy(title = "هم‌آیندها (Collocations)", mcItems = GermanDrillPools.collocationPool.shuffled())
-            "numbers" -> _state.value = base.copy(title = "اعداد و ساعت آلمانی", mcItems = GermanDrillPools.numbersPool.shuffled())
+            "prep" -> _state.value = base.copy(title = "تمرین حروف اضافه", mcItems = DrillEngine.practiceSet(GermanDrillPools.prepositionPool))
+            "cases" -> _state.value = base.copy(title = "حالت‌های چهارگانه (Kasus)", mcItems = DrillEngine.practiceSet(GermanDrillPools.casePool))
+            "cloze" -> _state.value = base.copy(title = "خالی‌جای‌پرکن (Cloze)", mcItems = DrillEngine.practiceSet(GermanDrillPools.clozePool))
+            "collocations" -> _state.value = base.copy(title = "هم‌آیندها (Collocations)", mcItems = DrillEngine.practiceSet(GermanDrillPools.collocationPool))
+            "numbers" -> _state.value = base.copy(title = "اعداد و ساعت آلمانی", mcItems = DrillEngine.practiceSet(GermanDrillPools.numbersPool))
             "imageMatch" -> _state.value = base.copy(title = "تطبیق تصویر-واژه", mcItems = DrillEngine.buildImageMatchDrill(6))
             "speed" -> {
-                val items = (DrillEngine.buildGenderDrill(10) + GermanDrillPools.clozePool + GermanDrillPools.prepositionPool).shuffled()
+                val items = DrillEngine.practiceSet(DrillEngine.buildGenderDrill(10) + GermanDrillPools.clozePool + GermanDrillPools.prepositionPool)
                 _state.value = base.copy(title = "حالت سرعتی ۶۰ ثانیه ⚡", mcItems = items, secondsLeft = 60)
                 startSpeedTimer()
             }
