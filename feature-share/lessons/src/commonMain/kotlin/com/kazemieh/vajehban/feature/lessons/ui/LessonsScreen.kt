@@ -413,7 +413,7 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.e75_countdown), Modifier.weight(1f), color = colors.ink)
+                    Text(stringResource(Res.string.e75_countdown, state.examPool.practiceMinutes().toFa()), Modifier.weight(1f), color = colors.ink)
                     androidx.compose.material3.Switch(state.examTimed, { onIntent(LessonsIntent.ToggleTimer) })
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -427,9 +427,19 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                 SceneImage(Res.drawable.vb_scene_08, 146.dp)
                 Text(stringResource(Res.string.lesson_total, pct.toFa()), color = colors.brand, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 ExamProgressBar(pct / 100f)
-                Text(stringResource(Res.string.book_summary, state.examScore.toFa(), state.examPool.size.toFa()), color = colors.ink)
-                Text(stringResource(Res.string.e75_missed, state.examErrors.size.toFa()), color = colors.muted)
-                Text(stringResource(Res.string.e75_elapsed, state.examSeconds.toFa()), color = colors.muted)
+                listOf(
+                    Res.string.exam_hit to state.examScore.toFa(),
+                    Res.string.e75_incorrect to state.examErrors.size.toFa(),
+                    Res.string.e75_time to ((state.examSeconds / 60).toString().padStart(2, '0') + ":" +
+                        (state.examSeconds % 60).toString().padStart(2, '0')).toFa(),
+                ).forEach { (label, value) ->
+                    VajehbanCard(Modifier.fillMaxWidth()) {
+                        Row {
+                            Text(stringResource(label), Modifier.weight(1f), color = colors.brand)
+                            BidiText(value, color = colors.ink, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
                 Text(stringResource(Res.string.lesson_local), color = colors.muted)
                 state.examPool.filter { it.id in state.examErrors || it.id in state.examFlags }.forEach { item ->
                     VajehbanCard(Modifier.fillMaxWidth()) {
@@ -445,7 +455,7 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(Res.string.lesson_exam_progress, (state.examIdx + 1).toFa(), state.examPool.size.toFa()), color = colors.ink)
-                    val seconds = if (state.examTimed) (state.examPool.size * 60 - state.examSeconds).coerceAtLeast(0) else state.examSeconds
+                    val seconds = if (state.examTimed) (state.examPool.practiceMinutes() * 60 - state.examSeconds).coerceAtLeast(0) else state.examSeconds
                     BidiText((seconds / 60).toString().padStart(2, '0').toFa() + ":" +
                         (seconds % 60).toString().padStart(2, '0').toFa(), color = colors.brand)
                 }

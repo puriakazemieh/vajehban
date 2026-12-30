@@ -381,7 +381,7 @@ object LessonsCatalog {
             correctIndex = 0,
             explanationFa = "روز اتحاد دوباره‌ی آلمان (Tag der Deutschen Einheit) در ۳ اکتبر ۱۹۹۰ جشن گرفته می‌شود.",
         ),
-    )
+    ) + additionalReading
 
     val placementQuestions = listOf(
         LessonStepUi("Ich ___ aus dem Iran.", "تعیین سطح · A1", listOf("komme", "kommst", "kommt", "kommen"), 0, "A1"),

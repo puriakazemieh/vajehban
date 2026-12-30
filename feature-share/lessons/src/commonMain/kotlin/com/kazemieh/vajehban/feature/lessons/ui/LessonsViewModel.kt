@@ -343,7 +343,7 @@ class LessonsViewModel(
                 val current = state.value
                 if (!current.examIntro || current.examPool.isEmpty()) return
                 val timerStart = kotlin.time.TimeSource.Monotonic.markNow()
-                val limit = current.examPool.size * 60
+                val limit = current.examPool.practiceMinutes() * 60
                 _state.update { it.copy(examIntro = false, activeExamRunning = true, examIdx = 0,
                     examSeconds = 0, examSelected = null, examAnswered = false, examScore = 0, examDone = false) }
                 timer?.cancel()

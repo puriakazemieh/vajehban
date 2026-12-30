@@ -63,8 +63,8 @@ internal fun SyllabusScreen(state: LessonsState, send: (LessonsIntent) -> Unit) 
 internal fun SoundLesson(state: LessonsState, send: (LessonsIntent) -> Unit) {
     val c = VajehbanTheme.colors
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Res.string.lesson_umlauts, Res.string.lesson_letters, Res.string.lesson_mixed,
-            Res.string.lesson_all_sounds).forEachIndexed { index, label ->
+        listOf(1 to Res.string.lesson_letters, 0 to Res.string.lesson_umlauts, 2 to Res.string.lesson_mixed,
+            3 to Res.string.lesson_all_sounds).forEach { (index, label) ->
             FilterChip(state.soundGroup == index, { send(LessonsIntent.PickSoundGroup(index)) },
                 label = { Text(stringResource(label)) })
         }
@@ -82,7 +82,7 @@ internal fun SoundLesson(state: LessonsState, send: (LessonsIntent) -> Unit) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val symbol = if (selected.length == 1 && selected != "ß") selected.uppercase() + "  " + selected.lowercase() else selected
-            BidiText(symbol, color = c.brand, fontSize = 54.sp, fontWeight = FontWeight.ExtraBold)
+            BidiText(symbol, color = c.brand, fontSize = 64.sp, fontWeight = FontWeight.ExtraBold)
             IconButton({ send(LessonsIntent.Speak(sound?.exampleDe ?: selected)) },
                 modifier = Modifier.size(66.dp), colors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(containerColor = c.primary)) {
                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = c.inverse)
@@ -91,11 +91,11 @@ internal fun SoundLesson(state: LessonsState, send: (LessonsIntent) -> Unit) {
                 BidiText(sound.exampleDe, color = c.ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                 Text(sound.exampleFa, color = c.muted)
                 BidiText(sound.ipa, color = c.brand)
-                Text(sound.persianGuide, color = c.ink)
+
             }
         }
     }
-    Text(stringResource(Res.string.lesson_examples), color = c.muted)
+    if (sound == null) Text(stringResource(Res.string.lesson_examples), color = c.muted)
     labels.chunked(4).forEachIndexed { row, values ->
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             values.forEachIndexed { col, value ->
@@ -103,8 +103,11 @@ internal fun SoundLesson(state: LessonsState, send: (LessonsIntent) -> Unit) {
                 FilterChip(idx == state.soundIndex, {
                     send(LessonsIntent.PickSound(idx))
                     send(LessonsIntent.Speak(rules.getOrNull(idx)?.exampleDe ?: value))
-                }, label = { BidiText(value) }, modifier = Modifier.weight(1f))
+                }, label = { BidiText(if (value == "ß") value else value.uppercase()) }, modifier = Modifier.weight(1f))
             }
         }
+    }
+    if (sound != null) VajehbanCard(Modifier.fillMaxWidth()) {
+        Text(sound.persianGuide, color = c.ink)
     }
 }
