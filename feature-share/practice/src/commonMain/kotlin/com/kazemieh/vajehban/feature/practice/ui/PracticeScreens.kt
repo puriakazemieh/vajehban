@@ -199,6 +199,7 @@ fun PracticeDrillScreen(
     onShowToast: (String) -> Unit,
     prepareMicrophone: () -> Boolean = { false },
     stopAudio: () -> Unit = {},
+    onSlowTts: (String) -> Unit = onPlayTts,
     viewModel: PracticeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -226,7 +227,7 @@ fun PracticeDrillScreen(
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is PracticeEffect.PlayTts -> onPlayTts(effect.text)
+                is PracticeEffect.PlayTts -> if (effect.slow) onSlowTts(effect.text) else onPlayTts(effect.text)
                 is PracticeEffect.ShowToast -> onShowToast(effect.message)
                 PracticeEffect.NavigateBack -> onNavigateBack()
             }
@@ -235,6 +236,10 @@ fun PracticeDrillScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
+            if (state.drillType in focusDrills) {
+                FocusDrillScreen(state, viewModel::onIntent, prepareMicrophone, stopAudio)
+                return@Column
+            }
             if (state.drillType == "sentenceBuild" || state.drillType == "listenArrange") {
                 ArrangementPanel(state, viewModel::onIntent)
                 return@Column
@@ -245,17 +250,9 @@ fun PracticeDrillScreen(
                     "situations" -> stringResource(Res.string.dr9_migration)
                     "sentenceDaily" -> stringResource(Res.string.dr9_sentence)
                     "wordday" -> stringResource(Res.string.daily_word_title)
-                    "listeningCard" -> stringResource(Res.string.drill_listen)
-                    "pronun" -> stringResource(Res.string.drill_pronounce)
-                    "shadow" -> stringResource(Res.string.drill_shadow)
-                    "dictation" -> stringResource(Res.string.drill_dictation)
-                    "memory" -> stringResource(Res.string.drill_memory)
-                    "match" -> stringResource(Res.string.drill_match)
-                    "speed" -> stringResource(Res.string.drill_speed)
                     else -> state.title
                 },
                 onClose = { viewModel.onIntent(PracticeIntent.Close) },
-                trailingText = if (state.drillType == "speed") stringResource(Res.string.drill_timer, state.secondsLeft.toFa()) else null,
             )
 
             Column(
@@ -402,217 +399,6 @@ fun PracticeDrillScreen(
                         }
                     }
 
-                    "listeningCard" -> {
-                        if (state.isDone) {
-                            Text(stringResource(Res.string.drill_finished), color = colors.ink, fontWeight = FontWeight.Bold)
-                            VajehbanPrimaryButton(stringResource(Res.string.drill_retry),
-                                { viewModel.onIntent(PracticeIntent.StartDrill("listeningCard")) }, Modifier.fillMaxWidth())
-                        } else state.mcItems.getOrNull(state.currentIndex)?.let { item ->
-                            ExamProgressBar((state.currentIndex + if (state.isAnswered) 1 else 0).toFloat() / state.mcItems.size)
-                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(PracticeIntent.Speak(item.germanKey)) }) {
-                                SceneImage(Res.drawable.vb_scene_05, 186.dp)
-                                Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    Icon(VajehbanIcons.Speaker, stringResource(Res.string.drill_play),
-                                        Modifier.size(72.dp).clip(RoundedCornerShape(36.dp)).background(colors.primary).padding(18.dp), tint = Color.White)
-                                    if (state.isAnswered) {
-                                        BidiText(item.germanKey, color = colors.ink, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-                                        Text(item.persianHint, color = colors.brand, fontSize = 18.sp)
-                                    } else {
-                                        Text(stringResource(Res.string.drill_listen_prompt), color = colors.ink, fontWeight = FontWeight.Bold)
-                                        Text(stringResource(Res.string.drill_tap), color = colors.muted)
-                                    }
-                                }
-                            }
-                            VajehbanPrimaryButton(stringResource(if (state.isAnswered) Res.string.next else Res.string.drill_reveal),
-                                { viewModel.onIntent(if (state.isAnswered) PracticeIntent.Next else PracticeIntent.RevealAudio) },
-                                Modifier.fillMaxWidth())
-                        }
-                    }
-                    "shadow", "pronun" -> {
-                        if (state.isDone) {
-                            VajehbanPrimaryButton(stringResource(Res.string.drill_retry),
-                                { viewModel.onIntent(PracticeIntent.StartDrill(drillType)) }, Modifier.fillMaxWidth())
-                        } else {
-                        val pair = PracticeCatalog.shadowingSentences.getOrElse(state.currentIndex) { PracticeCatalog.shadowingSentences.first() }
-                        VajehbanCard(radius = 20.dp) {
-                            SceneImage(Res.drawable.vb_scene_04, 178.dp)
-                            Spacer(Modifier.height(12.dp))
-                            Text("جمله‌ی ${(state.currentIndex + 1).toFa()} از ${PracticeCatalog.shadowingSentences.size.toFa()}", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(10.dp))
-                            BidiText(pair.first, color = colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(6.dp))
-                            Text(pair.second, color = colors.textSecondary, fontSize = 13.sp)
-                            Spacer(Modifier.height(14.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                VajehbanSecondaryButton(
-                                    text = stringResource(Res.string.drill_play),
-                                    onClick = { viewModel.onIntent(PracticeIntent.Speak(pair.first)) },
-                                    modifier = Modifier.weight(1f),
-                                )
-                                VajehbanPrimaryButton(
-                                    text = stringResource(if (state.isRecording) Res.string.drill_stop else Res.string.drill_record),
-                                    enabled = state.recorderSupported,
-                                    onClick = {
-                                        if (state.isRecording || prepareMicrophone()) {
-                                            stopAudio()
-                                            viewModel.onIntent(PracticeIntent.ToggleRecording)
-                                        }
-                                    },
-                                    height = 44.dp,
-                                    radius = 12.dp,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            if (!state.recorderSupported) {
-                                Text(stringResource(Res.string.recording_unavailable), color = colors.muted, fontSize = 13.sp)
-                            }
-                            if (state.recorderSupported) Text(stringResource(Res.string.drill_limit), color = colors.muted, fontSize = 12.sp)
-                            if (state.recordingFailed) Text(stringResource(Res.string.drill_failed), color = colors.error)
-                            state.lastClip?.let { clip ->
-                                Text(stringResource(Res.string.drill_duration, clip.durationMs.toString().toFa()), color = colors.muted)
-                                Spacer(Modifier.height(12.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().height(40.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    clip.amplitudes.forEach { amp ->
-                                        Box(
-                                            modifier = Modifier
-                                                .width(6.dp)
-                                                .height((amp * 36).dp)
-                                                .clip(RoundedCornerShape(4.dp))
-                                                .background(colors.primary),
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.height(8.dp))
-                                VajehbanSecondaryButton(
-                                    text = stringResource(Res.string.drill_clip),
-                                    onClick = { viewModel.onIntent(PracticeIntent.PlayRecordedClip) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                        }
-                        VajehbanDarkButton(
-                            text = stringResource(Res.string.drill_next),
-                            enabled = !state.isRecording,
-                            onClick = { viewModel.onIntent(PracticeIntent.Next) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-
-                    }
-                    "match" -> {
-                        Text(stringResource(Res.string.drill_moves, state.moves.toFa(), state.score.toFa()), color = colors.muted)
-                        if (state.isDone) {
-                            DrillDoneCard(score = state.score, total = 5, onRetry = { viewModel.onIntent(PracticeIntent.StartDrill("match")) }, onClose = { viewModel.onIntent(PracticeIntent.Close) })
-                        } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    state.matchLeft.forEach { card ->
-                                        val selected = state.selectedLeftKey == card.pairKey
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .background(when { card.matched -> colors.successTint; selected -> colors.brandTint; else -> colors.card })
-                                                .border(1.5.dp, when { card.matched -> colors.success; selected -> colors.brand; else -> colors.border }, RoundedCornerShape(12.dp))
-                                                .clickable(enabled = !card.matched) { viewModel.onIntent(PracticeIntent.SelectMatchLeft(card.pairKey)) }
-                                                .padding(14.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            BidiText(card.text, color = if (card.matched) colors.successText else colors.textPrimary, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    state.matchRight.forEach { card ->
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .background(if (card.matched) colors.successTint else colors.card)
-                                                .border(1.5.dp, if (card.matched) colors.success else colors.border, RoundedCornerShape(12.dp))
-                                                .clickable(enabled = !card.matched) { viewModel.onIntent(PracticeIntent.SelectMatchRight(card.pairKey)) }
-                                                .padding(14.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Text(card.text, color = if (card.matched) colors.successText else colors.textPrimary, fontWeight = FontWeight.Bold)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    "memory" -> {
-                        Text(stringResource(Res.string.drill_moves, state.moves.toFa(), state.score.toFa()), color = colors.muted)
-                        if (state.isDone) {
-                            DrillDoneCard(score = state.score, total = 4, onRetry = { viewModel.onIntent(PracticeIntent.StartDrill("memory")) }, onClose = { viewModel.onIntent(PracticeIntent.Close) })
-                        } else {
-                            state.memoryCards.chunked(2).forEach { pair ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    pair.forEach { card ->
-                                        val revealed = card.flipped || card.matched
-                                        Box(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(84.dp)
-                                                .clip(RoundedCornerShape(14.dp))
-                                                .background(when { card.matched -> colors.successTint; revealed -> colors.surface; else -> colors.lavender })
-                                                .clickable(enabled = !revealed) { viewModel.onIntent(PracticeIntent.FlipMemoryCard(card.id)) },
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Text(
-                                                text = if (revealed) card.text else "◇",
-                                                color = if (revealed) colors.textPrimary else colors.brand,
-                                                fontWeight = FontWeight.ExtraBold,
-                                                fontSize = if (revealed) 15.sp else 24.sp,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    "dictation" -> {
-                        if (state.isDone) {
-                            DrillDoneCard(score = state.score, total = state.mcItems.size, onRetry = { viewModel.onIntent(PracticeIntent.StartDrill("dictation")) }, onClose = { viewModel.onIntent(PracticeIntent.Close) })
-                        } else {
-                            val item = state.mcItems.getOrNull(state.currentIndex)
-                            if (item != null) {
-                                ExamProgressBar(state.currentIndex.toFloat() / state.mcItems.size.coerceAtLeast(1))
-                                VajehbanCard(radius = 20.dp) {
-                                    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        VajehbanSecondaryButton(text = "🔊 پخش تلفظ", onClick = { viewModel.onIntent(PracticeIntent.Speak(item.germanKey)) })
-                                        Text("راهنما: ${item.subtitle}", color = colors.textSecondary, fontSize = 13.sp)
-                                    }
-                                }
-                                VajehbanTextField(
-                                    value = state.dictationInput,
-                                    inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                                    onValueChange = { viewModel.onIntent(PracticeIntent.DictationChanged(it)) },
-                                    placeholder = stringResource(Res.string.drill_hint),
-                                )
-                                if (!state.isAnswered) {
-                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        listOf("ä", "ö", "ü", "ß").forEach { letter ->
-                                            VajehbanSecondaryButton(letter, { viewModel.onIntent(PracticeIntent.DictationChanged(state.dictationInput + letter)) },
-                                                Modifier.weight(1f))
-                                        }
-                                    }
-                                    VajehbanPrimaryButton(text = stringResource(Res.string.drill_check), onClick = { viewModel.onIntent(PracticeIntent.CheckDictation) }, enabled = state.dictationInput.isNotBlank(), modifier = Modifier.fillMaxWidth())
-                                } else {
-                                    Text(if (state.isCorrect) "✅ درست بود!" else "❌ ${item.explanationFa}", color = if (state.isCorrect) colors.successText else colors.error, fontWeight = FontWeight.Bold)
-                                    VajehbanDarkButton(text = "بعدی", onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
-                                }
-                            }
-                        }
-                    }
-
                     else -> {
                         if (state.isDone) {
                             if (state.drillType == "mistakes" && state.mcItems.isEmpty()) {
@@ -620,8 +406,7 @@ fun PracticeDrillScreen(
                             } else {
                                 DrillDoneCard(
                                     score = state.score,
-                                    total = if (state.drillType == "speed") maxOf(state.score, 1) else state.mcItems.size,
-                                    extraNote = if (state.drillType == "speed") "رکورد ۶۰ ثانیه‌ای تو: ${state.speedBestScore.toFa()}" else null,
+                                    total = state.mcItems.size,
                                     onRetry = { viewModel.onIntent(PracticeIntent.StartDrill(state.drillType)) },
                                     onClose = { viewModel.onIntent(PracticeIntent.Close) },
                                 )
@@ -720,7 +505,7 @@ fun PracticeDrillScreen(
 }
 
 @Composable
-private fun DrillDoneCard(
+internal fun DrillDoneCard(
     score: Int,
     total: Int,
     extraNote: String? = null,

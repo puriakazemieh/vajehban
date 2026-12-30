@@ -7,9 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۲۱**. تلفظ و سایه‌خوانی، سپس شنیداری و بازی‌ها. کار مدل گفتار پس از تکمیل بازطراحی در بخش جدا ثبت شده است.
+**ادامه از ردیف ۲۹**. واژهٔ روز و خانوادهٔ واژه‌ها. مطالعهٔ کیف در ردیف ۲۸ در همین دور بررسی شد.
 
-در دور سوم ۲۳ ردیف (۱ تا ۲۰، ۲۸، ۶۴ و ۶۵) تغییر و دوباره بررسی شد. برای ۸۳ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
+در دور سوم ۳۰ ردیف (۱ تا ۲۸، ۶۴ و ۶۵) تغییر و دوباره بررسی شد. برای ۷۶ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
@@ -165,6 +165,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [مسیر اجرا](evidence/steps39.jpg). ابتدا Der انتخاب و حذف شد. بعد از انتخاب Der Zug با تغییر تم پاسخ حفظ شد. جملهٔ Der Zug kommt um acht صحیح شناخته شد و سؤال دوم با پاسخ خالی باز شد.
 - بیلد تجمیعی آفلاین در ۳۸ ثانیه موفق شد. ۵۸ تست بدون شکست، خطا یا پرش. دو تست جدید در ماژول تمرین وضعیت ناقص، پایان، ترتیب غلط و جلوگیری از افزایش دوبارهٔ امتیاز را پوشش می‌دهند. بررسی دستی این مرحله محدود به Android است. حالت مشترک گوش کن و بچین نیازمند بررسی مستقل صداست.
 
+### دور سوم، تمرین‌های شنیداری، سرعتی و جفت‌ها
+
+- [تلفظ](evidence/pron40.jpg)، [سایه‌خوانی](evidence/shadow40.jpg)، [شنیداری](evidence/listen40.jpg)، [سرعتی](evidence/speed40.jpg)، [حافظه](evidence/memory40.jpg)، [تطبیق](evidence/match40.jpg) و [دیکته](evidence/dict40.jpg). مقایسه در Android با عرض ۳۹۰. زمان و دامنهٔ صدا قبل از ضبط خالی است. هیچ میکروفونی فعال نشد. شمارهٔ سؤال، جفت‌ها، متن و شمارنده‌ها مطابق دادهٔ واقعی هستند.
+- [نتایج تعاملی](evidence/exercise40.jpg). دستهٔ شش‌تایی شنیداری به پایان رسید. هر شش جفت تطبیق درست انتخاب شدند و امتیاز ۶ از ۶ بود. در دیکته ä برای Arbeit رد و Buch برای کتاب پذیرفته شد. در اجرای میانی دسترسی به ارتفاع از محدودهٔ نادرست Compose باعث شکست کامپایل شد. پس از اصلاح، راهنمای جمله در هر دو تم به‌طور کامل دیده شد.
+- بیلد تجمیعی آفلاین ابتدا ۳۶ ثانیه و پس از رفع بریدگی راهنمای زیر جمله ۵ ثانیه طول کشید. ۶۰ تست JVM و سرور بدون خطا، شکست یا پرش. دو تست جدید محدودیت عبور از سؤال و زمان واقعی کلیپ را پوشش می‌دهند. Debug اندروید ساخته شد، JS و iOS Simulator arm64 فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -191,13 +197,13 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |18|تمرین اشتباهات|`WUL6n` / `xppsq`|حالت یک صفحه|[BagExamScreen.kt](../../../feature-share/exam/src/commonMain/kotlin/com/kazemieh/vajehban/feature/exam/ui/BagExamScreen.kt)|کیف ← آزمون ← نتیجه ← مرور اشتباهات|مشاهده|مشاهده|دو تم، فهرست خطاها و شروع تمرین مجدد|دامنه خطاهای همین جلسه است. تمرین تاریخچه از مسیر خانه همچنان جداست. آزمون بستن برنامه وسط دور اصلاح باز است|
 |19|تمرین سریع|`zRj1d` / `jCPKb`|موجود و نیازمند بازطراحی|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|دو تم، ورود از خانه، فیلتر، همه و Back|۲۵ مسیر در فهرست فعلی. اختلاف با عدد ۳۶ و زمان ۱۰ ثانیهٔ مرجع، آزمون خوانش صفحه و نمایش بزرگ باز است|
 |20|جمله‌سازی|`dFeQz` / `gDmKe`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|دو تم، حذف، ساخت جمله، بررسی و ادامه|پنج جملهٔ بانک فعلی بدون شناسهٔ درس. تصویر ثابت، چینش مجدد واژه‌های مصرف‌شده و تست متن بزرگ باقی است|
-|21|تلفظ|`spKUQ` / `ChYd6`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|ضبط Android نیازمند مجوز. پخش و مقایسه کلیپ واقعی و پلتفرم‌های دیگر آزموده نشده|
-|22|سایه‌خوانی|`am74O` / `ZC9Gn`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|ضبط Android و توقف در خروج. بررسی واقعی میکروفون و بازپخش لازم است|
-|23|کارت شنیداری|`yxGym` / `RlMeK`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|کارت مستقل و آشکارسازی پاسخ. آزمون کیفیت تلفظ و پایان دسته باز است|
-|24|تمرین سرعتی|`jo9Cm` / `gG1zl`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|بررسی پایان ۶۰ ثانیه و امتیاز در خروج زودهنگام|
-|25|بازی حافظه|`wpT67` / `kQGHS`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|چیدمان دو ستونه است. جفت آخر و بازخورد خطا بررسی شود|
-|26|تطبیق واژه‌ها|`Z9aeOM` / `LVp2P`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|شمارنده و جفت‌ها. آزمون امتیاز نهایی و دسترس‌پذیری|
-|27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|باز کردن، تغییر تم و Back|کلیدهای ویژه افزوده شد. آزمون املای پذیرفته و ردشده باقی است|
+|21|تلفظ|`spKUQ` / `ChYd6`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تلفظ|مشاهده|مشاهده|دو تم، راهنمای ترجمه و جمله بعد|ضبط و مقایسهٔ واقعی صدا باز است. موج فقط پس از ضبط با دامنهٔ واقعی رسم می‌شود|
+|22|سایه‌خوانی|`am74O` / `ZC9Gn`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← سایه‌خوانی|مشاهده|مشاهده|دو تم، حالت قبل از ضبط|حالت حین ضبط و پخش همزمان روی دستگاه واقعی باز است. مدت مجاز فعلی ۳۰ ثانیه است|
+|23|کارت شنیداری|`yxGym` / `RlMeK`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← کارت شنیداری|مشاهده|مشاهده|دو تم، پاسخ و پایان شش واژه|صحت صدای خروجی و تناسب تصویر با هر واژه باز است|
+|24|تمرین سرعتی|`jo9Cm` / `gG1zl`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← سرعتی|مشاهده|مشاهده|دو تم، تغییر تم و رد سؤال|محتوای متنوع آزمون موجود حفظ شده است. بررسی پایان زمان و خروج زودرس باقی است|
+|25|بازی حافظه|`wpT67` / `kQGHS`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← حافظه|مشاهده|مشاهده|دو تم، چرخاندن کارت و تغییر تم|۱۲ کارت در سه ستون. آزمون پایان و دسترس‌پذیری باز است|
+|26|تطبیق واژه‌ها|`Z9aeOM` / `LVp2P`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تطبیق|مشاهده|مشاهده|دو تم، انتخاب آلمانی و سپس فارسی|آزمون کار با صفحه‌کلید و جفت‌سازی از سمت فارسی باز است|
+|27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← املا|مشاهده|مشاهده|دو تم، ورودی و بررسی پاسخ|پخش آهسته متصل است. کیفیت صدای خروجی و سرعت عملی روی دستگاه‌ها تأیید نشده است|
 |28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|دو تم، ورق، Back، پایان سه کارت|تلفظ متصل اما صدای خروجی شنیده نشده. بررسی متن بلند و تصویر وابسته به واژه باز است|
 |29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|حفظ پیش‌نویس|عرض کارت اصلاح شد. حالت واژهٔ خالی و ذخیره از تمرین باز است|
 |30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← واژگان|مشاهده|مشاهده|دو تم Android|افزودن و تمرین گروهی فعال. اتمام تمرین و دادهٔ تکراری باز است|

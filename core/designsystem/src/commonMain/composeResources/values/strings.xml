@@ -686,4 +686,22 @@
     <string name="a39_solution">ترتیب درست</string>
     <string name="a39_remove">حذف %1$s</string>
     <string name="a39_restart">از اول بچین</string>
+    <string name="p40_conversation">مکالمهٔ روزمره</string>
+    <string name="p40_shadow">هم‌زمان با گوینده تکرار کن</string>
+    <string name="p40_record">صدای خودت را ضبط کن</string>
+    <string name="p40_again">برای تکرار، بلندگو را لمس کن</string>
+    <string name="p40_slow">پخش با سرعت کمتر</string>
+    <string name="p40_translate">نمایش ترجمه</string>
+    <string name="p40_hide">بستن ترجمه</string>
+    <string name="p40_time">زمان باقی‌مانده</string>
+    <string name="p40_skip">رد کردن</string>
+    <string name="p40_find">جفت‌ها را پیدا کن</string>
+    <string name="p40_restart">شروع دوباره</string>
+    <string name="p40_hidden">کارت %1$s</string>
+    <string name="p40_best">رکورد ۶۰ ثانیه‌ای تو %1$s</string>
+    <string name="p40_input">آنچه می‌شنوی بنویس</string>
+    <string name="p40_yes">درست بود</string>
+    <string name="p40_sub">پاسخ درست</string>
+    <string name="p40_hint">راهنما</string>
+    <string name="p40_done">تمرین تمام شد</string>
 </resources>

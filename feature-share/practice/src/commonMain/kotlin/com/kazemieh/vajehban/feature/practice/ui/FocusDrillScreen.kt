@@ -1,0 +1,290 @@
+package com.kazemieh.vajehban.feature.practice.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.designsystem.components.*
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+import org.jetbrains.compose.resources.stringResource
+
+internal val focusDrills = mapOf(
+    "pronun" to Res.string.drill_pronounce,
+    "shadow" to Res.string.drill_shadow,
+    "listeningCard" to Res.string.drill_listen,
+    "memory" to Res.string.drill_memory,
+    "match" to Res.string.drill_match,
+    "speed" to Res.string.drill_speed,
+    "dictation" to Res.string.drill_dictation,
+)
+
+private typealias Send = (PracticeIntent) -> Unit
+
+@Composable
+internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () -> Boolean, stop: () -> Unit) {
+    val c = VajehbanTheme.colors
+    val type = s.drillType
+    val voice = type == "pronun" || type == "shadow"
+    val pairs = type == "memory" || type == "match"
+    val speed = type == "speed"
+    val total = when {
+        voice -> PracticeCatalog.shadowingSentences.size
+        type == "memory" -> s.memoryCards.size / 2
+        type == "match" -> s.matchLeft.size
+        else -> s.mcItems.size
+    }
+    val position = if (pairs) s.score else s.currentIndex + 1
+    val close = { send(PracticeIntent.Close) }
+    val retry = { send(PracticeIntent.StartDrill(type)) }
+    val focus = LocalFocusManager.current
+    Box(Modifier.fillMaxSize().background(c.canvas)) {
+        Column(Modifier.fillMaxSize().imePadding()) {
+            DetailHeading(stringResource(focusDrills.getValue(type)), close,
+                action = if (!s.isDone && (voice || type == "dictation"))
+                    stringResource(if (!voice) Res.string.p40_hint else if (s.showingHint) Res.string.p40_hide else Res.string.p40_translate)
+                else null, onAction = { send(PracticeIntent.ToggleHint) })
+            if (s.isDone) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    if (voice || type == "listeningCard") {
+                        Text(stringResource(Res.string.p40_done), color = c.ink, fontSize = 20.sp)
+                        VajehbanPrimaryButton(stringResource(Res.string.drill_retry), retry, Modifier.fillMaxWidth())
+                    } else DrillDoneCard(s.score, if (speed) (s.currentIndex + if (s.isAnswered) 1 else 0).coerceAtLeast(s.score) else total,
+                        if (speed) stringResource(Res.string.p40_best, s.speedBestScore.toFa()) else null, retry, close)
+                }
+                return@Column
+            }
+            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(when {
+                        speed -> Res.string.p40_time
+                        pairs -> Res.string.p40_find
+                        type == "dictation" -> Res.string.p40_input
+                        type == "listeningCard" -> Res.string.drill_listen_sub
+                        else -> Res.string.p40_conversation
+                    }), Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text(if (speed) stringResource(Res.string.drill_timer, s.secondsLeft.toFa())
+                        else stringResource(Res.string.review_queue_position, position.toFa(), total.toFa()),
+                        color = c.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+                ExamProgressBar(if (speed) s.secondsLeft / 60f else position.toFloat() / total.coerceAtLeast(1))
+                val scroll = key(type, s.currentIndex) { rememberScrollState() }
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth().verticalScroll(scroll).heightIn(min = maxHeight),
+                        verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        when {
+                            pairs -> PairBoard(s, send)
+                            speed -> SpeedQuestion(s, send)
+                            type == "dictation" -> Dictation(s, send)
+                            else -> AudioCard(s, send, stop, this@BoxWithConstraints.maxHeight)
+                        }
+                    }
+                }
+                when {
+                    pairs -> VajehbanPrimaryButton(stringResource(Res.string.p40_restart), retry, Modifier.fillMaxWidth())
+                    speed -> VajehbanSecondaryButton(stringResource(Res.string.p40_skip),
+                        { send(PracticeIntent.Next) }, Modifier.fillMaxWidth(), enabled = !s.isAnswered)
+                    voice -> VajehbanPrimaryButton(stringResource(if (s.isRecording) Res.string.drill_stop else Res.string.drill_record), {
+                        if (s.isRecording || microphone()) {
+                            stop()
+                            send(PracticeIntent.ToggleRecording)
+                        }
+                    }, Modifier.fillMaxWidth(), enabled = s.recorderSupported)
+                    else -> VajehbanPrimaryButton(stringResource(when {
+                        s.isAnswered -> Res.string.next
+                        type == "dictation" -> Res.string.drill_check
+                        else -> Res.string.drill_reveal
+                    }), {
+                        focus.clearFocus()
+                        stop()
+                        send(when {
+                            s.isAnswered -> PracticeIntent.Next
+                            type == "dictation" -> PracticeIntent.CheckDictation
+                            else -> PracticeIntent.RevealAudio
+                        })
+                    }, Modifier.fillMaxWidth(), enabled = type != "dictation" || s.dictationInput.isNotBlank())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Speaker(play: () -> Unit) {
+    val c = VajehbanTheme.colors
+    Box(Modifier.size(76.dp).clip(CircleShape).background(c.primary).clickable(role = Role.Button, onClick = play),
+        contentAlignment = Alignment.Center) {
+        Icon(VajehbanIcons.Speaker, stringResource(Res.string.drill_play), Modifier.size(34.dp), c.inverse)
+    }
+}
+
+@Composable
+private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, available: androidx.compose.ui.unit.Dp) {
+    val c = VajehbanTheme.colors
+    val listen = s.drillType == "listeningCard"
+    val item = s.mcItems.getOrNull(s.currentIndex)
+    val pair = PracticeCatalog.shadowingSentences.getOrNull(s.currentIndex)
+    val phrase = if (listen) item?.germanKey ?: return else pair?.first ?: return
+    val play = { send(PracticeIntent.Speak(phrase)) }
+    val cardHeight = if (listen) available else (available - 168.dp).coerceAtLeast(320.dp)
+    Column(Modifier.heightIn(min = cardHeight).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.surface)
+        .then(if (listen) Modifier.clickable(onClick = play) else Modifier).padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (listen) 16.dp else 10.dp, Alignment.CenterVertically)) {
+        SceneImage(if (listen) Res.drawable.vb_scene_05 else Res.drawable.vb_scene_04, if (listen) 178.dp else 156.dp)
+        Speaker(play)
+        if (listen && !s.isAnswered) {
+            Text(stringResource(Res.string.drill_listen_prompt), color = c.ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+        } else BidiText(phrase, color = c.ink, fontWeight = FontWeight.SemiBold, fontSize = 22.sp, textAlign = TextAlign.Center)
+        Text(when {
+            listen && s.isAnswered -> item?.persianHint.orEmpty()
+            listen -> stringResource(Res.string.p40_again)
+            s.showingHint -> pair?.second.orEmpty()
+            s.drillType == "shadow" -> stringResource(Res.string.p40_shadow)
+            else -> stringResource(Res.string.p40_record)
+        }, color = c.muted, textAlign = TextAlign.Center, fontSize = 15.sp)
+    }
+    if (listen) return
+    if (s.recorderSupported) {
+        val bins = s.lastClip?.amplitudes.orEmpty()
+        Row(Modifier.fillMaxWidth().height(38.dp), horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            repeat(36) { i ->
+                val level = bins.getOrNull(i * bins.size / 36)?.coerceIn(0f, 1f)
+                Box(Modifier.weight(1f).height((5 + (level ?: 0f) * 33).dp)
+                    .background(if (level == null) c.rail else c.brand, CircleShape))
+            }
+        }
+        BidiText(s.timerText(), color = c.muted, fontSize = 14.sp)
+        Text(stringResource(Res.string.drill_limit), color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+    } else Text(stringResource(Res.string.recording_unavailable), color = c.muted)
+    if (s.recordingFailed) Text(stringResource(Res.string.drill_failed), color = c.error)
+    if (!s.isRecording) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (s.lastClip != null) VajehbanSecondaryButton(stringResource(Res.string.drill_clip),
+            { stop(); send(PracticeIntent.PlayRecordedClip) }, Modifier.weight(1f))
+        VajehbanSecondaryButton(stringResource(Res.string.drill_next),
+            { stop(); send(PracticeIntent.Next) }, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun PairBoard(s: PracticeDrillState, send: Send) {
+    val c = VajehbanTheme.colors
+    if (s.drillType == "memory") {
+        val columns = if (LocalDensity.current.fontScale >= 1.35f) 2 else 3
+        s.memoryCards.chunked(columns).forEachIndexed { row, cards ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                cards.forEachIndexed { col, card ->
+                    val face = card.flipped || card.matched
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 104.dp).clip(RoundedCornerShape(18.dp))
+                        .background(if (face) c.mint else c.lavender)
+                        .clickable(enabled = !face && s.openMemoryIds.size < 2, role = Role.Button) {
+                            send(PracticeIntent.FlipMemoryCard(card.id))
+                        }.padding(5.dp), contentAlignment = Alignment.Center) {
+                        if (!face) Icon(VajehbanIcons.Layers, stringResource(Res.string.p40_hidden, (row * columns + col + 1).toFa()),
+                            Modifier.size(28.dp), tint = c.brand)
+                        else if (card.text == card.pairKey) BidiText(card.text, color = c.ink, fontWeight = FontWeight.Bold)
+                        else Text(card.text, color = c.ink, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    } else {
+        s.matchRight.zip(s.matchLeft).forEach { (fa, de) ->
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                listOf(fa, de).forEach { card ->
+                    val german = card === de
+                    val selected = german && s.selectedLeftKey == card.pairKey
+                    val shape = RoundedCornerShape(16.dp)
+                    Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 54.dp).clip(shape)
+                        .background(when { card.matched -> c.mint; selected -> c.lavender; else -> c.surface })
+                        .then(if (selected) Modifier.border(2.dp, c.brand, shape) else Modifier)
+                        .clickable(enabled = !card.matched && (german || s.selectedLeftKey != null), role = Role.Button) {
+                            send(if (german) PracticeIntent.SelectMatchLeft(card.pairKey) else PracticeIntent.SelectMatchRight(card.pairKey))
+                        }.padding(8.dp), contentAlignment = Alignment.Center) {
+                        val ink = if (card.matched) c.success else c.ink
+                        if (german) BidiText(card.text, color = ink, fontWeight = FontWeight.Bold)
+                        else Text(card.text, color = ink, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+    Text(stringResource(Res.string.drill_moves, s.moves.toFa(), s.score.toFa()), color = c.muted, fontSize = 13.sp)
+}
+
+@Composable
+private fun SpeedQuestion(s: PracticeDrillState, send: Send) {
+    val c = VajehbanTheme.colors
+    val item = s.mcItems.getOrNull(s.currentIndex) ?: return
+    Column(Modifier.fillMaxWidth().heightIn(min = 274.dp).background(c.lavender, RoundedCornerShape(20.dp)).padding(18.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically)) {
+        Icon(VajehbanIcons.Timer, null, Modifier.size(32.dp), c.brand)
+        BidiText(item.prompt, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 24.sp, textAlign = TextAlign.Center)
+        if (item.subtitle.isNotBlank()) Text(item.subtitle, color = c.muted, textAlign = TextAlign.Center)
+    }
+    item.options.forEachIndexed { index, text ->
+        val correct = s.isAnswered && index == item.correctIndex
+        val wrong = !correct && index == s.selectedOpt
+        val shape = RoundedCornerShape(16.dp)
+        Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape)
+            .background(when { correct -> c.mint; wrong -> c.danger; else -> c.surface })
+            .border(1.dp, when { correct -> c.success; wrong -> c.error; else -> c.border }, shape)
+            .clickable(enabled = !s.isAnswered, role = Role.Button) { send(PracticeIntent.SelectOption(index)) }.padding(12.dp)) {
+            Text(text, Modifier.fillMaxWidth().padding(horizontal = 24.dp), color = c.ink, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+            Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, c.subdued, CircleShape)
+                .background(when { correct -> c.success; wrong -> c.error; else -> c.surface }, CircleShape))
+        }
+    }
+}
+
+@Composable
+private fun Dictation(s: PracticeDrillState, send: Send) {
+    val c = VajehbanTheme.colors
+    val item = s.mcItems.getOrNull(s.currentIndex) ?: return
+    Column(Modifier.fillMaxWidth().heightIn(min = 390.dp).background(c.lavender, RoundedCornerShape(20.dp)).padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
+        Speaker { send(PracticeIntent.Speak(item.germanKey)) }
+        Text(stringResource(Res.string.p40_slow), Modifier.clickable(role = Role.Button) {
+            send(PracticeIntent.Speak(item.germanKey, slow = true))
+        }.padding(12.dp), color = c.brand, fontWeight = FontWeight.Bold)
+        if (s.showingHint) Text(item.persianHint, color = c.muted)
+    }
+    if (!s.isAnswered) {
+        VajehbanTextField(s.dictationInput, { send(PracticeIntent.DictationChanged(it)) },
+            stringResource(Res.string.drill_hint), inputDirection = TextDirection.Ltr)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf("ß", "ü", "ö", "ä").forEach { letter ->
+                Box(Modifier.weight(1f).heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(c.surface)
+                    .clickable(role = Role.Button) { send(PracticeIntent.DictationChanged(s.dictationInput + letter)) },
+                    contentAlignment = Alignment.Center) {
+                    BidiText(letter, color = c.ink, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    } else {
+        BidiText(s.dictationInput, color = if (s.isCorrect) c.success else c.error)
+        Text(stringResource(if (s.isCorrect) Res.string.p40_yes else Res.string.p40_sub), color = c.ink)
+        if (!s.isCorrect) BidiText(item.germanKey, color = c.success, fontWeight = FontWeight.Bold)
+    }
+}

@@ -1,0 +1,31 @@
+package com.kazemieh.vajehban.feature.practice.ui
+
+import com.kazemieh.vajehban.audio.RecordedClip
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class FocusDrillTest {
+    @Test
+    fun requireAnswerBeforeAdvancing() {
+        for (type in listOf("sentenceBuild", "listenArrange", "listeningCard", "dictation")) {
+            val state = PracticeDrillState(drillType = type)
+            assertFalse(state.canAdvance())
+            assertTrue(state.copy(isAnswered = true).canAdvance())
+            assertFalse(state.copy(isAnswered = true, isDone = true).canAdvance())
+        }
+        assertTrue(PracticeDrillState(drillType = "speed").canAdvance())
+    }
+
+    @Test
+    fun recordingBlocksNextAndUsesRealDuration() {
+        val state = PracticeDrillState(drillType = "shadow", elapsedSeconds = 4, isRecording = true)
+        assertFalse(state.canAdvance())
+        assertEquals("۰۰:۰۴ / ۰۰:۳۰", state.timerText())
+        val finished = state.copy(isRecording = false, lastClip = RecordedClip("sample", 5300L))
+        assertTrue(finished.canAdvance())
+        assertEquals("۰۰:۰۵ / ۰۰:۳۰", finished.timerText())
+        assertEquals("۰۰:۰۰ / ۰۰:۳۰", finished.copy(lastClip = null).timerText())
+    }
+}

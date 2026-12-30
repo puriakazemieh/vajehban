@@ -457,6 +457,7 @@ fun App(
                     is Screen.Drill -> PracticeDrillScreen(
                         drillType = overlay.type,
                         prepareMicrophone = prepareMicrophone,
+                        onSlowTts = { tts.speak(it, 0.7f) },
                         stopAudio = { tts.stop() },
                         onNavigateBack = { popOverlay() },
                         onPlayTts = { text -> tts.speak(text) },
