@@ -54,7 +54,29 @@ data class ScannedWordCandidate(
     val selected: Boolean = true,
 )
 
+data class RoleplaySession(
+    val draft: String,
+    val messages: List<AiChatMessage>,
+    val goals: Set<Int>,
+)
+
+internal fun AiStudioState.switchScenario(next: RoleplayScenario): AiStudioState {
+    if (next.id == selectedScenario.id) return copy(consent = false)
+    val existing = sessions[next.id]
+    val current = RoleplaySession(chatInput, messages, completedGoals)
+    return copy(
+        sessions = (sessions - next.id) + (selectedScenario.id to current),
+        selectedScenario = next,
+        completedGoals = existing?.goals.orEmpty(),
+        chatInput = existing?.draft.orEmpty(),
+        consent = false,
+        requestFailed = false,
+        messages = existing?.messages ?: listOf(AiChatMessage(false, next.openingDe, next.openingFa)),
+    )
+}
+
 data class AiStudioState(
+    val sessions: Map<String, RoleplaySession> = emptyMap(),
     val activeTab: AiStudioTab = AiStudioTab.ROLEPLAY,
     val scenarios: List<RoleplayScenario> = defaultScenarios(),
     val selectedScenario: RoleplayScenario = defaultScenarios().first(),
@@ -177,13 +199,7 @@ class AiStudioViewModel(
                 if (it.isBusy) it else it.copy(level = intent.value, consent = false,
                     generatedStoryDe = null, generatedStoryFa = null)
             }
-            is AiStudioIntent.SelectScenario -> _state.update {
-                it.copy(
-                    selectedScenario = intent.scenario,
-                    completedGoals = emptySet(),
-                    messages = listOf(AiChatMessage(false, intent.scenario.openingDe, intent.scenario.openingFa)),
-                )
-            }
+            is AiStudioIntent.SelectScenario -> _state.update { it.switchScenario(intent.scenario) }
             is AiStudioIntent.ChatInputChanged -> _state.update { it.copy(chatInput = intent.value, consent = false) }
             AiStudioIntent.UseHint -> _state.update { it.copy(chatInput = it.selectedScenario.hintDe, consent = false) }
             is AiStudioIntent.Consent -> _state.update { it.copy(consent = intent.allowed) }

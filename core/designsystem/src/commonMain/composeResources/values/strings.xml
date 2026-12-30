@@ -291,6 +291,9 @@
     <string name="book_save_all">افزودن فصل به کیف</string>
     <string name="book_resume">ادامهٔ مطالعه</string>
     <string name="book_info">واژه‌های کتاب‌ها</string>
+    <string name="reader_level">سطح متن برای ذخیره (اختیاری)</string>
+    <string name="reader_unspecified">نامشخص</string>
+    <string name="nt_delete_error">حذف یادداشت انجام نشد. دوباره تلاش کن.</string>
     <string name="reader_add">افزودن متن</string>
     <string name="reader_close">بستن فرم</string>
     <string name="reader_name">عنوان متن</string>

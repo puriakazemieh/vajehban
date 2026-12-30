@@ -32,13 +32,24 @@ internal val dailyBands = linkedMapOf(
     "sp_shop" to "A1", "sp_job" to "B1",
 )
 
+internal val dailyTopics = mapOf(
+    "sp_cafe" to ("در کافه" to "سفارش غذا و نوشیدنی"),
+    "sp_transit" to ("ایستگاه قطار" to "خرید بلیت"),
+    "sp_hotel" to ("هتل" to "تحویل اتاق"),
+    "sp_doctor" to ("داروخانه" to "شرح علائم"),
+    "sp_shop" to ("فروشگاه" to "خرید و پرداخت"),
+    "sp_job" to ("مصاحبهٔ کاری" to "معرفی سابقهٔ کار"),
+)
+
 internal fun situationList(daily: Boolean, level: String?, search: String): List<SituationPack> {
     val all = PracticeCatalog.situationPacks
     val pool = if (daily) dailyBands.keys.mapNotNull { id -> all.find { it.id == id } } else all
     val query = search.trim()
     return pool.filter { pack ->
         (!daily || level == null || dailyBands[pack.id] == level) &&
-            (pack.title.contains(query, true) || pack.words.any { it.first.contains(query, true) || it.second.contains(query) })
+            (pack.title.contains(query, true) ||
+                (daily && dailyTopics[pack.id]?.let { (title, topic) -> title.contains(query) || topic.contains(query) } == true) ||
+                pack.words.any { it.first.contains(query, true) || it.second.contains(query) })
     }
 }
 

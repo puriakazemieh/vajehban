@@ -343,9 +343,10 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                     }, null, tint = ink)
                                 }
                                 Column(Modifier.weight(1f)) {
-                                    Text(pack.title.substringBefore(" ("), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                    val topic = if (daily) dailyTopics[pack.id] else null
+                                    Text(topic?.first ?: pack.title.substringBefore(" ("), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                     val count = stringResource(Res.string.p48_count, pack.words.size.toFa())
-                                    Text(if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
+                                    Text(if (topic != null && pack.id != state.expanded) topic.second else if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
                                         color = colors.muted, fontSize = 13.sp)
                                 }
                                 Icon(if (pack.id == state.expanded) VajehbanIcons.Close else VajehbanIcons.Next, null,

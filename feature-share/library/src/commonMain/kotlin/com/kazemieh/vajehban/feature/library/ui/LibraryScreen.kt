@@ -212,7 +212,7 @@ fun LibraryScreen(
                     Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(listScroll).padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val levels = when (state.activeCategory) {
                             LibraryCategory.GRAMMAR -> LibraryCatalog.grammarTopics.map { it.level }
-                            LibraryCategory.READING -> if (state.personalOnly) emptyList() else state.stories.map { it.level }
+                            LibraryCategory.READING -> if (state.personalOnly) personalLevels.take(3) + state.personal.map { it.level }.filter { it.isNotBlank() } else state.stories.map { it.level }.filter { it.isNotBlank() }
                             LibraryCategory.AUDIO -> LibraryCatalog.audioItems.map { it.level }
                             LibraryCategory.VIDEO -> LibraryCatalog.videos.map { it.level }
                             else -> emptyList()
@@ -298,6 +298,8 @@ fun LibraryScreen(
                                         Spacer(Modifier.height(8.dp))
                                         VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                                         Spacer(Modifier.height(8.dp))
+                                        Text(stringResource(Res.string.reader_level), color = colors.ink)
+                                        LevelChooser(personalLevels, state.importLevel, viewModel::onIntent, importing = true)
                                         Text(stringResource(Res.string.reader_hint), color = colors.muted, fontSize = 12.sp)
                                         if (state.importFailed) Text(stringResource(Res.string.reader_failed), color = colors.error)
                                         VajehbanPrimaryButton(stringResource(Res.string.reader_save),
@@ -323,6 +325,8 @@ fun LibraryScreen(
                                         Spacer(Modifier.height(8.dp))
                                         VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                                         Spacer(Modifier.height(8.dp))
+                                        Text(stringResource(Res.string.reader_level), color = colors.ink)
+                                        LevelChooser(personalLevels, state.importLevel, viewModel::onIntent, importing = true)
                                         Text(stringResource(Res.string.reader_hint), color = colors.muted, fontSize = 12.sp)
                                         if (state.importFailed) Text(stringResource(Res.string.reader_failed), color = colors.error)
                                         VajehbanPrimaryButton(stringResource(Res.string.reader_save),
@@ -334,11 +338,12 @@ fun LibraryScreen(
                                 }
                                 SceneImage(if (state.personalOnly) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_01, 152.dp)
                                 val available = if (state.personalOnly) state.personal else state.stories
-                                val items = available.filter { it.matches(if (state.personalOnly) null else state.level, query) }
+                                val items = available.filter { it.matches(state.level, query) }
                                 if (items.isEmpty()) Text(stringResource(if (available.isEmpty()) Res.string.reader_empty else Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, story ->
                                     StudyListRow(index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
-                                        if (personal) stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa()) else {
+                                        if (personal) listOfNotNull(story.level.takeIf { it.isNotBlank() },
+                                            stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa())).joinToString(" · ") else {
                                             val count = story.wordCount()
                                             stringResource(Res.string.lib_read_time, count.toFa(), ((count + 29) / 30).coerceAtLeast(1).toFa())
                                         }) {

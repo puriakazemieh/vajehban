@@ -7,6 +7,29 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun onlyOpenAnImportIfItsFormIsStillCurrent() {
+        val form = LibraryState(activeCategory = LibraryCategory.IMPORT, importBodyDe = "Guten Tag")
+        assertTrue(form.canOpenSavedImport(form))
+        assertFalse(form.copy(importLevel = "A1").canOpenSavedImport(form))
+        assertFalse(form.copy(activeCategory = null).canOpenSavedImport(form))
+        val reader = form.copy(activeCategory = LibraryCategory.READING, showImportBox = true)
+        assertTrue(reader.canOpenSavedImport(reader))
+        assertFalse(reader.copy(showImportBox = false).canOpenSavedImport(reader))
+    }
+
+    @Test
+    fun personalTagsPreserveLegacyTextsAndRejectUnknownLevels() {
+        val legacy = listOf("vajehban:reader:v2")
+        assertEquals(legacy, personalTags(null))
+        assertEquals(legacy, personalTags("A7"))
+        assertEquals("", personalLevel(legacy))
+        assertEquals("", personalLevel(legacy + "B1"))
+        personalLevels.forEach { level ->
+            assertEquals(level, personalLevel(personalTags(level)))
+        }
+    }
+
+    @Test
     fun spokenLessonsHaveSearchablePromptsAndStableIds() {
         val audio = LibraryCatalog.audioItems
         assertEquals((1L..6L).toList(), audio.map { it.id }.sorted())

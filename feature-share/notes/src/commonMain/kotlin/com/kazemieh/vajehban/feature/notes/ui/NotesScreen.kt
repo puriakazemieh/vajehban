@@ -116,10 +116,10 @@ fun NotesScreen(
                     if (state.isEditing) {
                         Text(stringResource(Res.string.note_title), color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.titleInput, { viewModel.onIntent(NotesIntent.TitleChanged(it)) },
-                            stringResource(Res.string.note_title))
+                            stringResource(Res.string.note_title), fieldIcon = VajehbanIcons.Pencil)
                         Text(stringResource(Res.string.note_body), color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.bodyInput, { viewModel.onIntent(NotesIntent.BodyChanged(it)) },
-                            stringResource(Res.string.note_body), Modifier.fillMaxWidth().heightIn(min = 310.dp), singleLine = false)
+                            stringResource(Res.string.note_body), Modifier.fillMaxWidth().heightIn(min = 300.dp), singleLine = false)
                         if (state.saveFailed) Text(stringResource(Res.string.v44_failed), color = colors.error)
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             VajehbanPrimaryButton(stringResource(Res.string.save), { viewModel.onIntent(NotesIntent.SaveNote) },
@@ -130,6 +130,7 @@ fun NotesScreen(
                     } else {
                         VajehbanTextField(state.searchQuery, { viewModel.onIntent(NotesIntent.SearchChanged(it)) },
                             stringResource(Res.string.note_search), search = true)
+                        if (state.deleteFailed) Text(stringResource(Res.string.nt_delete_error), color = colors.error)
                         val rows = state.filteredNotes
                         if (rows.isEmpty()) Text(stringResource(if (state.searchQuery.isBlank()) Res.string.v44_no_notes else Res.string.note_no_match),
                             color = colors.muted)
@@ -140,7 +141,7 @@ fun NotesScreen(
                                 verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(note.title, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                                    androidx.compose.material3.IconButton({ viewModel.onIntent(NotesIntent.ConfirmDelete(note.id)) }, Modifier.size(36.dp)) {
+                                    androidx.compose.material3.IconButton({ viewModel.onIntent(NotesIntent.ConfirmDelete(note.id)) }, Modifier.size(48.dp)) {
                                         Icon(VajehbanIcons.Trash, stringResource(Res.string.nt_delete), Modifier.size(20.dp), colors.muted)
                                     }
                                 }
@@ -150,7 +151,7 @@ fun NotesScreen(
                                     Text(noteDate(note.updatedAt), Modifier.weight(1f), color = colors.brand, fontSize = 13.sp)
                                     androidx.compose.material3.TextButton({ viewModel.onIntent(NotesIntent.ConvertNoteToFlashcards(note)) },
                                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp),
-                                        modifier = Modifier.heightIn(min = 32.dp, max = 40.dp)) {
+                                        modifier = Modifier.heightIn(min = 48.dp)) {
                                         Text(stringResource(Res.string.nt_convert), color = colors.brand, fontSize = 13.sp)
                                     }
                                 }

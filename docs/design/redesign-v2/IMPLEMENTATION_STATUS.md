@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۴۳**. ردیف‌های ۴۱ و ۴۲ در مرحلهٔ شنیداری بررسی شدند.
+**ادامه از ردیف ۴۹**. دورهٔ سفر، پرداخت، نقشهٔ مهارت و آمار.
 
 دور سوم از انتهای جدول عبور کرد. ۱۰۶ ردیف غیرمسدود در این دور بازبینی شده‌اند. از ۲۶ ردیف مسدود، بخش محلی ۲۴ ردیف بررسی شد. دو حالت تراکنش ۵۱ و ۶۶ با رسید معتبر اجرا نشده‌اند. وضعیت «مشاهده» فقط ثبت اجرای بصری است. هیچ ردیفی هنوز تأیید نهایی طراحی و دسترس‌پذیری روی تمام هدف‌ها ندارد.
 
@@ -348,6 +348,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 فرمان Gradle مرحلهٔ شنیداری در ۶ ثانیه و پس از تنظیم عنوان و ارتفاع کارت در ۲ دقیقه و ۴ ثانیه موفق شد. ۱۰۱ آزمون بدون شکست یا پرش، اجرای اندروید و کامپایل JS و iOS Simulator.
 
+### دور چهارم، یادداشت، گفتگو و متن شخصی
+
+[یادداشت‌ها](evidence/saved49.jpg)، [ویرایش](evidence/edit49.jpg)، [گفتگو](evidence/role49.jpg)، [فیلتر](evidence/list49.jpg)، [متن‌خوان](evidence/reader49.jpg)، [موقعیت‌ها](evidence/everyday49.jpg) و [تبدیل کارت و انتخاب سطح](evidence/forms49.jpg). در شبیه‌ساز آزمایشی یادداشت وارد شد و پس از تأیید تبدیل، فهرست باز شد. خواننده پس از ذخیرهٔ متن Am Bahnhof با سطح A1 باز شد و فیلتر آن را پیدا کرد. محتوای شخصی به سرویس بیرونی ارسال نشد.
+
+فرمان Gradle مرحلهٔ شنیداری در ۲ دقیقه و ۱۸ ثانیه موفق شد. ۱۰۵ آزمون بدون شکست و پرش. Android اجرا، JS و iOS Simulator کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -396,12 +402,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |40|آزمون فصل سوم|`x9mgN` / `Eq1RB`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← آزمون|مشاهده|مشاهده|دو تم، پاسخ صحیح و حفظ انتخاب، آزمون ترتیب و امتیاز|۱۰ سؤال تصادفی بدون تکرار از ۳۰ واژه، راهنمای فارسی برای رفع ابهام حفظ شده است. مقیاس متن باز است|
 |41|ویدیوها|`x7t6cn` / `aoKu7`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← ویدیوها|مشاهده|مشاهده|دو تم، فهرست و تست جست‌وجو در ترجمه و زیرنویس|۶ درس با شمار بخش‌ها. منبع فایل و پخش ویدیو باز است|
 |42|سفارش در کافه|`TaOZ3` / `x58XLi`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← ویدیوها ← سفارش در کافه|مشاهده|مشاهده|دو تم، نمایش کافه با کنترل مشترک خوانش جمله|زیرنویس و واژه‌ها و یادداشت محلی. منبع و همگام‌سازی ویدیو و بررسی صدا باز است|
-|43|یادداشت‌ها|`Tq8G1` / `s0jha`|موجود و نیازمند بازطراحی|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها|مشاهده|مشاهده|دو تم، فهرست، جستجو و ویرایش|بررسی حذف و تبدیل روی دادهٔ واقعی و آزمون اندازهٔ بزرگ باز است|
-|44|یادداشت جدید|`n7HnV9` / `y5NcLZ`|حالت یک صفحه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها ← جدید|مشاهده|مشاهده|دو تم، فرم، ذخیره و بازگشت|تست خطای نوشتن روی دستگاه و ویرایش هم‌زمان باز است|
-|45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|نمایش ترجمه، پیشنهاد متن و عدم ارسال بدون اجازه|تب‌ها و تأیید ارسال در فرم حفظ شده‌اند. پاسخ، سهمیه، صدای ورودی و خطای شبکه آزمایش نشده‌اند|
-|46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های من|مشاهده|مشاهده|فهرست شخصی، افزودن متن و تغییر تم|سطح آموزشی متن واردشده نامعلوم است. شمار بخش‌ها جایگزین سطح و درصد غیرمستند شد|
-|47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← متن‌های من ← انتخاب متن|مشاهده|مشاهده|ذخیره، بخش دوم، دو تم و بازیابی موقعیت|بررسی تغییر عرض، فونت درشت، متون چندپاراگرافی و خوانش واقعی باقی است|
-|48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← همه ← موقعیت‌های روزمره|مشاهده|مشاهده|دو تم، فیلتر سطح و بازکردن بسته|سطح پیشنهادی تألیفی است. اعتبارسنجی آموزشی و آزمون افزودن گروهی باقی است|
+|43|یادداشت‌ها|`Tq8G1` / `s0jha`|موجود و نیازمند بازطراحی|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها|مشاهده|مشاهده|دو تم، ذخیرهٔ یادداشت آزمایشی و تبدیل یک مورد U-Bahn|پیش‌نمایش کارت و برچسب تاریخ حفظ شد. خطای حذف نیاز به آزمون تزریقی دارد|
+|44|یادداشت جدید|`n7HnV9` / `y5NcLZ`|حالت یک صفحه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها ← جدید|مشاهده|مشاهده|دو تم، ثبت عنوان و بدنه و حفظ ورودی در تعویض تم|آیکون مداد و کنترل‌های بزرگ‌تر. خطای نوشتن و ویرایش هم‌زمان باز است|
+|45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|دو تم محلی، آزمون جداسازی سابقه و لغو رضایت هنگام تغییر نقش|گفتگوها در حافظهٔ همان نشست جدا شدند. ارسال، سهمیه، صدا و شبکه آزمایش نشدند|
+|46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های من|مشاهده|مشاهده|دو تم، ذخیره و فیلتر A1، تست متن بدون سطح|سطح اختیاری از A1 تا C2 در برچسب یادداشت ذخیره می‌شود. تعداد واژه‌های ذخیره‌شده برای هر متن هنوز در دسترس نیست|
+|47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← متن‌های من ← انتخاب متن|مشاهده|مشاهده|دو تم، ورود به متن شخصی و کارت der Zug با جمع|کارت مدخل و کنترل سرعت فعال است. عرض باریک، پخش و آزمون متن طولانی در دستگاه‌های دیگر باقی است|
+|48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← همه ← موقعیت‌های روزمره|مشاهده|مشاهده|دو تم، جست‌وجوی عنوان و موضوع و تست سطح|عنوان و توضیح موضوعی اضافه شد. سطح پیشنهادی تألیفی و افزودن گروهی نیاز به تأیید دارد|
 |49|آلمانی برای سفر|`ZAW5K` / `pRWv0`|حالت یک صفحه|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← آلمانی برای سفر|مشاهده|مشاهده|دو تم، ورود به تمرین و بازگشت|سه تمرین محلی رایگان اضافه شد. دورهٔ پولی دوازده‌درس، قیمت معتبر و رسانهٔ اصلی در دسترس نیست|
 |50|پرداخت|`uUrsy` / `G3jtoV`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← جزئیات ← بررسی خرید|مسدود|مسدود|فهرست مبلغ، انتخاب درگاه و بازگشت در حالت قطع|اعتبارسنجی تخفیف و مبلغ، درگاه و استعلام رسید لازم است. پرداخت اجرا نشده|
 |51|خرید موفق|`NuLB3` / `ahkf8`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|

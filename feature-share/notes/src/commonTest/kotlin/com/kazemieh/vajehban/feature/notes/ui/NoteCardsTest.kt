@@ -4,6 +4,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class NoteCardsTest {
+    @Test
+    fun cardEntriesStayOnTheirOwnLines() {
+        assertEquals(listOf("U-Bahn" to "مترو", "E-Mail" to "رایانامه"),
+            previewCards("Leer ::\nU-Bahn :: مترو\nE-Mail (رایانامه)"))
+        val note = NotesState(titleInput = "Bahn", bodyInput = "U-Bahn").noteForSave(1L)
+        assertEquals(listOf(note), NotesState(notes = listOf(note), searchQuery = " bahn ").filteredNotes)
+    }
+
     @kotlin.test.Test
     fun editingPreservesIdentityLinksAndTags() {
         val original = com.kazemieh.vajehban.common.model.UserNote(

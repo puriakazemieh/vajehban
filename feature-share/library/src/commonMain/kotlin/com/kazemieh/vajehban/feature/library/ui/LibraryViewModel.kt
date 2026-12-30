@@ -21,6 +21,17 @@ internal fun readerSections(paragraphs: List<Pair<String, String>>): List<List<S
 
 private const val READER_TAG = "vajehban:reader:v2"
 
+internal val personalLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
+private const val LEVEL_TAG = "vajehban:cefr:"
+
+internal fun personalTags(level: String?) = buildList {
+    add(READER_TAG)
+    if (level in personalLevels) add(LEVEL_TAG + level)
+}
+
+internal fun personalLevel(tags: List<String>) =
+    personalLevels.firstOrNull { LEVEL_TAG + it in tags }.orEmpty()
+
 enum class LibraryCategory {
     MEDIA, DOWNLOADS, IMPORT,
     GRAMMAR,
@@ -64,6 +75,7 @@ data class LibraryState(
     val importFailed: Boolean = false,
     val personal: List<ReadingStoryUi> = emptyList(),
     val personalOnly: Boolean = false,
+    val importLevel: String? = null,
     val importTitle: String = "",
     val importBodyDe: String = "",
     val knownLexemes: Map<String, LexemeStatus> = emptyMap(),
@@ -99,6 +111,7 @@ sealed interface LibraryIntent {
     data object SavePersonalStory : LibraryIntent
     data object TogglePersonal : LibraryIntent
     data object ToggleImportBox : LibraryIntent
+    data class ImportLevel(val value: String?) : LibraryIntent
     data class ImportTitleChanged(val value: String) : LibraryIntent
     data class ImportBodyChanged(val value: String) : LibraryIntent
     data object SaveImportedStory : LibraryIntent
@@ -135,7 +148,7 @@ class LibraryViewModel(
     val effect = _effect.receiveAsFlow()
 
     private fun asReaderText(note: com.kazemieh.vajehban.common.model.UserNote) = ReadingStoryUi(
-        id = -note.id, level = "", titleDe = note.title, titleFa = "",
+        id = -note.id, level = personalLevel(note.tags), titleDe = note.title, titleFa = "",
         paragraphs = note.body.lines().filter { it.isNotBlank() }.map { it to "" },
     )
 
@@ -218,15 +231,14 @@ class LibraryViewModel(
                         val now = Clock.System.now().toEpochMilliseconds()
                         val note = com.kazemieh.vajehban.common.model.UserNote(
                             title = draft.importTitle.trim().ifBlank { draft.importBodyDe.trim().take(48) },
-                            body = draft.importBodyDe, tags = listOf(READER_TAG), createdAt = now, updatedAt = now,
+                            body = draft.importBodyDe, tags = personalTags(draft.importLevel), createdAt = now, updatedAt = now,
                         )
                         val id = notes.saveNote(note)
                         check(id > 0)
                         _state.update { current ->
-                            if (current.importBodyDe != draft.importBodyDe || current.importTitle != draft.importTitle ||
-                                current.activeCategory != LibraryCategory.READING || !current.showImportBox) current
+                            if (!current.canOpenSavedImport(draft)) current
                             else current.copy(personalOnly = true, selectedStory = asReaderText(note.copy(id = id)),
-                                readerOffset = 0, currentLine = 0, listQuery = "", showImportBox = false, importBodyDe = "", importTitle = "")
+                                readerOffset = 0, currentLine = 0, listQuery = "", showImportBox = false, importBodyDe = "", importTitle = "", importLevel = null, level = null)
                         }
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
@@ -238,6 +250,9 @@ class LibraryViewModel(
                 }
             }
             LibraryIntent.ToggleImportBox -> _state.update { it.copy(showImportBox = !it.showImportBox) }
+            is LibraryIntent.ImportLevel -> _state.update { state ->
+                state.copy(importLevel = intent.value?.takeIf { it in personalLevels })
+            }
             is LibraryIntent.ImportTitleChanged -> _state.update { it.copy(importTitle = intent.value) }
             is LibraryIntent.ImportBodyChanged -> _state.update { it.copy(importBodyDe = intent.value) }
             LibraryIntent.SaveImportedStory -> {
@@ -245,7 +260,7 @@ class LibraryViewModel(
                 if (s.importBodyDe.isBlank()) return
                 val story = ReadingStoryUi(
                     id = -kotlin.time.Clock.System.now().toEpochMilliseconds(),
-                    level = "متن من",
+                    level = s.importLevel.orEmpty(),
                     titleDe = s.importTitle.ifBlank { "متن ایمپورت‌شده" },
                     titleFa = "متن شخصی کاربر",
                     paragraphs = s.importBodyDe.split("\n").filter { it.isNotBlank() }.map { it.trim() to "" },
@@ -255,6 +270,7 @@ class LibraryViewModel(
                         stories = listOf(story) + it.stories,
                         selectedStory = story, readerOffset = 0, currentLine = 0,
                         showImportBox = false,
+                        importLevel = null,
                         importTitle = "",
                         importBodyDe = "",
                     )
@@ -313,3 +329,8 @@ class LibraryViewModel(
         }
     }
 }
+
+internal fun LibraryState.canOpenSavedImport(draft: LibraryState): Boolean =
+    activeCategory == draft.activeCategory && selectedStory == null &&
+        (activeCategory == LibraryCategory.IMPORT || (activeCategory == LibraryCategory.READING && showImportBox)) &&
+        importBodyDe == draft.importBodyDe && importTitle == draft.importTitle && importLevel == draft.importLevel

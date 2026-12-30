@@ -7,6 +7,8 @@ import kotlin.test.assertTrue
 class SituationListTest {
     @Test
     fun everydayPacksCanBeFilteredInBothLanguages() {
+        assertEquals(dailyBands.keys, dailyTopics.keys)
+        assertEquals("sp_transit", situationList(true, "A2", "خرید بلیت").single().id)
         assertEquals(dailyBands.keys.toList(), situationList(true, null, "").map { it.id })
         assertEquals("sp_hotel", situationList(true, "A1", " schlüssel ").single().id)
         assertTrue(situationList(true, "A2", "پذیرش").isEmpty())

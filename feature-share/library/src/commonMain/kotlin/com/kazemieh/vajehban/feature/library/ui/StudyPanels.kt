@@ -71,7 +71,7 @@ internal fun localWords(lines: List<Pair<String, String>>): List<DictEntryModel>
         .filter { it.meaningsFa.isNotEmpty() }.distinctBy { it.id }.take(32).toList()
 
 @Composable
-internal fun LevelChooser(levels: List<String>, selected: String?, send: Send) {
+internal fun LevelChooser(levels: List<String>, selected: String?, send: Send, importing: Boolean = false) {
     val c = VajehbanTheme.colors
     val group = listOf<String?>(null) + levels
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -82,9 +82,9 @@ internal fun LevelChooser(levels: List<String>, selected: String?, send: Send) {
                 val active = selected == level
                 Box(Modifier.width(width).heightIn(min = 44.dp).clip(RoundedCornerShape(13.dp))
                     .background(if (active) c.primary else c.secondary)
-                    .selectable(active, role = Role.Tab) { send(LibraryIntent.SetLevel(level)) },
+                    .selectable(active, role = Role.Tab) { send(if (importing) LibraryIntent.ImportLevel(level) else LibraryIntent.SetLevel(level)) },
                     contentAlignment = Alignment.Center) {
-                    Text(level ?: stringResource(Res.string.drill_all), color = if (active) c.inverse else c.muted,
+                    Text(level ?: stringResource(if (importing) Res.string.reader_unspecified else Res.string.drill_all), color = if (active) c.inverse else c.muted,
                         fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
@@ -431,7 +431,7 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
                 Text(stringResource(Res.string.lib_progress, (page + 1).toFa(), pages.size.coerceAtLeast(1).toFa()), color = c.brand)
             LinearProgressIndicator(progress = { (page + 1f) / pages.size.coerceAtLeast(1) },
                 modifier = Modifier.fillMaxWidth(), color = c.brand, trackColor = c.lavender)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(0.75f, 1f, 1.25f).forEach { speed ->
                     FilterChip(s.audioSpeed == speed, { stop(); send(LibraryIntent.SetAudioSpeed(speed)) },
                         label = { Text(if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×") })
@@ -464,7 +464,10 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
             words.firstOrNull()?.let { entry ->
                 Column(Modifier.fillMaxWidth().background(c.lavender, RoundedCornerShape(18.dp)).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StudyExample(entry.lemma, entry.meaningsFa.first(), play)
+                    StudyExample(listOfNotNull(entry.article, entry.lemma).joinToString(" "), entry.meaningsFa.first(), play)
+                    entry.plural?.takeIf { it.isNotBlank() }?.let {
+                        Text(stringResource(Res.string.dict_plural, it), color = c.ink)
+                    }
                     VajehbanPrimaryButton(stringResource(Res.string.r45_word), { word(entry.lemma) }, Modifier.fillMaxWidth())
                 }
                 s.wordIndex?.takeIf { it in words.indices }?.let { WordDialog(words, it, s.wordRevealed, send, play) }

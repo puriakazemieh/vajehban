@@ -25,6 +25,7 @@ data class NotesState(
     val chosen: Set<Int> = emptySet(),
     val converting: Boolean = false,
     val conversionFailed: Boolean = false,
+    val deleteFailed: Boolean = false,
     val deleteTarget: Long? = null,
     val notes: List<UserNote> = emptyList(),
     val isEditing: Boolean = false,
@@ -34,7 +35,7 @@ data class NotesState(
 ) {
     val filteredNotes: List<UserNote>
         get() = if (searchQuery.isBlank()) notes else notes.filter {
-            it.title.contains(searchQuery, true) || it.body.contains(searchQuery, true)
+            it.title.contains(searchQuery.trim(), true) || it.body.contains(searchQuery.trim(), true)
         }
 }
 
@@ -89,11 +90,18 @@ class NotesViewModel(
             is NotesIntent.BodyChanged -> _state.update { it.copy(bodyInput = intent.value) }
             is NotesIntent.SearchChanged -> _state.update { it.copy(searchQuery = intent.value) }
             NotesIntent.SaveNote -> saveNote()
-            is NotesIntent.ConfirmDelete -> _state.update { it.copy(deleteTarget = intent.id) }
+            is NotesIntent.ConfirmDelete -> _state.update { it.copy(deleteTarget = intent.id, deleteFailed = false) }
             is NotesIntent.DeleteNote -> viewModelScope.launch {
                 if (state.value.deleteTarget != intent.id) return@launch
                 _state.update { it.copy(deleteTarget = null) }
-                noteRepository.deleteNote(intent.id, Clock.System.now().toEpochMilliseconds())
+                try {
+                    noteRepository.deleteNote(intent.id, Clock.System.now().toEpochMilliseconds())
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    _state.update { it.copy(deleteFailed = true) }
+                    return@launch
+                }
                 _effect.send(NotesEffect.ShowToast("یادداشت حذف شد"))
             }
             is NotesIntent.ConvertNoteToFlashcards -> {
@@ -102,7 +110,7 @@ class NotesViewModel(
                     chosen = words.indices.toSet(), conversionFailed = false) }
             }
             is NotesIntent.PickCard -> _state.update {
-                if (it.converting) it else it.copy(chosen = if (intent.index in it.chosen)
+                if (it.converting || intent.index !in it.candidates.indices) it else it.copy(chosen = if (intent.index in it.chosen)
                     it.chosen - intent.index else it.chosen + intent.index)
             }
             NotesIntent.CancelCards -> _state.update { if (it.converting) it else it.copy(preview = null) }
@@ -160,8 +168,9 @@ class NotesViewModel(
 }
 
 internal fun previewCards(body: String): List<Pair<String, String>> {
-    val regex = Regex("([A-Za-zÄÖÜäöüß ]{2,})\\s*(?:::|\\()\\s*([^)،\\n]+)")
-    return regex.findAll(body).map { it.groupValues[1].trim() to it.groupValues[2].trim() }
+    val pair = Regex("""([A-Za-zÄÖÜäöüßẞ][A-Za-zÄÖÜäöüßẞ ’'–-]*)\s*(?:::|\()\s*([^)،]+)""")
+    return body.lineSequence().flatMap { pair.findAll(it) }
+        .map { it.groupValues[1].trim() to it.groupValues[2].trim() }
         .filter { it.first.isNotEmpty() && it.second.isNotEmpty() }.distinct().toList()
 }
 
