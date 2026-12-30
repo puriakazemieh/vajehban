@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۳۷**. کتاب‌ها و سپس ۴۳. موارد باز مراحل قبل در جدول ثبت شده‌اند.
+**ادامه از ردیف ۴۳**. ردیف‌های ۴۱ و ۴۲ در مرحلهٔ شنیداری بررسی شدند.
 
 دور سوم از انتهای جدول عبور کرد. ۱۰۶ ردیف غیرمسدود در این دور بازبینی شده‌اند. از ۲۶ ردیف مسدود، بخش محلی ۲۴ ردیف بررسی شد. دو حالت تراکنش ۵۱ و ۶۶ با رسید معتبر اجرا نشده‌اند. وضعیت «مشاهده» فقط ثبت اجرای بصری است. هیچ ردیفی هنوز تأیید نهایی طراحی و دسترس‌پذیری روی تمام هدف‌ها ندارد.
 
@@ -342,6 +342,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 اجرای آفلاین `jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64 --continue` در ۱۶ و پس از اصلاح کنترل‌ها در ۳۲ ثانیه موفق شد. ۱۰۰ تست، بدون شکست و پرش. اندروید اجرا شد و JS و iOS فقط کامپایل شدند.
 
+### دور چهارم، کتاب و مطالعهٔ فصل
+
+[کتاب‌ها](evidence/books48.jpg)، [فصل‌ها](evidence/berlin48.jpg)، [مطالعه](evidence/study48.jpg)، [آزمون](evidence/quiz48.jpg) و [پاسخ](evidence/answer48.jpg) در هر دو تم اندروید. به فصل سوم ۲۶ واژه و به چهار کتاب قبلی ۱۶ مثال اضافه شد. ترتیب قبلی برای حفظ موقعیت مطالعه تغییر نکرد. آزمون فصل‌های بلند ۱۰ واژه را نمونه‌گیری می‌کند. ترتیب گزینه‌ها در بازترکیب ثابت می‌ماند. پاسخ صحیح Messer در دو تم مشاهده شد.
+
+فرمان Gradle مرحلهٔ شنیداری در ۶ ثانیه و پس از تنظیم عنوان و ارتفاع کارت در ۲ دقیقه و ۴ ثانیه موفق شد. ۱۰۱ آزمون بدون شکست یا پرش، اجرای اندروید و کامپایل JS و iOS Simulator.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -384,10 +390,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |34|یک روز در برلین|`zqspn` / `e8ypy`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های خواندنی ← برلین|مشاهده|مشاهده|دو تم، خواندن و تمرین واژهٔ متن|متن موجود، برجسته‌سازی واژه‌ها و تعداد کنترل‌های صدا با نمونه متفاوت‌اند. مرور حداکثر ۳۲ مدخل، پخش و موقعیت‌خوان در دستگاه‌های دیگر باز است|
 |35|شنیداری و آهنگ|`mx0fd` / `R0TBq`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← شنیداری و آهنگ|مشاهده|مشاهده|دو تم، فهرست، ورود به متن و تست جست‌وجوی دوزبانه|۶ تمرین، با شمار بخش‌ها به‌جای زمان فایل. آهنگ نمونه و منبع فایل و دریافت موجود نیست|
 |36|در ایستگاه|`PeoU3` / `w7izW`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← شنیداری ← در ایستگاه|مشاهده|مشاهده|دو تم، کنترل جمله‌ها و تست محدودهٔ تکرار|نمایش شمار جمله و توقف خوانش به جای زمان و مکث فایل. همگام‌سازی و کیفیت صدا باز است|
-|37|لغات کتاب‌ها|`uzibD` / `kbpE3`|حالت یک صفحه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها|مشاهده|مشاهده|دو تم، فهرست، جستجو و انتخاب کتاب|کنترل عرض باریک، سطح و نام بلند باز است|
-|38|داستان‌های برلین|`d9LTcM` / `z5Os18`|حالت یک صفحه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین|مشاهده|مشاهده|دو تم، نمای کتاب و انتخاب فصل سوم|پیشرفت بر اساس مرور واقعی است. خطای ذخیرهٔ گروهی نیازمند آزمون است|
-|39|مطالعه فصل سوم|`aUYi4` / `QP1C9`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← مطالعه|مشاهده|مشاهده|دو تم، پیشروی و بازگشت|مثال برای واژه‌های کتاب محلی جدید موجود است. بعضی کتاب‌های قبلی متن مثال ندارند. کیفیت صدا باز است|
-|40|آزمون فصل سوم|`x9mgN` / `Eq1RB`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← آزمون|مشاهده|مشاهده|دو تم، انتخاب، بررسی و ادامه|بررسی رشته‌های طولانی، مقیاس متن و دسترس‌پذیری باز است|
+|37|لغات کتاب‌ها|`uzibD` / `kbpE3`|حالت یک صفحه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها|مشاهده|مشاهده|دو تم، جست‌وجو در مثال و عنوان و ورود به کتاب|عنوان راست‌چین، کتاب‌ها و سطح‌های واقعی. عرض باریک و نام بلند باز است|
+|38|داستان‌های برلین|`d9LTcM` / `z5Os18`|حالت یک صفحه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین|مشاهده|مشاهده|دو تم، فصل انتخاب‌شده و پیشرفت جزئی|۴ فصل و ۴۲ واژه، پیشرفت واقعی و فهرست واژه‌ها حفظ شد. خطای ذخیرهٔ گروهی باز است|
+|39|مطالعه فصل سوم|`aUYi4` / `QP1C9`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← مطالعه|مشاهده|مشاهده|دو تم، مطالعهٔ فصل ۳۰ واژه‌ای و بازگشت|تمام واژه‌های کتاب‌های محلی مثال دارند. صدای دستگاه و صفحه‌خوان باز است|
+|40|آزمون فصل سوم|`x9mgN` / `Eq1RB`|نیازمند توسعه|[ChapterScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ChapterScreen.kt)|کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← آزمون|مشاهده|مشاهده|دو تم، پاسخ صحیح و حفظ انتخاب، آزمون ترتیب و امتیاز|۱۰ سؤال تصادفی بدون تکرار از ۳۰ واژه، راهنمای فارسی برای رفع ابهام حفظ شده است. مقیاس متن باز است|
 |41|ویدیوها|`x7t6cn` / `aoKu7`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← ویدیوها|مشاهده|مشاهده|دو تم، فهرست و تست جست‌وجو در ترجمه و زیرنویس|۶ درس با شمار بخش‌ها. منبع فایل و پخش ویدیو باز است|
 |42|سفارش در کافه|`TaOZ3` / `x58XLi`|حالت یک صفحه|[StudyPanels.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/StudyPanels.kt)|کتابخانه ← ویدیوها ← سفارش در کافه|مشاهده|مشاهده|دو تم، نمایش کافه با کنترل مشترک خوانش جمله|زیرنویس و واژه‌ها و یادداشت محلی. منبع و همگام‌سازی ویدیو و بررسی صدا باز است|
 |43|یادداشت‌ها|`Tq8G1` / `s0jha`|موجود و نیازمند بازطراحی|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها|مشاهده|مشاهده|دو تم، فهرست، جستجو و ویرایش|بررسی حذف و تبدیل روی دادهٔ واقعی و آزمون اندازهٔ بزرگ باز است|

@@ -282,6 +282,8 @@
     <string name="book_finish">پایان</string>
     <string name="book_empty">کتابی با این مشخصات پیدا نشد.</string>
     <string name="book_level">همه</string>
+    <string name="book_unread">شروع نشده</string>
+    <string name="book_done">کامل</string>
     <string name="book_words">%1$s واژه</string>
     <string name="book_next">واژهٔ بعدی</string>
     <string name="book_open">مشاهدهٔ فصل</string>

@@ -59,6 +59,7 @@ data class LessonsState(
     val pendingChoice: String? = null,
     val chapterChoice: String? = null,
     val chapterScore: Int = 0,
+    val quizOrder: List<Int> = emptyList(),
     val companionMode: Boolean = false,
     val lastChapterId: String? = null,
     val bookQuery: String = "",
@@ -242,7 +243,7 @@ class LessonsViewModel(
                 _state.update { it.copy(chapterMode = ChapterMode.Study, chapterIndex = index) }
             }
             LessonsIntent.QuizChapter -> _state.update { it.copy(
-                chapterMode = ChapterMode.Quiz, chapterIndex = 0, chapterChoice = null, pendingChoice = null, chapterScore = 0) }
+                chapterMode = ChapterMode.Quiz, quizOrder = it.chapter?.quizIndices().orEmpty(), chapterIndex = 0, chapterChoice = null, pendingChoice = null, chapterScore = 0) }
             is LessonsIntent.AnswerChapter -> _state.update { it.chooseChapterAnswer(intent.choice) }
             LessonsIntent.CheckChapter -> _state.update { it.gradeChapterAnswer() }
             LessonsIntent.NextChapterWord -> {
@@ -250,7 +251,7 @@ class LessonsViewModel(
                 val chapter = s.chapter ?: return
                 val quiz = s.chapterMode == ChapterMode.Quiz
                 if (quiz && s.chapterChoice == null || !quiz && s.chapterMode != ChapterMode.Study) return
-                val last = s.chapterIndex == chapter.words.lastIndex
+                val last = s.chapterIndex == s.chapterLength - 1
                 val next = if (last) 0 else s.chapterIndex + 1
                 if (!quiz) {
                     preferences.saveChapterIndex(chapter.id, next)
@@ -493,7 +494,17 @@ internal fun LessonsState.chooseChapterAnswer(choice: String): LessonsState {
 
 internal fun LessonsState.gradeChapterAnswer(): LessonsState {
     val choice = pendingChoice ?: return this
-    val target = chapter?.words?.getOrNull(chapterIndex) ?: return this
+    val target = chapter?.words?.getOrNull(wordPosition) ?: return this
     if (chapterMode != ChapterMode.Quiz || chapterChoice != null) return this
     return copy(chapterChoice = choice, chapterScore = chapterScore + if (target.second == choice) 1 else 0)
 }
+
+internal fun TextbookChapterUi.quizIndices(random: kotlin.random.Random = kotlin.random.Random.Default): List<Int> =
+    if (words.size <= 10) words.indices.toList() else words.indices.shuffled(random).take(10)
+
+internal val LessonsState.wordPosition: Int
+    get() = if (chapterMode == ChapterMode.Quiz) quizOrder.getOrNull(chapterIndex) ?: chapterIndex else chapterIndex
+
+internal val LessonsState.chapterLength: Int
+    get() = if ((chapterMode == ChapterMode.Quiz || chapterMode == ChapterMode.Result) && quizOrder.isNotEmpty())
+        quizOrder.size else chapter?.words?.size ?: 0

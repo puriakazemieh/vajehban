@@ -22,11 +22,30 @@ class ChapterQuizTest {
     }
 
     @Test
+    fun fullStudyListAndSampledQuizUseDifferentPositions() {
+        assertEquals(30, cafe.words.size)
+        val order = cafe.quizIndices(kotlin.random.Random(42))
+        assertEquals(10, order.distinct().size)
+        val quiz = initial.copy(quizOrder = order)
+        assertEquals(10, quiz.chapterLength)
+        assertEquals(30, quiz.copy(chapterMode = ChapterMode.Study).chapterLength)
+        assertEquals(10, quiz.copy(chapterMode = ChapterMode.Result).chapterLength)
+        order.forEachIndexed { index, target ->
+            val question = quiz.copy(chapterIndex = index)
+            assertEquals(target, question.wordPosition)
+            val correct = cafe.words[target].second
+            assertEquals(1, question.chooseChapterAnswer(correct).gradeChapterAnswer().chapterScore)
+        }
+        assertEquals((0..3).toList(), chapters.first().quizIndices())
+        assertTrue(cafe.matchesBook(null, "Bienen"))
+    }
+
+    @Test
     fun searchAndExamplesUseRealChapterContent() {
         assertEquals(4, chapters.size)
         assertTrue(cafe.matchesBook("A1", "kaffee"))
         assertFalse(cafe.matchesBook("A2", "kaffee"))
-        chapters.forEach { chapter ->
+        LessonsCatalog.textbooks.forEach { chapter ->
             chapter.words.forEach { (term, _, _) -> assertTrue(chapter.examples.getValue(term).contains(term)) }
         }
     }
