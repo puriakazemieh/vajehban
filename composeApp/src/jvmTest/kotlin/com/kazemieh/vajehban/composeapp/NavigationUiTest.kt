@@ -532,7 +532,11 @@ class NavigationUiTest {
             }
             open(Screen.Drill("sprint"), "رد کردن")
             captureThemes("sprint")
-            onNodeWithText("رد کردن").performClick()
+            repeat(6) { onNodeWithText("رد کردن").performClick() }
+            awaitText("تمرین تمام شد")
+            onNodeWithText("۰ پاسخ درست از ۶ سؤال").assertExists()
+            onNodeWithText("تمرین دوباره").performScrollTo().performClick()
+            onNodeWithText("رد کردن").assertIsEnabled()
             returnHome()
             open(Screen.Drill("memory"), "بازی حافظه")
             fun pressEnter(node: SemanticsNodeInteraction) {
@@ -555,6 +559,23 @@ class NavigationUiTest {
             onAllNodes(isSelected()).assertCountEquals(0)
             pressEnter(choices[1])
             onAllNodes(isSelected()).assertCountEquals(1)
+            pressEnter(onNode(isSelected()))
+            val pairs = com.kazemieh.vajehban.drill.GermanDrillPools.practicePool.filter {
+                onAllNodesWithText(it.fa).fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(6, pairs.size)
+            pairs.forEachIndexed { index, item ->
+                val german = onNodeWithText(com.kazemieh.vajehban.designsystem.components.isolateLtr(item.de))
+                val persian = onNodeWithText(item.fa)
+                val order = if (index % 2 == 0) listOf(german, persian) else listOf(persian, german)
+                order.forEach { it.performScrollTo().performClick() }
+                if (index == 0) captureThemes("matchedPair")
+            }
+            awaitText("تمرین تمام شد")
+            onNodeWithText("۶ پاسخ درست از ۶ سؤال").assertExists()
+            onNodeWithText("۶ حرکت", substring = true).assertExists()
+            onNodeWithText("تمرین دوباره").performScrollTo().performClick()
+            onAllNodes(isSelected()).assertCountEquals(0)
             returnHome()
             open(Screen.Drill("dictation"), "آنچه می‌شنوی بنویس")
             val before = spoken.size
@@ -568,7 +589,25 @@ class NavigationUiTest {
             answer.performTextReplacement(spoken.last())
             captureThemes("dictation")
             answer.performImeAction()
-            onNodeWithText("بعدی").assertIsDisplayed()
+            onNodeWithText("درست بود").performScrollTo().assertIsDisplayed()
+            onNodeWithText("بعدی").assertIsDisplayed().performClick()
+            repeat(5) { index ->
+                val plays = spoken.size
+                onNodeWithText("پخش با سرعت کمتر").performScrollTo().performClick()
+                waitUntil(timeoutMillis = 5000) { spoken.size > plays }
+                val expected = spoken.last()
+                onNodeWithText("بررسی پاسخ").assertIsNotEnabled()
+                answer.performScrollTo().performTextReplacement(if (index == 0) "xxx" else expected)
+                onNodeWithText("بررسی پاسخ").performClick()
+                if (index == 0) {
+                    onNodeWithText("پاسخ درست").performScrollTo().assertIsDisplayed()
+                    onNodeWithText(com.kazemieh.vajehban.designsystem.components.isolateLtr(expected)).performScrollTo().assertIsDisplayed()
+                    captureThemes("dictationFeedback")
+                }
+                onNodeWithText("بعدی").performClick()
+            }
+            awaitText("تمرین تمام شد")
+            onNodeWithText("۵ پاسخ درست از ۶ سؤال").assertExists()
             returnHome()
             open(Screen.WordBag, "حالت‌های مطالعه")
             onNodeWithText("مطالعه").performClick()

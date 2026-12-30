@@ -86,6 +86,14 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                     if (voice || type == "listeningCard") {
                         Text(stringResource(Res.string.p40_done), color = c.ink, fontSize = 20.sp)
                         VajehbanPrimaryButton(stringResource(Res.string.drill_retry), retry, Modifier.fillMaxWidth())
+                    } else if (pairs) {
+                        DrillDoneCard(
+                            score = s.score,
+                            total = total,
+                            extraNote = stringResource(Res.string.drill_moves, s.moves.toFa(), s.pairClock()),
+                            onRetry = retry,
+                            onClose = close,
+                        )
                     } else DrillDoneCard(s.score, if (speed && !sprint) (s.currentIndex + if (s.isAnswered) 1 else 0).coerceAtLeast(s.score) else total,
                         if (speed) stringResource(Res.string.p40_best, (if (sprint) 10 else 60).toFa(), (if (sprint) s.sprintBestScore else s.speedBestScore).toFa()) else null, retry, close)
                 }
@@ -295,7 +303,7 @@ private fun PairBoard(s: PracticeDrillState, send: Send) {
                         .then(if (card.matched) Modifier.border(2.dp, c.success, RoundedCornerShape(20.dp)) else Modifier)
                         .selectable(selected = face, enabled = !face && s.openMemoryIds.size < 2, role = Role.Button) {
                             send(PracticeIntent.FlipMemoryCard(card.id))
-                        }.padding(5.dp), contentAlignment = Alignment.Center) {
+                        }.padding(8.dp), contentAlignment = Alignment.Center) {
                         if (!face) Icon(VajehbanIcons.Layers, stringResource(Res.string.p40_hidden, (row * columns + col + 1).toFa()),
                             Modifier.size(28.dp), tint = c.brand)
                         else if (card.text == card.pairKey) BidiText(card.text, color = c.ink, fontWeight = FontWeight.Bold)
@@ -318,8 +326,8 @@ private fun PairBoard(s: PracticeDrillState, send: Send) {
                             send(if (german) PracticeIntent.SelectMatchLeft(card.pairKey) else PracticeIntent.SelectMatchRight(card.pairKey))
                         }.padding(8.dp), contentAlignment = Alignment.Center) {
                         val ink = if (card.matched) c.success else c.ink
-                        if (german) BidiText(card.text, color = ink, fontWeight = FontWeight.Bold)
-                        else Text(card.text, color = ink, fontWeight = FontWeight.Bold)
+                        if (german) BidiText(card.text, color = ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
+                        else Text(card.text, color = ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
                     }
                 }
             }
@@ -403,9 +411,15 @@ private fun Dictation(s: PracticeDrillState, send: Send, available: androidx.com
             }
         }
     } else {
-        BidiText(s.dictationInput, color = if (s.isCorrect) c.success else c.error)
-        Text(stringResource(if (s.isCorrect) Res.string.p40_yes else Res.string.p40_sub), color = c.ink)
-        if (!s.isCorrect) BidiText(item.germanKey, color = c.success, fontWeight = FontWeight.Bold)
+        Column(
+            Modifier.fillMaxWidth().background(if (s.isCorrect) c.mint else c.danger, RoundedCornerShape(16.dp)).padding(14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BidiText(s.dictationInput, color = if (s.isCorrect) c.success else c.error, textAlign = TextAlign.Center)
+            Text(stringResource(if (s.isCorrect) Res.string.p40_yes else Res.string.p40_sub), color = c.ink)
+            if (!s.isCorrect) BidiText(item.germanKey, color = c.ink, fontWeight = FontWeight.Bold)
+        }
     }
 }
 
