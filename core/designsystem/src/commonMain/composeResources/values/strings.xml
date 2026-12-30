@@ -1099,4 +1099,10 @@
     <string name="practice_no_mistakes">آفرین! در حال حاضر هیچ نقطه‌ضعف فعالی نداری.</string>
     <string name="add_word_saved">«%1$s» در %2$s است</string>
     <string name="add_batch_saved">%1$s واژه در %2$s است</string>
+    <string name="exam_resume">ادامهٔ تمرین اشتباهات</string>
+    <string name="exam_new">شروع آزمون تازه</string>
+    <string name="exam_resume_count">%1$s از %2$s پرسش را پاسخ داده‌ای. شروع آزمون تازه، ادامهٔ این تمرین را پاک می‌کند.</string>
+    <string name="exam_old_wrong">پاسخ قبلی نادرست بود.</string>
+    <string name="exam_this_run">همین آزمون</string>
+    <string name="exam_praise">عالی بود، %1$s!</string>
 </resources>

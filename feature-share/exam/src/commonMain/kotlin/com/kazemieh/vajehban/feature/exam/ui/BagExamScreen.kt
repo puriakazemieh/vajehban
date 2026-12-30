@@ -57,6 +57,7 @@ import com.kazemieh.vajehban.drill.SpellingHint
 import com.kazemieh.vajehban.drill.SpellingIssue
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import org.koin.compose.viewmodel.koinViewModel
@@ -87,9 +88,9 @@ fun BagExamScreen(
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
         Column(Modifier.fillMaxSize()) {
             val title = when {
-                state.reviewing -> stringResource(Res.string.ex37_wrong)
+                state.resumeAvailable || state.reviewing -> stringResource(Res.string.ex37_wrong)
                 state.isDone -> stringResource(if (state.correctionRound) Res.string.ex37_summary else Res.string.ex37_result)
-                else -> stringResource(Res.string.ex37_name, state.activeSkill.labelFa)
+                else -> stringResource(Res.string.ex37_name, state.activeSkill.label())
             }
             val explanation = state.currentQuestion?.explanationFa?.takeIf {
                 it.isNotBlank() && state.isAnswered && !state.isLastCorrect && !state.isDone
@@ -117,6 +118,19 @@ fun BagExamScreen(
                 state.loadFailed -> Column(Modifier.padding(18.dp)) {
                     Text(stringResource(Res.string.ex37_load), color = colors.error)
                     VajehbanPrimaryButton(stringResource(Res.string.rv_retry), { send(BagExamIntent.Retry) })
+                }
+                state.resumeAvailable -> Column(
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    SceneImage(Res.drawable.vb_scene_05, 182.dp)
+                    Text(stringResource(Res.string.exam_resume_count,
+                        (state.correctIndices.size + state.wrongAnswers.size).toFa(), state.questions.size.toFa()),
+                        color = colors.ink)
+                    VajehbanPrimaryButton(stringResource(if (state.isDone) Res.string.ex37_end else Res.string.exam_resume),
+                        { send(BagExamIntent.ResumeCorrection) }, Modifier.fillMaxWidth())
+                    VajehbanSecondaryButton(stringResource(Res.string.exam_new),
+                        { send(BagExamIntent.Retry) }, Modifier.fillMaxWidth())
                 }
                 state.isDone -> ResultPanel(state, send)
                 else -> androidx.compose.runtime.key(state.currentIndex) { QuestionPanel(state, send) }
@@ -148,10 +162,10 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             skills.forEach { skill ->
                                 val active = skill == q.skill
-                                Box(Modifier.weight(1f).semantics { selected = active }.clip(RoundedCornerShape(12.dp))
+                                Box(Modifier.weight(1f).heightIn(min = 42.dp).semantics { selected = active }.clip(RoundedCornerShape(13.dp))
                                     .background(if (active) c.primary else c.secondary).padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center) {
-                                    Text(skill.labelFa, color = if (active) c.inverse else c.ink, fontSize = 13.sp,
+                                    Text(skill.label(), color = if (active) c.inverse else c.ink, fontSize = 13.sp,
                                         fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Medium)
                                 }
                             }
@@ -182,7 +196,11 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                         }
                         ExamSkill.SPELLING -> Text(q.prompt, color = c.ink, fontSize = 30.sp,
                             lineHeight = 42.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-                        else -> BidiText(q.prompt, color = c.ink, fontSize = 32.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+                        else -> BidiText(
+                            q.prompt, Modifier.fillMaxWidth(), color = c.ink,
+                            fontSize = if (q.prompt.length > 24) 23.sp else if (q.prompt.length > 16) 27.sp else 32.sp,
+                            fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
+                        )
                     }
                 }
                 if (spelling) {
@@ -209,38 +227,41 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                             BidiText(q.expectedInput ?: q.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.success, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                } else q.options.forEachIndexed { index, option ->
-                    val selected = index == state.selectedOptionIndex
-                    val right = state.isAnswered && index == q.correctIndex
-                    val wrong = state.isAnswered && selected && !right
-                    val border = when {
-                        right -> c.success
-                        wrong -> c.error
-                        selected -> c.brand
-                        else -> c.border
-                    }
-                    val background = when {
-                        right -> c.positive
-                        wrong -> c.danger
-                        selected -> c.lavender
-                        else -> c.surface
-                    }
-                    val shape = RoundedCornerShape(16.dp)
-                    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(background)
-                        .semantics { if (right || wrong) liveRegion = LiveRegionMode.Polite }
-                        .border(if (selected || right) 2.dp else 1.dp, border, shape)
-                        .selectable(selected, enabled = !state.isAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                            send(BagExamIntent.SelectOption(index))
-                        }.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                        if (right || wrong) {
-                            Icon(if (right) VajehbanIcons.Checked else VajehbanIcons.Close,
-                                stringResource(if (right) Res.string.exam_hit else Res.string.exam_miss),
-                                Modifier.align(Alignment.CenterEnd).size(20.dp), border)
-                        } else Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, if (selected) c.brand else c.muted, CircleShape)
-                            .padding(4.dp).background(if (selected) c.brand else Color.Transparent, CircleShape))
-                        if (q.skill == ExamSkill.TRANSLATION) Text(option, Modifier.padding(horizontal = 25.dp), color = c.ink,
-                            textAlign = TextAlign.Center, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        else BidiText(option, Modifier.padding(horizontal = 25.dp), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                } else Column(Modifier.fillMaxWidth().selectableGroup(),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    q.options.forEachIndexed { index, option ->
+                        val selected = index == state.selectedOptionIndex
+                        val right = state.isAnswered && index == q.correctIndex
+                        val wrong = state.isAnswered && selected && !right
+                        val border = when {
+                            right -> c.success
+                            wrong -> c.error
+                            selected -> c.brand
+                            else -> c.border
+                        }
+                        val background = when {
+                            right -> c.positive
+                            wrong -> c.danger
+                            selected -> c.lavender
+                            else -> c.surface
+                        }
+                        val shape = RoundedCornerShape(16.dp)
+                        Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(background)
+                            .semantics { if (right || wrong) liveRegion = LiveRegionMode.Polite }
+                            .border(if (selected || right) 2.dp else 1.dp, border, shape)
+                            .selectable(selected, enabled = !state.isAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                                send(BagExamIntent.SelectOption(index))
+                            }.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+                            if (right || wrong) {
+                                Icon(if (right) VajehbanIcons.Checked else VajehbanIcons.Close,
+                                    stringResource(if (right) Res.string.exam_hit else Res.string.exam_miss),
+                                    Modifier.align(Alignment.CenterEnd).size(21.dp), border)
+                            } else Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, if (selected) c.brand else c.muted, CircleShape)
+                                .padding(4.dp).background(if (selected) c.brand else Color.Transparent, CircleShape))
+                            if (q.skill == ExamSkill.TRANSLATION) Text(option, Modifier.padding(horizontal = 25.dp), color = c.ink,
+                                textAlign = TextAlign.Center, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            else BidiText(option, Modifier.padding(horizontal = 25.dp), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        }
                     }
                 }
 
@@ -282,15 +303,21 @@ private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (state.reviewing) {
                     SceneImage(Res.drawable.vb_scene_05, 182.dp)
-                    Text(stringResource(Res.string.ex37_words, state.wrongAnswers.size.toFa()),
-                        Modifier.fillMaxWidth(), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(Res.string.ex37_words, state.wrongAnswers.size.toFa()),
+                            Modifier.weight(1f), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(if (state.correctionRound) Res.string.ex37_summary else Res.string.exam_this_run),
+                            color = c.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
                     state.questions.forEachIndexed { index, question ->
                         val answer = state.wrongAnswers[index] ?: return@forEachIndexed
                         val correct = question.expectedInput ?: question.options.getOrNull(question.correctIndex).orEmpty()
                         VajehbanCard(Modifier.fillMaxWidth(), borderColor = c.surface) {
-                            BidiText(question.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
+                            BidiText(question.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 23.sp)
                             Spacer(Modifier.height(10.dp))
-                            Text(stringResource(Res.string.ex37_selected, answer), color = c.error)
+                            Text(if (answer.isBlank()) stringResource(Res.string.exam_old_wrong)
+                                else stringResource(Res.string.ex37_selected, answer), color = c.error)
                             Spacer(Modifier.height(6.dp))
                             Text(stringResource(Res.string.ex37_right, correct), color = c.success)
                             state.spellingHints[index].orEmpty().forEach {
@@ -303,11 +330,15 @@ private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                     SceneImage(Res.drawable.vb_scene_06, 202.dp)
                     Text(stringResource(Res.string.review_queue_position, state.score.toFa(), state.questions.size.toFa()),
                         color = c.brand, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
-                    Text(stringResource(when {
-                        state.scorePercent >= 70 -> Res.string.ex37_great
-                        state.scorePercent >= 50 -> Res.string.ex37_good
-                        else -> Res.string.ex37_more
-                    }), color = c.ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                    val message = when {
+                        state.scorePercent >= 70 && state.learner.isNotBlank() ->
+                            stringResource(Res.string.exam_praise, state.learner)
+                        state.scorePercent >= 70 -> stringResource(Res.string.ex37_great)
+                        state.scorePercent >= 50 -> stringResource(Res.string.ex37_good)
+                        else -> stringResource(Res.string.ex37_more)
+                    }
+                    Text(message, color = c.ink, fontSize = 23.sp, lineHeight = 34.sp,
+                        textAlign = TextAlign.Center, fontWeight = FontWeight.ExtraBold)
                     ExamSkill.entries.forEach { skill ->
                         val indices = state.questions.indices.filter { state.questions[it].skill == skill }
                         if (indices.isNotEmpty()) {
@@ -317,8 +348,8 @@ private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                             Row(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(14.dp)).padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Icon(if (perfect) VajehbanIcons.Checked else VajehbanIcons.History, null, Modifier.size(23.dp), tint)
-                                Text(skill.labelFa, Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text(stringResource(Res.string.review_queue_position, correct.toFa(), indices.size.toFa()), color = tint)
+                                Text(skill.label(), Modifier.weight(1f), color = c.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(Res.string.review_queue_position, correct.toFa(), indices.size.toFa()), color = tint, fontSize = 15.sp)
                             }
                         }
                     }
@@ -339,3 +370,11 @@ private fun ResultPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
         }
     }
 }
+
+@Composable
+private fun ExamSkill.label() = stringResource(when (this) {
+    ExamSkill.TRANSLATION -> Res.string.bag_translate
+    ExamSkill.SPELLING -> Res.string.quick_dictation
+    ExamSkill.LISTENING -> Res.string.quick_listen
+    ExamSkill.GENDER -> Res.string.quick_gender
+})

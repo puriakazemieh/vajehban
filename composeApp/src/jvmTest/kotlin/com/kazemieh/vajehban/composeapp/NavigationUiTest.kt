@@ -11,6 +11,9 @@ import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.domain.repository.LeitnerRepository
 import com.kazemieh.vajehban.domain.repository.WordBagRepository
 import com.kazemieh.vajehban.feature.wordbag.ui.WordBagViewModel
+import com.kazemieh.vajehban.feature.exam.ui.BagExamViewModel
+import com.kazemieh.vajehban.common.model.BagWordItem
+import com.kazemieh.vajehban.common.model.Word
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
@@ -55,7 +58,21 @@ class NavigationUiTest {
                 kotlinx.coroutines.flow.flow<Nothing> { throw java.io.IOException("Simulated bag read failure") }
             } else storedBag.observeBagWords()
         }
+        val longExam = java.util.concurrent.atomic.AtomicBoolean(false)
+        val compounds = listOf(
+            "Donaudampfschifffahrtsgesellschaftskapitän" to "ناخدای شرکت کشتی‌رانی بخار رود دانوب",
+            "Kraftfahrzeughaftpflichtversicherung" to "بیمهٔ مسئولیت مدنی وسایل نقلیهٔ موتوری",
+        )
+        val examSource = object : WordBagRepository by storedBag {
+            override fun observeBagWords() = if (longExam.get()) {
+                kotlinx.coroutines.flow.flowOf(compounds.mapIndexed { index, (de, fa) ->
+                    BagWordItem(Word(id = 9000L + index, de = de, fa = fa,
+                        article = if (index == 0) "der" else "die"), 0L)
+                })
+            } else storedBag.observeBagWords()
+        }
         GlobalContext.get().loadModules(listOf(module {
+            viewModel { BagExamViewModel(examSource, get(), get(), get()) }
             viewModel { WordBagViewModel(bagSource) }
         }), allowOverride = true)
         val spoken = java.util.concurrent.CopyOnWriteArrayList<String>()
@@ -387,6 +404,14 @@ class NavigationUiTest {
             choose(words.entries.single { visibleText(it.key) }.value)
             onNodeWithText("بررسی").performClick()
             onNodeWithText("سؤال بعدی").performClick()
+            escape()
+            tab(MainTab.HOME).assertIsSelected()
+            assertTrue(screens.trySend(Screen.BagExam).isSuccess)
+            awaitText("ادامهٔ تمرین اشتباهات")
+            captureThemes("resumeCorrection")
+            onNodeWithText("ادامهٔ تمرین اشتباهات").performScrollTo().performClick()
+            awaitText("به آلمانی بنویس")
+            onNodeWithText("۲ از ۲").assertIsDisplayed()
             onNode(hasSetTextAction()).performTextReplacement(words.entries.single { visibleText(it.value) }.key)
             onNodeWithText("بررسی").performClick()
             onNodeWithText("دیدن نتیجه").performClick()
@@ -1014,6 +1039,25 @@ class NavigationUiTest {
                 escape()
                 tab(MainTab.HOME).assertIsSelected()
             }
+            longExam.set(true)
+            open(Screen.BagExam, "معنی واژه چیست؟")
+            repeat(7) { index ->
+                if (index == 2 || index == 3) {
+                    val word = compounds.single { visibleText(it.second) }
+                    onNode(hasSetTextAction()).performTextReplacement(word.first)
+                } else {
+                    if (index == 0 || index == 6) {
+                        val word = compounds.single { visibleText(it.first) }
+                        onNodeWithText(word.first, substring = true).performScrollTo().assertIsDisplayed()
+                        captureThemes(if (index == 0) "longTranslation" else "longGender")
+                    }
+                    onAllNodes(radio).onFirst().performScrollTo().performClick()
+                }
+                onNodeWithText("بررسی").assertIsDisplayed().performClick()
+                if (index < 6) onNodeWithText("سؤال بعدی").assertIsDisplayed().performClick()
+            }
+            escape()
+            longExam.set(false)
             runOnIdle {
                 narrow.value = true
                 prefs.update { it.copy(fontScale = 1.5f) }

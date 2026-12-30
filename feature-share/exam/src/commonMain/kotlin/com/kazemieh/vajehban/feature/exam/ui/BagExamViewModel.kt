@@ -26,6 +26,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 data class BagExamState(
+    val learner: String = "",
+    val resumeAvailable: Boolean = false,
     val reviewing: Boolean = false,
     val correctionRound: Boolean = false,
     val spellingHints: Map<Int, List<com.kazemieh.vajehban.drill.SpellingHint>> = emptyMap(),
@@ -57,6 +59,7 @@ sealed interface BagExamIntent {
     data object CheckOption : BagExamIntent
     data object ToggleReview : BagExamIntent
     data object RepeatMistakes : BagExamIntent
+    data object ResumeCorrection : BagExamIntent
     data object Init : BagExamIntent
     data class SelectOption(val index: Int) : BagExamIntent
     data class SpellingChanged(val value: String) : BagExamIntent
@@ -88,7 +91,15 @@ class BagExamViewModel(
 
     fun onIntent(intent: BagExamIntent) {
         when (intent) {
-            BagExamIntent.Init, BagExamIntent.Retry -> startExam()
+            BagExamIntent.Init -> startExam(restore = true)
+            BagExamIntent.Retry -> startExam(restore = state.value.loadFailed)
+            BagExamIntent.ResumeCorrection -> {
+                val current = state.value
+                if (!current.resumeAvailable) return
+                _state.value = current.copy(resumeAvailable = false)
+                if (current.isDone) clearCorrection()
+                else current.currentQuestion?.audioText?.let { _effect.trySend(BagExamEffect.PlayTts(it)) }
+            }
             is BagExamIntent.SelectOption -> _state.update { current ->
                 if (current.isAnswered || current.isDone || intent.index !in current.currentQuestion?.options.orEmpty().indices)
                     current else current.copy(selectedOptionIndex = intent.index)
@@ -102,7 +113,9 @@ class BagExamViewModel(
                 if (!result.reviewing || result.pendingWrites > 0) return
                 val missed = result.questions.filterIndexed { index, _ -> index in result.wrongAnswers }
                 if (missed.isEmpty()) return
-                _state.value = BagExamState(isLoading = false, questions = missed, correctionRound = true)
+                positions = positions.filterIndexed { index, _ -> index in result.wrongAnswers }
+                _state.value = BagExamState(isLoading = false, questions = missed, correctionRound = true, learner = result.learner)
+                saveCorrection()
                 missed.first().audioText?.let { _effect.trySend(BagExamEffect.PlayTts(it)) }
             }
             is BagExamIntent.SpellingChanged -> _state.update { if (it.isAnswered) it else it.copy(spellingInput = intent.value) }
@@ -120,26 +133,67 @@ class BagExamViewModel(
     private var loading: kotlinx.coroutines.Job? = null
     private var session = 0L
 
-    private fun startExam() {
+    private var seed = 0L
+    private var poolVersion = 0
+    private var positions = emptyList<Int>()
+
+    private fun clearCorrection() {
+        try {
+            preferences.correctionCheckpoint = null
+        } catch (_: Exception) {
+            _state.update { it.copy(saveFailed = true) }
+        }
+    }
+
+    private fun saveCorrection() {
+        val current = state.value
+        if (!current.correctionRound || current.isDone || current.resumeAvailable) return
+        try {
+            preferences.correctionCheckpoint = CorrectionCheckpoint(
+                seed, poolVersion, positions, current.currentIndex + (if (current.isAnswered) 1 else 0),
+                current.correctIndices.toList(), current.saveFailed || current.pendingWrites > 0,
+                Clock.System.now().toEpochMilliseconds(),
+            ).encode()
+        } catch (_: Exception) {
+            _state.update { it.copy(saveFailed = true) }
+        }
+    }
+
+    private fun startExam(restore: Boolean) {
         loading?.cancel()
         session++
         _state.value = BagExamState()
         loading = viewModelScope.launch {
-            val questions = try {
-                DrillEngine.buildBagExam(wordBagRepository.observeBagWords().first().map { it.word })
+            try {
+                val words = wordBagRepository.observeBagWords().first().map { it.word }
+                val raw = preferences.correctionCheckpoint
+                val draft = if (restore) CorrectionCheckpoint.decode(raw) else null
+                seed = draft?.seed ?: kotlin.random.Random.nextLong()
+                val pool = DrillEngine.buildBagExam(words, kotlin.random.Random(seed))
+                poolVersion = CorrectionCheckpoint.version(pool)
+                val restored = draft?.restore(pool, Clock.System.now().toEpochMilliseconds())
+                if (restored != null) {
+                    positions = draft.positions
+                    _state.value = restored.copy(learner = preferences.snapshot.value.userName)
+                    return@launch
+                }
+                positions = pool.indices.toList()
+                _state.value = BagExamState(isLoading = false, questions = pool, loadFailed = pool.isEmpty(),
+                    learner = preferences.snapshot.value.userName)
+                if (raw != null) clearCorrection()
+                pool.firstOrNull()?.audioText?.let { _effect.send(BagExamEffect.PlayTts(it)) }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                emptyList()
+                _state.value = BagExamState(isLoading = false, loadFailed = true)
             }
-            _state.value = BagExamState(isLoading = false, questions = questions, loadFailed = questions.isEmpty())
-            questions.firstOrNull()?.audioText?.let { _effect.send(BagExamEffect.PlayTts(it)) }
         }
     }
 
     private fun persist(write: suspend () -> Unit) {
         val expectedSession = session
         _state.update { it.copy(pendingWrites = it.pendingWrites + 1) }
+        saveCorrection()
         viewModelScope.launch {
             try {
                 write()
@@ -148,7 +202,10 @@ class BagExamViewModel(
             } catch (_: Exception) {
                 if (session == expectedSession) _state.update { it.copy(saveFailed = true) }
             } finally {
-                if (session == expectedSession) _state.update { it.copy(pendingWrites = it.pendingWrites - 1) }
+                if (session == expectedSession) {
+                    _state.update { it.copy(pendingWrites = it.pendingWrites - 1) }
+                    saveCorrection()
+                }
             }
         }
     }
@@ -224,7 +281,10 @@ class BagExamViewModel(
         val nextIdx = s.currentIndex + 1
         if (nextIdx >= s.questions.size) {
             _state.update { it.copy(isDone = true, showExplanation = false) }
-            if (s.correctionRound) return
+            if (s.correctionRound) {
+                clearCorrection()
+                return
+            }
             persist {
                 val tasks = s.questions.indices.groupBy { index ->
                     when (s.questions[index].skill) {

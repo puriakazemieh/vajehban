@@ -51,6 +51,14 @@ class VajehbanPreferences(
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
 
+    // Numeric positions and outcomes only. No prompts, answers or typed drafts.
+    var correctionCheckpoint: String?
+        get() = settings.getStringOrNull("bag_correction_v1")
+        set(value) {
+            if (value == null) settings.remove("bag_correction_v1")
+            else settings.putString("bag_correction_v1", value)
+        }
+
     // Store only aggregate counts, never prompts or user answers.
     private val _bagResult = MutableStateFlow(readBagResult())
     val bagResult = _bagResult.asStateFlow()
@@ -187,6 +195,7 @@ class VajehbanPreferences(
 
     fun update(transform: (UserSettingsSnapshot) -> UserSettingsSnapshot) {
         val next = transform(_snapshot.value)
+        if (next.userEmail != _snapshot.value.userEmail) correctionCheckpoint = null
         settings.putString("user_name", next.userName)
         settings.putString("user_email", next.userEmail)
         settings.putString("user_level", next.userLevel)
