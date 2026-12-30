@@ -116,10 +116,10 @@ fun LibraryScreen(
                             6L -> Res.drawable.vb_scene_02
                             2L -> Res.drawable.vb_scene_10
                             else -> Res.drawable.vb_scene_01
-                        }, 166.dp)
+                        }, 167.dp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(story.level, color = colors.brand, fontWeight = FontWeight.Bold)
-                            BidiText(story.titleDe, Modifier.weight(1f), color = colors.ink, fontSize = 22.sp,
+                            BidiText(story.titleDe, Modifier.weight(1f), color = colors.ink, fontSize = 25.sp,
                                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
                             androidx.compose.material3.IconButton({ onPlayTts(story.paragraphs.joinToString(" ") { it.first }, 0.9f) }) {
                                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read), tint = colors.brand)
@@ -157,14 +157,14 @@ fun LibraryScreen(
                                                     }
                                                     .padding(vertical = 2.dp),
                                             ) {
-                                                BidiText(token, color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                                                BidiText(token, color = colors.textPrimary, fontSize = 19.sp, fontWeight = FontWeight.Medium)
                                             }
                                         }
                                     }
                                     }
                                     if (state.bilingualParallel && fa.isNotBlank()) {
                                         Spacer(Modifier.height(8.dp))
-                                        Text(fa, color = colors.textSecondary, fontSize = 13.sp)
+                                        Text(fa, color = colors.textSecondary, fontSize = 15.sp, lineHeight = 24.sp)
                                     }
                                 }
                             }
@@ -231,7 +231,7 @@ fun LibraryScreen(
                                 LibraryCategory.AUDIO -> Res.string.l42_a
                                 LibraryCategory.VIDEO -> Res.string.v44_search
                                 else -> Res.string.resource_list_search
-                            }), search = true)
+                            }), search = true, clearLabel = stringResource(Res.string.dict_clear))
                         }
                         if (levels.isNotEmpty()) LevelChooser(levels, state.level, viewModel::onIntent)
                         when (state.activeCategory) {
@@ -313,7 +313,7 @@ fun LibraryScreen(
                             }
                             LibraryCategory.GRAMMAR -> {
                                 SceneImage(Res.drawable.vb_scene_03, 150.dp)
-                                val items = LibraryCatalog.grammarTopics.filter { it.matches(state.level, query) }
+                                val items = LibraryCatalog.grammarTopics.filter { it.matches(state.level, query, it.shortTitle()) }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, topic ->
                                     StudyListRow(index, VajehbanIcons.TabLibrary, topic.shortTitle(),
@@ -338,9 +338,9 @@ fun LibraryScreen(
                                             { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, Modifier.fillMaxWidth())
                                     }
                                 }
-                                SceneImage(if (state.personalOnly) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_01, 152.dp)
+                                SceneImage(if (state.personalOnly) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_01, 150.dp)
                                 val available = if (state.personalOnly) state.personal else state.stories
-                                val items = available.filter { it.matches(state.level, query) }
+                                val items = remember(available, state.level, query) { available.filter { it.matches(state.level, query) } }
                                 if (items.isEmpty()) Text(stringResource(if (available.isEmpty()) Res.string.reader_empty else Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, story ->
                                     StudyListRow(index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
@@ -358,7 +358,7 @@ fun LibraryScreen(
                             LibraryCategory.AUDIO -> {
                                 SceneImage(Res.drawable.vb_scene_04, 150.dp)
                                 val station = stringResource(Res.string.l42_station)
-                                val items = LibraryCatalog.audioItems.filter { it.matches(state.level, query, station) }
+                                val items = remember(state.level, query, station) { LibraryCatalog.audioItems.filter { it.matches(state.level, query, station) } }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, item ->
                                     StudyListRow(index, VajehbanIcons.Headphones, item.displayTitle(station),
@@ -369,7 +369,7 @@ fun LibraryScreen(
                             }
                             LibraryCategory.VIDEO -> {
                                 SceneImage(Res.drawable.vb_scene_03, 150.dp)
-                                val items = LibraryCatalog.videos.filter { it.matches(state.level, query) }
+                                val items = remember(state.level, query) { LibraryCatalog.videos.filter { it.matches(state.level, query) } }
                                 if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, video ->
                                     StudyListRow(index, VajehbanIcons.Play, video.title,

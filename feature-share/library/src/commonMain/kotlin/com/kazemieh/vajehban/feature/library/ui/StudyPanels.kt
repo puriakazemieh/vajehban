@@ -57,13 +57,25 @@ internal fun GrammarTopicUi.shortTitle() = when (id) {
     else -> title.substringBefore(" (")
 }
 
-internal fun GrammarTopicUi.matches(filter: String?, query: String) =
-    (filter == null || level == filter) && (title.contains(query, true) || summaryFa.contains(query, true) ||
-        examples.any { it.first.contains(query, true) || it.second.contains(query) })
+private fun searchKey(value: String): String =
+    com.kazemieh.vajehban.linguistics.GermanLinguistics.normalizeSearchQuery(value.replace('\u200c', ' '))
+        .replace(" ", "")
+
+internal fun matchesLesson(
+    level: String, filter: String?, query: String, fields: List<String>, lines: List<Pair<String, String>>,
+): Boolean {
+    if (filter != null && level != filter) return false
+    if (query.isBlank()) return true
+    val key = searchKey(query)
+    return fields.any { key in searchKey(it) } ||
+        lines.any { (de, fa) -> key in searchKey(de) || key in searchKey(fa) }
+}
+
+internal fun GrammarTopicUi.matches(filter: String?, query: String, label: String = title) =
+    matchesLesson(level, filter, query, listOf(title, label, summaryFa), examples)
 
 internal fun ReadingStoryUi.matches(filter: String?, query: String) =
-    (filter == null || level == filter) && (titleDe.contains(query, true) || titleFa.contains(query) ||
-        paragraphs.any { it.first.contains(query, true) || it.second.contains(query) })
+    matchesLesson(level, filter, query, listOf(titleDe, titleFa), paragraphs)
 
 internal fun localWords(lines: List<Pair<String, String>>): List<DictEntryModel> =
     lines.asSequence().flatMap { it.first.splitToSequence(' ', '\n') }.distinct()
@@ -80,7 +92,7 @@ internal fun LevelChooser(levels: List<String>, selected: String?, send: Send, i
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             group.forEach { level ->
                 val active = selected == level
-                Box(Modifier.width(width).heightIn(min = 44.dp).clip(RoundedCornerShape(13.dp))
+                Box(Modifier.width(width).heightIn(min = 48.dp).clip(RoundedCornerShape(13.dp))
                     .background(if (active) c.primary else c.secondary)
                     .selectable(active, role = Role.Tab) { send(if (importing) LibraryIntent.ImportLevel(level) else LibraryIntent.SetLevel(level)) },
                     contentAlignment = Alignment.Center) {
@@ -103,7 +115,7 @@ internal fun StudyListRow(index: Int, icon: ImageVector, title: String, subtitle
             val iconSize = Modifier.size(23.dp)
             Icon(icon, null, if (icon == VajehbanIcons.Play) iconSize.border(2.dp, ink, CircleShape).padding(3.dp) else iconSize, ink)
         }
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, fontWeight = FontWeight.Bold, color = c.ink, fontSize = 16.sp, lineHeight = 23.sp)
             Text(subtitle, color = c.muted, fontSize = 13.sp, lineHeight = 19.sp)
         }
@@ -115,11 +127,11 @@ internal fun StudyListRow(index: Int, icon: ImageVector, title: String, subtitle
 internal fun StudyExample(de: String, fa: String, speak: Speak) {
     val c = VajehbanTheme.colors
     Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp)).background(c.surface)
-        .clickable(role = Role.Button) { speak(de, 1f) }.padding(14.dp),
+        .clickable(role = Role.Button) { speak(de, 1f) }.padding(16.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(fa, Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
-        BidiText(de, Modifier.weight(1.2f), color = c.ink, textAlign = TextAlign.Left, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), Modifier.size(20.dp), c.brand)
+        BidiText(de, Modifier.weight(1.2f), color = c.ink, textAlign = TextAlign.Left, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, de), Modifier.size(20.dp), c.brand)
     }
 }
 
@@ -133,7 +145,7 @@ internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak
     Column(Modifier.fillMaxSize()) {
         DetailHeading(title, close)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row {
                 Text(if (foundation) stringResource(Res.string.lib_foundation) else topic.level, Modifier.weight(1f), fontWeight = FontWeight.Bold, color = c.ink)
                 Text(stringResource(Res.string.review_queue_position, index.toFa(), topics.size.toFa()), color = c.brand)
@@ -213,9 +225,9 @@ internal fun PassageControls(
 ) {
     val c = VajehbanTheme.colors
     ExamProgressBar((index + 1f) / count.coerceAtLeast(1))
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+    Row(Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
-        Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), count.toFa()), color = c.muted, fontSize = 12.sp)
+        Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), count.toFa()), Modifier.weight(1f), color = c.muted, fontSize = 13.sp)
         IconButton({ stop(); send(LibraryIntent.Line(index - 1)) }, enabled = index > 0) {
             Icon(VajehbanIcons.ArrowRight, stringResource(Res.string.l42_prev), tint = if (index > 0) c.ink else c.subdued)
         }
@@ -254,7 +266,7 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             SceneImage(if (item.id == 3L || item.id == 6L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, 222.dp)
-            BidiText(item.title, color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            BidiText(item.title, color = c.ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
             if (s.audioOptions) Text(listOf(item.kind, item.artistOrSource, item.level).joinToString(" · "), color = c.muted, fontSize = 13.sp)
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(14.dp)) {
                 PassageControls(index, item.lines.size, send, stop, stringResource(Res.string.lib_tts), speak)
@@ -326,8 +338,7 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
 }
 
 internal fun VideoLessonUi.matches(filter: String?, query: String) =
-    (filter == null || level == filter) && (title.contains(query, true) || descFa.contains(query, true) ||
-        subtitles.any { it.first.contains(query, true) || it.second.contains(query) })
+    matchesLesson(level, filter, query, listOf(title, descFa), subtitles)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

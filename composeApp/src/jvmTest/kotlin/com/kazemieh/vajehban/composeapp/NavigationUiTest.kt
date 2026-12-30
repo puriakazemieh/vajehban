@@ -595,6 +595,25 @@ class NavigationUiTest {
                 escape()
                 onNode(hasSetTextAction()).assertIsDisplayed()
                 captureThemes(name)
+                val query = when (name) {
+                    "grammar" -> "حرف تعريف اسم ها" to "حرف تعریف اسم‌ها"
+                    "reading" -> "BIBLIOTHEK" to "یک روز در برلین"
+                    "audio" -> "luebeck" to "در ایستگاه"
+                    else -> null
+                }
+                if (query != null) {
+                    onNodeWithText("A1").performClick().assertIsSelected()
+                    onNode(hasSetTextAction()).performTextReplacement(query.first)
+                    awaitText(query.second)
+                    onNodeWithText(query.second).assertExists()
+                    captureThemes(name + "Search")
+                    onNode(hasSetTextAction()).performTextReplacement("zzzzqqxyz")
+                    awaitText("نتیجه‌ای با این جستجو")
+                    onNodeWithContentDescription("پاک کردن").performClick()
+                    onNodeWithText("A1").assertIsSelected()
+                    onNodeWithText(query.second).assertExists()
+                    onNodeWithText("همه").performClick()
+                }
                 escape()
                 tab(MainTab.LIBRARY).assertIsSelected()
             }
@@ -690,13 +709,37 @@ class NavigationUiTest {
             tab(MainTab.LIBRARY).assertIsSelected()
             open(Screen.GrammarDetail(1), "تمرین حرف تعریف")
             captureThemes("articles")
+            val articleStart = spoken.size
+            onNodeWithContentDescription("der Bahnhof", substring = true).performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > articleStart }
+            assertEquals("der Bahnhof", spoken.last())
+            smallPreview("smallArticles", "تمرین حرف تعریف")
             libraryList("grammar")
             open(Screen.ReadingDetail(1, bilingual = true), "Ein Tag in Berlin")
             onNodeWithContentDescription("ترجمه روشن است").assertExists()
             captureThemes("berlin")
+            val berlinStart = spoken.size
+            onNodeWithContentDescription("خوانش متن").performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > berlinStart }
+            assertTrue("Bibliothek" in spoken.last())
+            onNodeWithContentDescription("ترجمه روشن است").performClick()
+            onNodeWithText("سپس پیاده", substring = true).assertDoesNotExist()
+            onNodeWithContentDescription("نمایش ترجمه").performClick()
+            onNodeWithText("سپس پیاده", substring = true).assertExists()
             libraryList("reading")
             open(Screen.PodcastDetail(4), "Am Bahnhof")
             captureThemes("station")
+            onNodeWithContentDescription("بخش قبل").assertIsNotEnabled()
+            onNodeWithContentDescription("بخش بعد").performClick()
+            awaitText("بخش ۲ از ۴")
+            val stationStart = spoken.size
+            onNodeWithContentDescription("خوانش متن با صدای دستگاه").performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > stationStart }
+            assertEquals("Nein, Sie müssen in Lübeck umsteigen. Wie viel Zeit habe ich zum Umsteigen? Sie haben zwölf Minuten.", spoken.last())
+            onNodeWithContentDescription("توقف خوانش").performClick()
+            onNodeWithText("واژه‌ها").performClick().assertIsSelected()
+            captureThemes("stationWords")
+            onNodeWithText("متن و ترجمه").performClick().assertIsSelected()
             libraryList("audio")
             open(Screen.BookDetail(1), "آزمون فصل")
             onNodeWithText("فصل سوم · در کافه", substring = true).performScrollTo().performClick()

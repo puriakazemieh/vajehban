@@ -7,6 +7,20 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun localizedSearchSupportsVisibleLabelsPersianFormsAndGermanAlternatives() {
+        val article = GrammarTopicUi(1, "A1", "Artikel", "", emptyList(), "gender")
+        assertTrue(article.matches("A1", "اسم ها", "حرف تعریف اسم‌ها"))
+        assertFalse(article.matches("A2", "اسمها", "حرف تعریف اسم‌ها"))
+        val story = ReadingStoryUi(2, "A2", "Grüße", "یک کتاب", listOf("Straße" to "کتاب‌خانه"))
+        assertTrue(story.matches(null, "gruesse"))
+        assertTrue(story.matches("A2", "STRASSE"))
+        assertTrue(story.matches(null, "يِك كتاب"))
+        assertTrue(story.matches(null, "کتاب خانه"))
+        assertFalse(story.matches("A1", "straße"))
+        assertTrue(LibraryCatalog.audioItems.first { it.id == 4L }.matches(null, "ايستگاه", "در ایستگاه"))
+    }
+
+    @Test
     fun onlyOpenAnImportIfItsFormIsStillCurrent() {
         val form = LibraryState(activeCategory = LibraryCategory.IMPORT, importBodyDe = "Guten Tag")
         assertTrue(form.canOpenSavedImport(form))

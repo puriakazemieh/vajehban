@@ -138,7 +138,7 @@ private fun DailyEntry(state: PracticeDrillState, send: (PracticeIntent) -> Unit
     val details = listOfNotNull(entry?.pos, entry?.cefrLevel,
         plural?.let { stringResource(Res.string.d41_plural, it) }, word.ipa ?: entry?.ipa).filter { it.isNotBlank() }
     if (details.isNotEmpty()) Text(details.joinToString("   •   "), color = c.muted, fontSize = 14.sp)
-    WordIllustration(word.de, 174.dp)
+    WordIllustration(word.de, 174.dp, word.exampleDe ?: entry?.examples?.firstOrNull()?.de)
     Text(word.fa, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
     val example = entry?.examples?.firstOrNull()
     val exampleDe = word.exampleDe ?: example?.de

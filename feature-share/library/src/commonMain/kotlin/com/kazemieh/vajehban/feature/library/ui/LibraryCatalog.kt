@@ -359,9 +359,7 @@ internal fun AudioSongOrPodcastUi.displayTitle(station: String) =
     if (id == 4L) station else titleFa.ifBlank { title }
 
 internal fun AudioSongOrPodcastUi.matches(filter: String?, query: String, station: String) =
-    (filter == null || level == filter) &&
-        (listOf(title, displayTitle(station), kind, artistOrSource).any { it.contains(query, true) } ||
-            lines.any { (de, fa) -> de.contains(query, true) || fa.contains(query) })
+    matchesLesson(level, filter, query, listOf(title, displayTitle(station), kind, artistOrSource), lines)
 
 internal fun AudioSongOrPodcastUi.passage(start: Int, end: Int?, repeat: Boolean): String {
     if (start !in lines.indices) return ""

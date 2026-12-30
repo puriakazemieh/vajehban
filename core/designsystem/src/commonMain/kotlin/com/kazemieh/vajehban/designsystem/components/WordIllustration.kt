@@ -33,14 +33,21 @@ fun vocabularyScene(term: String): DrawableResource? = when (term.trim().lowerca
 
 /** One visual cue per item. The answer is never exposed as an image label. */
 @Composable
-fun WordIllustration(term: String, height: Dp) {
+fun WordIllustration(term: String, height: Dp, example: String? = null) {
     val scene = vocabularyScene(term)
     if (scene != null) {
         SceneImage(scene, height)
         return
     }
     val word = term.trim().lowercase().let { if (it == "zeit") "uhr" else it }
-    if (word !in setOf("haus", "apfel", "hund", "sonne", "buch", "auto", "regen", "brot", "uhr")) return
+    if (word !in setOf("haus", "apfel", "hund", "sonne", "buch", "auto", "regen", "brot", "uhr")) {
+        val context = androidx.compose.runtime.remember(example) {
+            example?.splitToSequence(' ', '.', ',', '!', '?', ':', ';', '\n')
+                ?.firstNotNullOfOrNull(::vocabularyScene)
+        }
+        if (context != null) SceneImage(context, height)
+        return
+    }
     val c = VajehbanTheme.colors
     Canvas(Modifier.fillMaxWidth().height(height)) {
         val factor = minOf(size.width / 180f, size.height / 140f)

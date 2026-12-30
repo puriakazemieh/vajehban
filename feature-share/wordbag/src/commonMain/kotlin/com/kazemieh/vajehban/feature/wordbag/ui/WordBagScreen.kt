@@ -107,6 +107,7 @@ fun WordBagScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally) {
                                 WordIllustration(current.word.de, 200.dp)
                                 BidiText(term, color = colors.ink, fontSize = 32.sp, fontWeight = FontWeight.Bold,
+                                    style = androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = 40.sp),
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 IconButton({ send(WordBagIntent.Pronounce(term)) },
                                     Modifier.size(72.dp).background(colors.primary, androidx.compose.foundation.shape.CircleShape)) {
