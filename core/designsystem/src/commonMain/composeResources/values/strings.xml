@@ -480,7 +480,7 @@
     <string name="nt_delete_yes">حذف</string>
     <string name="lesson_place">تعیین سطح</string>
     <string name="lesson_place_start">شروع تعیین سطح</string>
-    <string name="lesson_place_info">چهار پرسش کوتاه از ساختار جمله و گرامر. نتیجه تخمینی است و سطح پیشنهادی را در پروفایلت ذخیره می‌کند.</string>
+    <string name="lesson_place_info">۱۰ پرسش با دشواری متغیر. برای دو پرسش به صدای آلمانی دستگاه نیاز داری. درصدها فقط مربوط به پاسخ‌های این آزمون‌اند. سطح تخمینی در پروفایل ذخیره می‌شود.</string>
     <string name="lesson_place_skip">از مسیر فعلی ادامه می‌دهم</string>
     <string name="lesson_offer">سطح پیشنهادی %1$s</string>
     <string name="lesson_syllabus">سرفصل‌های آلمانی</string>
@@ -854,8 +854,8 @@
     <string name="e67_import">ورود از فایل</string>
     <string name="p70_start">از کجا شروع کنیم؟</string>
     <string name="p70_result">نتیجهٔ تعیین سطح</string>
-    <string name="p70_verbs">صرف فعل و زمان گذشته</string>
-    <string name="p70_order">ترتیب واژه‌ها و جملهٔ شرطی</string>
+    <string name="p70_verbs">واژگان و دستور زبان</string>
+    <string name="p70_order">درک مطلب و شنیداری</string>
     <string name="p70_plan">ساخت برنامه شخصی</string>
     <string name="p70_check">بررسی پاسخ</string>
     <string name="p70_guide">با انتخاب هدف، تمرین‌های این هفته تغییر می‌کنند.</string>

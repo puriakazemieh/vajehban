@@ -69,7 +69,13 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                             VajehbanCard(Modifier.fillMaxWidth(), onClick = { send(LessonsIntent.PickGoal(goal)) },
                                 backgroundColor = if (goal == state.goalDraft) c.positive else c.surface) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Icon(VajehbanIcons.Compass, null, tint = c.brand)
+                                    val icon = when (goal) {
+                                        StudyGoal.Migration -> VajehbanIcons.FileText
+                                        StudyGoal.Degree -> VajehbanIcons.TabCourses
+                                        StudyGoal.Work -> VajehbanIcons.Bag
+                                        StudyGoal.Travel -> VajehbanIcons.Compass
+                                    }
+                                    Icon(icon, null, tint = if (goal == state.goalDraft) c.success else c.brand)
                                     Column(Modifier.weight(1f)) {
                                         Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
                                         Text(stringResource(when (goal) {
@@ -86,6 +92,13 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                     } else state.studyGoal?.let { goal ->
                         Text(stringResource(labels.getValue(goal)), color = c.brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Text(stringResource(Res.string.study_proposal), color = c.muted)
+                        val today = com.kazemieh.vajehban.domain.usecase.activityDate()
+                        val active = activePlanDays(state.activity, today)
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(stringResource(Res.string.s52_active), Modifier.weight(1f), color = c.ink)
+                            Text(stringResource(Res.string.review_queue_position, active.size.toFa(), goal.drills.size.toFa()), color = c.brand)
+                        }
+                        ExamProgressBar(active.size.toFloat() / goal.drills.size)
                         val days = stringResource(Res.string.settings_week).split('،')
                         goal.drills.forEachIndexed { index, drill ->
                             val label = when (drill) {
@@ -106,6 +119,7 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                             VajehbanCard(Modifier.fillMaxWidth(), onClick = { send(LessonsIntent.StartDay(index)) }) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Text(days[index], color = c.brand)
+                                    if (index == planDay(today)) Text(stringResource(Res.string.v44_today), color = c.success)
                                     Text(stringResource(label), Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
                                     Icon(VajehbanIcons.Play, stringResource(Res.string.study_go), tint = c.brand)
                                 }

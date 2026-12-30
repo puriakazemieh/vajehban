@@ -300,10 +300,10 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                         SceneImage(Res.drawable.vb_scene_11, 204.dp)
                         Text(stringResource(Res.string.p70_start), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(Res.string.lesson_place_info), color = c.muted, lineHeight = 24.sp)
-                        listOf(Res.string.p70_verbs, Res.string.p70_order).forEach { label ->
+                        listOf(Res.string.p70_verbs, Res.string.p70_order).forEachIndexed { index, label ->
                             VajehbanCard(Modifier.fillMaxWidth()) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Icon(VajehbanIcons.Spelling, null, tint = c.brand)
+                                    Icon(if (index == 0) VajehbanIcons.Spelling else VajehbanIcons.Headphones, null, tint = c.brand)
                                     Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
                                 }
                             }
@@ -314,10 +314,23 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                         Text(stringResource(Res.string.lesson_offer, state.placementResultLevel.orEmpty()),
                             color = c.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
                         Text(stringResource(Res.string.book_summary, state.placementScore.toFa(), state.placementPool.size.toFa()), color = c.muted)
+                        PlacementSkill.entries.forEach { skill ->
+                            val attempts = state.placementPool.indices.filter { state.placementPool[it].skill == skill }
+                            val hits = attempts.count { state.placementResults[it] }
+                            val percent = hits * 100 / attempts.size.coerceAtLeast(1)
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Row {
+                                    Text(placementLabel(skill), Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
+                                    Text(percent.toFa() + "٪", color = c.brand)
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                ExamProgressBar(percent / 100f)
+                            }
+                        }
                         state.placementResults.forEachIndexed { i, correct ->
                             VajehbanCard(Modifier.fillMaxWidth()) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(state.placementPool[i].subtitle, Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
+                                    Text(placementLabel(state.placementPool[i].skill) + " · " + state.placementPool[i].tipFa, Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
                                     Text(stringResource(if (correct) Res.string.exam_hit else Res.string.exam_miss),
                                         color = if (correct) c.success else c.error)
                                 }
@@ -330,7 +343,11 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                         Text(stringResource(Res.string.lesson_exam_progress, (state.placementIdx + 1).toFa(), state.placementPool.size.toFa()), color = c.brand)
                         ExamProgressBar((state.placementIdx + 1f) / state.placementPool.size)
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender, borderColor = c.lavender) {
-                            SceneImage(Res.drawable.vb_scene_02, 146.dp)
+                            SceneImage(Res.drawable.vb_scene_02, if (q.audioDe == null) 146.dp else 96.dp)
+                            q.audioDe?.let { audio ->
+                                VajehbanSecondaryButton(stringResource(Res.string.review_speak),
+                                    { onIntent(LessonsIntent.Speak(audio)) }, Modifier.fillMaxWidth())
+                            }
                             Spacer(Modifier.height(14.dp))
                             BidiText(q.prompt, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                         }
@@ -508,3 +525,11 @@ private fun TrackSelector(state: LessonsState, onIntent: (LessonsIntent) -> Unit
         }
     }
 }
+
+@Composable
+private fun placementLabel(skill: PlacementSkill) = stringResource(when (skill) {
+    PlacementSkill.Grammar -> Res.string.s52_grammar
+    PlacementSkill.Vocabulary -> Res.string.s52_vocab
+    PlacementSkill.Reading -> Res.string.s52_read
+    PlacementSkill.Listening -> Res.string.s52_listen
+})

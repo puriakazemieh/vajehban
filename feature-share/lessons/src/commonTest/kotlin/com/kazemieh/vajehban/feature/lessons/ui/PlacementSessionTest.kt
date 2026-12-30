@@ -8,15 +8,49 @@ import kotlin.test.assertEquals
 class PlacementSessionTest {
     @Test
     fun placementKeepsTheCorrectTextAndBalancesPositions() {
-        repeat(32) { seed ->
-            val pool = placementSession(Random(seed))
-            assertEquals(setOf(0, 1, 2, 3), pool.map { it.correctIndex }.toSet())
-            pool.zip(LessonsCatalog.placementQuestions).forEach { (step, original) ->
+        val originals = placementBank.associateBy { it.prompt }
+        assertEquals(24, originals.size)
+        repeat(1 shl skillOrder.size) { mask ->
+            val random = Random(mask)
+            var pool = placementSession(random)
+            val answers = mutableListOf<Boolean>()
+            skillOrder.forEachIndexed { i, skill ->
+                val step = pool[i]
+                assertEquals(skill, step.skill)
+                val original = originals.getValue(step.prompt)
                 assertEquals(original.options.sorted(), step.options.sorted())
                 assertEquals(original.options[original.correctIndex], step.options[step.correctIndex])
+                assertEquals(skill == PlacementSkill.Listening, step.audioDe != null)
+                answers += mask and (1 shl i) != 0
+                val next = nextPlacement(pool, answers, random)
+                assertEquals(pool.take(i + 1), next.take(i + 1))
+                pool = next
             }
+            assertEquals(setOf(0, 1, 2, 3), pool.map { it.correctIndex }.toSet())
+            assertEquals(10, pool.distinctBy { it.prompt }.size)
         }
     }
+
+    @Test
+    fun nextQuestionAdaptsAndLevelIsOnlyASuggestion() {
+        val pool = placementSession(Random(7))
+        assertEquals("A1", nextPlacement(pool, listOf(false))[1].tipFa)
+        assertEquals("A2", nextPlacement(pool, listOf(true))[1].tipFa)
+        assertEquals(listOf("A1", "A2", "B1", "B2"), listOf(4, 5, 7, 9).map(::suggestedLevel))
+    }
+
+    @Test
+    fun activityOnlyCountsThisWeekThroughToday() {
+        val rows = listOf(
+            com.kazemieh.vajehban.common.model.DailyStats("2026-01-02", xp = 2),
+            com.kazemieh.vajehban.common.model.DailyStats("2026-01-03", readingWords = 1),
+            com.kazemieh.vajehban.common.model.DailyStats("2026-01-04"),
+            com.kazemieh.vajehban.common.model.DailyStats("2026-01-05", reviewCount = 1),
+            com.kazemieh.vajehban.common.model.DailyStats("2026-01-06", xp = 1),
+        )
+        assertEquals(setOf(0, 2), activePlanDays(rows, LocalDate(2026, 1, 5)))
+    }
+
     @Test
     fun saturdayStartsTheSevenDaySchedule() {
         assertEquals(0, planDay(LocalDate(2026, 1, 3)))

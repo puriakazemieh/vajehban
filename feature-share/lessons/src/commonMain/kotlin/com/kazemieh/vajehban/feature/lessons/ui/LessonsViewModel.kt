@@ -34,14 +34,14 @@ enum class StudyGoal(val drills: List<String>) {
 enum class ChapterMode { Overview, Study, Quiz, Result }
 
 internal fun placementSession(random: kotlin.random.Random = kotlin.random.Random.Default): List<LessonStepUi> {
-    val questions = LessonsCatalog.placementQuestions
-    val positions = questions.first().options.indices.shuffled(random)
-    return questions.mapIndexed { index, q ->
-        val distractors = q.options.filterIndexed { i, _ -> i != q.correctIndex }.shuffled(random).toMutableList()
-        val slot = positions[index % positions.size] % q.options.size
-        distractors.add(slot, q.options[q.correctIndex])
-        q.copy(options = distractors, correctIndex = slot)
+    val slots = (0..3).shuffled(random)
+    val template = List(skillOrder.size) { index ->
+        val q = placementBank[index]
+        val slot = slots[index % slots.size]
+        val options = q.options.filterIndexed { i, _ -> i != q.correctIndex }.toMutableList().apply { add(slot, q.options[q.correctIndex]) }
+        q.copy(correctIndex = slot, options = options)
     }
+    return nextPlacement(template, emptyList(), random)
 }
 
 internal fun planDay(date: kotlinx.datetime.LocalDate) = (date.dayOfWeek.ordinal + 2) % 7
@@ -52,6 +52,7 @@ data class LessonsState(
     val studyGoal: StudyGoal? = null,
     val choosingGoal: Boolean = false,
     val showingPlan: Boolean = false,
+    val activity: List<com.kazemieh.vajehban.common.model.DailyStats> = emptyList(),
     val chapter: TextbookChapterUi? = null,
     val chapterMode: ChapterMode = ChapterMode.Overview,
     val chapterIndex: Int = 0,
@@ -195,6 +196,14 @@ class LessonsViewModel(
 
     private val _effect = Channel<LessonsEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
+
+    init {
+        viewModelScope.launch {
+            statsRepository.observeRecentDailyStats(7).collect { rows ->
+                _state.update { it.copy(activity = rows) }
+            }
+        }
+    }
 
     fun onIntent(intent: LessonsIntent) {
         when (intent) {
@@ -418,13 +427,9 @@ class LessonsViewModel(
         val nextScore = s.placementScore + if (index == q.correctIndex) 1 else 0
         val nextIdx = s.placementIdx + 1
         if (nextIdx >= s.placementPool.size) {
-            val level = when (nextScore) {
-                0, 1 -> "A1"
-                2 -> "A2"
-                3 -> "B1"
-                else -> "B2"
-            }
-            if (nextScore >= 2) preferences.passedPlacement = true
+            val level = suggestedLevel(nextScore)
+            val passed = level != "A1"
+            if (passed) preferences.passedPlacement = true
             preferences.update { it.copy(userLevel = level) }
             _state.update { cur ->
                 cur.copy(
@@ -432,14 +437,16 @@ class LessonsViewModel(
                     placementResultLevel = level, placementResults = results, placementChoice = null,
                     units = cur.units.map { u ->
                         u.copy(lessons = u.lessons.map { l ->
-                            if (l.status == LessonStatus.LOCKED && nextScore >= 2) l.copy(status = LessonStatus.CURRENT) else l
+                            if (l.status == LessonStatus.LOCKED && passed) l.copy(status = LessonStatus.CURRENT) else l
                         })
                     },
                 )
             }
             viewModelScope.launch { _effect.send(LessonsEffect.ShowToast("سطح پیشنهادی تو: $level")) }
         } else {
-            _state.update { it.copy(placementIdx = nextIdx, placementScore = nextScore, placementResults = results, placementChoice = null) }
+            val adapted = nextPlacement(s.placementPool, results)
+            _state.update { it.copy(placementPool = adapted, placementIdx = nextIdx,
+                placementScore = nextScore, placementResults = results, placementChoice = null) }
         }
     }
 
@@ -508,3 +515,9 @@ internal val LessonsState.wordPosition: Int
 internal val LessonsState.chapterLength: Int
     get() = if ((chapterMode == ChapterMode.Quiz || chapterMode == ChapterMode.Result) && quizOrder.isNotEmpty())
         quizOrder.size else chapter?.words?.size ?: 0
+
+internal fun activePlanDays(rows: List<com.kazemieh.vajehban.common.model.DailyStats>, today: kotlinx.datetime.LocalDate): Set<Int> =
+    com.kazemieh.vajehban.domain.usecase.activityWindow(rows, planDay(today) + 1, today)
+        .mapIndexedNotNull { index, row ->
+            index.takeIf { row.xp > 0 || row.reviewCount > 0 || row.listeningSec > 0 || row.readingWords > 0 }
+        }.toSet()

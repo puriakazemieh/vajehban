@@ -9,6 +9,7 @@ data class LessonStepUi(
     val correctIndex: Int,
     val tipFa: String,
     val audioDe: String? = null,
+    val skill: PlacementSkill = PlacementSkill.Grammar,
 )
 
 data class LessonNodeUi(
