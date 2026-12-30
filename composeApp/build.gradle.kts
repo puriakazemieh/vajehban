@@ -107,6 +107,7 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
         }
+        jvmTest.dependencies { implementation(libs.compose.uiTest) }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
@@ -121,5 +122,17 @@ compose.desktop {
             packageName = "com.kazemieh.vajehban"
             packageVersion = "1.0.0"
         }
+    }
+}
+
+// The desktop driver and multiplatform-settings use these roots at process startup.
+// Keep UI test data separate from the running desktop app and from earlier runs.
+tasks.withType<Test>().configureEach {
+    doFirst {
+        val home = temporaryDir.resolve("app-home")
+        home.deleteRecursively()
+        home.mkdirs()
+        systemProperty("user.home", home.absolutePath)
+        systemProperty("java.util.prefs.userRoot", home.resolve("prefs").absolutePath)
     }
 }

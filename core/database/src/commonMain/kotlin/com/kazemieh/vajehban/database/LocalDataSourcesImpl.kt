@@ -85,7 +85,8 @@ class WordLocalDataSourceImpl(
                 id = word.id,
             )
             word.id
-        } else {
+        } else db.transactionWithResult {
+            // SQLite last_insert_rowid is connection-local. Keep both calls on one connection.
             db.wordQueries.insertWord(
                 de = word.de,
                 fa = word.fa,
@@ -102,7 +103,7 @@ class WordLocalDataSourceImpl(
                 updated_at = word.updatedAt,
                 deleted_at = word.deletedAt,
             )
-            db.wordQueries.lastInsertedRowId().awaitAsOne()
+            db.wordQueries.lastInsertedRowId().awaitAsOne().also { check(it > 0L) }
         }
     }
 
@@ -373,7 +374,8 @@ class NoteLocalDataSourceImpl(
                 id = note.id,
             )
             note.id
-        } else {
+        } else db.transactionWithResult {
+            // SQLite last_insert_rowid is connection-local. Keep both calls on one connection.
             db.noteQueries.insertNote(
                 title = note.title,
                 body = note.body,
@@ -382,7 +384,7 @@ class NoteLocalDataSourceImpl(
                 created_at = note.createdAt,
                 updated_at = note.updatedAt,
             )
-            db.noteQueries.lastInsertedNoteId().awaitAsOne()
+            db.noteQueries.lastInsertedNoteId().awaitAsOne().also { check(it > 0L) }
         }
     }
 
@@ -581,27 +583,68 @@ class DatabaseSeeder(
     private val noteDs: NoteLocalDataSource,
     private val statsDs: StatsLocalDataSource,
 ) {
-    suspend fun seedIfNeeded(nowMillis: Long) {
-        val seeded = db.appMetaQueries.selectValue("initial_seed_v1").awaitAsOneOrNull()
-        if (seeded != null) return
+    private val initialLeitner = listOf(
+        Triple("Haus", "خانه", "das") to 1,
+        Triple("Wasser", "آب", "das") to 1,
+        Triple("Freund", "دوست", "der") to 1,
+        Triple("Zeit", "زمان", "die") to 1,
+        Triple("gehen", "رفتن", null) to 1,
+        Triple("Buch", "کتاب", "das") to 2,
+        Triple("Tag", "روز", "der") to 2,
+        Triple("lernen", "یاد گرفتن", null) to 2,
+        Triple("Arbeit", "کار", "die") to 2,
+        Triple("kommen", "آمدن", null) to 3,
+        Triple("sagen", "گفتن", null) to 3,
+        Triple("schön", "زیبا", null) to 3,
+        Triple("groß", "بزرگ", null) to 4,
+        Triple("klein", "کوچک", null) to 4,
+        Triple("gut", "خوب", null) to 5,
+    )
+    private val initialBag = listOf(
+        Triple("Bibliothek", "کتابخانه", "die"),
+        Triple("Reise", "سفر", "die"),
+        Triple("wichtig", "مهم", null),
+    )
 
-        val initialLeitner = listOf(
-            Triple("Haus", "خانه", "das") to 1,
-            Triple("Wasser", "آب", "das") to 1,
-            Triple("Freund", "دوست", "der") to 1,
-            Triple("Zeit", "زمان", "die") to 1,
-            Triple("gehen", "رفتن", null) to 1,
-            Triple("Buch", "کتاب", "das") to 2,
-            Triple("Tag", "روز", "der") to 2,
-            Triple("lernen", "یاد گرفتن", null) to 2,
-            Triple("Arbeit", "کار", "die") to 2,
-            Triple("kommen", "آمدن", null) to 3,
-            Triple("sagen", "گفتن", null) to 3,
-            Triple("schön", "زیبا", null) to 3,
-            Triple("groß", "بزرگ", null) to 4,
-            Triple("klein", "کوچک", null) to 4,
-            Triple("gut", "خوب", null) to 5,
-        )
+    suspend fun seedIfNeeded(nowMillis: Long) {
+        if (db.appMetaQueries.selectValue("checked_seed_links_v1").awaitAsOneOrNull() != null) return
+        db.transaction {
+            if (db.appMetaQueries.selectValue("initial_seed_v1").awaitAsOneOrNull() == null) {
+                seedNewDatabase(nowMillis)
+            } else if (db.appMetaQueries.selectValue("checked_seed_links_v1").awaitAsOneOrNull() == null) {
+                restoreKnownSeedLinks()
+            }
+            db.appMetaQueries.upsertValue("checked_seed_links_v1", "1")
+        }
+    }
+
+    // Older file-backed desktop databases could link all starter rows to id zero.
+    // Only repair the exact original seed signature. Never infer a user's own destination.
+    private suspend fun restoreKnownSeedLinks() {
+        val stamp = db.wordQueries.brokenSeedTimestamp().awaitAsOneOrNull() ?: return
+        val starter = initialLeitner.map { it.first } + initialBag
+        val words = starter.mapIndexed { index, (de, fa, article) ->
+            val word = wordDs.getWordById(index + 1L) ?: return
+            val createdAt = if (index < initialLeitner.size) stamp - index * 1000L else stamp
+            if (word.de != de || word.fa != fa || word.article != article || word.deletedAt != null ||
+                word.createdAt != createdAt || word.updatedAt != stamp) return
+            word
+        }
+        initialLeitner.forEachIndexed { index, (_, box) ->
+            leitnerDs.upsertCard(starterCard(words[index].id, box, stamp))
+        }
+        words.drop(initialLeitner.size).forEach { bagDs.addToBag(it.id, stamp) }
+        db.wordQueries.removeInvalidSeedCard()
+        db.wordQueries.removeInvalidSeedBagLink()
+    }
+
+    private fun starterCard(wordId: Long, box: Int, nowMillis: Long) = LeitnerCardSnapshot(
+        wordId = wordId,
+        box = box,
+        dueAtMillis = if (box <= 2) nowMillis - 1000L else nowMillis + box * 86_400_000L,
+    )
+
+    private suspend fun seedNewDatabase(nowMillis: Long) {
         initialLeitner.forEachIndexed { idx, (triple, box) ->
             val wordId = wordDs.upsertWord(
                 Word(
@@ -613,20 +656,8 @@ class DatabaseSeeder(
                     updatedAt = nowMillis,
                 )
             )
-            leitnerDs.upsertCard(
-                LeitnerCardSnapshot(
-                    wordId = wordId,
-                    box = box,
-                    dueAtMillis = if (box <= 2) nowMillis - 1000L else nowMillis + box * 86_400_000L,
-                )
-            )
+            leitnerDs.upsertCard(starterCard(wordId, box, nowMillis))
         }
-
-        val initialBag = listOf(
-            Triple("Bibliothek", "کتابخانه", "die"),
-            Triple("Reise", "سفر", "die"),
-            Triple("wichtig", "مهم", null),
-        )
         initialBag.forEach { (de, fa, article) ->
             val wordId = wordDs.upsertWord(
                 Word(de = de, fa = fa, article = article, tags = listOf("کیف لغت"), createdAt = nowMillis, updatedAt = nowMillis)

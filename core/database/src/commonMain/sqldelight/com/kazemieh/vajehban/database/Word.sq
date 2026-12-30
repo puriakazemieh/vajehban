@@ -45,3 +45,18 @@ UPDATE word SET deleted_at = ?, updated_at = ? WHERE id = ?;
 
 lastInsertedRowId:
 SELECT last_insert_rowid();
+
+brokenSeedTimestamp:
+SELECT b.added_at FROM bag_word b JOIN leitner_card c ON c.word_id = b.word_id
+WHERE b.word_id = 0 AND b.mastered_in_bag = 0 AND c.box = 5
+AND c.due_at = b.added_at + 432000000 AND c.reps = 0 AND c.last_review_at IS NULL
+AND NOT EXISTS (SELECT 1 FROM word WHERE id = 0)
+AND NOT EXISTS (SELECT 1 FROM leitner_card WHERE word_id BETWEEN 1 AND 18)
+AND NOT EXISTS (SELECT 1 FROM bag_word WHERE word_id BETWEEN 1 AND 18)
+AND NOT EXISTS (SELECT 1 FROM review_log WHERE word_id BETWEEN 0 AND 18);
+
+removeInvalidSeedCard:
+DELETE FROM leitner_card WHERE word_id = 0;
+
+removeInvalidSeedBagLink:
+DELETE FROM bag_word WHERE word_id = 0;

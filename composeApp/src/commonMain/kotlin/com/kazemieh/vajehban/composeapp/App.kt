@@ -31,7 +31,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.border
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -315,6 +325,9 @@ fun App(
         reducedMotion = userSettings.reducedMotion,
     ) {
         val colors = VajehbanTheme.colors
+        val focusManager = LocalFocusManager.current
+        val tabFocus = remember { MainTab.entries.associateWith { FocusRequester() } }
+        val tabTitle = stringResource(currentTab.label())
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -329,6 +342,7 @@ fun App(
                         event.isCtrlPressed || event.isMetaPressed || event.isShiftPressed
                     ) return@onKeyEvent false
                     val target = tabForShortcut(event.key) ?: return@onKeyEvent false
+                    tabFocus.getValue(target).requestFocus()
                     selectTab(target)
                     true
                 },
@@ -343,9 +357,21 @@ fun App(
                     .navigationBarsPadding()
                     .imePadding(),
             ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            // Preserve each tab's state while removing covered controls from traversal.
+            val covered = activeOverlay != null || popupWordToken != null
+            LaunchedEffect(covered) {
+                if (covered) focusManager.clearFocus(force = true)
+            }
+            val behindOverlay = if (activeOverlay == null) Modifier else Modifier.layout { measurable, constraints ->
+                val content = measurable.measure(constraints)
+                layout(content.width, content.height) { /* Keep composed but not placed. */ }
+            }
+            Column(modifier = Modifier.fillMaxSize()
+                .then(if (covered) Modifier.clearAndSetSemantics { } else Modifier)
+                .then(behindOverlay)) {
                 // Main Content Area
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()
+                    .semantics { if (showTabs) paneTitle = tabTitle }) {
                     when (currentTab) {
                         MainTab.HOME -> HomeScreen(
                             onSpeak = { tts.speak(it) },
@@ -414,6 +440,7 @@ fun App(
                     VajehbanNavigationBar(
                         currentTab = currentTab,
                         onSelectTab = ::selectTab,
+                        tabFocus = tabFocus,
                     )
                 }
             }
@@ -727,18 +754,27 @@ internal fun tabForShortcut(key: Key): MainTab? = when (key) {
     else -> null
 }
 
+private fun MainTab.label() = when (this) {
+    MainTab.HOME -> Res.string.tab_home
+    MainTab.LESSONS -> Res.string.tab_lessons
+    MainTab.LIBRARY -> Res.string.tab_library
+    MainTab.COURSES -> Res.string.tab_courses
+    MainTab.DICTIONARY -> Res.string.tab_dictionary
+}
+
 @Composable
 fun VajehbanNavigationBar(
     currentTab: MainTab,
     onSelectTab: (MainTab) -> Unit,
+    tabFocus: Map<MainTab, FocusRequester> = remember { MainTab.entries.associateWith { FocusRequester() } },
 ) {
     val colors = VajehbanTheme.colors
     val tabs = listOf(
-        Triple(MainTab.HOME, stringResource(Res.string.tab_home), VajehbanIcons.TabHome),
-        Triple(MainTab.LESSONS, stringResource(Res.string.tab_lessons), VajehbanIcons.Path),
-        Triple(MainTab.LIBRARY, stringResource(Res.string.tab_library), VajehbanIcons.Shelves),
-        Triple(MainTab.COURSES, stringResource(Res.string.tab_courses), VajehbanIcons.TabLessons),
-        Triple(MainTab.DICTIONARY, stringResource(Res.string.tab_dictionary), VajehbanIcons.Lexicon),
+        Triple(MainTab.HOME, stringResource(MainTab.HOME.label()), VajehbanIcons.TabHome),
+        Triple(MainTab.LESSONS, stringResource(MainTab.LESSONS.label()), VajehbanIcons.Path),
+        Triple(MainTab.LIBRARY, stringResource(MainTab.LIBRARY.label()), VajehbanIcons.Shelves),
+        Triple(MainTab.COURSES, stringResource(MainTab.COURSES.label()), VajehbanIcons.TabLessons),
+        Triple(MainTab.DICTIONARY, stringResource(MainTab.DICTIONARY.label()), VajehbanIcons.Lexicon),
     )
     Column(modifier = Modifier.fillMaxWidth().background(colors.card)) {
         HorizontalDivider(color = colors.border)
@@ -751,6 +787,7 @@ fun VajehbanNavigationBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             tabs.forEach { (tab, label, icon) ->
+                var focused by remember(tab) { mutableStateOf(false) }
                 val selected = tab == currentTab
                 val tint = if (selected) colors.brand else colors.textMuted
                 Column(
@@ -758,6 +795,10 @@ fun VajehbanNavigationBar(
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
                         .background(if (selected) colors.lavender else colors.surface)
+                        .testTag("main-tab-${tab.name}")
+                        .focusRequester(tabFocus.getValue(tab))
+                        .onFocusChanged { focused = it.isFocused }
+                        .then(if (focused) Modifier.border(2.dp, colors.brand, RoundedCornerShape(16.dp)) else Modifier)
                         .selectable(selected, role = androidx.compose.ui.semantics.Role.Tab) { onSelectTab(tab) }
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
