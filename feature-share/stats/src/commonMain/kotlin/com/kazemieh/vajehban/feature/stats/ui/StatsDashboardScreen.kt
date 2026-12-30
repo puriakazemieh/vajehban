@@ -513,10 +513,10 @@ private fun ActivitySummary(state: StatsDashboardState, send: (StatsIntent) -> U
     val period = state.period
     val rows = activityRange(state.history, period)
     val bars = activityBars(state.history, period)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         ActivityPeriod.entries.forEach { item ->
             val selected = period == item
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
                 .background(if (selected) c.primary else c.secondary)
                 .selectable(selected, role = Role.Tab) { send(StatsIntent.Period(item)) }
                 .heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
@@ -524,36 +524,40 @@ private fun ActivitySummary(state: StatsDashboardState, send: (StatsIntent) -> U
                     ActivityPeriod.Week -> Res.string.s52_week
                     ActivityPeriod.Month -> Res.string.s52_month
                     ActivityPeriod.Year -> Res.string.s52_year
-                }), color = if (selected) c.inverse else c.ink, fontWeight = FontWeight.Bold)
+                }), color = if (selected) c.inverse else c.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(when (period) {
             ActivityPeriod.Week -> Res.string.stats_week
             ActivityPeriod.Month -> Res.string.s52_30
             ActivityPeriod.Year -> Res.string.s52_12
-        }), color = c.ink, fontWeight = FontWeight.Bold)
-        Text(stringResource(Res.string.s52_points, bars.sumOf { it.points }.toFa()), color = c.brand)
+        }), Modifier.weight(1f), color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(Res.string.s52_points, bars.sumOf { it.points }.toFa()), color = c.brand, fontSize = 13.sp)
     }
     val max = (bars.maxOfOrNull { it.points } ?: 0L).coerceAtLeast(1L)
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).heightIn(min = 145.dp), verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        val weekdays = stringResource(Res.string.settings_week).split('،')
-        bars.forEachIndexed { i, bar ->
-            val weekday = weekdays[calendarCell(kotlinx.datetime.LocalDate.parse(bar.to)).offset]
-            val points = stringResource(Res.string.s52_points, bar.points.toFa())
-            val description = listOf(weekday, bar.from.toFa(), bar.to.toFa(), points).distinct().joinToString(" · ")
-            Column(Modifier.clearAndSetSemantics { contentDescription = description }.widthIn(min = if (period == ActivityPeriod.Year) 30.dp else 44.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(bar.points.toFa(), fontSize = 11.sp, color = c.ink)
-                Box(Modifier.width(if (period == ActivityPeriod.Year) 20.dp else 26.dp).height((bar.points.coerceAtLeast(0) * 96f / max).coerceAtLeast(2f).dp)
-                    .background(if (i == bars.lastIndex) c.primary else c.brand.copy(alpha = 0.45f), RoundedCornerShape(7.dp)))
-                Text(when (period) {
-                    ActivityPeriod.Week -> weekday.take(1)
-                    ActivityPeriod.Month -> bar.to.takeLast(2).toFa()
-                    ActivityPeriod.Year -> bar.to.substring(5, 7).toFa()
-                },
-                    fontSize = 12.sp, color = c.muted)
+    Box(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp)) {
+        val scroll = androidx.compose.runtime.key(period) { rememberScrollState(Int.MAX_VALUE) }
+        Row(Modifier.fillMaxWidth().horizontalScroll(scroll).heightIn(min = 155.dp), verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
+            val weekdays = stringResource(Res.string.settings_week).split('،')
+            bars.forEachIndexed { i, bar ->
+                val weekday = weekdays[calendarCell(kotlinx.datetime.LocalDate.parse(bar.to)).offset]
+                val points = stringResource(Res.string.s52_points, bar.points.toFa())
+                val description = listOf(weekday, bar.from.toFa(), bar.to.toFa(), points).distinct().joinToString(" · ")
+                Column(Modifier.clearAndSetSemantics { contentDescription = description }.widthIn(min = 37.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(bar.points.toFa(), fontSize = 13.sp, color = c.ink)
+                    Box(Modifier.width(23.dp).height((bar.points.coerceAtLeast(0) * 108f / max).coerceAtLeast(2f).dp)
+                        .background(if (i == bars.lastIndex) c.primary else c.brand.copy(alpha = 0.45f), RoundedCornerShape(7.dp)))
+                    Text(when (period) {
+                        ActivityPeriod.Week -> weekday.take(1)
+                        ActivityPeriod.Month -> bar.to.takeLast(2).toFa()
+                        ActivityPeriod.Year -> bar.to.substring(5, 7).toFa()
+                    },
+                        fontSize = 13.sp, color = c.muted)
+                }
             }
         }
     }
