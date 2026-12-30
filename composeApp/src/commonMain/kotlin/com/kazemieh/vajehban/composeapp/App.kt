@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -331,6 +333,12 @@ fun App(
                         MainTab.HOME -> HomeScreen(
                             onSpeak = { tts.speak(it) },
                             lessonTitle = lessonState.currentLesson?.title,
+                            lessonLevel = lessonState.currentLesson?.level,
+                            lessonNumber = lessonState.currentLesson?.let { current ->
+                                lessonState.units.firstNotNullOfOrNull { unit ->
+                                    unit.lessons.indexOfFirst { it.id == current.id }.takeIf { it >= 0 }?.plus(1)
+                                }
+                            },
                             onOpenExplore = { pushOverlay(Screen.Explore) },
                             onOpenLeitner = { pushOverlay(Screen.LeitnerHome) },
                             onOpenWordBag = { pushOverlay(Screen.WordBag) },
@@ -669,17 +677,18 @@ fun VajehbanNavigationBar(
     val colors = VajehbanTheme.colors
     val tabs = listOf(
         Triple(MainTab.HOME, stringResource(Res.string.tab_home), VajehbanIcons.TabHome),
-        Triple(MainTab.LESSONS, stringResource(Res.string.tab_lessons), VajehbanIcons.TabLessons),
-        Triple(MainTab.LIBRARY, stringResource(Res.string.tab_library), VajehbanIcons.TabLibrary),
-        Triple(MainTab.COURSES, stringResource(Res.string.tab_courses), VajehbanIcons.TabCourses),
-        Triple(MainTab.DICTIONARY, stringResource(Res.string.tab_dictionary), VajehbanIcons.TabDictionary),
+        Triple(MainTab.LESSONS, stringResource(Res.string.tab_lessons), VajehbanIcons.Path),
+        Triple(MainTab.LIBRARY, stringResource(Res.string.tab_library), VajehbanIcons.Shelves),
+        Triple(MainTab.COURSES, stringResource(Res.string.tab_courses), VajehbanIcons.TabLessons),
+        Triple(MainTab.DICTIONARY, stringResource(Res.string.tab_dictionary), VajehbanIcons.Lexicon),
     )
     Column(modifier = Modifier.fillMaxWidth().background(colors.card)) {
         HorizontalDivider(color = colors.border)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp, horizontal = 6.dp),
+                .selectableGroup()
+                .padding(vertical = 8.dp, horizontal = 12.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -691,7 +700,7 @@ fun VajehbanNavigationBar(
                         .weight(1f)
                         .clip(RoundedCornerShape(16.dp))
                         .background(if (selected) colors.lavender else colors.surface)
-                        .clickable { onSelectTab(tab) }
+                        .selectable(selected, role = androidx.compose.ui.semantics.Role.Tab) { onSelectTab(tab) }
                         .padding(vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
@@ -705,7 +714,7 @@ fun VajehbanNavigationBar(
                     ) {
                         Icon(
                             imageVector = icon,
-                            contentDescription = label,
+                            contentDescription = null,
                             tint = tint,
                             modifier = Modifier.size(21.dp),
                         )

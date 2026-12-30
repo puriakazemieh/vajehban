@@ -522,4 +522,7 @@
     <string name="companion_title">همراه کتاب درسی</string>
     <string name="companion_back">بازگشت به کتابخانه</string>
     <string name="companion_resume">ادامهٔ مطالعهٔ فصل</string>
+    <string name="home_lesson_meta">سطح ⁦%1$s⁩  •  درس %2$s</string>
+    <string name="home_daily_meaning">واژه روز  •  %1$s</string>
+    <string name="home_all_drills">همه تمرین‌ها</string>
 </resources>

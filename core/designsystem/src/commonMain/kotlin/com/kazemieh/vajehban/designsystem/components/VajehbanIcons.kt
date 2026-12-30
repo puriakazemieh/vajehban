@@ -478,4 +478,27 @@ object VajehbanIcons {
             }
         }.build()
     }
+
+    private fun outline(name: String, data: String) =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+            addPath(
+                pathData = androidx.compose.ui.graphics.vector.PathParser().parsePathString(data).toNodes(),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineJoin = StrokeJoin.Round,
+                strokeLineCap = StrokeCap.Round,
+            )
+        }.build()
+
+    val Headphones by lazy { outline("Headphones", "M3 16v-4a9 9 0 0 1 18 0v4 M3 14h4v7H5a2 2 0 0 1 -2 -2z M21 14h-4v7h2a2 2 0 0 0 2 -2z") }
+    val Microphone by lazy { outline("Microphone", "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1 -6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3") }
+    val Streak by lazy { outline("Streak", "M12 22C2 22 2 12 7 8Q7 11 10 12Q8 7 13 2C13 8 20 9 20 15Q20 21 12 22Z") }
+    val Layers by lazy { outline("Layers", "M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17") }
+    val Backpack by lazy { outline("Backpack", "M9 5V4Q9 2 11 2H13Q15 2 15 4V5 M4 11Q4 5 10 5H14Q20 5 20 11V20Q20 22 18 22H6Q4 22 4 20Z M8 22V15H16V22 M10 10H14") }
+    val Adjust by lazy { outline("Adjust", "M3 7H6 M10 7H21 M3 17H14 M18 17H21 M6 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M14 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0") }
+    val Bookmark by lazy { outline("Bookmark", "M5 5Q5 3 7 3H17Q19 3 19 5V22L12 17L5 22Z") }
+    val Next by lazy { outline("Next", "M15 5L8 12L15 19") }
+    val Path by lazy { outline("Path", "M6 4H16a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8H18 M3 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M17 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0") }
+    val Shelves by lazy { outline("Shelves", "M4 3V21 M9 3V21 M14 3L21 20 M12 9V21") }
+    val Lexicon by lazy { outline("Lexicon", "M20 3H6Q4 3 4 5V19Q4 17 6 17H20Z M4 19Q4 21 6 21H20 M9 13L12 7L15 13 M10 11H14") }
 }

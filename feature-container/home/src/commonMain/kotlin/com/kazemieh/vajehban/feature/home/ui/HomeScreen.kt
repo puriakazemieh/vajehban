@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -71,6 +72,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun HomeScreen(
     lessonTitle: String?,
+    lessonLevel: String?,
+    lessonNumber: Int?,
     onSpeak: (String) -> Unit,
     onOpenExplore: () -> Unit,
     onOpenLeitner: () -> Unit,
@@ -111,172 +114,75 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = spacing.pagePadding, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            // Identity header
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.home_greeting, state.userName),
-                    modifier = Modifier.weight(1f),
-                    color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold,
+                    Modifier.weight(1f), color = colors.ink, fontSize = 25.sp,
+                    fontWeight = FontWeight.ExtraBold, lineHeight = 34.sp,
                 )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(Res.string.home_streak_days, state.streak.toFa()), color = colors.onAmber, fontSize = 13.sp)
-                    if (state.heartsEnabled) Text(stringResource(Res.string.home_hearts, state.hearts.toFa()), color = colors.error, fontSize = 12.sp)
+                Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
+                Text(stringResource(Res.string.home_streak_days, state.streak.toFa()),
+                    Modifier.padding(horizontal = 8.dp), color = colors.orange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenExplore) }, Modifier.size(48.dp)) {
+                    Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), Modifier.size(23.dp), tint = colors.brand)
                 }
-                androidx.compose.material3.IconButton(onClick = { viewModel.onIntent(HomeIntent.OpenExplore) }) {
-                    Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), tint = colors.brand)
-                }
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(colors.card)
-                        .border(1.dp, colors.border, RoundedCornerShape(12.dp))
-                        .clickable { viewModel.onIntent(HomeIntent.OpenSettings) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = VajehbanIcons.Settings,
-                        contentDescription = stringResource(Res.string.settings_title),
-                        tint = colors.textSecondary,
-                        modifier = Modifier.size(20.dp),
-                    )
+                androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenSettings) }, Modifier.size(48.dp)) {
+                    Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
                 }
             }
-
-            Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Row(Modifier.fillMaxWidth().clickable { viewModel.onIntent(HomeIntent.OpenStats) }, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(stringResource(Res.string.home_daily_goal), color = colors.ink, fontWeight = FontWeight.Bold)
-                    Text(stringResource(Res.string.home_points, state.dailyXp.toFa(), state.dailyGoal.toFa()), color = colors.muted)
-                }
-                ExamProgressBar(state.dailyProgress)
-                VajehbanCard(contentPadding = PaddingValues(10.dp), borderColor = colors.surface) {
-                    SceneImage(Res.drawable.vb_scene_01, 148.dp)
-                    Spacer(Modifier.height(10.dp))
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(lessonTitle ?: stringResource(Res.string.home_continue_learning), color = colors.ink, fontWeight = FontWeight.ExtraBold)
-                            BidiText(state.userLevel, color = colors.muted, fontSize = 13.sp)
-                        }
-                        VajehbanPrimaryButton(
-                            text = stringResource(Res.string.home_continue_lesson),
-                            onClick = { viewModel.onIntent(HomeIntent.OpenCurrentLesson) },
-                        )
+            Row(Modifier.fillMaxWidth().clickable { viewModel.onIntent(HomeIntent.OpenStats) },
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(stringResource(Res.string.home_daily_goal), color = colors.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(Res.string.home_points, state.dailyXp.toFa(), state.dailyGoal.toFa()),
+                    color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            }
+            ExamProgressBar(state.dailyProgress)
+            VajehbanCard(contentPadding = PaddingValues(10.dp), borderColor = colors.surface) {
+                SceneImage(Res.drawable.vb_scene_01, 148.dp)
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(192f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(lessonTitle ?: stringResource(Res.string.home_continue_learning),
+                            color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        if (lessonLevel != null && lessonNumber != null) {
+                            Text(stringResource(Res.string.home_lesson_meta, lessonLevel, lessonNumber.toFa()),
+                                color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        } else BidiText(state.userLevel, color = colors.muted, fontSize = 13.sp)
                     }
-                }
-            }
-
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.home_words), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                Text(
-                    stringResource(Res.string.home_review_leitner), color = colors.brand,
-                    modifier = Modifier.clickable { viewModel.onIntent(HomeIntent.StartReviewFromHome) }.padding(vertical = 12.dp),
-                )
-            }
-
-            // Leitner & WordBag 2-column Entry Cards
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.gridGap),
-            ) {
-                VajehbanCard(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(14.dp),
-                    backgroundColor = colors.lavender,
-                    borderColor = colors.lavender,
-                    onClick = { viewModel.onIntent(HomeIntent.OpenLeitner) },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(colors.brandTint),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(VajehbanIcons.Cards, null, tint = colors.brand)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.home_leitner_title),
-                        color = colors.textPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Text(
-                        text = stringResource(Res.string.home_ready, state.dueToday.toFa()),
-                        color = colors.textSecondary,
-                        fontSize = 11.sp,
-                    )
-                }
-                VajehbanCard(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(14.dp),
-                    backgroundColor = colors.mint,
-                    borderColor = colors.mint,
-                    onClick = { viewModel.onIntent(HomeIntent.OpenWordBag) },
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(colors.successTint),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(VajehbanIcons.Bag, null, tint = colors.success)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.home_wordbag_title),
-                        color = colors.textPrimary,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Text(
-                        text = stringResource(Res.string.home_bag_count, state.bagWordCount.toFa()),
-                        color = colors.textSecondary,
-                        fontSize = 11.sp,
+                    VajehbanPrimaryButton(
+                        text = stringResource(Res.string.home_continue_lesson),
+                        onClick = { viewModel.onIntent(HomeIntent.OpenCurrentLesson) },
+                        modifier = Modifier.weight(132f),
                     )
                 }
             }
-
-            // Quick Practice Row
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(Res.string.home_quick_practice),
-                        color = colors.textPrimary,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Text(
-                        text = stringResource(Res.string.home_all_practices),
-                        color = colors.brand,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable { viewModel.onIntent(HomeIntent.OpenPracticeHub) },
-                    )
-                }
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
+            HomeHeading(stringResource(Res.string.home_words), stringResource(Res.string.stats_overview)) {
+                viewModel.onIntent(HomeIntent.OpenStats)
+            }
+            Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {
+                WordEntry(Modifier.weight(1f), stringResource(Res.string.home_leitner_title),
+                    stringResource(Res.string.home_ready, state.dueToday.toFa()), VajehbanIcons.Layers,
+                    colors.lavender, colors.brand) { viewModel.onIntent(HomeIntent.OpenLeitner) }
+                WordEntry(Modifier.weight(1f), stringResource(Res.string.home_wordbag_title),
+                    stringResource(Res.string.home_bag_count, state.bagWordCount.toFa()), VajehbanIcons.Backpack,
+                    colors.mint, colors.success) { viewModel.onIntent(HomeIntent.OpenWordBag) }
+            }
+            HomeHeading(stringResource(Res.string.home_quick_practice), stringResource(Res.string.home_all_drills)) {
+                viewModel.onIntent(HomeIntent.OpenPracticeHub)
+            }
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val itemWidth = ((maxWidth - 20.dp) / 3).coerceAtLeast(96.dp)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf(
-                        Triple("listenArrange", Res.string.quick_listen, VajehbanIcons.Speaker),
-                        Triple("memory", Res.string.quick_memory, VajehbanIcons.Cards),
+                        Triple("listenArrange", Res.string.quick_listen, VajehbanIcons.Headphones),
+                        Triple("pronun", Res.string.drill_pronounce, VajehbanIcons.Microphone),
                         Triple("dictation", Res.string.quick_dictation, VajehbanIcons.Pencil),
+                        Triple("memory", Res.string.quick_memory, VajehbanIcons.Cards),
                         Triple("gender", Res.string.quick_gender, VajehbanIcons.TabDictionary),
                         Triple("cloze", Res.string.quick_cloze, VajehbanIcons.TabLessons),
                         Triple("speed", Res.string.quick_speed, VajehbanIcons.Bolt),
@@ -284,15 +190,15 @@ fun HomeScreen(
                         Triple("mistakes", Res.string.quick_mistakes, VajehbanIcons.Check),
                     ).forEach { (id, label, icon) ->
                         Row(
-                            Modifier.width(112.dp).clip(RoundedCornerShape(16.dp))
+                            Modifier.width(itemWidth).heightIn(min = 52.dp).clip(RoundedCornerShape(15.dp))
                                 .background(colors.surface)
                                 .clickable { viewModel.onIntent(HomeIntent.OpenQuickPractice(id)) }
                                 .padding(vertical = 14.dp),
                             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
+                            Text(stringResource(label), color = colors.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             Icon(icon, null, Modifier.size(19.dp), tint = colors.brand)
-                            Text(stringResource(label), color = colors.ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -300,15 +206,17 @@ fun HomeScreen(
 
             state.dailyWord?.let { word ->
                 VajehbanCard(
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                    radius = 16.dp, borderColor = colors.surface,
+                    contentPadding = PaddingValues(start = 16.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
                     onClick = { viewModel.onIntent(HomeIntent.OpenQuickPractice("wordday")) },
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(Res.string.daily_word), color = colors.muted, fontSize = 12.sp)
-                        Text(word.fa, Modifier.weight(1f), color = colors.ink, fontSize = 14.sp)
-                        BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1.2f),
-                            color = colors.ink, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Left)
+                        Text(stringResource(Res.string.home_daily_meaning, word.fa), Modifier.weight(1f),
+                            color = colors.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1f),
+                            color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Left)
                         androidx.compose.material3.IconButton(onClick = { viewModel.onIntent(HomeIntent.SpeakWord) }) {
                             Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = colors.brand)
                         }
@@ -316,6 +224,15 @@ fun HomeScreen(
                 }
             }
 
+            Spacer(Modifier.height(32.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                VajehbanSecondaryButton(stringResource(Res.string.home_review_leitner),
+                    { viewModel.onIntent(HomeIntent.StartReviewFromHome) }, Modifier.weight(1f))
+                if (state.heartsEnabled) {
+                    Text(stringResource(Res.string.home_hearts, state.hearts.toFa()), Modifier.padding(12.dp),
+                        color = colors.error, fontSize = 14.sp)
+                }
+            }
             VajehbanSecondaryButton(
                 text = stringResource(Res.string.home_stats_link, state.streakFreezeCount.toFa()),
                 onClick = { viewModel.onIntent(HomeIntent.OpenStats) },
@@ -507,5 +424,40 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
     ) {
         Text(value, color = colors.textPrimary, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
         Text(label, color = colors.textSecondary, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun HomeHeading(title: String, action: String, onClick: () -> Unit) {
+    val colors = VajehbanTheme.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+        Text(action, Modifier.clickable(onClick = onClick), color = colors.brand,
+            fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun WordEntry(
+    modifier: Modifier,
+    title: String,
+    detail: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    background: Color,
+    tint: Color,
+    onClick: () -> Unit,
+) {
+    val colors = VajehbanTheme.colors
+    VajehbanCard(modifier.fillMaxHeight(), radius = 20.dp, backgroundColor = background,
+        borderColor = background, contentPadding = PaddingValues(14.dp), onClick = onClick) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Icon(icon, null, Modifier.size(26.dp), tint)
+            Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(title, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(4.dp))
+        Text(detail, color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }
