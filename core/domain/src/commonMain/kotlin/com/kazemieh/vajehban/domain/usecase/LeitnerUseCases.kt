@@ -180,7 +180,25 @@ val domainModule = module {
     single { ObserveLeitnerBoxesUseCase(get()) }
     single { BuildTodayReviewQueueUseCase(get()) }
     single { GradeLeitnerCardUseCase(get(), get(), get(), { get<LeitnerScheduler>() }) }
+    single { AddNoteCardUseCase(get(), get()) }
     single { AddWordToDestinationUseCase(get(), get(), get()) }
     single { DailyWordUseCase(get()) }
     single { LeitnerUseCaseGroup(get(), get(), get(), get(), get()) }
+}
+
+class AddNoteCardUseCase(
+    private val notes: com.kazemieh.vajehban.domain.repository.NoteRepository,
+    private val addWord: AddWordToDestinationUseCase,
+) {
+    suspend operator fun invoke(
+        note: com.kazemieh.vajehban.common.model.UserNote,
+        de: String, fa: String, toBag: Boolean, link: Boolean, nowMillis: Long,
+    ) = notes.createNoteCard(note.id, link, nowMillis) {
+        val word = Word(
+            de = de, fa = fa,
+            tags = if (link) listOf("یادداشت", note.title) else emptyList(),
+            sourceRef = if (link) "note:${note.id}" else null,
+        )
+        addWord(word, toBag, nowMillis)
+    }
 }

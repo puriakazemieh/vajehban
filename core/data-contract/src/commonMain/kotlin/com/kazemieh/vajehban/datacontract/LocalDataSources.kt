@@ -53,6 +53,7 @@ interface MistakeLocalDataSource {
 }
 
 interface NoteLocalDataSource {
+    suspend fun createNoteCard(noteId: Long, link: Boolean, nowMillis: Long, createWord: suspend () -> Long)
     fun observeNotes(): Flow<List<UserNote>>
     suspend fun upsertNote(note: UserNote): Long
     suspend fun softDeleteNote(id: Long, deletedAt: Long)

@@ -634,10 +634,18 @@ class NavigationUiTest {
                         assertEquals("das", it.getString(2))
                         assertEquals("Das Museum ist heute geöffnet.", it.getString(3))
                     }
-                    sql.executeQuery("SELECT fa,source_ref FROM word JOIN leitner_card ON word.id=word_id WHERE de='Fahrkarte'").use {
+                    sql.executeQuery("SELECT fa,source_ref,word.id FROM word JOIN leitner_card ON word.id=word_id WHERE de='Fahrkarte'").use {
                         assertTrue(it.next())
                         assertEquals("بلیت قطار", it.getString(1))
                         assertTrue(it.getString(2).startsWith("note:"))
+                        assertTrue(screens.trySend(Screen.ReviewSession("manage", selectedIds = listOf(it.getLong(3)))).isSuccess)
+                        awaitText("نمایش معنی")
+                        onNodeWithText("نمایش معنی").performClick()
+                        awaitText("یادداشت مبدأ")
+                        onNodeWithText("یادداشت مبدأ").performScrollTo().performClick()
+                        awaitText("Wo ist der Bahnhof?\nFahrkarte :: بلیت قطار")
+                        captureThemes("sourceNote")
+                        escape()
                     }
                 }
             }
@@ -765,9 +773,27 @@ class NavigationUiTest {
         onNodeWithText("ایستگاه قطار").assertIsDisplayed()
         onNodeWithText("پیش‌نمایش کارت‌ها").performScrollTo().performClick()
         waitFor("یادداشت هوشمند")
+        repeat(2) { onNodeWithText("پیوند کارت به یادداشت").performScrollTo().performClick() }
+        onNodeWithText("محل ذخیره").performScrollTo().performClick()
+        waitFor("کیف لغت")
+        onNodeWithText("محل ذخیره").performClick()
+        waitFor("جعبه لایتنر")
         capture("cards")
         onNodeWithText("ساخت ۱ کارت").assertIsEnabled().performClick()
         waitFor("یادداشت جدید")
+        onNodeWithText("پیش‌نمایش کارت‌ها").performScrollTo().performClick()
+        waitFor("یادداشت هوشمند")
+        onNodeWithText("محل ذخیره").performScrollTo().performClick()
+        waitFor("کیف لغت")
+        capture("noteBag")
+        onNodeWithText("ساخت ۱ کارت").performClick()
+        waitFor("یادداشت جدید")
+        back()
+        open(Screen.WordBag, "Fahrkarte")
+        onNodeWithText("یادداشت مبدأ").performScrollTo().performClick()
+        waitFor("Wo ist der Bahnhof?")
+        onNodeWithText("Wo ist der Bahnhof?", substring = true).performScrollTo()
+        capture("bagSource")
         back()
         page(Screen.AiStudio("ROLEPLAY", "cafe"), "Hallo und herzlich willkommen", "chat")
         onNodeWithContentDescription("متن‌های من").performClick()

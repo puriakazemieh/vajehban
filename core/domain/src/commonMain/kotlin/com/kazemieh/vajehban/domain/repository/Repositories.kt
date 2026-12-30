@@ -52,6 +52,7 @@ interface MistakeRepository {
 }
 
 interface NoteRepository {
+    suspend fun createNoteCard(noteId: Long, link: Boolean, nowMillis: Long, createWord: suspend () -> Long)
     fun observeNotes(): Flow<List<UserNote>>
     suspend fun saveNote(note: UserNote): Long
     suspend fun deleteNote(id: Long, nowMillis: Long)

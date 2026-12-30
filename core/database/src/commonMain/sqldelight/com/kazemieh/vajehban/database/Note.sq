@@ -25,3 +25,9 @@ UPDATE user_note SET deleted_at = ?, updated_at = ? WHERE id = ?;
 
 lastInsertedNoteId:
 SELECT last_insert_rowid();
+
+selectForCard:
+SELECT * FROM user_note WHERE id = ? AND deleted_at IS NULL;
+
+linkCard:
+UPDATE user_note SET linked_word_ids_json = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL;

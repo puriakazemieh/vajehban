@@ -20,6 +20,27 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class VajehbanDatabaseTest {
+    @Test fun noteCardWritesRollbackAndDeduplicate() = runTest {
+        val db = createInMemoryDb()
+        val notes = NoteLocalDataSourceImpl(db)
+        val id = notes.upsertNote(UserNote(title = "A", body = "B", createdAt = 1L, updatedAt = 1L))
+        repeat(2) { notes.createNoteCard(id, true, 2L) { 7L } }
+        notes.createNoteCard(id, false, 3L) { 8L }
+        kotlin.test.assertFailsWith<IllegalStateException> {
+            notes.createNoteCard(id, true, 4L) {
+                notes.softDeleteNote(id, 4L)
+                error("rollback")
+            }
+        }
+        val note = notes.observeNotes().first().single()
+        assertEquals(listOf(7L), note.linkedWordIds)
+        assertEquals(2L, note.updatedAt)
+        notes.softDeleteNote(id, 5L)
+        kotlin.test.assertFailsWith<IllegalStateException> {
+            notes.createNoteCard(id, true, 6L) { throw AssertionError("deleted note") }
+        }
+    }
+
     @Test fun consecutiveAnswersResetOnMissAndAtMidnightAndPayOnce() = runTest {
         val db = createInMemoryDb()
         val source = StatsLocalDataSourceImpl(db)

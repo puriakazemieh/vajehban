@@ -63,6 +63,7 @@ fun WordBagScreen(
     onStartReview: () -> Unit,
     onOpenPracticeHub: () -> Unit,
     onShowToast: (String) -> Unit,
+    notes: List<com.kazemieh.vajehban.common.model.UserNote>,
     viewModel: WordBagViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -216,6 +217,7 @@ fun WordBagScreen(
                                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, term), tint = colors.brand)
                             }
                         }
+                        com.kazemieh.vajehban.designsystem.components.NoteLinks(item.word, notes)
                     }
                 }
             }

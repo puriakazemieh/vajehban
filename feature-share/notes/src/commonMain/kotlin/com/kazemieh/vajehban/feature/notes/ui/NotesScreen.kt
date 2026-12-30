@@ -1,11 +1,13 @@
 package com.kazemieh.vajehban.feature.notes.ui
 
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import kotlinx.datetime.TimeZone
@@ -95,17 +97,51 @@ fun NotesScreen(
                             Text(state.preview!!.body, color = colors.muted, maxLines = 5, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         }
                         Text(stringResource(if (state.candidates.isEmpty()) Res.string.nt_pattern else Res.string.nt_choose),
-                            color = colors.muted)
+                            fontWeight = FontWeight.Bold, color = colors.ink)
                         state.candidates.forEachIndexed { index, (de, fa) ->
-                            val pick = { viewModel.onIntent(NotesIntent.PickCard(index)) }
-                            VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = if (index in state.chosen) colors.lavender else colors.card, onClick = if (state.converting) null else pick) {
+                            VajehbanCard(
+                                Modifier.fillMaxWidth().toggleable(
+                                    value = index in state.chosen, enabled = !state.converting,
+                                    role = androidx.compose.ui.semantics.Role.Checkbox,
+                                    onValueChange = { viewModel.onIntent(NotesIntent.PickCard(index)) },
+                                ),
+                                backgroundColor = if (index in state.chosen) colors.lavender else colors.card,
+                            ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    androidx.compose.material3.Checkbox(index in state.chosen, { pick() }, enabled = !state.converting)
-                                    Column(Modifier.weight(1f)) {
+                                    androidx.compose.material3.Checkbox(index in state.chosen, null, enabled = !state.converting)
+                                    Column(Modifier.weight(1f).padding(end = 24.dp, top = 6.dp, bottom = 6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         com.kazemieh.vajehban.designsystem.components.BidiText(de, color = colors.brand,
-                                            fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                            fontSize = 28.sp, fontWeight = FontWeight.Bold)
                                         Text(fa, color = colors.ink)
                                     }
+                                }
+                            }
+                        }
+                        if (state.candidates.isNotEmpty()) {
+                            VajehbanCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 4.dp)) {
+                                Row(Modifier.fillMaxWidth().toggleable(
+                                    value = state.linkCards, enabled = !state.converting,
+                                    role = androidx.compose.ui.semantics.Role.Switch,
+                                    onValueChange = { viewModel.onIntent(NotesIntent.ToggleLink) },
+                                ), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(Res.string.nt_link), Modifier.weight(1f), color = colors.ink)
+                                    androidx.compose.material3.Switch(state.linkCards, null, enabled = !state.converting)
+                                }
+                            }
+                            VajehbanCard(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp)) {
+                                Row(Modifier.fillMaxWidth().clickable(enabled = !state.converting) {
+                                    viewModel.onIntent(NotesIntent.ToggleBag)
+                                }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(if (state.toBag) VajehbanIcons.Bag else VajehbanIcons.Layers, null,
+                                        Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(colors.lavender).padding(9.dp), tint = colors.brand)
+                                    Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                                        Text(stringResource(Res.string.b36_target), color = colors.ink, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(if (state.toBag) Res.string.home_wordbag_title else Res.string.home_leitner_title),
+                                            color = colors.muted, fontSize = 13.sp)
+                                    }
+                                    Icon(VajehbanIcons.ChevronBack, null, Modifier.rotate(180f), tint = colors.muted)
                                 }
                             }
                         }

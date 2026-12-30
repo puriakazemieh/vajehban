@@ -480,7 +480,7 @@
     <string name="nt_make">ساخت %1$s کارت</string>
     <string name="nt_error">ذخیرهٔ کارت کامل نشد. پیش از تلاش دوباره، کارت‌های ثبت‌شده را بررسی کن.</string>
     <string name="nt_pattern">هر جفت واژه را در یک سطر با الگوی آلمانی :: فارسی بنویس.</string>
-    <string name="nt_choose">کارت‌های پیشنهادی را پیش از افزودن به لایتنر انتخاب کن.</string>
+    <string name="nt_choose">کارت‌های پیشنهادی</string>
     <string name="nt_delete">حذف یادداشت</string>
     <string name="nt_ask">این یادداشت حذف شود؟</string>
     <string name="nt_cancel">انصراف</string>
@@ -1052,4 +1052,6 @@
     <string name="vc_record_again">ضبط دوباره</string>
     <string name="bag_load_error">کیف لغت بارگذاری نشد.</string>
     <string name="review_refresh">بارگذاری دوبارهٔ جلسه</string>
+    <string name="nt_link">پیوند کارت به یادداشت</string>
+    <string name="nt_source">یادداشت مبدأ</string>
 </resources>

@@ -485,6 +485,7 @@ fun App(
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.WordBag -> WordBagScreen(
+                        notes = noteState.notes,
                         viewModel = bag, onSpeak = { tts.speak(it) },
                         onDictionary = {
                             clearOverlays()
@@ -523,6 +524,7 @@ fun App(
                         },
                     )
                     is Screen.ReviewSession -> ReviewScreen(
+                        notes = noteState.notes,
                         autoSpeak = overlay.autoSpeak,
                         reverse = overlay.reverse,
                         selectedIds = overlay.selectedIds,

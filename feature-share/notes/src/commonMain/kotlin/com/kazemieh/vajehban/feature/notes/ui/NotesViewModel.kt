@@ -3,10 +3,9 @@ package com.kazemieh.vajehban.feature.notes.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.UserNote
-import com.kazemieh.vajehban.common.model.Word
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.domain.repository.NoteRepository
-import com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup
+import com.kazemieh.vajehban.domain.usecase.AddNoteCardUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +22,8 @@ data class NotesState(
     val preview: UserNote? = null,
     val candidates: List<Pair<String, String>> = emptyList(),
     val chosen: Set<Int> = emptySet(),
+    val linkCards: Boolean = true,
+    val toBag: Boolean = false,
     val converting: Boolean = false,
     val conversionFailed: Boolean = false,
     val deleteFailed: Boolean = false,
@@ -41,6 +42,8 @@ data class NotesState(
 
 sealed interface NotesIntent {
     data class PickCard(val index: Int) : NotesIntent
+    data object ToggleLink : NotesIntent
+    data object ToggleBag : NotesIntent
     data object CancelCards : NotesIntent
     data object SaveCards : NotesIntent
     data class ConfirmDelete(val id: Long?) : NotesIntent
@@ -63,7 +66,7 @@ sealed interface NotesEffect {
 
 class NotesViewModel(
     private val noteRepository: NoteRepository,
-    private val leitnerUseCases: LeitnerUseCaseGroup,
+    private val addNoteCard: AddNoteCardUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(NotesState())
@@ -106,13 +109,15 @@ class NotesViewModel(
             }
             is NotesIntent.ConvertNoteToFlashcards -> {
                 val words = previewCards(intent.note.body)
-                _state.update { it.copy(preview = intent.note, candidates = words,
+                _state.update { it.copy(linkCards = true, toBag = false, preview = intent.note, candidates = words,
                     chosen = words.indices.toSet(), conversionFailed = false) }
             }
             is NotesIntent.PickCard -> _state.update {
                 if (it.converting || intent.index !in it.candidates.indices) it else it.copy(chosen = if (intent.index in it.chosen)
                     it.chosen - intent.index else it.chosen + intent.index)
             }
+            NotesIntent.ToggleLink -> _state.update { if (it.converting) it else it.copy(linkCards = !it.linkCards) }
+            NotesIntent.ToggleBag -> _state.update { if (it.converting) it else it.copy(toBag = !it.toBag) }
             NotesIntent.CancelCards -> _state.update { if (it.converting) it else it.copy(preview = null) }
             NotesIntent.SaveCards -> convertToCards()
             NotesIntent.Close -> viewModelScope.launch { _effect.send(NotesEffect.NavigateBack) }
@@ -151,8 +156,8 @@ class NotesViewModel(
             try {
                 for (index in current.chosen) {
                     val (de, fa) = current.candidates[index]
-                    leitnerUseCases.addWord(Word(de = de, fa = fa, tags = listOf("یادداشت", note.title), sourceRef = "note:${note.id}"),
-                        toBag = false, nowMillis = Clock.System.now().toEpochMilliseconds())
+                    addNoteCard(note, de, fa, current.toBag, current.linkCards,
+                        nowMillis = Clock.System.now().toEpochMilliseconds())
                     _state.update { it.copy(chosen = it.chosen - index) }
                 }
                 _state.update { it.copy(preview = null) }

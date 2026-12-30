@@ -368,6 +368,20 @@ class MistakeLocalDataSourceImpl(
 class NoteLocalDataSourceImpl(
     private val db: VajehbanDatabase,
 ) : NoteLocalDataSource {
+    override suspend fun createNoteCard(noteId: Long, link: Boolean, nowMillis: Long, createWord: suspend () -> Long) {
+        db.transaction {
+            val note = checkNotNull(db.noteQueries.selectForCard(noteId).awaitAsOneOrNull())
+            val id = createWord()
+            check(id > 0)
+            if (link) {
+                val ids = dbJson.decodeFromString<List<Long>>(note.linked_word_ids_json)
+                if (id !in ids) db.noteQueries.linkCard(
+                    dbJson.encodeToString(ids + id), maxOf(nowMillis, note.updated_at), noteId,
+                )
+            }
+        }
+    }
+
     override fun observeNotes(): Flow<List<UserNote>> =
         db.noteQueries.selectActiveNotes().asFlow().mapToList(Dispatchers.Default).map { rows ->
             rows.map { n ->

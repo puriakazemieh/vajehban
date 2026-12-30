@@ -75,6 +75,8 @@ class MistakeRepositoryImpl(
 class NoteRepositoryImpl(
     private val local: NoteLocalDataSource,
 ) : NoteRepository {
+    override suspend fun createNoteCard(noteId: Long, link: Boolean, nowMillis: Long, createWord: suspend () -> Long) =
+        local.createNoteCard(noteId, link, nowMillis, createWord)
     override fun observeNotes(): Flow<List<UserNote>> = local.observeNotes()
     override suspend fun saveNote(note: UserNote): Long = local.upsertNote(note)
     override suspend fun deleteNote(id: Long, nowMillis: Long) = local.softDeleteNote(id, nowMillis)
