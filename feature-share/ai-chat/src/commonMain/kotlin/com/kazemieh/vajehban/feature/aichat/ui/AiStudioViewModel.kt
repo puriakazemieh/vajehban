@@ -72,6 +72,9 @@ data class AiStudioState(
     val noWords: Boolean = false,
     val writingIssues: List<String> = emptyList(),
     val writingRewrite: String? = null,
+    val choices: List<String> = emptyList(),
+    val picked: Set<String> = emptySet(),
+    val level: String = "A1",
     // Story generator
     val generatedStoryDe: String? = null,
     val generatedStoryFa: String? = null,
@@ -96,6 +99,8 @@ sealed interface AiStudioIntent {
     data class WritingChanged(val value: String) : AiStudioIntent
     data object ToggleRegister : AiStudioIntent
     data object AnalyzeWriting : AiStudioIntent
+    data class Pick(val word: String) : AiStudioIntent
+    data class Level(val value: String) : AiStudioIntent
     data object GeneratePersonalizedStory : AiStudioIntent
     data class ScannerTextChanged(val value: String) : AiStudioIntent
     data object ExtractWordsFromScan : AiStudioIntent
@@ -141,7 +146,25 @@ class AiStudioViewModel(
         if (intent is AiStudioIntent.SelectTab || intent is AiStudioIntent.SelectScenario ||
             intent == AiStudioIntent.Close) cancelRequest()
         when (intent) {
-            is AiStudioIntent.SelectTab -> _state.update { it.copy(activeTab = intent.tab) }
+            is AiStudioIntent.SelectTab -> {
+                _state.update { it.copy(activeTab = intent.tab) }
+                if (intent.tab == AiStudioTab.STORY) loadChoices()
+            }
+            is AiStudioIntent.Pick -> _state.update { s ->
+                val word = intent.word
+                if (s.isBusy || word !in s.choices) s else s.copy(
+                    picked = when {
+                        word in s.picked -> s.picked - word
+                        s.picked.size < 6 -> s.picked + word
+                        else -> s.picked
+                    },
+                    consent = false, generatedStoryDe = null, generatedStoryFa = null,
+                )
+            }
+            is AiStudioIntent.Level -> _state.update {
+                if (it.isBusy) it else it.copy(level = intent.value, consent = false,
+                    generatedStoryDe = null, generatedStoryFa = null)
+            }
             is AiStudioIntent.SelectScenario -> _state.update {
                 it.copy(
                     selectedScenario = intent.scenario,
@@ -149,8 +172,8 @@ class AiStudioViewModel(
                     messages = listOf(AiChatMessage(false, intent.scenario.openingDe, intent.scenario.openingFa)),
                 )
             }
-            is AiStudioIntent.ChatInputChanged -> _state.update { it.copy(chatInput = intent.value) }
-            AiStudioIntent.UseHint -> _state.update { it.copy(chatInput = it.selectedScenario.hintDe) }
+            is AiStudioIntent.ChatInputChanged -> _state.update { it.copy(chatInput = intent.value, consent = false) }
+            AiStudioIntent.UseHint -> _state.update { it.copy(chatInput = it.selectedScenario.hintDe, consent = false) }
             is AiStudioIntent.Consent -> _state.update { it.copy(consent = intent.allowed) }
             AiStudioIntent.CancelRequest -> cancelRequest()
             is AiStudioIntent.Meaning -> _state.update { state ->
@@ -160,7 +183,7 @@ class AiStudioViewModel(
             }
             AiStudioIntent.SendChat -> sendRoleplayMessage()
             is AiStudioIntent.WritingChanged -> _state.update { it.copy(writingText = intent.value, writingRewrite = null, writingIssues = emptyList()) }
-            AiStudioIntent.ToggleRegister -> _state.update { it.copy(formalRegister = !it.formalRegister) }
+            AiStudioIntent.ToggleRegister -> _state.update { it.copy(formalRegister = !it.formalRegister, writingRewrite = null, writingIssues = emptyList()) }
             AiStudioIntent.AnalyzeWriting -> analyzeWriting()
             AiStudioIntent.GeneratePersonalizedStory -> generateStory()
             is AiStudioIntent.ScannerTextChanged -> _state.update { it.copy(scannerRawText = intent.value, scannedWords = emptyList()) }
@@ -169,7 +192,7 @@ class AiStudioViewModel(
                 s.copy(scannedWords = s.scannedWords.map { if (it.de == intent.de) it.copy(selected = !it.selected) else it })
             }
             AiStudioIntent.SaveScannedWordsToBag -> saveScannedWords()
-            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value) }
+            is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, toolResultFa = null) }
             AiStudioIntent.GenerateMnemonic -> generateMnemonic()
             AiStudioIntent.AnalyzeSyntax -> analyzeSyntax()
             AiStudioIntent.GenerateWeeklyDigest -> buildWeeklyDigest()
@@ -219,17 +242,26 @@ class AiStudioViewModel(
         }
     }
 
+    private fun loadChoices() {
+        request = viewModelScope.launch {
+            val words = leitnerRepository.observeAllCards().first().sortedBy { it.card.box }
+                .map { it.word.de.trim() }.filter { it.isNotBlank() }.distinct().take(12)
+            if (isActive) _state.update { s ->
+                if (words == s.choices && words.isNotEmpty()) s
+                else s.copy(choices = words, picked = words.take(3).toSet(), noWords = words.isEmpty(),
+                    level = preferences.snapshot.value.userLevel.takeIf { it in storyLevels } ?: "A1",
+                    consent = false, generatedStoryDe = null, generatedStoryFa = null)
+            }
+        }
+    }
+
     private fun generateStory() {
-        if (_state.value.isBusy || !_state.value.consent) return
+        val state = _state.value
+        if (state.isBusy || !state.consent || state.picked.isEmpty()) return
+        val picked = state.picked.toList()
+        val level = state.level
         _state.update { it.copy(isBusy = true, consent = false, requestFailed = false, noWords = false) }
         request = viewModelScope.launch {
-            val cards = leitnerRepository.observeAllCards().first()
-            val picked = cards.sortedBy { it.card.box }.take(6).map { it.word.de }
-            if (picked.isEmpty()) {
-                _state.update { it.copy(isBusy = false, noWords = true) }
-                return@launch
-            }
-            val level = preferences.snapshot.value.userLevel
             val reply = apiClient.requestAi(AiRequestDto(mode = "story", level = level, prompt = "story", contextWords = picked)).getOrNull()
             if (!isActive) return@launch
             _state.update {
@@ -268,7 +300,6 @@ class AiStudioViewModel(
     private fun saveScannedWords() {
         val chosen = _state.value.scannedWords.filter { it.selected }
         if (chosen.isEmpty() || chosen.any { it.fa.isBlank() }) return
-        if (chosen.isEmpty()) return
         viewModelScope.launch {
             val now = Clock.System.now().toEpochMilliseconds()
             chosen.forEach { w ->
@@ -300,19 +331,12 @@ class AiStudioViewModel(
     private fun analyzeSyntax() {
         val s = _state.value.toolWordInput.trim()
         if (s.isEmpty()) return
-        val tokens = s.split(" ").filter { it.isNotBlank() }
-        val hasNebensatz = tokens.any { it.lowercase() in setOf("weil", "dass", "obwohl", "wenn") }
         val breakdown = buildString {
-            appendLine("🔍 تحلیل ساختاری جمله:")
-            appendLine("• جایگاه ۱ (فاعل/قید): ${tokens.firstOrNull().orEmpty()}")
-            appendLine("• جایگاه ۲ (فعل اصلی): ${tokens.getOrNull(1).orEmpty()}")
-            if (hasNebensatz) appendLine("• تشخیص جمله‌ی پیرو (Nebensatz): فعل به انتهای جمله رفته است.")
-            val issues = GermanLinguistics.checkGermanTextOffline(s)
-            if (issues.isNotEmpty()) {
-                issues.forEach { appendLine("⚠️ ${it.messageFa}") }
-            } else {
-                appendLine("✅ ترتیب اجزای جمله استاندارد است.")
+            Regex("[A-Za-zÄÖÜäöüß]+").findAll(s).take(40).forEach { token ->
+                val entry = OfflineDictionaryEngine.lookupExactOrInflected(token.value)?.entry
+                appendLine(token.value + "  ·  " + (entry?.meaningsFa?.firstOrNull() ?: "—"))
             }
+            GermanLinguistics.checkGermanTextOffline(s).forEach { appendLine(it.messageFa) }
         }
         _state.update { it.copy(toolResultFa = breakdown) }
     }
@@ -365,3 +389,5 @@ private fun defaultScenarios() = listOf(
         hintDe = "Ich hätte gern eine Tasse Kaffee und ein Stück Kuchen, bitte.",
     ),
 )
+
+internal val storyLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")

@@ -45,6 +45,7 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AiStudioScreen(
+    initialTab: AiStudioTab,
     onNavigateBack: () -> Unit,
     onPlayTts: (String) -> Unit,
     onShowToast: (String) -> Unit,
@@ -53,6 +54,7 @@ fun AiStudioScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
 
+    LaunchedEffect(initialTab) { viewModel.onIntent(AiStudioIntent.SelectTab(initialTab)) }
     DisposableEffect(viewModel) {
         onDispose { viewModel.onIntent(AiStudioIntent.CancelRequest) }
     }
@@ -111,6 +113,25 @@ fun AiStudioScreen(
                 }
                 SceneImage(scene, 158.dp)
                 if (state.activeTab == AiStudioTab.ROLEPLAY || state.activeTab == AiStudioTab.STORY) {
+                    Text(stringResource(Res.string.coach_server), color = colors.muted, fontSize = 12.sp)
+                    if (state.activeTab == AiStudioTab.STORY) {
+                        Text(stringResource(Res.string.coach_pick), color = colors.ink, fontSize = 14.sp)
+                        listOf(state.choices, storyLevels).forEachIndexed { index, values ->
+                            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                values.forEach { value ->
+                                    val selected = if (index == 0) value in state.picked else value == state.level
+                                    androidx.compose.material3.FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            viewModel.onIntent(if (index == 0) AiStudioIntent.Pick(value) else AiStudioIntent.Level(value))
+                                        },
+                                        enabled = !state.isBusy && (index == 1 || selected || state.picked.size < 6),
+                                        label = { BidiText(value) },
+                                    )
+                                }
+                            }
+                        }
+                    }
                     if (state.isBusy) {
                         VajehbanSecondaryButton(stringResource(Res.string.ai_cancel), { viewModel.onIntent(AiStudioIntent.CancelRequest) })
                     } else {
@@ -236,13 +257,12 @@ fun AiStudioScreen(
 
                     AiStudioTab.STORY -> {
                         VajehbanCard(backgroundColor = colors.aiVioletTint, borderColor = colors.aiViolet.copy(alpha = 0.3f)) {
-                            Text("📖 قصه‌ساز هوشمند با لغات لایتنر تو", color = colors.aiViolet, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.coach_story), color = colors.aiViolet, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(6.dp))
-                            Text("هوش مصنوعی لغات موعددار جعبه‌ی ۱ تو را برمی‌دارد و یک داستان آلمانی در سطحت می‌سازد.", color = colors.textSecondary, fontSize = 12.sp)
                             Spacer(Modifier.height(10.dp))
                             VajehbanPrimaryButton(
-                                text = if (state.isBusy) "در حال ساخت..." else "✨ بساز با لغات من",
-                                enabled = state.consent && !state.isBusy,
+                                text = stringResource(if (state.isBusy) Res.string.coach_wait else Res.string.coach_make),
+                                enabled = state.consent && state.picked.isNotEmpty() && !state.isBusy,
                                 onClick = { viewModel.onIntent(AiStudioIntent.GeneratePersonalizedStory) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -304,6 +324,7 @@ fun AiStudioScreen(
                     }
 
                     AiStudioTab.TOOLS -> {
+                        Text(stringResource(Res.string.coach_limit), color = colors.muted, fontSize = 13.sp)
                         VajehbanCard {
                             Text("✨ ابزارهای هوشمند زبان‌آموزی", color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(8.dp))

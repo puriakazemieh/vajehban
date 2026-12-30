@@ -63,6 +63,8 @@ import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
 import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
 import com.kazemieh.vajehban.feature.aichat.di.aiPresentationModule
 import com.kazemieh.vajehban.feature.aichat.ui.AiStudioScreen
+import com.kazemieh.vajehban.feature.aichat.ui.CoachScreen
+import com.kazemieh.vajehban.feature.aichat.ui.AiStudioTab
 import com.kazemieh.vajehban.feature.courses.ui.CoursesScreen
 import com.kazemieh.vajehban.feature.courses.ui.coursesPresentationModule
 import com.kazemieh.vajehban.feature.dictionary.di.dictionaryPresentationModule
@@ -415,7 +417,18 @@ fun App(
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )
-                    is Screen.AiStudio, is Screen.AiWritingCoach, is Screen.AiScanner -> AiStudioScreen(
+                    is Screen.AiStudio, is Screen.AiWritingCoach, is Screen.AiScanner ->
+                        if (overlay is Screen.AiStudio && overlay.mode == "menu") CoachScreen(
+                            onBack = { popOverlay() },
+                            onTool = { pushOverlay(Screen.AiStudio(it.name)) },
+                            onVoice = { pushOverlay(Screen.Drill("pronun")) },
+                        ) else AiStudioScreen(
+                        initialTab = when (overlay) {
+                            Screen.AiWritingCoach -> AiStudioTab.WRITING
+                            Screen.AiScanner -> AiStudioTab.SCANNER
+                            else -> AiStudioTab.entries.find { it.name == (overlay as? Screen.AiStudio)?.mode }
+                                ?: AiStudioTab.ROLEPLAY
+                        },
                         onNavigateBack = { popOverlay() },
                         onPlayTts = { tts.speak(it) },
                         onShowToast = { toastMessage = it },

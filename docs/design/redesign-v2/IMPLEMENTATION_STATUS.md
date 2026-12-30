@@ -2,12 +2,12 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 50 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 27 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 51 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 26 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
 - 29 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۸۱**. منوی مربی و پیش‌نمایش واژه‌ها و رضایت هر درخواست بررسی شود.
+**ادامه از ردیف ۴۹**. جزئیات دوره، بازگشت از پرداخت و حالت عدم دسترسی کلاس و اشتراک.
 
 ## تغییرات و اختلاف‌های هفت مرحله
 
@@ -65,6 +65,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 دو اجرای فرمان تجمیعی در ۲ دقیقه و ۵۰ ثانیه و ۱ دقیقه و ۱۴ ثانیه موفق شد. ۴۷ تست بدون خطا یا پرش. [هدف، برنامه و کتاب](evidence/goals-books.jpg)، [فصل](evidence/chapters.jpg)، [برگشت به واژهٔ دوم و پاسخ](evidence/resume.jpg) و [متن شخصی](evidence/personal.jpg) روی Android ثبت شد. در متن ترکیبی نشانه‌گذاری عنوان آلمانی و چینش فهرست نیاز به اصلاح دارد. آزمون ذخیره و بازخوانی شناسه‌ها در preferences اجرا شد. محتوای مرجع جدیدی به‌عنوان دادهٔ کاربر ساخته نشد.
 
+### دور دوم، مرحلهٔ مربی
+
+بیلد تجمیعی در ۴۳ ثانیه و ۴۸ تست موفق. در تست سرور دو درخواست با سطح و متن یکسان و واژه‌های متفاوت اجرا شد. پاسخ شخصی دیگر در حافظهٔ مشترک قرار نمی‌گیرد. [ورودی مربی و قصه‌ساز](evidence/coach.jpg)، [تغییر سطح و وضعیت رضایت](evidence/consent-change.jpg) و [نگارش و ابزارها](evidence/coach-tools.jpg) در شبیه‌ساز بررسی شدند. ارسال واقعی، تشخیص تصویر و امتیازدهی انجام نشد. تب‌های افقی و محل دکمه‌های ارسال به تطبیق نیاز دارند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -115,7 +119,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |42|سفارش در کافه|`TaOZ3` / `x58XLi`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|پخش فایل و بازیابی موقعیت، گفتار مصنوعی به‌تنهایی کافی نیست|
 |43|یادداشت‌ها|`Tq8G1` / `s0jha`|موجود و نیازمند بازطراحی|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت|اولیه|اولیه|اجرا نشده|آزمون ذخیره و بازیابی یادداشت، پیوند هوشمند و صفحه‌کلید|
 |44|یادداشت جدید|`n7HnV9` / `y5NcLZ`|حالت یک صفحه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت|اولیه|اولیه|اجرا نشده|آزمون ذخیره و بازیابی یادداشت، پیوند هوشمند و صفحه‌کلید|
-|45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
+|45|گفتگوی هوشمند|`s0xFj` / `xytTE`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |46|متن‌های من|`TOuW9` / `i9GX5`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|ثبت و فهرست در دو تم|متن شخصی با انتخاب کاربر در یادداشت‌ها ذخیره می‌شود. کارت‌ها هم‌عرض نیستند|
 |47|متن‌خوان|`i8tVj1` / `Odlzn`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|متن واردشده در دو تم|ذخیرهٔ موقعیت پیاده شد. آزمون متن طولانی و بازیابی موقعیت در تغییر اندازه باز است|
 |48|موقعیت‌های روزمره|`Wpe6j` / `jqSro`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|باز|باز|اجرا نشده|تطبیق کنترل‌های تمرین با مرجع، آزمون خروج، تلاش مجدد و زمان‌سنج|
@@ -151,13 +155,13 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |78|شبیه‌ساز گوته|`MMxo9` / `yuF3z`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|باز|باز|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
 |79|خواندن گوته B1|`hiaWe` / `FPVYB`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
 |80|کارنامه آزمون|`WnfpS` / `pf2PI`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|اولیه|اولیه|اجرا نشده|آزمون‌های محلی محدود، اتصال بانک سؤال و ماندگاری کارنامه|
-|81|مربی هوشمند|`jjNn6` / `jc40s`|موجود و نیازمند بازطراحی|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|اولیه|اولیه|اجرا نشده|آزمون رضایت، لغو و خطای شبکه، تطبیق ابزارها|
-|82|مکالمه در شهرداری|`TIL6a` / `Q0tYR`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
-|83|مربی نگارش|`bUN96` / `EvFg8`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
+|81|مربی هوشمند|`jjNn6` / `jc40s`|موجود و نیازمند بازطراحی|[CoachScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/CoachScreen.kt)|کاوش ← مربی هوشمند|مشاهده|مشاهده|باز کردن ابزارها و بازگشت|فهرست و مسیرها فعال. تصویر سربرگ و ترتیب ابزارها با مرجع اختلاف دارد|
+|82|مکالمه در شهرداری|`TIL6a` / `Q0tYR`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← هم‌صحبت|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
+|83|مربی نگارش|`bUN96` / `EvFg8`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← نگارش|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |84|اصلاح نگارش|`o8ITiV` / `g2kXu`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
-|85|تحلیل جمله|`Zorwa` / `VdvER`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
+|85|تحلیل جمله|`Zorwa` / `VdvER`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← تحلیل جمله|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|معنی از فرهنگ محلی و خطاهای شناخته‌شده. نقش دستوری و تحلیل معتبر جمله نیازمند موتور زبان|
 |86|ارزیابی تلفظ|`g6c64` / `xixI4`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
-|87|قصه‌ساز|`fygnc` / `RoTFk`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
+|87|قصه‌ساز|`fygnc` / `RoTFk`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← قصه‌ساز|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|انتخاب تا شش واژه و سطح و رضایت نوبتی. نیازمند مولد واقعی، پاسخ آزمایشی سرور الگویی است|
 |88|سفر آخر هفته|`VOof5` / `MHCCj`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |89|تصویر ذهنی|`dgQ3X` / `xS1tL`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |90|چالش گفتاری|`x1DBF3` / `t1u3Z`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
@@ -184,7 +188,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |111|پادکست روزانه|`G583R` / `rPSFI`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
 |112|خواندن هم‌زمان|`P1j7dC` / `N1GCM`|نیازمند توسعه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|اتصال منبع، حفظ موقعیت متن و آزمون بازگشت از جزئیات|
 |113|وارد کردن کتاب|`BzeW2` / `L08S1`|نیازمند توسعه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|باز|باز|اجرا نشده|انتخاب فایل واقعی، فرمت‌ها و ماندگاری منبع|
-|114|اسکن متن|`IbNVK` / `OTffO`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|فعلاً متن چسبانده‌شده، نیازمند OCR و مجوز دوربین|
+|114|اسکن متن|`IbNVK` / `OTffO`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← اسکنر|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|فعلاً متن چسبانده‌شده، نیازمند OCR و مجوز دوربین|
 |115|یادداشت هوشمند|`JOe90` / `U8x2s`|نیازمند توسعه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت|باز|باز|اجرا نشده|آزمون ذخیره و بازیابی یادداشت، پیوند هوشمند و صفحه‌کلید|
 |116|دانلودها|`ReISK` / `qf0Uj`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|خانه ← تنظیمات|باز|باز|اجرا نشده|اتصال دانلود واقعی، لغو، بررسی فایل و مصرف فضا|
 |117|همراه کتاب درسی|`gK17r` / `D6s8Tm`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← کتاب‌های مرجع|اولیه|اولیه|اجرا نشده|مسیر فصل و کارت مشترک فعال، جزئیات اختصاصی همراه کتاب باز است|

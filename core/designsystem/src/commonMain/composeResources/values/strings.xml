@@ -318,4 +318,17 @@
     <string name="study_pairs">هم‌آیندها</string>
     <string name="study_review_errors">تمرین اشتباهات</string>
     <string name="study_proposal">برنامهٔ پیشنهادی بر اساس هدف انتخابی تو</string>
+    <string name="coach_menu">ابزار تمرینت را انتخاب کن</string>
+    <string name="coach_syntax">تحلیل جمله</string>
+    <string name="coach_talk">گفت‌وگو در موقعیت‌های واقعی</string>
+    <string name="coach_story">داستان با واژه‌های من</string>
+    <string name="coach_write">بررسی آفلاین و بازنویسی</string>
+    <string name="coach_scan">استخراج واژه از متن</string>
+    <string name="coach_tools">تحلیل واژه و مرور هفتگی</string>
+    <string name="coach_voice">تکرار با صدای خودت</string>
+    <string name="coach_server">این نسخه پاسخ‌های الگویی از سرور آزمایشی می‌گیرد.</string>
+    <string name="coach_pick">واژه‌ها و سطح ارسالی را پیش از تأیید بررسی کن.</string>
+    <string name="coach_make">ساخت داستان</string>
+    <string name="coach_wait">در حال ساخت…</string>
+    <string name="coach_limit">تحلیل آفلاین فقط معنی واژه‌های شناخته‌شده و برخی خطاها را نشان می‌دهد.</string>
 </resources>

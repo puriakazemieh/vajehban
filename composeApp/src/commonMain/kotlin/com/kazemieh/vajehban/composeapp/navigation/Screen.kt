@@ -36,7 +36,7 @@ sealed class Screen {
     @Serializable data class VideoPlayer(val videoId: Long) : Screen()
     @Serializable data class CourseDetail(val courseId: Long) : Screen()
     @Serializable data class Checkout(val courseId: Long) : Screen()
-    @Serializable data class AiStudio(val mode: String = "chat", val scenarioId: String? = null) : Screen()
+    @Serializable data class AiStudio(val mode: String = "menu", val scenarioId: String? = null) : Screen()
     @Serializable data object AiWritingCoach : Screen()
     @Serializable data object AiScanner : Screen()
     @Serializable data object Notes : Screen()

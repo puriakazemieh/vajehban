@@ -82,6 +82,11 @@ fun Application.vajehbanModule() {
         // Phase 32: AI Proxy with cache and deterministic pedagogical fallback
         post("/api/v1/ai/respond") {
             val req = call.receive<AiPromptRequest>()
+            // The shared prompt cache must never contain a learner's personal vocabulary.
+            if (req.contextWords.isNotEmpty() || req.mode == "story") {
+                call.respond(buildPedagogicalAiResponse(req))
+                return@post
+            }
             val cacheKey = "${req.mode}|${req.level}|${req.prompt.trim().lowercase()}"
             aiCache[cacheKey]?.let { cached ->
                 call.respond(cached.copy(cached = true))

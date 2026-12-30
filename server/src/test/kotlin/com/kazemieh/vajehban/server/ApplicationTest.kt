@@ -14,6 +14,19 @@ import kotlin.test.assertTrue
 
 class ApplicationTest {
     @Test
+    fun storiesDoNotSharePersonalVocabulary() = testApplication {
+        application { vajehbanModule() }
+        suspend fun story(word: String) = client.post("/api/v1/ai/respond") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"mode":"story","level":"A2","prompt":"story","contextWords":["$word"]}""")
+        }.bodyAsText()
+        assertTrue("Nordlicht" in story("Nordlicht"))
+        val next = story("Reise")
+        assertTrue("Reise" in next && "Nordlicht" !in next)
+    }
+
+
+    @Test
     fun healthAndAiAndSyncAndOtaEndpointsWork() = testApplication {
         application { vajehbanModule() }
 
