@@ -7,9 +7,9 @@
 - 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۲۹**. واژهٔ روز و خانوادهٔ واژه‌ها. مطالعهٔ کیف در ردیف ۲۸ در همین دور بررسی شد.
+**ادامه از ردیف ۳۱**. فهرست گرامر و جزئیات، خواندن و شنیداری در کتابخانه.
 
-در دور سوم ۳۰ ردیف (۱ تا ۲۸، ۶۴ و ۶۵) تغییر و دوباره بررسی شد. برای ۷۶ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
+در دور سوم ۳۲ ردیف (۱ تا ۳۰، ۶۴ و ۶۵) تغییر و دوباره بررسی شد. برای ۷۴ ردیف دیگر از ۱۰۶ مورد مشاهده‌شده، بازبینی این دور باقی است.
 
 ## درخواست بعد از تکمیل بازطراحی ۱۳۲ ردیف
 
@@ -171,6 +171,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 - [نتایج تعاملی](evidence/exercise40.jpg). دستهٔ شش‌تایی شنیداری به پایان رسید. هر شش جفت تطبیق درست انتخاب شدند و امتیاز ۶ از ۶ بود. در دیکته ä برای Arbeit رد و Buch برای کتاب پذیرفته شد. در اجرای میانی دسترسی به ارتفاع از محدودهٔ نادرست Compose باعث شکست کامپایل شد. پس از اصلاح، راهنمای جمله در هر دو تم به‌طور کامل دیده شد.
 - بیلد تجمیعی آفلاین ابتدا ۳۶ ثانیه و پس از رفع بریدگی راهنمای زیر جمله ۵ ثانیه طول کشید. ۶۰ تست JVM و سرور بدون خطا، شکست یا پرش. دو تست جدید محدودیت عبور از سؤال و زمان واقعی کلیپ را پوشش می‌دهند. Debug اندروید ساخته شد، JS و iOS Simulator arm64 فقط کامپایل شدند.
 
+### دور سوم، واژهٔ روز و خانواده‌ها
+
+- [واژهٔ روز](evidence/day41.jpg) و [خانواده‌ها](evidence/family41.jpg). دکمهٔ پایین به مقصد واقعی متصل است. از سه‌نقطهٔ روز فرم جمله باز می‌شود. در خانواده‌ها از همان محل افزودن به لایتنر در دسترس است.
+- [تست تعاملی](evidence/path41.jpg). با افزودن groß تعداد واژه‌های کیف از سه به چهار رسید. در نخستین اجرا پس از واژهٔ روز هنگام ورود به خانواده‌ها Compose در حذف گرهٔ قدیمی بسته شد. پس از جداسازی ترکیب بر اساس نوع تمرین، بیلد دوباره در ۹ ثانیه موفق شد. همان مسیر شامل فرم جمله و کیف تا خانوادهٔ Arbeit و انتخاب Freund و ورود به سؤال der Freund بدون خطا طی شد. پیوند klein از متضادهای فرهنگ محلی به واژهٔ روز اضافه شد.
+- بیلد آفلاین در ۲۱ ثانیه موفق شد و ۶۰ تست JVM و سرور بدون شکست، پرش یا خطا بودند. این مرحله تست واحد اضافه نکرد. بررسی دستی در Android انجام شد. JS و iOS Simulator فقط کامپایل شدند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -205,8 +211,8 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |26|تطبیق واژه‌ها|`Z9aeOM` / `LVp2P`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← تمرین ← تطبیق|مشاهده|مشاهده|دو تم، انتخاب آلمانی و سپس فارسی|آزمون کار با صفحه‌کلید و جفت‌سازی از سمت فارسی باز است|
 |27|دیکته|`X9e5Q` / `Qc76X`|حالت یک صفحه|[FocusDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/FocusDrillScreen.kt)|خانه ← املا|مشاهده|مشاهده|دو تم، ورودی و بررسی پاسخ|پخش آهسته متصل است. کیفیت صدای خروجی و سرعت عملی روی دستگاه‌ها تأیید نشده است|
 |28|مطالعه کیف لغت|`QkaO4` / `w9E7j`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|کیف ← مطالعه|مشاهده|مشاهده|دو تم، ورق، Back، پایان سه کارت|تلفظ متصل اما صدای خروجی شنیده نشده. بررسی متن بلند و تصویر وابسته به واژه باز است|
-|29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|خانه ← تمرین|مشاهده|مشاهده|حفظ پیش‌نویس|عرض کارت اصلاح شد. حالت واژهٔ خالی و ذخیره از تمرین باز است|
-|30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[PracticeScreens.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/PracticeScreens.kt)|تمرین سریع ← واژگان|مشاهده|مشاهده|دو تم Android|افزودن و تمرین گروهی فعال. اتمام تمرین و دادهٔ تکراری باز است|
+|29|واژه روز|`sDlyw` / `kZbwJ`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← واژهٔ روز|مشاهده|مشاهده|دو تم، افزودن به کیف و فرم جمله|فقط داده‌های موجود مدخل و خانوادهٔ واژه نشان داده می‌شوند. تصویر موضوعی مستقل، حالت خالی و خطای نوشتن نیاز به بررسی دارند|
+|30|خانواده واژه‌ها|`X0fxK` / `o2bDe`|حالت یک صفحه|[VocabularyDrillScreen.kt](../../../feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/VocabularyDrillScreen.kt)|خانه ← تمرین ← واژگان ← کارت‌های هم‌خانواده|مشاهده|مشاهده|دو تم، انتخاب خانواده و ورود به تمرین|خانواده‌های موجود حفظ شده‌اند. آزمون ذخیرهٔ گروهی و صدای خروجی باز است|
 |31|گرامر|`Ob1Wo` / `idAMU`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← گرامر|مشاهده|مشاهده|دو تم و Back|جست‌وجو و سطح، آزمون فیلترهای خالی باز است|
 |32|حرف تعریف اسم‌ها|`WzduQ` / `QVaVV`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← گرامر ← حرف تعریف|مشاهده|مشاهده|دو تم و Back|اتصال به تمرین موجود، مثال‌های تعاملی با مرجع تفاوت دارند|
 |33|متن‌های خواندنی|`JfpEA` / `kUKtQ`|حالت یک صفحه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← متن‌های خواندنی|مشاهده|مشاهده|دو تم و Back|فیلتر سطح، عنوان و متن. آزمون ترکیب دو فیلتر باز است|

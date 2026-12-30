@@ -74,6 +74,12 @@ data class PracticeDrillState(
     val lastClip: RecordedClip? = null,
     // Word of Day sentence builder
     val dailyWord: Word? = null,
+    val dailyLoading: Boolean = false,
+    val dailyFailed: Boolean = false,
+    val dailySaving: Boolean = false,
+    val dailySaved: Boolean = false,
+    val dailySaveFailed: Boolean = false,
+    val familyIndex: Int = 0,
     val userSentence: String = "",
     val sentenceFeedback: String? = null,
 )
@@ -104,6 +110,8 @@ sealed interface PracticeIntent {
     data class AddFamilyToLeitner(val family: WordFamily) : PracticeIntent
     data class UserSentenceChanged(val value: String) : PracticeIntent
     data object CheckUserSentence : PracticeIntent
+    data object SaveDaily : PracticeIntent
+    data class SelectFamily(val index: Int) : PracticeIntent
     data object ToggleHint : PracticeIntent
     data class Speak(val text: String, val slow: Boolean = false) : PracticeIntent
     data object Leave : PracticeIntent
@@ -185,6 +193,10 @@ class PracticeViewModel(
             is PracticeIntent.AddFamilyToLeitner -> addFamily(intent.family)
             is PracticeIntent.UserSentenceChanged -> _state.update { it.copy(userSentence = intent.value) }
             PracticeIntent.CheckUserSentence -> evaluateSentence()
+            PracticeIntent.SaveDaily -> saveDaily()
+            is PracticeIntent.SelectFamily -> if (intent.index in PracticeCatalog.wordFamilies.indices) {
+                _state.update { it.copy(familyIndex = intent.index) }
+            }
             PracticeIntent.ToggleHint -> _state.update { it.copy(showingHint = !it.showingHint) }
             is PracticeIntent.Speak -> if (!state.value.isRecording) viewModelScope.launch {
                 _effect.send(PracticeEffect.PlayTts(intent.text, intent.slow))
@@ -316,10 +328,16 @@ class PracticeViewModel(
             }
             "everyday", "situations" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
             "wordday" -> {
-                _state.value = base
+                _state.value = base.copy(dailyLoading = true)
                 wordJob = viewModelScope.launch {
-                    val word = leitnerUseCases.dailyWord()
-                    _state.update { it.copy(dailyWord = word) }
+                    try {
+                        val word = leitnerUseCases.dailyWord()
+                        _state.update { it.copy(dailyLoading = false, dailyWord = word) }
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        _state.update { it.copy(dailyLoading = false, dailyFailed = true) }
+                    }
                 }
             }
             else -> _state.value = base.copy(title = "تمرین سریع", mcItems = DrillEngine.buildGenderDrill(6))
@@ -532,6 +550,24 @@ class PracticeViewModel(
                 leitnerUseCases.addWord(Word(de = de, fa = fa, article = art, tags = listOf(pack.title)), toBag = true, nowMillis = now)
             }
             _effect.send(PracticeEffect.ShowToast("${pack.words.size.toFa()} لغت از «${pack.title}» به کیف لغت اضافه شد"))
+        }
+    }
+
+    private fun saveDaily() {
+        val current = state.value
+        val word = current.dailyWord ?: return
+        if (current.dailySaving || current.dailySaved || current.drillType != "wordday") return
+        val session = generation
+        _state.update { it.copy(dailySaving = true, dailySaveFailed = false) }
+        viewModelScope.launch {
+            try {
+                leitnerUseCases.addWord(word, toBag = true, nowMillis = Clock.System.now().toEpochMilliseconds())
+                if (session == generation) _state.update { it.copy(dailySaving = false, dailySaved = true) }
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                if (session == generation) _state.update { it.copy(dailySaving = false, dailySaveFailed = true) }
+            }
         }
     }
 

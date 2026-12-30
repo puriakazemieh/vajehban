@@ -704,4 +704,10 @@
     <string name="p40_sub">پاسخ درست</string>
     <string name="p40_hint">راهنما</string>
     <string name="p40_done">تمرین تمام شد</string>
+    <string name="d41_family">خانوادهٔ واژه‌ها</string>
+    <string name="d41_saved">به کیف لغت اضافه شد</string>
+    <string name="d41_saving">در حال ذخیره</string>
+    <string name="d41_save_error">ذخیره انجام نشد. دوباره تلاش کن.</string>
+    <string name="d41_plural">جمع %1$s</string>
+    <string name="d41_load_error">دریافت واژهٔ روز ناموفق بود</string>
 </resources>
