@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -585,7 +586,7 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
         stringResource(if (listen) Res.string.drill_arrange else Res.string.drill_sentence),
         { send(PracticeIntent.Close) },
         if (!state.isAnswered && !state.isDone && state.arrangeSelected.isNotEmpty()) stringResource(Res.string.a39_restart) else null,
-        { state.arrangeSelected.indices.reversed().forEach { send(PracticeIntent.RemoveArrangeToken(it)) } },
+        { send(PracticeIntent.ResetArrangement) },
     )
     if (state.isDone) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(18.dp)) {
@@ -603,20 +604,21 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.a39_instruction), Modifier.weight(1f),
+                Text(stringResource(if (listen) Res.string.arrange_listen_instruction else Res.string.a39_instruction), Modifier.weight(1f),
                     fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = colors.ink)
                 Text(stringResource(Res.string.review_queue_position, position.toFa(), total.toFa()),
                     color = colors.brand, fontSize = 13.sp)
             }
             ExamProgressBar(position.toFloat() / total)
             if (listen) {
-                VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                    Column(Modifier.fillMaxWidth().padding(vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp, backgroundColor = colors.lavender,
+                    borderColor = Color.Transparent, contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         androidx.compose.material3.FilledIconButton(
-                            { send(PracticeIntent.Speak(item.tokens.joinToString(" "))) }, Modifier.size(68.dp),
+                            { send(PracticeIntent.Speak(item.tokens.joinToString(" "))) }, Modifier.size(76.dp),
                             colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = colors.primary),
-                        ) { Icon(VajehbanIcons.Speaker, stringResource(Res.string.a39_speak), tint = Color.White) }
-                        Text(stringResource(Res.string.dr9_repeat), color = colors.brand)
+                        ) { Icon(VajehbanIcons.Speaker, stringResource(Res.string.a39_speak), Modifier.size(34.dp), tint = Color.White) }
+                        Text(stringResource(Res.string.arrange_replay), color = colors.brand, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
@@ -624,17 +626,27 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
             }
             if (!listen || state.isAnswered) Text(item.fa, Modifier.fillMaxWidth(), color = colors.ink, textAlign = TextAlign.Center,
                 fontSize = 21.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold)
-            Column(Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(20.dp)).padding(16.dp),
+            Column(Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(20.dp)).padding(if (listen) 16.dp else 20.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
                 ) {
-                    FlowRow(Modifier.fillMaxWidth().heightIn(min = 44.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         state.arrangeSelected.forEachIndexed { index, token ->
-                            BidiText(token, Modifier.clip(RoundedCornerShape(8.dp)).clickable(
-                                enabled = !state.isAnswered, onClickLabel = stringResource(Res.string.a39_remove, token)
-                            ) { send(PracticeIntent.RemoveArrangeToken(index)) }.padding(horizontal = 4.dp, vertical = 9.dp),
-                                color = colors.brand, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                            androidx.compose.runtime.key(state.chosenSlots[index]) {
+                                Box(
+                                    Modifier.testTag("arranged-token-$index")
+                                        .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                                        .clip(RoundedCornerShape(8.dp)).clickable(
+                                            enabled = !state.isAnswered,
+                                            role = Role.Button,
+                                            onClickLabel = stringResource(Res.string.a39_remove, token),
+                                        ) { send(PracticeIntent.RemoveArrangeToken(index)) }.padding(horizontal = 4.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    BidiText(token, color = colors.brand, fontSize = if (listen) 22.sp else 23.sp, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
                         }
                     }
                 }
@@ -654,14 +666,14 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
                         val index = row * columns + offset
                         val available = index !in state.chosenSlots && !state.isAnswered
                         Box(Modifier.weight(1f).testTag("sentence-slot-$index").heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
-                            .background(if (available) colors.lavender else colors.secondary)
+                            .background(if (!available) colors.secondary else if (listen) colors.surface else colors.lavender)
                             .clickable(enabled = available, role = Role.Button) { send(PracticeIntent.PickArrangeToken(index)) }
                             .padding(6.dp), contentAlignment = Alignment.Center) {
-                            BidiText(token, color = if (available) colors.brand else colors.muted,
+                            BidiText(token, color = if (!available) colors.muted else if (listen) colors.ink else colors.brand,
                                 fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         }
                     }
-                    repeat(columns - tokens.size) { Spacer(Modifier.weight(1f)) }
+                    if (!listen) repeat(columns - tokens.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
         }

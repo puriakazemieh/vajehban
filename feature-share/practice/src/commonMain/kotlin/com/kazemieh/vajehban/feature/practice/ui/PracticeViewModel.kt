@@ -111,6 +111,7 @@ sealed interface PracticeIntent {
     data class SelectOption(val index: Int) : PracticeIntent
     data class PickArrangeToken(val index: Int) : PracticeIntent
     data class RemoveArrangeToken(val index: Int) : PracticeIntent
+    data object ResetArrangement : PracticeIntent
     data object CheckArrange : PracticeIntent
     data class DictationChanged(val value: String) : PracticeIntent
     data object CheckDictation : PracticeIntent
@@ -189,6 +190,10 @@ class PracticeViewModel(
             }
             is PracticeIntent.PickArrangeToken -> pickToken(intent.index)
             is PracticeIntent.RemoveArrangeToken -> removeToken(intent.index)
+            PracticeIntent.ResetArrangement -> _state.update {
+                if (it.isDone || it.isAnswered || it.arrangeItems.isEmpty()) it
+                else it.copy(chosenSlots = emptyList())
+            }
             PracticeIntent.CheckArrange -> checkArrange()
             is PracticeIntent.DictationChanged -> _state.update { if (it.isAnswered) it else it.copy(dictationInput = intent.value) }
             PracticeIntent.CheckDictation -> checkDictation()

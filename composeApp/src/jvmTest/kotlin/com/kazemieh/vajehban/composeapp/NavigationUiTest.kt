@@ -1039,6 +1039,45 @@ class NavigationUiTest {
                 escape()
                 tab(MainTab.HOME).assertIsSelected()
             }
+            val sentences = com.kazemieh.vajehban.drill.GermanDrillPools.sentencePool
+            for (type in listOf("sentenceBuild", "listenArrange")) {
+                open(Screen.Drill(type), "بررسی جمله")
+                val seen = mutableSetOf<String>()
+                repeat(sentences.size) { index ->
+                    val item = if (type == "listenArrange") {
+                        val beforePlay = spoken.size
+                        onNodeWithContentDescription("پخش جملهٔ آلمانی").performScrollTo().performClick()
+                        waitUntil(timeoutMillis = 5000) { spoken.size > beforePlay }
+                        sentences.single { it.tokens.joinToString(" ") == spoken.last() }
+                    } else sentences.single { visibleText(it.fa) }
+                    assertTrue(seen.add(item.fa))
+                    if (index == 0) {
+                        onNodeWithTag("sentence-slot-0").performScrollTo().performClick()
+                        onNodeWithTag("sentence-slot-1").performScrollTo().performClick()
+                        onNodeWithTag("arranged-token-0").performScrollTo().performClick()
+                        onNodeWithTag("sentence-slot-0").assertIsEnabled()
+                        onNodeWithTag("sentence-slot-1").assertIsNotEnabled()
+                        onNodeWithContentDescription("از اول بچین").performClick()
+                        onNodeWithTag("sentence-slot-1").assertIsEnabled()
+                    }
+                    val order = if (index == 0) item.tokens.reversed() else item.tokens
+                    order.forEach { token ->
+                        onNode(hasText(com.kazemieh.vajehban.designsystem.components.isolateLtr(token)) and
+                            hasClickAction() and isEnabled()).performScrollTo().performClick()
+                    }
+                    onNodeWithText("بررسی جمله").assertIsDisplayed().performClick()
+                    val message = if (index == 0) "ترتیب درست" else "جمله درست است"
+                    onNodeWithText(message).performScrollTo().assertIsDisplayed()
+                    if (index == 0) captureThemes(type + "Feedback")
+                    onNodeWithText("بعدی").assertIsDisplayed().performClick()
+                }
+                awaitText("تمرین تمام شد")
+                onNodeWithText("۱۱ پاسخ درست از ۱۲ سؤال").assertExists()
+                onNodeWithText("تمرین دوباره").performScrollTo().performClick()
+                onNodeWithText("بررسی جمله").assertIsNotEnabled()
+                escape()
+                tab(MainTab.HOME).assertIsSelected()
+            }
             longExam.set(true)
             open(Screen.BagExam, "معنی واژه چیست؟")
             repeat(7) { index ->

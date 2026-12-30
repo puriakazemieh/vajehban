@@ -1105,4 +1105,6 @@
     <string name="exam_old_wrong">پاسخ قبلی نادرست بود.</string>
     <string name="exam_this_run">همین آزمون</string>
     <string name="exam_praise">عالی بود، %1$s!</string>
+    <string name="arrange_listen_instruction">کلمات را به ترتیب صدا بچین</string>
+    <string name="arrange_replay">پخش دوباره</string>
 </resources>
