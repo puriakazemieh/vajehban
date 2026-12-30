@@ -440,9 +440,8 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(stringResource(Res.string.lib_progress, (page + 1).toFa(), pages.size.coerceAtLeast(1).toFa()), color = c.brand)
-            LinearProgressIndicator(progress = { (page + 1f) / pages.size.coerceAtLeast(1) },
-                modifier = Modifier.fillMaxWidth(), color = c.brand, trackColor = c.lavender)
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExamProgressBar((page + 1f) / pages.size.coerceAtLeast(1))
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(0.75f, 1f, 1.25f).forEach { speed ->
                     FilterChip(s.audioSpeed == speed, { stop(); send(LibraryIntent.SetAudioSpeed(speed)) },
                         label = { Text(if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×") })
@@ -452,29 +451,32 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
                 IconButton({ play(text, s.audioSpeed) }, enabled = text.isNotBlank()) {
                     Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read), tint = c.brand)
                 }
-                BidiText(story.titleDe, Modifier.weight(1f), color = c.ink, fontSize = 22.sp,
+                BidiText(story.titleDe, Modifier.weight(1f), color = c.ink, fontSize = 25.sp,
                     fontWeight = FontWeight.Bold, forceLtr = story.titleDe.none { it in '؀'..'ۿ' })
             }
             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     tokens.forEach { token ->
-                        val clean = token.trim('.', ',', '!', '?', ';', ':').lowercase()
+                        val term = token.readingTerm()
+                        val clean = term?.lowercase().orEmpty()
                         val tint = when (s.knownLexemes[clean]) {
                             LexemeStatus.SEEN -> c.lexemeSeenBg
                             LexemeStatus.LEARNING -> c.lexemeLearningBg
                             else -> androidx.compose.ui.graphics.Color.Transparent
                         }
-                        BidiText(token, Modifier.background(tint).clickable {
-                            send(LibraryIntent.CycleLexemeMastery(token))
-                            word(token)
-                        }, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                        val action = if (term == null) Modifier else Modifier.clickable(role = Role.Button) {
+                            send(LibraryIntent.CycleLexemeMastery(term))
+                            word(term)
+                        }
+                        BidiText(token, Modifier.background(tint).then(action),
+                            color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }
             var entryIndex by remember(story.id, page, words) { mutableIntStateOf(0) }
             words.getOrNull(entryIndex)?.let { entry ->
-                Column(Modifier.fillMaxWidth().background(c.lavender, RoundedCornerShape(18.dp)).padding(14.dp),
+                Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (words.size > 1) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
@@ -489,9 +491,17 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
                             }
                         }
                     }
-                    StudyExample(listOfNotNull(entry.article, entry.lemma).joinToString(" "), entry.meaningsFa.first(), play)
+                    val term = listOfNotNull(entry.article, entry.lemma).joinToString(" ")
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { play(term, s.audioSpeed) },
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BidiText(term, Modifier.weight(1f), color = c.ink, textAlign = TextAlign.Left,
+                            fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, term), Modifier.size(23.dp), c.brand)
+                    }
+                    Text(listOf(entry.meaningsFa.first(), entry.pos).filterNotNull().filter { it.isNotBlank() }
+                        .joinToString("  •  "), color = c.ink, fontSize = 16.sp)
                     entry.plural?.takeIf { it.isNotBlank() }?.let {
-                        Text(stringResource(Res.string.dict_plural, it), color = c.ink)
+                        Text(stringResource(Res.string.dict_plural, it), color = c.muted, fontSize = 15.sp)
                     }
                     val key = story.id to entry.lemma
                     if (s.personalOnly && story.id < 0) {

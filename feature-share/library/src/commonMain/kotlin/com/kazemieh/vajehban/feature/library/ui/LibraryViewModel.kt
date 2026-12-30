@@ -19,7 +19,7 @@ import kotlin.time.Clock
 
 // Bound the number of composables for single-line imports.
 internal fun readerSections(paragraphs: List<Pair<String, String>>): List<List<String>> =
-    paragraphs.asSequence().flatMap { it.first.splitToSequence(Regex("""\s+""")) }
+    paragraphs.asSequence().flatMap { it.first.readingTokens() }
         .filter { it.isNotBlank() }.chunked(80).toList()
 
 private const val READER_TAG = "vajehban:reader:v2"

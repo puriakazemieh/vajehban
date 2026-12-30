@@ -330,7 +330,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                             }
                         }
                     }
-                    SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 152.dp else 162.dp)
+                    SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 150.dp else 162.dp)
                     if (!daily) Text(stringResource(Res.string.p48_migration), color = colors.ink)
                     val packs = situationList(daily, state.packLevel, state.search)
                     if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
@@ -338,7 +338,9 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                     packs.forEachIndexed { index, pack ->
                         val (ink, tint) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
                             colors.orange to colors.amber, colors.pink to colors.rose)[index % 4]
-                        VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(PracticeIntent.ExpandPack(pack.id)) }) {
+                        VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
+                            onClick = { viewModel.onIntent(PracticeIntent.ExpandPack(pack.id)) }) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Box(Modifier.size(44.dp).background(tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
                                     Icon(when {

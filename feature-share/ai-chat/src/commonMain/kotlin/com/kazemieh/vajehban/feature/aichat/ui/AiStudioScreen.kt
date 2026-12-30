@@ -13,6 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -182,8 +185,14 @@ fun AiStudioScreen(
                     if (state.isBusy) {
                         VajehbanSecondaryButton(stringResource(Res.string.ai_cancel), { viewModel.onIntent(AiStudioIntent.CancelRequest) })
                     } else {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(state.consent, { viewModel.onIntent(AiStudioIntent.Consent(it)) })
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(state.consent, role = Role.Checkbox) {
+                                viewModel.onIntent(AiStudioIntent.Consent(it))
+                            }.padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            androidx.compose.material3.Checkbox(state.consent, onCheckedChange = null)
                             Text(stringResource(Res.string.ai_permission), color = colors.muted, fontSize = 13.sp)
                         }
                     }
@@ -200,8 +209,9 @@ fun AiStudioScreen(
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(if (active) colors.aiVioletTint else colors.card)
                                         .border(1.dp, if (active) colors.aiViolet else colors.border, RoundedCornerShape(10.dp))
-                                        .clickable { viewModel.onIntent(AiStudioIntent.SelectScenario(sc)) }
-                                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                                        .selectable(active, role = Role.Tab) { viewModel.onIntent(AiStudioIntent.SelectScenario(sc)) }
+                                        .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 7.dp),
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     Text("${sc.title} (${sc.level})", color = if (active) colors.aiViolet else colors.textSecondary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
@@ -447,8 +457,14 @@ fun AiStudioScreen(
                     VajehbanTextField(state.chatInput, { viewModel.onIntent(AiStudioIntent.ChatInputChanged(it)) },
                         stringResource(Res.string.r45_reply), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
                     if (state.chatInput.isNotBlank() && !state.isBusy) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            androidx.compose.material3.Checkbox(state.consent, { viewModel.onIntent(AiStudioIntent.Consent(it)) })
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(state.consent, role = Role.Checkbox) {
+                                viewModel.onIntent(AiStudioIntent.Consent(it))
+                            }.padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            androidx.compose.material3.Checkbox(state.consent, onCheckedChange = null)
                             Text(stringResource(Res.string.ai_permission), color = colors.muted, fontSize = 13.sp)
                         }
                     }

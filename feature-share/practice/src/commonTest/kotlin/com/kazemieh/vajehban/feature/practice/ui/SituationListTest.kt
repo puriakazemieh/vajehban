@@ -6,6 +6,14 @@ import kotlin.test.assertTrue
 
 class SituationListTest {
     @Test
+    fun searchNormalizesBothTheTermAndTheTopic() {
+        assertEquals("sp_hotel", situationList(true, "A1", "SCHLUESSEL").single().id)
+        assertEquals("sp_cafe", situationList(true, "A1", "در كافه").single().id)
+        assertEquals("sp_transit", situationList(true, "A2", "خريد‌بليت").single().id)
+        assertTrue(situationList(true, "A2", "SCHLUESSEL").isEmpty())
+    }
+
+    @Test
     fun everydayPacksCanBeFilteredInBothLanguages() {
         assertEquals(dailyBands.keys, dailyTopics.keys)
         assertEquals("sp_transit", situationList(true, "A2", "خرید بلیت").single().id)

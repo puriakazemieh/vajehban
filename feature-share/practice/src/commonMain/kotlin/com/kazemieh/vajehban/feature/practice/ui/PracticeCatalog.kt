@@ -58,12 +58,15 @@ internal val dailyTopics = mapOf(
 internal fun situationList(daily: Boolean, level: String?, search: String): List<SituationPack> {
     val all = PracticeCatalog.situationPacks
     val pool = if (daily) dailyBands.keys.mapNotNull { id -> all.find { it.id == id } } else all
-    val query = search.trim()
+    fun normalized(text: String) = com.kazemieh.vajehban.linguistics.GermanLinguistics
+        .normalizeSearchQuery(text).filterNot { it.isWhitespace() || it == '\u200c' }
+    val query = normalized(search)
+    fun matches(value: String) = normalized(value).contains(query)
     return pool.filter { pack ->
         (!daily || level == null || dailyBands[pack.id] == level) &&
-            (pack.title.contains(query, true) ||
-                (daily && dailyTopics[pack.id]?.let { (title, topic) -> title.contains(query) || topic.contains(query) } == true) ||
-                pack.words.any { it.first.contains(query, true) || it.second.contains(query) })
+            (query.isEmpty() || matches(pack.title) ||
+                (daily && dailyTopics[pack.id]?.let { (title, topic) -> matches(title) || matches(topic) } == true) ||
+                pack.words.any { matches(it.first) || matches(it.second) })
     }
 }
 
