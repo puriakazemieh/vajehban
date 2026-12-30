@@ -1,6 +1,9 @@
 package com.kazemieh.vajehban.feature.courses.ui
 
 import com.kazemieh.vajehban.designsystem.components.DetailHeading
+import com.kazemieh.vajehban.domain.repository.CourseReceipt
+import com.kazemieh.vajehban.domain.usecase.CheckCourseReceipt
+import com.kazemieh.vajehban.domain.usecase.ReceiptCheck
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +57,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.isActive
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -117,6 +121,10 @@ data class CoursesState(
     val outlineExpanded: Boolean = false,
     val selectedCourse: CourseUi? = null,
     val checkoutCourse: CourseUi? = null,
+    val receipt: CourseReceipt? = null,
+    val verification: ReceiptCheck? = null,
+    val checking: Boolean = false,
+    val canVerify: Boolean = false,
     val selectedGateway: String = "زرین‌پال",
     val isPro: Boolean = false,
 )
@@ -133,6 +141,8 @@ sealed interface CoursesIntent {
     data object CloseDetail : CoursesIntent
     data class StartCheckout(val course: CourseUi) : CoursesIntent
     data class SelectGateway(val gateway: String) : CoursesIntent
+    data object CheckReceipt : CoursesIntent
+    data object MyCourses : CoursesIntent
     data object CloseCheckout : CoursesIntent
 }
 
@@ -142,15 +152,49 @@ sealed interface CoursesEffect {
 
 class CoursesViewModel(
     private val preferences: VajehbanPreferences,
+    private val verify: CheckCourseReceipt,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(CoursesState(saved = preferences.savedCourseIds(), isPro = preferences.snapshot.value.isProSubscriber))
+    private val _state = MutableStateFlow(CoursesState(canVerify = verify.available, saved = preferences.savedCourseIds(), isPro = preferences.snapshot.value.isProSubscriber))
     val state: StateFlow<CoursesState> = _state.asStateFlow()
 
     private val _effect = Channel<CoursesEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
+    private var checkJob: kotlinx.coroutines.Job? = null
+
+    private fun checkReceipt() {
+        val current = state.value
+        val course = current.checkoutCourse ?: return
+        if (current.checking || !current.canVerify || course.id in current.purchasedIds) return
+        _state.update { it.copy(checking = true, verification = null) }
+        checkJob = viewModelScope.launch {
+            val result = verify(course.id, current.receipt?.purchaseId)
+            if (!isActive) return@launch
+            _state.update {
+                if (it.checkoutCourse != course) return@update it
+                val receipt = (result as? ReceiptCheck.Resolved)?.receipt
+                it.copy(
+                    checking = false,
+                    verification = result,
+                    receipt = receipt ?: it.receipt,
+                    purchasedIds = if (receipt?.status == CourseReceipt.Status.Activated)
+                        it.purchasedIds + course.id else it.purchasedIds,
+                )
+            }
+        }
+    }
+
     fun onIntent(intent: CoursesIntent) {
+        if (intent == CoursesIntent.Back || intent == CoursesIntent.CloseCheckout ||
+            intent == CoursesIntent.MyCourses || intent is CoursesIntent.OpenCourse) {
+            checkJob?.cancel()
+            _state.update { it.copy(receipt = null, verification = null, checking = false) }
+        }
         when (intent) {
+            CoursesIntent.CheckReceipt -> checkReceipt()
+            CoursesIntent.MyCourses -> _state.update {
+                it.copy(checkoutCourse = null, selectedCourse = null, savedOnly = false, filterVisible = false, level = null)
+            }
             CoursesIntent.ToggleSaved -> _state.update { it.copy(savedOnly = !it.savedOnly, level = null, filterVisible = false) }
             CoursesIntent.ToggleFilter -> _state.update { it.copy(filterVisible = !it.filterVisible) }
             is CoursesIntent.PickLevel -> _state.update { it.copy(level = intent.level, filterVisible = false) }
@@ -225,6 +269,9 @@ fun CoursesScreen(
                     VajehbanPrimaryButton(stringResource(Res.string.course_end), back, Modifier.fillMaxWidth().padding(18.dp))
                 }
             }
+            state.checkoutCourse != null && state.receipt != null -> {
+                ReceiptScreen(state, viewModel::onIntent, onPractice)
+            }
             state.checkoutCourse != null -> {
                 val c = state.checkoutCourse!!
                 Column(modifier = Modifier.fillMaxSize()) {
@@ -259,7 +306,12 @@ fun CoursesScreen(
                                 }
                             }
                         }
-                        Text(stringResource(Res.string.checkout_unavailable), color = colors.muted)
+                        Text(stringResource(if (state.canVerify) Res.string.receipt_only else Res.string.checkout_unavailable), color = colors.muted)
+                        if (state.canVerify) {
+                            ReceiptNotice(state)
+                            VajehbanSecondaryButton(stringResource(Res.string.receipt_check),
+                                { viewModel.onIntent(CoursesIntent.CheckReceipt) }, Modifier.fillMaxWidth(), enabled = !state.checking)
+                        }
                     }
                     VajehbanPrimaryButton(stringResource(Res.string.course_back),
                         { viewModel.onIntent(CoursesIntent.CloseCheckout) }, Modifier.fillMaxWidth().padding(18.dp))
@@ -424,7 +476,7 @@ private fun CompactCourse(course: CourseUi, owned: Boolean, onOpen: () -> Unit) 
     }
 }
 
-private fun CourseUi.cover() = when (id) {
+internal fun CourseUi.cover() = when (id) {
     "c1" -> Res.drawable.vb_scene_03
     "c2", "travel-local" -> Res.drawable.vb_scene_02
     else -> Res.drawable.vb_scene_04
@@ -452,5 +504,5 @@ private fun defaultCourses() = listOf(
 )
 
 val coursesPresentationModule = module {
-    viewModel { CoursesViewModel(get()) }
+    viewModel { CoursesViewModel(get(), CheckCourseReceipt(getOrNull())) }
 }

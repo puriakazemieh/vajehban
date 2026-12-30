@@ -1070,4 +1070,18 @@
     <string name="pack_saved">واژه‌های این موقعیت به کیف اضافه شدند</string>
     <string name="pack_error">ذخیرهٔ گروه انجام نشد. دوباره تلاش کن.</string>
     <string name="reader_prev">واژهٔ قبلی</string>
+    <string name="receipt_only">در این نسخه فقط می‌توان وضعیت خرید قبلی را بررسی کرد.</string>
+    <string name="receipt_check">بررسی وضعیت پرداخت</string>
+    <string name="receipt_checking">در حال بررسی پرداخت</string>
+    <string name="receipt_missing">خریدی برای این دوره پیدا نشد.</string>
+    <string name="receipt_error">استعلام ممکن نشد. پیش از پرداخت دوباره، وضعیت خرید را بررسی کن.</string>
+    <string name="receipt_success">خرید موفق</string>
+    <string name="receipt_fail">پرداخت ناموفق</string>
+    <string name="receipt_pending">در انتظار تأیید پرداخت</string>
+    <string name="receipt_wait">هنوز پاسخ قطعی نرسیده است. دوباره پرداخت نکن.</string>
+    <string name="receipt_active">دوره فعال شد</string>
+    <string name="receipt_declined">پرداخت تأیید نشد</string>
+    <string name="receipt_help">درگاه پرداخت این خرید را تأیید نکرد. پیش از تلاش دوباره وضعیت تراکنش را بررسی کن.</string>
+    <string name="receipt_first">درس اول · %1$s</string>
+    <string name="receipt_start">شروع دوره</string>
 </resources>

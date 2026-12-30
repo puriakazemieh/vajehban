@@ -23,6 +23,7 @@ kotlin {
         commonTest.dependencies { implementation(kotlin("test")) }
         commonMain.dependencies {
             implementation(project(":core:common"))
+            implementation(project(":core:domain"))
             implementation(project(":core:preferences"))
             implementation(project(":core:designsystem"))
 
