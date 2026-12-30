@@ -90,4 +90,12 @@ internal val transportEntries = listOf(
         inflections = mapOf("s-bahnen" to "Plural"),
         relatedLemmas = listOf("U-Bahn", "Hauptbahnhof"),
     ),
+    DictEntryModel(
+        id = 77, lemma = "Bahnkarte", pos = "اسم", article = "die", plural = "die Bahnkarten",
+        ipa = "ˈbaːnˌkaʁtə", cefrLevel = "A2", freqRank = null, accentTag = "DE",
+        meaningsFa = listOf("بلیت قطار", "بلیط قطار"),
+        examples = listOf(DictExampleSentence("Ich kaufe meine Bahnkarte am Automaten.", "بلیت قطارم را از دستگاه می‌خرم.", "A2")),
+        inflections = mapOf("bahnkarten" to "Plural"),
+        relatedLemmas = listOf("Bahn", "Zug", "Bahnhof"),
+    ),
 )

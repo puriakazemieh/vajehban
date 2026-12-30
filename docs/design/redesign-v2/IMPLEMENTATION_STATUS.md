@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۲**. تب‌های آموزش تا دیکشنری.
+**ادامه از ردیف ۲**. تکمیل بررسی درس، فیلتر کتابخانه و دوره.
 
 دور چهارم به ردیف ۱۳۲ رسید. برای ردیف‌های ۸۱ تا ۱۳۲، ۵۲ مقایسهٔ محلی Android با دو تم ثبت شده است. ۳۵ ردیف از این بخش در انتظار اصلاح و بررسی تکمیلی و ۱۷ ردیف مسدود هستند. در ردیف‌های وابسته به سرویس، تصویر مربوط به نزدیک‌ترین مسیر محلی است و اجرای عملیات آنلاین را تأیید نمی‌کند. وضعیت کل پروژه در بالای گزارش و اختلاف‌ها در ستون آخر هر ردیف آمده‌اند.
 
@@ -619,6 +619,14 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۳۶ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
 
+### دور هفتم، جست‌وجو و جزئیات، ردیف‌های ۵ و ۶
+
+[دیکشنری](evidence/pass79DICTIONARY.jpg)، [معنی واژه](evidence/pass79meaning.jpg)
+
+[نمونهٔ فیلتر A1](evidence/pass79levelFilter.jpg). آزمون در دو تم روی دسکتاپ ۳۹۰×۸۴۴ با دادهٔ موقت اجرا شد. مدخل Bahnkarte با جمع، تلفظ‌نگاری، مثال و ارتباط‌های واژگانی در فرهنگ آفلاین ثبت شد. ترتیب چهار نتیجهٔ اول و جست‌وجوی فارسی آزموده شد. ترتیب بقیهٔ واژه‌ها و تاریخچه از دادهٔ برنامه می‌آید. کلید جست‌وجو فوکوس را می‌بندد، نشانهٔ فوکوس هنگام تایپ باقی است. دکمهٔ تلفظ نتیجه، واژه و حرف تعریف را به صفحه‌خوان و موتور گفتار می‌فرستد. نوار سیستم در خروجی دسکتاپ وجود ندارد.
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۳۷ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -629,8 +637,8 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 |2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، نشان، Back، Alt+2، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73LESSONS.jpg)|پیشرفت در درخت Android تأیید شد. پایان واحد، قفل و خوانش واقعی باز است|
 |3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، ۱۵۰٪، متن شخصی و Back، Alt+3، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73LIBRARY.jpg)|کادر جست‌وجو و عنوان اصلاح شد. مقایسهٔ حالت فیلتر و خوانش واقعی باز است|
 |4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|دو تم و سه اندازه، ۱۵۰٪، فیلتر B1، نشان و Back، Alt+4، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass73COURSES.jpg)|فهرست محلی، پیشرفت مالکیت وابسته به سرویس. خوانش واقعی باز است|
-|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|جست‌وجوی Bahn در دو تم، ۴ نتیجه، کلید و تاریخچه، حفظ Bahn پس از Escape در دو تم دسکتاپ · [مقایسه](evidence/pass73DICTIONARY.jpg)|فیلتر و خوانش متن بلند، فاصلهٔ نتیجه‌ها و کادر فوکوس جست‌وجو باقی است|
-|6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|باز کردن Bahnhof، رفتن به Zug و بازگشت در دو تم، حفظ صفحه با Alt+1، بازگشت از Zug به Bahnhof و جست‌وجو در دو تم دسکتاپ · [مقایسه](evidence/pass73meaning.jpg)|اقدام‌ها به منوی سه‌نقطه منتقل شد. فاصلهٔ ردیف‌های مرتبط، متن بلند و شکست ذخیره باز است|
+|5|دیکشنری|`kjGR0` / `wp6kB`|موجود و نیازمند بازطراحی|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|تب Dictionary|مشاهده|مشاهده|جست‌وجوی Bahn، تأیید کلید جست‌وجو و خروج از فوکوس، فیلتر A1 و بازنشانی، باز و بسته کردن نتایج و Back در دو تم JVM · [مقایسه](evidence/pass79DICTIONARY.jpg)|چهار نتیجهٔ اول مطابق ترتیب طرح، سطح انتخابی بعد از بستن فیلتر دیده می‌شود. فاصلهٔ نتایج، متن بلند و خوانش واقعی باز است|
+|6|معنی واژه|`vTqdz` / `KHux5`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|دیکشنری ← انتخاب واژه|مشاهده|مشاهده|باز کردن Bahnhof، رفتن به Zug و بازگشت در دو تم، حفظ صفحه با Alt+1، بازگشت از Zug به Bahnhof و جست‌وجو در دو تم دسکتاپ · [مقایسه](evidence/pass79meaning.jpg)|اقدام‌ها به منوی سه‌نقطه منتقل شد. فاصلهٔ ردیف‌های مرتبط، متن بلند و شکست ذخیره باز است|
 |7|جعبه لایتنر|`D8cVTg` / `woA0B`|موجود و نیازمند بازطراحی|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|مشاهده|مشاهده|منوی FSRS در دو تم، ۳۲۰، ۷۲۰ و متن ۱۵۰٪، ۹ موعد از ۱۵ کارت اولیه در دو تم دسکتاپ · [مقایسه](evidence/pass73leitner.jpg)|گزینهٔ تغییر الگوریتم نقش کلید دارد. مرور از جعبه ۲ انجام شد. خوانش و آزمون زمان‌بندی در تغییر الگوریتم باقی است|
 |8|مرور لایتنر|`guSEK` / `VCQIH`|موجود و نیازمند بازطراحی|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|نمای جلو، جهت معکوس و حالت صوتی در دو تم، باز کردن مرور و برگرداندن کارت در دو تم دسکتاپ · [مقایسه](evidence/pass73front.jpg)|تصویر وابسته به واژه، نقش دکمه، کنترل‌های انتخابی جهت و حذف پخش تکراری. شنیدن واقعی و خطای بارگذاری باقی است|
 |9|پشت کارت|`cMt3x` / `FeaCc`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|مشاهده|مشاهده|پشت کارت معکوس و کنترل‌های چهارگانه در هر دو تم، مثال دوزبانهٔ Haus در دو تم دسکتاپ · [مقایسه](evidence/pass73back.jpg)|مثال آفلاین با تطبیق واژه، حرف تعریف و معنی روی پشت کارت فعال شد. شکست ذخیره، متن بلند و صفحه‌خوان باز است|

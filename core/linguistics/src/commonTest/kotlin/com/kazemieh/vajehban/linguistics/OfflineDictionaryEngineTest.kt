@@ -7,6 +7,15 @@ import kotlin.test.assertTrue
 
 class OfflineDictionaryEngineTest {
     @Test
+    fun railwayTicketIsSearchableInBothLanguagesAndRespectsLevel() {
+        val engine = OfflineDictionaryEngine
+        assertEquals(listOf("Bahn", "Bahnhof", "Bahnsteig", "Bahnkarte"),
+            engine.search("Bahn").take(4).map { it.entry.lemma })
+        assertEquals("Bahnkarte", engine.search("بلیط قطار", "A2").first().entry.lemma)
+        assertTrue(engine.search("Bahn", "A1").none { it.entry.lemma == "Bahnkarte" })
+    }
+
+    @Test
     fun transportEntriesHaveUniqueIdsAndResolvableLinks() {
         val engine = OfflineDictionaryEngine
         assertEquals(engine.entries.size, engine.entries.distinctBy { it.id }.size)

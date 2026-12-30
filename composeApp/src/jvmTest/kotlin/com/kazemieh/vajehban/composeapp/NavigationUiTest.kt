@@ -79,6 +79,9 @@ class NavigationUiTest {
                     if (target == MainTab.DICTIONARY) {
                         onNode(hasSetTextAction()).performTextReplacement("Bahn")
                         awaitText("der Bahnhof")
+                        onNode(hasSetTextAction()).performImeAction()
+                        onNode(hasSetTextAction()).assertIsNotFocused()
+                        onNodeWithContentDescription("پخش تلفظ die Bahnkarte").assertExists()
                     }
                     snapshot("$theme-$target")
                     if (target == MainTab.HOME) {
@@ -119,6 +122,16 @@ class NavigationUiTest {
                 onNodeWithText("نمایش کمتر").performScrollTo().performClick()
                 onNodeWithText("die U-Bahn", substring = true).assertDoesNotExist()
                 onNodeWithText("جست‌وجوهای اخیر").performScrollTo().assertIsDisplayed()
+                onNodeWithText("آلمانی به فارسی").performScrollTo().performClick()
+                onNodeWithText("A1").performScrollTo().performClick()
+                onNodeWithContentDescription("پخش تلفظ die Bahnkarte").assertDoesNotExist()
+                onNodeWithText("آلمانی به فارسی").performScrollTo().performClick()
+                onNodeWithText("A1", substring = true).assertExists()
+                snapshot("$theme-levelFilter")
+                onNodeWithText("آلمانی به فارسی").performScrollTo().performClick()
+                onNodeWithText("همه").performScrollTo().performClick()
+                onNodeWithText("آلمانی به فارسی").performScrollTo().performClick()
+                onNodeWithContentDescription("پخش تلفظ die Bahnkarte").assertExists()
                 onNode(hasSetTextAction()).performScrollTo().performTextReplacement("Hauptbahnhof")
                 awaitText("واژه‌های مرکب")
                 snapshot("$theme-compound")

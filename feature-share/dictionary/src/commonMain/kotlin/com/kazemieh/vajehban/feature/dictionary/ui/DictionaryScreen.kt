@@ -1,6 +1,8 @@
 package com.kazemieh.vajehban.feature.dictionary.ui
 
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
@@ -205,9 +207,18 @@ fun DictionaryScreen(
                                 fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                             if (state.query.isNotBlank()) {
                                 val reverse = state.query.any { it in '؀'..'ۿ' }
-                                androidx.compose.material3.TextButton({ viewModel.onIntent(DictionaryIntent.ToggleFilters) }) {
+                                val description = if (state.selectedCefr == "همه") stringResource(Res.string.dict_filter_level)
+                                    else stringResource(Res.string.dict_filter_active, state.selectedCefr)
+                                androidx.compose.material3.TextButton(
+                                    { viewModel.onIntent(DictionaryIntent.ToggleFilters) },
+                                    Modifier.semantics { stateDescription = description },
+                                    contentPadding = PaddingValues(horizontal = 2.dp),
+                                ) {
                                     Text(stringResource(if (reverse) Res.string.dict_to_de else Res.string.dict_to_fa),
                                         color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    if (state.selectedCefr != "همه") {
+                                        BidiText(state.selectedCefr, Modifier.padding(start = 6.dp), color = colors.brand, fontSize = 13.sp)
+                                    }
                                 }
                             }
                         }
@@ -307,8 +318,9 @@ private fun EntryRow(entry: DictEntryModel, inflection: String?, onIntent: (Dict
             Text(entry.meaningsFa.firstOrNull().orEmpty(), Modifier.weight(1f), color = c.muted, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             BidiText(listOfNotNull(entry.article, entry.lemma).joinToString(" "), Modifier.weight(1.2f),
                 color = c.ink, fontSize = 17.sp, fontWeight = FontWeight(650), textAlign = androidx.compose.ui.text.style.TextAlign.Left)
-            androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(entry.lemma)) }) {
-                Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), tint = c.brand)
+            val spoken = listOfNotNull(entry.article, entry.lemma).joinToString(" ")
+            androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(spoken)) }) {
+                Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_voice_entry, spoken), Modifier.size(20.dp), tint = c.brand)
             }
         }
         inflection?.let { Text(stringResource(Res.string.dict_inflected, it), color = c.brand, fontSize = 12.sp) }
