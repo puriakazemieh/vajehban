@@ -5,7 +5,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,9 +75,10 @@ fun AiStudioScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize().imePadding()) {
+            val chat = state.activeTab == AiStudioTab.ROLEPLAY
             OverlayTopBar(
-                title = stringResource(Res.string.explore_trainer),
+                title = stringResource(if (chat) Res.string.r45_chat else Res.string.explore_trainer),
                 onClose = { viewModel.onIntent(AiStudioIntent.Close) },
                 closeIcon = "›",
             )
@@ -100,7 +107,7 @@ fun AiStudioScreen(
 
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
+                    .weight(1f).fillMaxWidth()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -111,8 +118,8 @@ fun AiStudioScreen(
                     AiStudioTab.STORY -> if (state.generatedStoryDe == null) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_02
                     AiStudioTab.TOOLS -> Res.drawable.vb_scene_11
                 }
-                SceneImage(scene, 158.dp)
-                if (state.activeTab == AiStudioTab.ROLEPLAY || state.activeTab == AiStudioTab.STORY) {
+                if (!chat) SceneImage(scene, 158.dp)
+                if (state.activeTab == AiStudioTab.STORY) {
                     Text(stringResource(Res.string.coach_server), color = colors.muted, fontSize = 12.sp)
                     if (state.activeTab == AiStudioTab.STORY) {
                         Text(stringResource(Res.string.coach_pick), color = colors.ink, fontSize = 14.sp)
@@ -161,57 +168,53 @@ fun AiStudioScreen(
                             }
                         }
 
-                        // 3 Mission Goals (Univerbal-style)
-                        VajehbanCard(backgroundColor = colors.aiVioletTint, borderColor = colors.aiViolet.copy(alpha = 0.25f)) {
-                            Text("🎯 اهداف این گفتگو:", color = colors.aiViolet, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
-                            Spacer(Modifier.height(4.dp))
-                            state.selectedScenario.goals.forEachIndexed { idx, g ->
-                                val done = idx in state.completedGoals
-                                Text("${if (done) "☑" else "☐"} $g", color = if (done) colors.successText else colors.textPrimary, fontSize = 12.sp)
+                        val expanded = remember(state.selectedScenario.id) { mutableStateOf(false) }
+                        VajehbanCard(Modifier.fillMaxWidth(), onClick = { expanded.value = !expanded.value }) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Icon(VajehbanIcons.Chat, null, tint = colors.brand)
+                                Column(Modifier.weight(1f)) {
+                                    Text(state.selectedScenario.title, color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text(state.selectedScenario.level + " · " + stringResource(Res.string.r45_goals),
+                                        color = colors.muted, fontSize = 13.sp)
+                                }
+                                Icon(VajehbanIcons.Next, stringResource(Res.string.r45_goals), tint = colors.brand)
+                            }
+                            if (expanded.value) state.selectedScenario.goals.forEachIndexed { index, goal ->
+                                val done = index in state.completedGoals
+                                Text((if (done) "☑ " else "☐ ") + goal,
+                                    color = if (done) colors.successText else colors.ink)
                             }
                         }
-
-                        // Messages
                         state.messages.forEach { msg ->
-                            VajehbanCard(
-                                backgroundColor = if (msg.isUser) colors.brandTint else colors.card,
-                                borderColor = if (msg.isUser) colors.brand.copy(alpha = 0.3f) else colors.border,
-                            ) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(if (msg.isUser) "تو" else "مربی آلمانی ✦", color = if (msg.isUser) colors.brand else colors.aiViolet, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    Text("🔊", modifier = Modifier.clickable { viewModel.onIntent(AiStudioIntent.Speak(msg.textDe)) })
-                                }
-                                Spacer(Modifier.height(4.dp))
-                                BidiText(msg.textDe, color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                msg.textFa?.let { Text(it, color = colors.textSecondary, fontSize = 12.sp) }
-                                msg.correctionFa?.let { corr ->
-                                    Spacer(Modifier.height(4.dp))
-                                    Text("✨ $corr", color = colors.error, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                            val translation = remember(state.selectedScenario.id, msg) { mutableStateOf(false) }
+                            val corrected = !msg.correctionFa.isNullOrBlank()
+                            Column(Modifier.align(if (msg.isUser) Alignment.Start else Alignment.End)
+                                .fillMaxWidth(if (msg.isUser) 0.84f else 1f)
+                                .background(if (msg.isUser) colors.primary else if (corrected) colors.mint else colors.surface,
+                                    RoundedCornerShape(18.dp)).padding(14.dp)) {
+                                BidiText(msg.textDe, Modifier.fillMaxWidth(), color = if (msg.isUser) Color.White else colors.ink,
+                                    fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                if (translation.value) msg.textFa?.let { Text(it, color = colors.ink) }
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    if (!msg.textFa.isNullOrBlank()) {
+                                        androidx.compose.material3.TextButton({ translation.value = !translation.value }) {
+                                            Text(stringResource(if (translation.value) Res.string.r45_hide else Res.string.r45_fa), color = colors.brand)
+                                        }
+                                    }
+                                    Spacer(Modifier.weight(1f))
+                                    IconButton({ viewModel.onIntent(AiStudioIntent.Speak(msg.textDe)) }) {
+                                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read),
+                                            tint = if (msg.isUser) Color.White else colors.brand)
+                                    }
                                 }
                             }
+                            msg.correctionFa?.takeIf { it.isNotBlank() }?.let {
+                                Text(it, Modifier.fillMaxWidth().background(colors.mint, RoundedCornerShape(16.dp)).padding(14.dp),
+                                    color = colors.successText)
+                            }
                         }
-
-                        VajehbanTextField(
-                            value = state.chatInput,
-                            onValueChange = { viewModel.onIntent(AiStudioIntent.ChatInputChanged(it)) },
-                            placeholder = "پاسخت را به آلمانی بنویس...",
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            VajehbanSecondaryButton(
-                                text = "💡 پیشنهاد پاسخ",
-                                onClick = { viewModel.onIntent(AiStudioIntent.UseHint) },
-                                height = 44.dp,
-                                modifier = Modifier.weight(1f),
-                            )
-                            VajehbanPrimaryButton(
-                                text = if (state.isBusy) "..." else "ارسال",
-                                onClick = { viewModel.onIntent(AiStudioIntent.SendChat) },
-                                enabled = state.consent && state.chatInput.isNotBlank() && !state.isBusy,
-                                height = 44.dp,
-                                radius = 12.dp,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
+                        Text(stringResource(Res.string.coach_server), color = colors.muted, fontSize = 12.sp)
+                        if (state.requestFailed) Text(stringResource(Res.string.ai_error), color = colors.error)
                     }
 
                     AiStudioTab.WRITING -> {
@@ -349,6 +352,25 @@ fun AiStudioScreen(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+            }
+            if (chat) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) {
+                    VajehbanTextField(state.chatInput, { viewModel.onIntent(AiStudioIntent.ChatInputChanged(it)) },
+                        stringResource(Res.string.r45_reply), inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                    if (state.chatInput.isNotBlank() && !state.isBusy) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Checkbox(state.consent, { viewModel.onIntent(AiStudioIntent.Consent(it)) })
+                            Text(stringResource(Res.string.ai_permission), color = colors.muted, fontSize = 13.sp)
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        VajehbanSecondaryButton(stringResource(Res.string.r45_hint), { viewModel.onIntent(AiStudioIntent.UseHint) },
+                            Modifier.weight(1f), height = 46.dp, enabled = !state.isBusy)
+                        VajehbanPrimaryButton(stringResource(if (state.isBusy) Res.string.ai_cancel else Res.string.r45_send),
+                            { viewModel.onIntent(if (state.isBusy) AiStudioIntent.CancelRequest else AiStudioIntent.SendChat) },
+                            Modifier.weight(1f), enabled = state.isBusy || (state.consent && state.chatInput.isNotBlank()), height = 46.dp)
+                    }
+                }
             }
         }
     }

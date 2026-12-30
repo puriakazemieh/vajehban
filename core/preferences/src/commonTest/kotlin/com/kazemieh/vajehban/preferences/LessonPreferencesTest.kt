@@ -45,12 +45,15 @@ class LessonPreferencesTest {
         p.markLessonComplete(10)
         p.saveChapterIndex("abc", 3)
         p.saveReaderPosition(10, 290)
+        p.saveReaderSection(-5, 3)
         val restored = VajehbanPreferences(storage)
         assertTrue(restored.passedPlacement)
         assertEquals(setOf(10L), restored.completedLessons())
         assertEquals(3, restored.chapterIndex("abc"))
         assertEquals(0, restored.chapterIndex("other"))
         assertEquals(290, restored.readerPosition(10))
+        assertEquals(3, restored.readerSection(-5))
+        assertEquals(0, restored.readerSection(5))
         assertEquals(0, restored.readerPosition(11))
     }
 }

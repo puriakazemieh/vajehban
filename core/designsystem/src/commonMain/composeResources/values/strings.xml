@@ -758,4 +758,15 @@
     <string name="v44_today">امروز</string>
     <string name="v44_yesterday">دیروز</string>
     <string name="v44_failed">ذخیره انجام نشد. متن را نگه داشتیم.</string>
+    <string name="r45_search">جستجو در متن‌های من</string>
+    <string name="r45_size">%1$s بخش</string>
+    <string name="r45_reader">متن‌خوان</string>
+    <string name="r45_word">معنی و افزودن به کیف لغت</string>
+    <string name="r45_chat">گفتگوی هوشمند</string>
+    <string name="r45_goals">هدف‌های گفتگو</string>
+    <string name="r45_hint">پیشنهاد پاسخ</string>
+    <string name="r45_send">ارسال</string>
+    <string name="r45_reply">پاسخ به آلمانی</string>
+    <string name="r45_fa">نمایش ترجمه</string>
+    <string name="r45_hide">پنهان کردن ترجمه</string>
 </resources>

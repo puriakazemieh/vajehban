@@ -91,7 +91,9 @@ fun LibraryScreen(
             state.selectedStory != null -> {
                 val story = state.selectedStory!!
                 androidx.compose.runtime.DisposableEffect(story.id) { onDispose { onStopTts() } }
-                Column(modifier = Modifier.fillMaxSize()) {
+                if (story.id < 0) {
+                    PersonalReader(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
+                } else Column(modifier = Modifier.fillMaxSize()) {
                     DetailHeading(story.titleFa.ifBlank { story.titleDe }, { viewModel.onIntent(LibraryIntent.CloseDetail) },
                         stringResource(if (state.bilingualParallel) Res.string.l42_on else Res.string.l42_off),
                         { viewModel.onIntent(LibraryIntent.ToggleBilingual) })
@@ -185,7 +187,7 @@ fun LibraryScreen(
             state.activeCategory != null -> {
                 val catTitle = when (state.activeCategory) {
                     LibraryCategory.GRAMMAR -> stringResource(Res.string.lib_grammar)
-                    LibraryCategory.READING -> stringResource(Res.string.lib_read_now)
+                    LibraryCategory.READING -> stringResource(if (state.personalOnly) Res.string.reader_saved else Res.string.lib_read_now)
                     LibraryCategory.AUDIO -> stringResource(Res.string.lib_listen)
                     LibraryCategory.VIDEO -> stringResource(Res.string.lib_video)
                     LibraryCategory.MEDIA -> stringResource(Res.string.lib_media)
@@ -193,11 +195,14 @@ fun LibraryScreen(
                     LibraryCategory.DOWNLOADS -> stringResource(Res.string.lib_download)
                     else -> stringResource(Res.string.tab_library)
                 }
+                val personal = state.activeCategory == LibraryCategory.READING && state.personalOnly
+                val listScroll = rememberScrollState()
+                androidx.compose.runtime.LaunchedEffect(state.showImportBox, personal) { if (state.showImportBox || personal) listScroll.scrollTo(0) }
                 Column(modifier = Modifier.fillMaxSize()) {
                     DetailHeading(catTitle, { viewModel.onIntent(LibraryIntent.BackToGrid) },
-                        if (state.activeCategory == LibraryCategory.READING) stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add) else null,
-                        { viewModel.onIntent(LibraryIntent.ToggleImportBox) })
-                    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (personal) stringResource(Res.string.reader_other) else if (state.activeCategory == LibraryCategory.READING) stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add) else null,
+                        { viewModel.onIntent(if (personal) LibraryIntent.TogglePersonal else LibraryIntent.ToggleImportBox) })
+                    Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(listScroll).padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         val levels = when (state.activeCategory) {
                             LibraryCategory.GRAMMAR -> LibraryCatalog.grammarTopics.map { it.level }
                             LibraryCategory.READING -> if (state.personalOnly) emptyList() else state.stories.map { it.level }
@@ -213,7 +218,7 @@ fun LibraryScreen(
                                 viewModel.onIntent(if (grammar) LibraryIntent.GrammarQueryChanged(it) else LibraryIntent.ListQueryChanged(it))
                             }, stringResource(when (state.activeCategory) {
                                 LibraryCategory.GRAMMAR -> Res.string.l42_g
-                                LibraryCategory.READING -> Res.string.l42_r
+                                LibraryCategory.READING -> if (personal) Res.string.r45_search else Res.string.l42_r
                                 LibraryCategory.AUDIO -> Res.string.l42_a
                                 LibraryCategory.VIDEO -> Res.string.v44_search
                                 else -> Res.string.resource_list_search
@@ -297,12 +302,12 @@ fun LibraryScreen(
                                 if (items.isEmpty()) Text(stringResource(if (available.isEmpty()) Res.string.reader_empty else Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, story ->
                                     StudyListRow(index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
-                                        listOf(story.level, story.titleDe.takeIf { story.titleFa.isNotBlank() }.orEmpty())
+                                        if (personal) stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa()) else listOf(story.level, story.titleDe.takeIf { story.titleFa.isNotBlank() }.orEmpty())
                                             .filter { it.isNotBlank() }.joinToString(" · ")) {
                                         viewModel.onIntent(LibraryIntent.OpenStory(story))
                                     }
                                 }
-                                VajehbanSecondaryButton(stringResource(if (state.personalOnly) Res.string.reader_other else Res.string.reader_saved),
+                                if (!personal) VajehbanSecondaryButton(stringResource(Res.string.reader_saved),
                                     { viewModel.onIntent(LibraryIntent.TogglePersonal) }, Modifier.fillMaxWidth())
                             }
                             LibraryCategory.AUDIO -> {
@@ -333,6 +338,9 @@ fun LibraryScreen(
                             else -> Unit
                         }
                     }
+                    if (personal) VajehbanPrimaryButton(
+                        stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add),
+                        { viewModel.onIntent(LibraryIntent.ToggleImportBox) }, Modifier.fillMaxWidth().padding(18.dp))
                 }
             }
 

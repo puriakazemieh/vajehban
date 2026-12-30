@@ -7,6 +7,15 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun longImportKeepsEveryTokenAcrossSections() {
+        val tokens = (1..161).map { "Wort$it" }
+        val sections = readerSections(listOf(tokens.joinToString("  ") to "", "  " to ""))
+        assertEquals(listOf(80, 80, 1), sections.map { it.size })
+        assertEquals(tokens, sections.flatten())
+        assertTrue(readerSections(emptyList()).isEmpty())
+    }
+
+    @Test
     fun videoSearchIncludesBothSubtitleLanguagesAndLevel() {
         val cafe = LibraryCatalog.videos.single { it.id == 3L }
         assertTrue(cafe.matches("A1", "zitrone"))

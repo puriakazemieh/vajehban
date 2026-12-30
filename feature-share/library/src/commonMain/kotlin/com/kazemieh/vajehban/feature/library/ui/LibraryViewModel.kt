@@ -14,6 +14,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
+// Bound the number of composables for single-line imports.
+internal fun readerSections(paragraphs: List<Pair<String, String>>): List<List<String>> =
+    paragraphs.asSequence().flatMap { it.first.splitToSequence(Regex("""\s+""")) }
+        .filter { it.isNotBlank() }.chunked(80).toList()
+
 private const val READER_TAG = "vajehban:reader:v2"
 
 enum class LibraryCategory {
@@ -86,6 +91,7 @@ sealed interface LibraryIntent {
     data class GrammarQueryChanged(val value: String) : LibraryIntent
     data class OpenGrammar(val topic: GrammarTopicUi) : LibraryIntent
     data object CloseDetail : LibraryIntent
+    data class ReadSection(val index: Int) : LibraryIntent
     data class SavePosition(val id: Long, val offset: Int) : LibraryIntent
     data class OpenStory(val story: ReadingStoryUi) : LibraryIntent
     data object ToggleBilingual : LibraryIntent
@@ -181,13 +187,24 @@ class LibraryViewModel(
                 else if (it.listeningExercise) it.copy(listeningExercise = false)
                 else it.copy(selectedGrammar = null, selectedStory = null, selectedAudio = null, selectedVideo = null, lyricsGameInput = "", lyricsGameChecked = false)
             }
+            is LibraryIntent.ReadSection -> {
+                val story = state.value.selectedStory ?: return
+                if (story.id >= 0 || intent.index !in readerSections(story.paragraphs).indices) return
+                if (state.value.personal.any { it.id == story.id }) {
+                    preferences.saveReaderSection(story.id, intent.index)
+                    preferences.saveReaderPosition(story.id, 0)
+                }
+                _state.update { it.copy(currentLine = intent.index, readerOffset = 0, wordIndex = null) }
+            }
             is LibraryIntent.SavePosition -> preferences.saveReaderPosition(intent.id, intent.offset)
             is LibraryIntent.OpenStory -> {
                 val position = preferences.readerPosition(intent.story.id)
-                _state.update { it.copy(selectedStory = intent.story, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = 0) }
+                val section = if (intent.story.id < 0) preferences.readerSection(intent.story.id)
+                    .coerceAtMost(readerSections(intent.story.paragraphs).lastIndex.coerceAtLeast(0)) else 0
+                _state.update { it.copy(selectedStory = intent.story, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = section) }
             }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }
-            LibraryIntent.TogglePersonal -> _state.update { it.copy(personalOnly = !it.personalOnly) }
+            LibraryIntent.TogglePersonal -> _state.update { it.copy(personalOnly = !it.personalOnly, level = null, listQuery = "") }
             LibraryIntent.SavePersonalStory -> {
                 val draft = state.value
                 if (draft.importing || draft.importBodyDe.isBlank()) return
@@ -205,7 +222,7 @@ class LibraryViewModel(
                             if (current.importBodyDe != draft.importBodyDe || current.importTitle != draft.importTitle ||
                                 current.activeCategory != LibraryCategory.READING || !current.showImportBox) current
                             else current.copy(personalOnly = true, selectedStory = asReaderText(note.copy(id = id)),
-                                readerOffset = 0, showImportBox = false, importBodyDe = "", importTitle = "")
+                                readerOffset = 0, currentLine = 0, listQuery = "", showImportBox = false, importBodyDe = "", importTitle = "")
                         }
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
@@ -232,7 +249,7 @@ class LibraryViewModel(
                 _state.update {
                     it.copy(
                         stories = listOf(story) + it.stories,
-                        selectedStory = story, readerOffset = 0,
+                        selectedStory = story, readerOffset = 0, currentLine = 0,
                         showImportBox = false,
                         importTitle = "",
                         importBodyDe = "",

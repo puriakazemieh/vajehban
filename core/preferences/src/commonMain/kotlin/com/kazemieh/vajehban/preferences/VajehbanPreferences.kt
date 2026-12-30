@@ -94,6 +94,8 @@ class VajehbanPreferences(
 
     fun saveChapterIndex(id: String, index: Int) = settings.putInt("chapter_index_$id", index.coerceAtLeast(0))
 
+    fun readerSection(id: Long) = settings.getInt("reader_section_$id", 0).coerceAtLeast(0)
+    fun saveReaderSection(id: Long, section: Int) = settings.putInt("reader_section_$id", section.coerceAtLeast(0))
     fun readerPosition(id: Long) = settings.getInt("reader_$id", 0).coerceAtLeast(0)
 
     fun saveReaderPosition(id: Long, position: Int) = settings.putInt("reader_$id", position.coerceAtLeast(0))

@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.library.ui
 
+import com.kazemieh.vajehban.common.model.LexemeStatus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -352,6 +353,92 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                         Modifier.fillMaxWidth(), enabled = draft.isNotBlank() && v.id !in s.videoSaving)
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -> Unit, word: (String) -> Unit) {
+    val story = s.selectedStory ?: return
+    val c = VajehbanTheme.colors
+    val pages = remember(story) { readerSections(story.paragraphs) }
+    val page = s.currentLine.coerceIn(0, pages.lastIndex.coerceAtLeast(0))
+    val tokens = pages.getOrNull(page).orEmpty()
+    val text = remember(tokens) { tokens.joinToString(" ") }
+    val words = remember(text) { localWords(listOf(text to "")) }
+    val scroll = remember(story.id, page) { androidx.compose.foundation.ScrollState(s.readerOffset) }
+    val latest by rememberUpdatedState(page)
+    DisposableEffect(scroll) {
+        onDispose {
+            if (page == latest && s.personal.any { it.id == story.id }) {
+                send(LibraryIntent.SavePosition(story.id, scroll.value))
+            }
+        }
+    }
+    fun move(index: Int) {
+        stop()
+        send(LibraryIntent.ReadSection(index))
+    }
+    Column(Modifier.fillMaxSize()) {
+        DetailHeading(stringResource(Res.string.r45_reader), { send(LibraryIntent.CloseDetail) })
+        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(story.titleDe, Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.lib_progress, (page + 1).toFa(), pages.size.coerceAtLeast(1).toFa()), color = c.brand)
+            }
+            LinearProgressIndicator(progress = { (page + 1f) / pages.size.coerceAtLeast(1) },
+                modifier = Modifier.fillMaxWidth(), color = c.brand, trackColor = c.lavender)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton({ play(text, 0.9f) }, enabled = text.isNotBlank()) {
+                    Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read), tint = c.brand)
+                }
+                BidiText(story.titleDe, Modifier.weight(1f), color = c.ink, fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
+            }
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    tokens.forEach { token ->
+                        val clean = token.trim('.', ',', '!', '?', ';', ':').lowercase()
+                        val tint = when (s.knownLexemes[clean]) {
+                            LexemeStatus.SEEN -> c.lexemeSeenBg
+                            LexemeStatus.LEARNING -> c.lexemeLearningBg
+                            else -> androidx.compose.ui.graphics.Color.Transparent
+                        }
+                        BidiText(token, Modifier.background(tint).clickable {
+                            send(LibraryIntent.CycleLexemeMastery(token))
+                            word(token)
+                        }, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
+            }
+            words.firstOrNull()?.let { entry ->
+                Column(Modifier.fillMaxWidth().background(c.lavender, RoundedCornerShape(18.dp)).padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    StudyExample(entry.lemma, entry.meaningsFa.first(), play)
+                    VajehbanPrimaryButton(stringResource(Res.string.r45_word), { word(entry.lemma) }, Modifier.fillMaxWidth())
+                }
+                s.wordIndex?.takeIf { it in words.indices }?.let { WordDialog(words, it, s.wordRevealed, send, play) }
+            }
+            if (page < pages.lastIndex && words.isNotEmpty()) {
+                VajehbanSecondaryButton(stringResource(Res.string.l42_quiz), { send(LibraryIntent.ReviewWord(0)) })
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (page > 0) VajehbanSecondaryButton(stringResource(Res.string.l42_prev), { move(page - 1) }, Modifier.weight(1f))
+            val next = page < pages.lastIndex
+            VajehbanPrimaryButton(stringResource(when {
+                next -> Res.string.l42_next
+                words.isNotEmpty() -> Res.string.l42_quiz
+                else -> Res.string.l42_finish
+            }), {
+                when {
+                    next -> move(page + 1)
+                    words.isNotEmpty() -> send(LibraryIntent.ReviewWord(0))
+                    else -> send(LibraryIntent.CloseDetail)
+                }
+            }, Modifier.weight(1f))
         }
     }
 }
