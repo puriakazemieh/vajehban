@@ -24,7 +24,7 @@ private class IosGermanTts : GermanTts {
 private class IosVoiceRecorder : VoiceRecorder {
     // No platform recorder or permission flow is wired yet. Do not return synthetic clips.
     override val isSupported: Boolean = false
-    override fun startRecording(): Boolean = false
+    override fun startRecording(maxSeconds: Int): Boolean = false
     override fun stopRecording(): RecordedClip? = null
     override fun playClip(clip: RecordedClip) = Unit
 }

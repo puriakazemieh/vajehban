@@ -31,7 +31,7 @@ internal class AndroidVoiceRecorder(private val context: Context) : VoiceRecorde
     }
 
     @Suppress("DEPRECATION")
-    override fun startRecording(): Boolean {
+    override fun startRecording(maxSeconds: Int): Boolean {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
         discard()
         return try {
@@ -44,7 +44,7 @@ internal class AndroidVoiceRecorder(private val context: Context) : VoiceRecorde
             source.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             source.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             source.setOutputFile(requireNotNull(audio).fd)
-            source.setMaxDuration(31000)
+            source.setMaxDuration((maxSeconds.coerceIn(1, 60) + 1) * 1000)
             source.prepare()
             source.start()
             started = SystemClock.elapsedRealtime()

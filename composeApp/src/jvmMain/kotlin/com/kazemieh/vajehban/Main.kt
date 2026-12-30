@@ -26,7 +26,7 @@ fun main() = application {
         window.minimumSize = Dimension(390, 700)
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         val invalidText = stringResource(Res.string.import_text_failed)
-        App(onPickWords = { callback ->
+        App(prepareMicrophone = { true }, onPickWords = { callback ->
             val dialog = java.awt.FileDialog(window, window.title, java.awt.FileDialog.LOAD)
             val selected = try {
                 dialog.isVisible = true

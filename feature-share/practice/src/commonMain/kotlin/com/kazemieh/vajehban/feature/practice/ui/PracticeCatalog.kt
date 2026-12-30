@@ -316,6 +316,7 @@ object PracticeCatalog {
     )
 
     val shadowingSentences = listOf(
+        "Wo ist der Bahnhof?" to "ایستگاه قطار کجاست؟",
         "Guten Tag, ich hätte gern einen Termin zur Anmeldung." to "روز بخیر، یک وقت برای ثبت آدرس می‌خواهم.",
         "Entschuldigung, wie komme ich zum Hauptbahnhof?" to "ببخشید، چطور به ایستگاه مرکزی قطار بروم؟",
         "Ich lerne seit sechs Monaten Deutsch und es macht mir Spaß." to "شش ماه است آلمانی یاد می‌گیرم و برایم لذت‌بخش است.",

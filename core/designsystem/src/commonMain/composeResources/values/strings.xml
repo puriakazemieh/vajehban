@@ -1054,4 +1054,12 @@
     <string name="review_refresh">بارگذاری دوبارهٔ جلسه</string>
     <string name="nt_link">پیوند کارت به یادداشت</string>
     <string name="nt_source">یادداشت مبدأ</string>
+    <string name="travel_conversation">مکالمه در سفر</string>
+    <string name="challenge_length">۶۰ ثانیه</string>
+    <string name="challenge_breakfast">سفارش صبحانه</string>
+    <string name="challenge_steps">خودت را معرفی کن، یک نوشیدنی سفارش بده و قیمت را بپرس.</string>
+    <string name="challenge_request">Ich hätte gern …</string>
+    <string name="challenge_cost">Was kostet …?</string>
+    <string name="challenge_order">درخواست مؤدبانه</string>
+    <string name="challenge_ask">پرسیدن قیمت</string>
 </resources>

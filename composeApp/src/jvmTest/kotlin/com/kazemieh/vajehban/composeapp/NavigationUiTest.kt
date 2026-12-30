@@ -19,6 +19,8 @@ import org.koin.core.context.GlobalContext
 import java.io.File
 import java.sql.DriverManager
 import kotlin.test.assertEquals
+import com.kazemieh.vajehban.audio.VoiceRecorder
+import com.kazemieh.vajehban.audio.RecordedClip
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -38,6 +40,30 @@ class NavigationUiTest {
             override fun speak(text: String, speed: Float) { spoken.add(text) }
             override fun stop() = Unit
         }, allowOverride = true)
+        val microphone = java.util.concurrent.atomic.AtomicBoolean(false)
+        val recorder = object : VoiceRecorder {
+            override val isSupported = true
+            @Volatile var active = false
+            @Volatile var limit = 0
+            @Volatile var plays = 0
+            override fun startRecording(maxSeconds: Int): Boolean {
+                check(!active)
+                limit = maxSeconds
+                active = true
+                return true
+            }
+            override fun stopRecording(): RecordedClip {
+                check(active)
+                active = false
+                return RecordedClip("test", 2300L, List(36) { (it % 7) / 7f })
+            }
+            override fun discard() { active = false }
+            override fun playClip(clip: RecordedClip) {
+                check(!active && clip.id == "test")
+                plays++
+            }
+        }
+        GlobalContext.get().declare<VoiceRecorder>(recorder, allowOverride = true)
         val screens = Channel<Screen>(Channel.BUFFERED)
         val incoming = screens.receiveAsFlow()
         runDesktopComposeUiTest(width = 390, height = 844, testTimeout = 360.seconds) {
@@ -47,7 +73,7 @@ class NavigationUiTest {
                 val bounds = if (narrow.value) androidx.compose.ui.Modifier.size(320.dp, 640.dp)
                     else androidx.compose.ui.Modifier.fillMaxSize()
                 androidx.compose.foundation.layout.Box(bounds) {
-                    App(incomingScreens = incoming, onPickWords = { it(rows) })
+                    App(incomingScreens = incoming, prepareMicrophone = { microphone.get() }, onPickWords = { it(rows) })
                 }
             }
             fun tab(tab: MainTab) = onNodeWithTag("main-tab-${tab.name}")
@@ -381,9 +407,29 @@ class NavigationUiTest {
                     onNodeWithText("بعدی").performClick()
                     onNodeWithText("نمایش پاسخ").assertIsDisplayed()
                 } else {
-                    onNodeWithText("شروع ضبط").assertExists()
+                    assertEquals("Wo ist der Bahnhof?", spoken.last())
+                    microphone.set(false)
+                    onNodeWithText("شروع ضبط").performClick()
+                    awaitText("ضبط نشد")
+                    assertTrue(!recorder.active)
+                    microphone.set(true)
+                    onNodeWithText("شروع ضبط").performClick()
+                    awaitText("توقف ضبط")
+                    assertTrue(recorder.active)
+                    assertEquals(30, recorder.limit)
+                    onNodeWithContentDescription("پخش نمونه").assertIsNotEnabled()
+                    captureThemes(id + "Active")
+                    onNodeWithText("توقف ضبط").performClick()
+                    awaitText("پخش صدای من")
+                    captureThemes(id + "Replay")
+                    val before = recorder.plays
+                    onNodeWithText("پخش صدای من").performScrollTo().performClick()
+                    assertEquals(before + 1, recorder.plays)
+                    onNodeWithText("شروع ضبط").performClick()
+                    awaitText("توقف ضبط")
                 }
                 returnHome()
+                waitUntil(timeoutMillis = 5000) { !recorder.active }
             }
             open(Screen.Drill("sprint"), "رد کردن")
             captureThemes("sprint")
@@ -430,6 +476,7 @@ class NavigationUiTest {
             onNodeWithText("تمرین این خانواده").assertDoesNotExist()
             returnHome()
             verifyCoachAndReview(screens, ::captureThemes)
+            assertEquals(60, recorder.limit)
             // Deliberately fail the second row of a real SQLite import in the isolated test home.
             val database = File(home, ".vajehban/vajehban_user.db")
             check(database.isFile)
@@ -730,7 +777,15 @@ class NavigationUiTest {
         onNodeWithText(story).performScrollTo().performClick()
         capture("offline")
         back()
-        page(Screen.Drill("speakingChallenge"), "چالش گفتاری", "speaking")
+        open(Screen.Drill("speakingChallenge"), "چالش گفتاری")
+        waitFor("Was kostet")
+        capture("speaking")
+        onNodeWithText("شروع ضبط").performClick()
+        waitFor("توقف ضبط")
+        onNodeWithText("توقف ضبط").performClick()
+        waitFor("پخش صدای من")
+        capture("speakingReplay")
+        back()
         page(Screen.AiScanner, "استخراج واژه‌ها", "scanner")
         page(Screen.ReviewOptions("smart"), "ذخیره و شروع", "smart")
         open(Screen.ReviewSession("smart"), "نمایش معنی")

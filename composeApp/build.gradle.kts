@@ -125,6 +125,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.kazemieh.vajehban"
             packageVersion = "1.0.0"
+            macOS { infoPlist { extraKeysRawXml = "<key>NSMicrophoneUsageDescription</key><string>برای ضبط و شنیدن تلفظ خود در تمرین گفتاری</string>" } }
         }
     }
 }

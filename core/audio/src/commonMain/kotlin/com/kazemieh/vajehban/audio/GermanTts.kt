@@ -10,7 +10,7 @@ interface GermanTts {
 
 interface VoiceRecorder {
     val isSupported: Boolean
-    fun startRecording(): Boolean
+    fun startRecording(maxSeconds: Int): Boolean
     fun stopRecording(): RecordedClip?
     fun playClip(clip: RecordedClip)
     fun discard() = Unit

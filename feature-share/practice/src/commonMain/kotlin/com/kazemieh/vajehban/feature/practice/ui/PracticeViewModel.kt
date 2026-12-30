@@ -112,6 +112,7 @@ sealed interface PracticeIntent {
     data class SelectMatchRight(val key: String) : PracticeIntent
     data class FlipMemoryCard(val id: Int) : PracticeIntent
     data object Next : PracticeIntent
+    data object MicrophoneUnavailable : PracticeIntent
     data object ToggleRecording : PracticeIntent
     data object RevealAudio : PracticeIntent
     data class Foreground(val active: Boolean) : PracticeIntent
@@ -189,12 +190,13 @@ class PracticeViewModel(
             is PracticeIntent.SelectMatchRight -> selectMatch(intent.key, german = false)
             is PracticeIntent.FlipMemoryCard -> handleMemoryFlip(intent.id)
             PracticeIntent.Next -> handleNext()
+            PracticeIntent.MicrophoneUnavailable -> _state.update { it.copy(recordingFailed = true) }
             PracticeIntent.ToggleRecording -> handleRecording()
             is PracticeIntent.Foreground -> clock.foreground(intent.active)
             PracticeIntent.PauseAudio -> {
                 recordingLimit?.cancel()
                 voiceRecorder.discard()
-                _state.update { it.copy(isRecording = false, elapsedSeconds = 0, lastClip = null) }
+                _state.update { it.copy(recordingFailed = false, isRecording = false, elapsedSeconds = 0, lastClip = null) }
             }
             PracticeIntent.RevealAudio -> _state.update {
                 if (it.drillType == "listeningCard") it.copy(isAnswered = true) else it
@@ -559,10 +561,11 @@ class PracticeViewModel(
             val clip = voiceRecorder.stopRecording()
             _state.update { it.copy(isRecording = false, lastClip = clip, recordingFailed = clip == null) }
         } else {
-            val started = voiceRecorder.startRecording()
+            val limit = if (s.drillType == "speakingChallenge") 60 else 30
+            val started = voiceRecorder.startRecording(limit)
             _state.update { it.copy(isRecording = started, elapsedSeconds = 0, lastClip = null, recordingFailed = !started) }
             if (started) recordingLimit = viewModelScope.launch {
-                repeat(if (s.drillType == "speakingChallenge") 60 else 30) { second ->
+                repeat(limit) { second ->
                     delay(1000)
                     _state.update { it.copy(elapsedSeconds = second + 1) }
                 }
