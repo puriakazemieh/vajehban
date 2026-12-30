@@ -35,6 +35,10 @@ data class ReviewState(
     val againCount: Int = 0,
     val isDone: Boolean = false,
     val handsFreePlaying: Boolean = false,
+    val automaticGrade: Boolean = false,
+    val speed: Int = 1,
+    val reverseChoice: String? = null,
+    val reverseChecked: Boolean = false,
 ) {
     val currentItem: WordWithCard? get() = queue.getOrNull(currentIndex)
     val progress: Float
@@ -42,7 +46,12 @@ data class ReviewState(
 }
 
 sealed interface ReviewIntent {
-    data class Load(val mode: String, val boxNum: Int?) : ReviewIntent
+    data class Load(val mode: String, val boxNum: Int?, val reverse: Boolean, val selectedIds: List<Long>) : ReviewIntent
+    data class Move(val delta: Int) : ReviewIntent
+    data class Speed(val speed: Int) : ReviewIntent
+    data object ToggleGrade : ReviewIntent
+    data class Guess(val german: String) : ReviewIntent
+    data object Check : ReviewIntent
     data object Flip : ReviewIntent
     data class Grade(val rating: ReviewRating) : ReviewIntent
     data class SetDirection(val direction: ReviewDirection) : ReviewIntent
@@ -60,6 +69,7 @@ sealed interface ReviewEffect {
 class ReviewViewModel(
     private val leitnerUseCases: LeitnerUseCaseGroup,
     private val wordBagRepository: WordBagRepository,
+    private val repository: com.kazemieh.vajehban.domain.repository.LeitnerRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ReviewState())
@@ -72,11 +82,23 @@ class ReviewViewModel(
 
     fun onIntent(intent: ReviewIntent) {
         when (intent) {
-            is ReviewIntent.Load -> loadQueue(intent.mode, intent.boxNum)
+            is ReviewIntent.Load -> loadQueue(intent)
+            is ReviewIntent.Move -> {
+                if (state.value.isSaving) return
+                val index = state.value.currentIndex + intent.delta
+                if (index !in state.value.queue.indices) return
+                _state.update { it.copy(currentIndex = index, isFlipped = false) }
+                if (state.value.handsFreePlaying) runHandsFreeLoop()
+            }
+            is ReviewIntent.Speed -> _state.update { it.copy(speed = intent.speed.coerceIn(0, 2)) }
+            ReviewIntent.ToggleGrade -> _state.update { it.copy(automaticGrade = !it.automaticGrade) }
+            is ReviewIntent.Guess -> _state.update { if (it.reverseChecked) it else it.copy(reverseChoice = intent.german) }
+            ReviewIntent.Check -> _state.update { if (it.reverseChoice == null) it else it.copy(reverseChecked = true, isFlipped = true) }
             ReviewIntent.Flip -> _state.update { it.copy(isFlipped = !it.isFlipped) }
             is ReviewIntent.Grade -> gradeCurrent(intent.rating)
             is ReviewIntent.SetDirection -> _state.update { it.copy(direction = intent.direction, isFlipped = false) }
             ReviewIntent.StopPlayback -> {
+                loading?.cancel()
                 handsFreeJob?.cancel()
                 _state.update { it.copy(handsFreePlaying = false) }
             }
@@ -92,14 +114,25 @@ class ReviewViewModel(
         }
     }
 
-    private fun loadQueue(mode: String, boxNum: Int?) {
+    fun intervals(item: WordWithCard) = leitnerUseCases.gradeCard.preview(item.card)
+
+    private var loading: Job? = null
+
+    private fun loadQueue(intent: ReviewIntent.Load) {
+        val mode = intent.mode
+        val boxNum = intent.boxNum
+        loading?.cancel()
         handsFreeJob?.cancel()
-        viewModelScope.launch {
+        loading = viewModelScope.launch {
             _state.update { it.copy(isLoading = true, mode = mode) }
             val now = Clock.System.now().toEpochMilliseconds()
             val queue = when (mode) {
                 "bag" -> wordBagRepository.observeBagWords().first().map { b ->
                     WordWithCard(b.word, com.kazemieh.vajehban.common.model.LeitnerCardSnapshot(wordId = b.word.id))
+                }
+                "manage" -> {
+                    val ids = intent.selectedIds.toSet()
+                    repository.observeAllCards().first().filter { it.word.id in ids }
                 }
                 "night" -> leitnerUseCases.buildTodayQueue(nowMillis = now, nightModeLimit = 5)
                 "box" -> leitnerUseCases.buildTodayQueue(nowMillis = now, boxNum = boxNum)
@@ -115,7 +148,7 @@ class ReviewViewModel(
                 direction = when (mode) {
                     "handsfree" -> ReviewDirection.AUDIO_ONLY
                     "reverse" -> ReviewDirection.FA_TO_DE
-                    else -> ReviewDirection.DE_TO_FA
+                    else -> if (intent.reverse) ReviewDirection.FA_TO_DE else ReviewDirection.DE_TO_FA
                 },
                 isDone = queue.isEmpty(),
                 handsFreePlaying = startHandsFree,
@@ -155,6 +188,7 @@ class ReviewViewModel(
                 it.copy(
                     isSaving = false,
                     currentIndex = nextIndex,
+                    reverseChoice = null, reverseChecked = false,
                     isFlipped = false,
                     promotedCount = it.promotedCount + if (isCorrect) 1 else 0,
                     againCount = it.againCount + if (!isCorrect) 1 else 0,
@@ -176,13 +210,17 @@ class ReviewViewModel(
             while (_state.value.handsFreePlaying && !_state.value.isDone) {
                 val current = _state.value.currentItem ?: break
                 _effect.send(ReviewEffect.SpeakGerman(current.word.de))
-                delay(2800)
+                delay(listOf(4200L, 2800L, 1800L)[state.value.speed])
                 if (!_state.value.handsFreePlaying) break
                 _state.update { it.copy(isFlipped = true) }
-                delay(2400)
+                delay(listOf(3600L, 2400L, 1500L)[state.value.speed])
                 if (!_state.value.handsFreePlaying) break
-                gradeCurrent(ReviewRating.GOOD)
-                delay(400)
+                if (state.value.automaticGrade) {
+                    gradeCurrent(ReviewRating.GOOD)
+                    state.first { !it.isSaving }
+                } else {
+                    _state.update { it.advancePlayback() }
+                }
             }
         }
     }
@@ -191,4 +229,10 @@ class ReviewViewModel(
         handsFreeJob?.cancel()
         super.onCleared()
     }
+}
+
+internal fun ReviewState.advancePlayback(): ReviewState {
+    val next = currentIndex + 1
+    val done = next >= queue.size
+    return copy(currentIndex = next, isFlipped = false, isDone = done, handsFreePlaying = !done)
 }

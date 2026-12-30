@@ -6,4 +6,5 @@ import org.koin.dsl.module
 
 val leitnerPresentationModule = module {
     viewModel { LeitnerViewModel(get(), get()) }
+    viewModel { com.kazemieh.vajehban.feature.leitner.ui.ReviewOptionsViewModel(get(), get()) }
 }

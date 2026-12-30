@@ -77,6 +77,9 @@ class GradeLeitnerCardUseCase(
     private val statsRepository: StatsRepository,
     private val schedulerProvider: () -> LeitnerScheduler,
 ) {
+    fun preview(card: LeitnerCardSnapshot) = schedulerProvider().previewIntervals(card)
+
+
     suspend operator fun invoke(
         item: WordWithCard,
         rating: ReviewRating,

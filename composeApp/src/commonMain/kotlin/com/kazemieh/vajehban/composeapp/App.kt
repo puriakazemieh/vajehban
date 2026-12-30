@@ -84,6 +84,7 @@ import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingScreen
 import com.kazemieh.vajehban.feature.onboarding.ui.onboardingPresentationModule
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
 import com.kazemieh.vajehban.feature.leitner.ui.LeitnerScreen
+import com.kazemieh.vajehban.feature.leitner.ui.ReviewOptionsScreen
 import com.kazemieh.vajehban.feature.lessons.di.lessonsPresentationModule
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsScreen
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsIntent
@@ -382,7 +383,10 @@ fun App(
                 when (overlay) {
                     is Screen.LeitnerHome -> LeitnerScreen(
                         onNavigateBack = { popOverlay() },
-                        onStartReview = { mode, boxNum -> pushOverlay(Screen.ReviewSession(mode, boxNum)) },
+                        onStartReview = { mode, boxNum ->
+                            if (mode in setOf("night", "smart", "manage")) pushOverlay(Screen.ReviewOptions(mode))
+                            else pushOverlay(Screen.ReviewSession(mode, boxNum))
+                        },
                         onOpenAddWord = { pushOverlay(Screen.AddWord("leitner")) },
                         onShowToast = { toastMessage = it },
                     )
@@ -399,7 +403,19 @@ fun App(
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )
+                    is Screen.ReviewOptions -> ReviewOptionsScreen(
+                        kind = overlay.kind,
+                        onBack = { popOverlay() },
+                        onSpeak = { tts.speak(it) },
+                        onStart = { kind, speak, reverse, ids ->
+                            pushOverlay(Screen.ReviewSession(kind, autoSpeak = speak, reverse = reverse, selectedIds = ids))
+                        },
+                    )
                     is Screen.ReviewSession -> ReviewScreen(
+                        autoSpeak = overlay.autoSpeak,
+                        reverse = overlay.reverse,
+                        selectedIds = overlay.selectedIds,
+                        onStopSpeech = { tts.stop() },
                         onHome = { clearOverlays(); currentTab = MainTab.HOME },
                         mode = overlay.mode,
                         boxNum = overlay.boxNum,

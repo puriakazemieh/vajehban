@@ -2,12 +2,12 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 58 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 21 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
-- 27 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
+- 64 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 20 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 22 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۹۱**. وضعیت مرور هوشمند، فیلتر و مرور بدون لمس.
+**ادامه از ردیف ۳۰**. خانواده‌ها، موقعیت‌ها و تمرین‌های ۱۰۰ تا ۱۰۸.
 
 ## تغییرات و اختلاف‌های هفت مرحله
 
@@ -76,6 +76,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 ### دور دوم، مرحلهٔ آمار و پاداش
 
 بیلد تجمیعی در ۲۱ ثانیه و پس از اصلاح رنگ در ۳۷ ثانیه و ۵۰ تست موفق. [نمودار، مهارت و هدف‌ها](evidence/stats7.jpg)، [فروشگاه، تقویم و گزارش](evidence/reports7.jpg) و [تالار محلی](evidence/community7.jpg) بررسی شدند. کلید روز و شناسهٔ مأموریت در app_meta همراه با اعتبار سکه در یک تراکنش ذخیره می‌شود. در SQLite حافظه‌ای، پاداش تکراری، روز متفاوت، پیشرفت ناکافی، خرید محافظ، اتمام موجودی و قلب پر آزمایش شد. تصاویر پیش از اصلاح کنتراست کارت موجودی ثبت شده‌اند. ارسال به تالار یا خرید واقعی انجام نشد.
+
+### دور سوم، مرور
+
+بیلد تجمیعی در ۱ دقیقه و ۱۰ ثانیه و ۵۱ تست موفق. [تنظیم مرور، ارزیابی و پخش](evidence/smart-review.jpg) و [شب، مدیریت و معکوس](evidence/review-extras.jpg) در دو تم اجرا شد. پخش با تغییر تم به کارت بعد رسید. آزمون واحد حرکت تا پایان صف بدون افزایش شمار پاسخ اجرا شد. تنظیم پیش‌فرض پخش خودکار به حالت بدون امتیاز تغییر کرد. گزینهٔ ثبت خودکار «خوب» در دسترس است. [کنتراست اصلاح‌شدهٔ موجودی](evidence/balance.jpg) بازبینی شد.
 
 ## ردیف‌ها
 
@@ -173,12 +177,12 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |88|سفر آخر هفته|`VOof5` / `MHCCj`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |89|تصویر ذهنی|`dgQ3X` / `xS1tL`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
 |90|چالش گفتاری|`x1DBF3` / `t1u3Z`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کتابخانه ← مربی|مسدود|مسدود|اجرا نشده|قرارداد پاسخ معتبر مربی، سهمیه و خطای شبکه. بررسی محلی متن برای ارزیابی کافی نیست|
-|91|مرور هوشمند|`zDu8R` / `aXFAs`|حالت یک صفحه|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|باز|باز|اجرا نشده|تطبیق حالت و کنترل‌ها، آزمون زمان‌بندی، صدا و بازگشت|
-|92|ارزیابی یادآوری|`AtPa4` / `GWx9a`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شروع|باز|باز|اجرا نشده|تطبیق حالت و کنترل‌ها، آزمون زمان‌بندی، صدا و بازگشت|
-|93|مدیریت کارت‌ها|`S2fwO` / `T6LGD`|نیازمند توسعه|[LeitnerScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/LeitnerScreen.kt)|خانه ← لایتنر|باز|باز|اجرا نشده|تطبیق حالت و کنترل‌ها، آزمون زمان‌بندی، صدا و بازگشت|
-|94|مرور شبانه|`MLtUw` / `ysxVB`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← شبانه|باز|باز|اجرا نشده|تطبیق حالت و کنترل‌ها، آزمون زمان‌بندی، صدا و بازگشت|
-|95|مرور بدون لمس|`v27RO9` / `lcFBD`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← صوتی|باز|باز|اجرا نشده|تطبیق حالت و کنترل‌ها، آزمون زمان‌بندی، صدا و بازگشت|
-|96|یادآوری معکوس|`YN5Cr` / `L5cJl`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|مرور ← فارسی به آلمانی|اولیه|اولیه|اجرا نشده|تطبیق حالت و کنترل‌ها، آزمون زمان‌بندی، صدا و بازگشت|
+|91|مرور هوشمند|`zDu8R` / `aXFAs`|حالت یک صفحه|[ReviewOptionsScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/ReviewOptionsScreen.kt)|لایتنر ← مرور هوشمند|مشاهده|مشاهده|باز کردن و تغییر تم و Back|انتخاب زمان‌بند و جهت و پخش، محدودیت روزانه و احتمال هدف باقی است|
+|92|ارزیابی یادآوری|`AtPa4` / `GWx9a`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← هوشمند ← ذخیره و شروع ← برگرداندن کارت|مشاهده|مشاهده|باز کردن و تغییر تم و Back|فاصله‌ها از زمان‌بند جاری. تکرار آزمون با FSRS و برچسب‌های بلند لازم است|
+|93|مدیریت کارت‌ها|`S2fwO` / `T6LGD`|نیازمند توسعه|[ReviewOptionsScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/ReviewOptionsScreen.kt)|لایتنر ← مدیریت کارت‌ها|مشاهده|مشاهده|باز کردن و تغییر تم و Back|جست‌وجو، فیلتر و مرور انتخابی در کد. آزمایش انتخاب چند کارت و جست‌وجو باقی است|
+|94|مرور شبانه|`MLtUw` / `ysxVB`|حالت یک صفحه|[ReviewOptionsScreen.kt](../../../feature-share/leitner/src/commonMain/kotlin/com/kazemieh/vajehban/feature/leitner/ui/ReviewOptionsScreen.kt)|لایتنر ← شبانه|مشاهده|مشاهده|باز کردن و تغییر تم و Back|پنج کارت با اولویت خطا. تصویر شب و تنظیمات نور و سکوت باقی است|
+|95|مرور بدون لمس|`v27RO9` / `lcFBD`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← هندزفری|مشاهده|مشاهده|باز کردن و تغییر تم و Back|پخش به‌تنهایی دیگر پاسخ ثبت نمی‌کند. ثبت خودکار اختیاری، سرعت تعویض و قبلی و بعدی پیاده شد. آزمون صدای واقعی و پس‌زمینه باز است|
+|96|یادآوری معکوس|`YN5Cr` / `L5cJl`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|لایتنر ← یادآوری معکوس|مشاهده|مشاهده|باز کردن و تغییر تم و Back|انتخاب و بررسی و ثبت بعد از ادامه. آزمون درست و غلط و نمونهٔ تک‌کارتی باز است|
 |97|صرف فعل|`Wrbc5` / `AVij4`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|جزئیات فعل ← صرف|مشاهده|مشاهده|دو تم و Back|ترتیب ضمیر و فعل، تمرین صرف و تفاوت زمان‌های موجود با مرجع|
 |98|واژه‌های مرکب|`Fq8qO` / `NL7ws`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|جست‌وجوی واژهٔ مرکب|مشاهده|مشاهده|دو تم و Back|نمایش در نتایج، ذخیرهٔ مستقل و تصویر وابسته به مدخل باز است|
 |99|معنی در بافت|`rbJPc` / `F181Q`|حالت یک صفحه|[DictionaryScreen.kt](../../../feature-share/dictionary/src/commonMain/kotlin/com/kazemieh/vajehban/feature/dictionary/ui/DictionaryScreen.kt)|جزئیات ← معنی در بافت|مشاهده|مشاهده|دو تم و Back|مثال‌ها فعال، هم‌معنی و متضاد در صفحهٔ اصلی مدخل هستند. ساخت کارت از مثال باز است|
@@ -204,7 +208,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |119|اشتراک حرفه‌ای|`Qi7VZ` / `Q1RRy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← اشتراک حرفه‌ای|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |120|کلاس زنده|`u7mNs` / `OiEMy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← کلاس زنده|مسدود|مسدود|عدم دسترسی در دو تم و Back|زمان‌بندی، مجوز ورود و اتصال کلاس زنده|
 |121|مأموریت‌های روزانه|`q3j9N` / `E5sXbi`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← مأموریت‌ها|مشاهده|مشاهده|دو تم و Back|دو مأموریت روزانه با دریافت یک‌باره. آزمون دریافت در رابط و گذر از نیمه‌شب باز است|
-|122|فروشگاه سکه|`lWgiX` / `VDj8v`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← فروشگاه سکه|مشاهده|مشاهده|دو تم و Back|خرید اتمی، دکمهٔ قلب کامل غیرفعال است. کنتراست کارت پس از مشاهده اصلاح شد. بازبینی مجدد لازم است|
+|122|فروشگاه سکه|`lWgiX` / `VDj8v`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← فروشگاه سکه|مشاهده|مشاهده|دو تم و Back|خرید اتمی و قلب پر غیرفعال. کنتراست بازبینی شد. آزمون خرید و تغییر موجودی در رابط باقی است|
 |123|تقویم یادگیری|`S1V51L` / `qG86A`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← تقویم|مشاهده|مشاهده|دو تم و Back|انتخاب روز و ۲۸ روز اخیر. تبدیل ماه خورشیدی و پیمایش ماه‌ها باز است|
 |124|گزارش هفتگی|`hLZmd` / `ghBd5`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← گزارش هفتگی|مشاهده|مشاهده|دو تم و Back|خلاصه ۷ روز و مقایسه با بازه قبل، پیشنهاد تمرین و گزارش خودکار باز است|
 |125|چالش دوستانه|`u7nxTM` / `rIo6W`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|

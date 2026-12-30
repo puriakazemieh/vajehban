@@ -1,0 +1,227 @@
+package com.kazemieh.vajehban.feature.leitner.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.kazemieh.vajehban.common.model.SrsAlgorithm
+import com.kazemieh.vajehban.common.model.WordWithCard
+import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.designsystem.components.*
+import com.kazemieh.vajehban.designsystem.generated.resources.*
+import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
+import com.kazemieh.vajehban.domain.repository.LeitnerRepository
+import com.kazemieh.vajehban.preferences.VajehbanPreferences
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Clock
+
+enum class CardFilter { All, Due, Difficult }
+
+data class ReviewOptionsState(
+    val cards: List<WordWithCard> = emptyList(),
+    val selected: Set<Long> = emptySet(),
+    val filter: CardFilter = CardFilter.All,
+    val query: String = "",
+    val smart: Boolean = false,
+    val speak: Boolean = false,
+    val reverse: Boolean = false,
+    val isLoading: Boolean = true,
+)
+
+sealed interface OptionsIntent {
+    data class Find(val text: String) : OptionsIntent
+    data class Filter(val filter: CardFilter) : OptionsIntent
+    data class Select(val id: Long) : OptionsIntent
+    data class Algorithm(val smart: Boolean) : OptionsIntent
+    data object Speak : OptionsIntent
+    data object Reverse : OptionsIntent
+    data class Start(val kind: String) : OptionsIntent
+}
+
+sealed interface OptionsEffect {
+    data class Start(val kind: String, val state: ReviewOptionsState) : OptionsEffect
+}
+
+class ReviewOptionsViewModel(
+    repository: LeitnerRepository,
+    private val preferences: VajehbanPreferences,
+) : ViewModel() {
+    private val _state = MutableStateFlow(ReviewOptionsState(
+        smart = preferences.snapshot.value.srsAlgorithm == SrsAlgorithm.FSRS_V5))
+    val state = _state.asStateFlow()
+    private val _effect = Channel<OptionsEffect>(Channel.BUFFERED)
+    val effect = _effect.receiveAsFlow()
+
+    init {
+        viewModelScope.launch {
+            repository.observeAllCards().collect { rows ->
+                val valid = rows.mapTo(mutableSetOf()) { it.word.id }
+                _state.update { it.copy(cards = rows.sortedBy { row -> row.card.box },
+                    selected = it.selected.intersect(valid), isLoading = false) }
+            }
+        }
+    }
+
+    fun onIntent(intent: OptionsIntent) {
+        when (intent) {
+            is OptionsIntent.Find -> _state.update { it.copy(query = intent.text) }
+            is OptionsIntent.Filter -> _state.update { it.copy(filter = intent.filter) }
+            is OptionsIntent.Select -> _state.update {
+                it.copy(selected = if (intent.id in it.selected) it.selected - intent.id else it.selected + intent.id)
+            }
+            is OptionsIntent.Algorithm -> _state.update { it.copy(smart = intent.smart) }
+            OptionsIntent.Speak -> _state.update { it.copy(speak = !it.speak) }
+            OptionsIntent.Reverse -> _state.update { it.copy(reverse = !it.reverse) }
+            is OptionsIntent.Start -> {
+                val current = state.value
+                if (intent.kind == "manage" && current.selected.isEmpty()) return
+                if (intent.kind == "smart") preferences.update {
+                    it.copy(srsAlgorithm = if (current.smart) SrsAlgorithm.FSRS_V5 else SrsAlgorithm.LEITNER_5_BOX)
+                }
+                _effect.trySend(OptionsEffect.Start(intent.kind, current))
+            }
+        }
+    }
+}
+
+@Composable
+fun ReviewOptionsScreen(
+    kind: String,
+    onBack: () -> Unit,
+    onSpeak: (String) -> Unit,
+    onStart: (String, Boolean, Boolean, List<Long>) -> Unit,
+    vm: ReviewOptionsViewModel = koinViewModel(),
+) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    val c = VajehbanTheme.colors
+    val manage = kind == "manage"
+    val night = kind == "night"
+    val title = when {
+        manage -> Res.string.rv_manage
+        night -> Res.string.rv_night
+        else -> Res.string.rv_smart
+    }
+    LaunchedEffect(vm) {
+        vm.effect.collect { effect ->
+            when (effect) {
+                is OptionsEffect.Start -> with(effect.state) {
+                    onStart(effect.kind, !manage && speak, !manage && reverse, if (manage) selected.toList() else emptyList())
+                }
+            }
+        }
+    }
+    val shown = remember(state.cards, state.query, state.filter) {
+        val now = Clock.System.now().toEpochMilliseconds()
+        val q = state.query.trim()
+        state.cards.filter { row ->
+            (row.word.de.contains(q, true) || row.word.fa.contains(q) || row.word.tags.any { it.contains(q, true) }) &&
+                when (state.filter) {
+                    CardFilter.All -> true
+                    CardFilter.Due -> row.card.dueAtMillis <= now
+                    CardFilter.Difficult -> row.card.lapses > 0
+                }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(c.background)) {
+        Column(Modifier.fillMaxSize()) {
+            OverlayTopBar(stringResource(title), onClose = onBack, closeIcon = "›")
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (manage) {
+                    item {
+                        VajehbanTextField(value = state.query, onValueChange = { vm.onIntent(OptionsIntent.Find(it)) },
+                            placeholder = stringResource(Res.string.rv_filter), modifier = Modifier.fillMaxWidth())
+                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CardFilter.entries.forEach { filter ->
+                                val label = when (filter) {
+                                    CardFilter.All -> Res.string.rv_all
+                                    CardFilter.Due -> Res.string.rv_due
+                                    CardFilter.Difficult -> Res.string.rv_hard
+                                }
+                                FilterChip(state.filter == filter, { vm.onIntent(OptionsIntent.Filter(filter)) },
+                                    label = { Text(stringResource(label)) })
+                            }
+                        }
+                    }
+                    if (!state.isLoading && shown.isEmpty()) item {
+                        Text(stringResource(Res.string.rv_empty), color = c.muted)
+                    }
+                    shown.groupBy { it.card.box }.forEach { (box, rows) ->
+                        item { Text(stringResource(Res.string.rv_box, box.toFa()), color = c.brand, fontWeight = FontWeight.Bold) }
+                        items(rows, key = { it.word.id }) { row ->
+                            val select = { vm.onIntent(OptionsIntent.Select(row.word.id)) }
+                            VajehbanCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(6.dp), onClick = select) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Checkbox(row.word.id in state.selected, { select() })
+                                    Text(row.word.fa, color = c.muted, modifier = Modifier.weight(1f), fontSize = 13.sp)
+                                    BidiText(listOfNotNull(row.word.article, row.word.de).joinToString(" "),
+                                        modifier = Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
+                                    IconButton({ onSpeak(row.word.de) }) {
+                                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = c.brand)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (night) item {
+                        SceneImage(Res.drawable.vb_scene_06, 188.dp)
+                        Text(stringResource(Res.string.rv_night_note), color = c.ink, modifier = Modifier.padding(vertical = 14.dp))
+                    } else item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            listOf(false, true).forEach { smart ->
+                                FilterChip(state.smart == smart, { vm.onIntent(OptionsIntent.Algorithm(smart)) },
+                                    modifier = Modifier.weight(1f),
+                                    label = { Text(stringResource(if (smart) Res.string.rv_fsrs else Res.string.rv_classic)) })
+                            }
+                        }
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {
+                            Text(stringResource(Res.string.rv_due), color = c.muted)
+                            val now = Clock.System.now().toEpochMilliseconds()
+                            Text(state.cards.count { it.card.dueAtMillis <= now }.toFa(), color = c.brand, fontSize = 28.sp)
+                        }
+                    }
+                    item {
+                        listOf(Triple(Res.string.rv_auto, state.speak, OptionsIntent.Speak),
+                            Triple(Res.string.rv_direction, state.reverse, OptionsIntent.Reverse)).forEach { (label, active, intent) ->
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(label), color = c.ink, modifier = Modifier.weight(1f))
+                                Switch(active, { vm.onIntent(intent) })
+                            }
+                        }
+                    }
+                }
+            }
+            VajehbanPrimaryButton(
+                when {
+                    manage -> stringResource(Res.string.rv_select, state.selected.size.toFa())
+                    night -> stringResource(Res.string.rv_start)
+                    else -> stringResource(Res.string.rv_save)
+                },
+                { vm.onIntent(OptionsIntent.Start(kind)) }, Modifier.fillMaxWidth().padding(18.dp),
+                enabled = !state.isLoading && (!manage || state.selected.isNotEmpty()),
+            )
+        }
+    }
+}

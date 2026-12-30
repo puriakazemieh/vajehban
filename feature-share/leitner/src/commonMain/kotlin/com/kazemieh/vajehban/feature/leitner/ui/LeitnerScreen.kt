@@ -51,6 +51,7 @@ import com.kazemieh.vajehban.designsystem.generated.resources.leitner_subtitle
 import com.kazemieh.vajehban.designsystem.generated.resources.leitner_total_words
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.jetbrains.compose.resources.stringResource
+import com.kazemieh.vajehban.designsystem.generated.resources.*
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -151,6 +152,15 @@ fun LeitnerScreen(
                         )
                     }
                 }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    VajehbanSecondaryButton(stringResource(Res.string.rv_smart),
+                        { onStartReview("smart", null) }, Modifier.weight(1f))
+                    VajehbanSecondaryButton(stringResource(Res.string.rv_manage),
+                        { onStartReview("manage", null) }, Modifier.weight(1f))
+                }
+                VajehbanSecondaryButton(stringResource(Res.string.rv_reverse),
+                    { onStartReview("reverse", null) }, Modifier.fillMaxWidth())
 
                 // Two Stat Cards
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.gridGap)) {

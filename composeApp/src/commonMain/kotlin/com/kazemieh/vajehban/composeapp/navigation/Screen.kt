@@ -20,7 +20,14 @@ sealed class Screen {
     // Full-screen Overlays (hide Bottom Bar)
     @Serializable data object LeitnerHome : Screen()
     @Serializable data object WordBag : Screen()
-    @Serializable data class ReviewSession(val mode: String = "leitner", val boxNum: Int? = null) : Screen()
+    @Serializable data class ReviewOptions(val kind: String) : Screen()
+    @Serializable data class ReviewSession(
+        val mode: String = "leitner",
+        val boxNum: Int? = null,
+        val autoSpeak: Boolean = false,
+        val reverse: Boolean = false,
+        val selectedIds: List<Long> = emptyList(),
+    ) : Screen()
     @Serializable data object BagExam : Screen()
     @Serializable data object PracticeHub : Screen()
     @Serializable data class Drill(val type: String, val poolKey: String? = null) : Screen()
