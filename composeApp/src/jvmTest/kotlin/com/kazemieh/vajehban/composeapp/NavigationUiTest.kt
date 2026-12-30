@@ -128,7 +128,7 @@ class NavigationUiTest {
                         val mode = onNodeWithText(if (theme == ThemeMode.Light) "روشن" else "تیره")
                         mode.performClick().assertIsSelected()
                     }
-                    if (name == "emptyBag") mainClock.advanceTimeBy(2800)
+                    if (name == "emptyBag" || name == "placementDone") mainClock.advanceTimeBy(2800)
                     snapshot("$theme-$name")
                 }
             }
@@ -485,5 +485,54 @@ class NavigationUiTest {
         page(Screen.Explore, "کاوش در واژه‌بان", "explore")
         page(Screen.Appearance, "ظاهر برنامه", "appearance")
         page(Screen.Accessibility, "دسترس‌پذیری", "access")
+        open(Screen.PlacementTest, "شروع تعیین سطح")
+        capture("placement")
+        onNodeWithText("شروع تعیین سطح").performClick()
+        val options = SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
+        )
+        repeat(10) { index ->
+            onNodeWithText("بررسی پاسخ").assertIsNotEnabled()
+            onAllNodes(options).onFirst().performScrollTo().performClick()
+            if (index == 0) capture("adaptive")
+            onNodeWithText("بررسی پاسخ").performClick()
+        }
+        waitFor("ساخت برنامه شخصی")
+        capture("placementDone")
+        onNodeWithText("ساخت برنامه شخصی").performClick()
+        waitFor("مهاجرت")
+        capture("learnGoal")
+        onNodeWithText("ادامه با مسیر", substring = true).performClick()
+        waitFor("شروع تمرین امروز")
+        capture("week")
+        back()
+        onNodeWithText("سرفصل‌های آلمانی").performScrollTo().performClick()
+        capture("syllabus")
+        back()
+        open(Screen.AlphabetFoundations, "اوملاوت")
+        onNodeWithText("اوملاوت").performScrollTo().performClick()
+        onNodeWithTag("main-tab-LESSONS").assertDoesNotExist()
+        capture("letters")
+        back()
+        onNodeWithTag("main-tab-LESSONS").assertIsSelected()
+        onNodeWithText("آزمون‌های رسمی").performScrollTo().performClick()
+        waitFor("تمرین ترکیبی")
+        onNodeWithTag("main-tab-LESSONS").assertDoesNotExist()
+        capture("exams")
+        open(Screen.OfficialExamSimulator("Goethe", "B1"), "تمرین شبیه‌ساز")
+        capture("simulator")
+        onNodeWithText("شروع تمرین").performClick()
+        waitFor("نشانه‌گذاری سؤال")
+        capture("goethe")
+        var attempts = 0
+        while (onAllNodesWithText("کارنامهٔ تمرین").fetchSemanticsNodes().isEmpty()) {
+            check(attempts++ < 40)
+            onAllNodes(options).onFirst().performScrollTo().performClick()
+            onNodeWithText("بعدی").performClick()
+        }
+        assertTrue(attempts >= 5)
+        capture("examReport")
+        back()
+        page(Screen.AiStudio(), "مربی هوشمند", "coach")
     }
 }

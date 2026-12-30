@@ -255,7 +255,7 @@ fun App(
     val inCourse = currentTab == MainTab.COURSES && (course.selectedCourse != null ||
         course.checkoutCourse != null || course.info != null)
     val inLibrary = currentTab == MainTab.LIBRARY && libraryState.activeCategory != null
-    val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeTab == LessonsTrackTab.TEXTBOOKS || lessonState.activeLesson != null ||
+    val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeTab != LessonsTrackTab.PATH || lessonState.activeLesson != null ||
         lessonState.showSyllabus || lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
         lessonState.choosingGoal || lessonState.showingPlan)
     val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
@@ -291,9 +291,9 @@ fun App(
                 lessonState.choosingGoal || lessonState.showingPlan -> LessonsIntent.ClosePlan
                 lessonState.showSyllabus && lessonState.activeLesson == null -> LessonsIntent.ShowSyllabus
                 lessonState.chapter != null -> LessonsIntent.ChapterBack
-                lessonState.activeTab == LessonsTrackTab.TEXTBOOKS -> LessonsIntent.SelectTrack(LessonsTrackTab.PATH)
                 lessonState.activeExamRunning -> LessonsIntent.CloseOfficialExam
                 lessonState.placementRunning -> LessonsIntent.ClosePlacement
+                lessonState.activeTab != LessonsTrackTab.PATH && lessonState.activeLesson == null -> LessonsIntent.SelectTrack(LessonsTrackTab.PATH)
                 else -> LessonsIntent.CloseLesson
             })
             currentTab == MainTab.LESSONS && lessonState.onlySaved -> lessons.onIntent(LessonsIntent.ToggleSaved)
@@ -599,12 +599,39 @@ fun App(
                         onPlayTts = { text -> tts.speak(text) },
                         onShowToast = { toastMessage = it },
                     )
-                    is Screen.PlacementTest,
-                    is Screen.AlphabetFoundations,
-                    is Screen.OfficialExamSimulator,
-                    is Screen.LessonExercise,
-                    -> {
+                    is Screen.PlacementTest, is Screen.AlphabetFoundations,
+                    is Screen.OfficialExamSimulator, is Screen.LessonExercise -> {
+                        val missing = stringResource(Res.string.resource_missing)
                         LaunchedEffect(overlay) {
+                            val state = lessons.state.value
+                            // Keep an existing attempt intact when a second link arrives.
+                            if (!state.activeExamRunning && !state.placementRunning && state.activeLesson == null &&
+                                state.chapter == null && !state.showingPlan && !state.choosingGoal) {
+                                if (state.showSyllabus) lessons.onIntent(LessonsIntent.ShowSyllabus)
+                                val track = when (overlay) {
+                                    is Screen.AlphabetFoundations -> LessonsTrackTab.ALPHABET
+                                    is Screen.OfficialExamSimulator -> LessonsTrackTab.EXAMS
+                                    else -> LessonsTrackTab.PATH
+                                }
+                                lessons.onIntent(LessonsIntent.SelectTrack(track))
+                                when (overlay) {
+                                    is Screen.PlacementTest -> lessons.onIntent(LessonsIntent.StartPlacement)
+                                    is Screen.LessonExercise -> {
+                                        val lesson = state.units.flatMap { it.lessons }.find { it.id == overlay.lessonId }
+                                        if (lesson == null) toastMessage = missing
+                                        else lessons.onIntent(LessonsIntent.OpenLesson(lesson))
+                                    }
+                                    is Screen.OfficialExamSimulator -> {
+                                        val exam = LessonsCatalog.examFamily(overlay.examType, overlay.level)
+                                        if (exam == null) toastMessage = missing
+                                        else {
+                                            lessons.onIntent(LessonsIntent.ConfigureExam(exam))
+                                            lessons.onIntent(LessonsIntent.ExamLevel(overlay.level.uppercase()))
+                                        }
+                                    }
+                                    else -> Unit
+                                }
+                            }
                             currentTab = MainTab.LESSONS
                             clearOverlays()
                         }

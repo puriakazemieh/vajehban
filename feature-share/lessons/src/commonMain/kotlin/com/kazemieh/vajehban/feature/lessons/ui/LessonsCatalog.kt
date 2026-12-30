@@ -64,6 +64,16 @@ internal fun examQuestions(family: String?, level: String? = null) =
     LessonsCatalog.officialExams.filter { (family == null || it.family == family) && (level == null || it.level == level) }
 
 object LessonsCatalog {
+    fun examFamily(name: String, level: String): String? {
+        val requested = name.trim()
+        if (requested.isBlank()) return null
+        return officialExams.firstOrNull {
+            it.level.equals(level, ignoreCase = true) &&
+                (it.family.equals(requested, true) || it.examName.equals(requested, true) ||
+                    it.id.substringBefore('_').equals(requested, true))
+        }?.family
+    }
+
     val initialUnits = listOf(
         LearningUnitUi(
             id = 1, level = "A1.1", title = "واحد ۱ · سلام، معرفی و الفبا", subtitle = "شروع از صفر مطابق سرفصل گوته A1",

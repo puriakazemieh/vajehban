@@ -86,6 +86,7 @@ fun LessonsScreen(
                 viewModel.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.PATH))
                 if (state.companionMode) onCloseBooks?.invoke()
             }
+            state.activeTab != LessonsTrackTab.PATH -> TrackDetail(state, viewModel::onIntent)
             else -> {
                 Column(
                     modifier = Modifier
@@ -100,7 +101,6 @@ fun LessonsScreen(
                         active = state.onlySaved,
                     ) { viewModel.onIntent(LessonsIntent.ToggleSaved) }
 
-                    if (state.activeTab != LessonsTrackTab.PATH) TrackSelector(state, viewModel::onIntent)
                     when (state.activeTab) {
                         LessonsTrackTab.PATH -> {
                             if (!state.onlySaved) SceneImage(Res.drawable.vb_scene_01, 142.dp)
@@ -180,38 +180,51 @@ fun LessonsScreen(
                             }
                         }
 
-                        LessonsTrackTab.ALPHABET -> {
-                            SoundLesson(state, viewModel::onIntent)
-                            VajehbanPrimaryButton(stringResource(Res.string.e75_record),
-                                { viewModel.onIntent(LessonsIntent.PracticeSound) }, Modifier.fillMaxWidth())
-                        }
-
-                        LessonsTrackTab.TEXTBOOKS -> Unit
-                        LessonsTrackTab.EXAMS -> {
-                            SceneImage(Res.drawable.vb_scene_11, 164.dp)
-                            Text(stringResource(Res.string.lesson_local), color = colors.muted)
-                            LessonsCatalog.officialExams.groupBy { it.family }.forEach { (name, questions) ->
-                                VajehbanCard(Modifier.fillMaxWidth(), onClick = {
-                                    viewModel.onIntent(LessonsIntent.ConfigureExam(name))
-                                }) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                        Icon(VajehbanIcons.TabLessons, null, tint = colors.brand)
-                                        Column(Modifier.weight(1f)) {
-                                            BidiText(name, color = colors.ink, fontWeight = FontWeight.Bold, forceLtr = false)
-                                            BidiText(questions.map { it.level }.distinct().sorted().joinToString(" · "), color = colors.muted)
-                                        }
-                                        Icon(VajehbanIcons.Next, null, tint = colors.muted)
-                                    }
-                                }
-                            }
-                            VajehbanSecondaryButton(stringResource(Res.string.lesson_all),
-                                { viewModel.onIntent(LessonsIntent.ConfigureExam(null)) }, Modifier.fillMaxWidth())
-                        }
+                        else -> Unit
                     }
                     Spacer(Modifier.height(16.dp))
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun TrackDetail(state: LessonsState, send: (LessonsIntent) -> Unit) {
+    val sounds = state.activeTab == LessonsTrackTab.ALPHABET
+    val colors = VajehbanTheme.colors
+    Column(Modifier.fillMaxSize()) {
+        DetailHeading(stringResource(if (sounds) Res.string.lesson_phonetics else Res.string.lesson_exam),
+            onBack = { send(LessonsIntent.SelectTrack(LessonsTrackTab.PATH)) })
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (sounds) {
+                SoundLesson(state, send)
+            } else {
+                SceneImage(Res.drawable.vb_scene_11, 164.dp)
+                Text(stringResource(Res.string.lesson_local), color = colors.muted)
+                LessonsCatalog.officialExams.groupBy { it.family }.forEach { (name, questions) ->
+                    VajehbanCard(Modifier.fillMaxWidth(), onClick = {
+                        send(LessonsIntent.ConfigureExam(name))
+                    }) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(VajehbanIcons.TabLessons, null, tint = colors.brand)
+                            Column(Modifier.weight(1f)) {
+                                BidiText(name, color = colors.ink, fontWeight = FontWeight.Bold, forceLtr = false)
+                                BidiText(questions.map { it.level }.distinct().sorted().joinToString(" · "), color = colors.muted)
+                            }
+                            Icon(VajehbanIcons.Next, null, tint = colors.muted)
+                        }
+                    }
+                }
+                VajehbanSecondaryButton(stringResource(Res.string.lesson_all),
+                    { send(LessonsIntent.ConfigureExam(null)) }, Modifier.fillMaxWidth())
+            }
+        }
+        if (sounds) VajehbanPrimaryButton(stringResource(Res.string.e75_record),
+            { send(LessonsIntent.PracticeSound) }, Modifier.fillMaxWidth().padding(18.dp))
     }
 }
 
@@ -473,7 +486,7 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                     val border = when { !state.examFeedback && sel -> colors.brand; !state.examAnswered || !state.examFeedback -> colors.border; ok -> colors.success; sel -> colors.error; else -> colors.border }
                     Box(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).border(2.dp, border, RoundedCornerShape(14.dp))
-                            .clickable(enabled = !state.examAnswered) { onIntent(LessonsIntent.AnswerOfficialExam(idx)) }.padding(14.dp),
+                            .selectable(sel, enabled = !state.examAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) { onIntent(LessonsIntent.AnswerOfficialExam(idx)) }.padding(14.dp),
                     ) {
                         BidiText(opt, Modifier.fillMaxWidth(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center, forceLtr = false)
                     }
@@ -527,7 +540,7 @@ private fun TrackSelector(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (active) colors.primary else colors.card)
                     .border(1.dp, if (active) colors.brand else colors.border, RoundedCornerShape(12.dp))
-                    .clickable { onIntent(LessonsIntent.SelectTrack(tab)) }
+                    .selectable(active, role = androidx.compose.ui.semantics.Role.Tab) { onIntent(LessonsIntent.SelectTrack(tab)) }
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
                 Text(tab.labelFa, color = if (active) colors.inverse else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
