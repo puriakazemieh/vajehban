@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.composeapp
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
@@ -39,7 +42,14 @@ class NavigationUiTest {
         val incoming = screens.receiveAsFlow()
         runDesktopComposeUiTest(width = 390, height = 844, testTimeout = 360.seconds) {
             val rows = "der Bahnhof,ایستگاه قطار\nder Zug,قطار\ndas Gleis,خط راه‌آهن"
-            setContent { App(incomingScreens = incoming, onPickWords = { it(rows) }) }
+            val narrow = androidx.compose.runtime.mutableStateOf(false)
+            setContent {
+                val bounds = if (narrow.value) androidx.compose.ui.Modifier.size(320.dp, 640.dp)
+                    else androidx.compose.ui.Modifier.fillMaxSize()
+                androidx.compose.foundation.layout.Box(bounds) {
+                    App(incomingScreens = incoming, onPickWords = { it(rows) })
+                }
+            }
             fun tab(tab: MainTab) = onNodeWithTag("main-tab-${tab.name}")
             fun snapshot(name: String) {
                 waitForIdle()
@@ -467,6 +477,30 @@ class NavigationUiTest {
             escape()
             tab(MainTab.LIBRARY).assertIsSelected()
             verifyResourcesAndSettings(screens, ::captureThemes)
+            runOnIdle {
+                narrow.value = true
+                prefs.update { it.copy(fontScale = 1.5f) }
+            }
+            for (theme in listOf(ThemeMode.Light, ThemeMode.Dark)) {
+                runOnIdle { prefs.update { it.copy(themeMode = theme) } }
+                assertTrue(screens.trySend(Screen.Welcome).isSuccess)
+                awaitText("ادامه بدون حساب")
+                onNodeWithText("حساب دارم، وارد می‌شوم").assertIsDisplayed()
+                onNodeWithText("ادامه بدون حساب").assertIsDisplayed()
+                snapshot("$theme-smallWelcome")
+                onNodeWithText("آلمانی را در موقعیت‌های واقعی یاد بگیر").performScrollTo().assertIsDisplayed()
+                onNodeWithText("ادامه بدون حساب").assertIsDisplayed()
+                escape()
+                assertTrue(screens.trySend(Screen.Settings).isSuccess)
+                awaitText("حریم خصوصی")
+                onNodeWithText("دسترس‌پذیری").performScrollTo().performClick()
+                awaitText("اعمال تنظیمات")
+                escape()
+                awaitText("تنظیمات")
+                onNodeWithText("دسترس‌پذیری").assertIsDisplayed()
+                snapshot("$theme-smallSettings")
+                escape()
+            }
         }
     }
 
@@ -639,7 +673,10 @@ class NavigationUiTest {
         page(Screen.DailyGoal, "هدف روزانه", "goal")
         page(Screen.SettingsDetail("profile"), "حساب من", "profile")
         page(Screen.Settings, "تنظیمات", "settings")
-        page(Screen.SettingsDetail("alarm"), "اعلان‌ها", "alarm")
+        open(Screen.SettingsDetail("alarm"), "اعلان‌ها")
+        onNode(hasText("یادآوری مرور") and isToggleable()).assertIsDisplayed()
+        capture("alarm")
+        back()
         page(Screen.SettingsDetail("sync"), "همگام‌سازی", "sync")
         page(Screen.SettingsDetail("files"), "پشتیبان و خروجی", "files")
         open(Screen.WordBag, "انتقال همه به لایتنر")

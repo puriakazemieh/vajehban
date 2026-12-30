@@ -43,6 +43,7 @@ internal fun TextbooksScreen(state: LessonsState, send: ChapterSend, close: () -
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 VajehbanTextField(state.bookQuery, { send(LessonsIntent.FindBook(it)) },
                     stringResource(Res.string.book_search), search = true)
+                if (state.companionMode) SceneImage(Res.drawable.vb_scene_04, 150.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     (listOf<String?>(null) + LessonsCatalog.textbooks.map { it.level }.distinct()).forEach { level ->
                         val active = level == state.bookLevel
@@ -55,7 +56,7 @@ internal fun TextbooksScreen(state: LessonsState, send: ChapterSend, close: () -
                         }
                     }
                 }
-                SceneImage(Res.drawable.vb_scene_06, 150.dp)
+                if (!state.companionMode) SceneImage(Res.drawable.vb_scene_06, 150.dp)
                 val filtered = books.values.filter { chapters -> chapters.any { it.matchesBook(state.bookLevel, query) } }
                 if (filtered.isEmpty()) Text(stringResource(Res.string.book_empty), color = c.muted)
                 filtered.forEachIndexed { index, chapters ->

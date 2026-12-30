@@ -147,25 +147,33 @@ fun OnboardingScreen(
         when (state.step) {
             OnboardingStep.WELCOME -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 32.dp),
+                    Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(stringResource(Res.string.app_name), color = colors.brand, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
-                    Spacer(Modifier.height(20.dp))
-                    SceneImage(Res.drawable.vb_scene_06, 276.dp)
-                    Spacer(Modifier.height(16.dp))
-                    Text(stringResource(Res.string.o55_title), color = colors.ink, fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        text = stringResource(Res.string.o55_intro),
-                        color = colors.textSecondary,
-                        fontSize = 14.sp,
-                        textAlign = TextAlign.Center,
-                        lineHeight = 23.sp,
-                    )
-                    Spacer(Modifier.height(28.dp))
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                        val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                        val illustrationHeight = (maxHeight - 230.dp * scale).coerceIn(128.dp, 288.dp)
+                        Column(
+                            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(stringResource(Res.string.app_name), color = colors.brand, fontSize = 36.sp, lineHeight = 50.sp, fontWeight = FontWeight.ExtraBold)
+                            Spacer(Modifier.height(20.dp))
+                            SceneImage(Res.drawable.vb_scene_06, illustrationHeight)
+                            Spacer(Modifier.height(16.dp))
+                            Text(stringResource(Res.string.o55_title), color = colors.ink, fontSize = 21.sp, lineHeight = 31.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                text = stringResource(Res.string.o55_intro),
+                                color = colors.textSecondary,
+                                fontSize = 16.sp,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 25.sp,
+                            )
+                        }
+                    }
                     VajehbanPrimaryButton(
                         text = stringResource(Res.string.welcome_register),
                         onClick = { viewModel.onIntent(OnboardingIntent.GoTo(OnboardingStep.SIGNUP)) },

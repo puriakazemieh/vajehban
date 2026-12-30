@@ -218,6 +218,11 @@ fun App(
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
     var overlayStack by remember { mutableStateOf<List<Screen>>(listOfNotNull(initialScreen)) }
     val activeOverlay = overlayStack.lastOrNull()
+    val settingsPages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    val inSettingsFlow = overlayStack.any { it == Screen.Settings || it is Screen.SettingsDetail }
+    LaunchedEffect(inSettingsFlow) {
+        if (!inSettingsFlow) settingsPages.removeState("settings")
+    }
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var popupWordToken by remember(initialSharedText) { mutableStateOf(initialSharedText) }
     val leitnerUseCases = koinInject<com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup>()
@@ -724,23 +729,25 @@ fun App(
                         onAccess = { pushOverlay(Screen.Accessibility) },
                         onBack = { popOverlay() },
                     )
-                    is Screen.Settings, is Screen.SettingsDetail -> SettingsScreen(
-                        section = (overlay as? Screen.SettingsDetail)?.key,
-                        onOpenSection = { pushOverlay(Screen.SettingsDetail(it)) },
-                        onExport = onExport,
-                        onImport = { pushOverlay(Screen.AddWord("bag", "csv")) },
-                        onSchedule = onSchedule,
-                        onPermissions = onPermissions,
-                        onStats = { pushOverlay(Screen.StatsDashboard) },
-                        onOpenAppearance = { pushOverlay(Screen.Appearance) },
-                        onOpenAccessibility = { pushOverlay(Screen.Accessibility) },
-                        onOpenDailyGoal = { pushOverlay(Screen.DailyGoal) },
-                        onNavigateBack = { popOverlay() },
-                        onOpenOnboarding = { pushOverlay(Screen.Welcome) },
-                        onLeague = { pushOverlay(Screen.StatsDetail(StatsTab.LEAGUE.name)) },
-                        onCourses = { currentTab = MainTab.COURSES; clearOverlays() },
-                        onShowToast = { toastMessage = it },
-                    )
+                    is Screen.Settings, is Screen.SettingsDetail -> settingsPages.SaveableStateProvider("settings") {
+                        SettingsScreen(
+                            section = (overlay as? Screen.SettingsDetail)?.key,
+                            onOpenSection = { pushOverlay(Screen.SettingsDetail(it)) },
+                            onExport = onExport,
+                            onImport = { pushOverlay(Screen.AddWord("bag", "csv")) },
+                            onSchedule = onSchedule,
+                            onPermissions = onPermissions,
+                            onStats = { pushOverlay(Screen.StatsDashboard) },
+                            onOpenAppearance = { pushOverlay(Screen.Appearance) },
+                            onOpenAccessibility = { pushOverlay(Screen.Accessibility) },
+                            onOpenDailyGoal = { pushOverlay(Screen.DailyGoal) },
+                            onNavigateBack = { popOverlay() },
+                            onOpenOnboarding = { pushOverlay(Screen.Welcome) },
+                            onLeague = { pushOverlay(Screen.StatsDetail(StatsTab.LEAGUE.name)) },
+                            onCourses = { currentTab = MainTab.COURSES; clearOverlays() },
+                            onShowToast = { toastMessage = it },
+                        )
+                    }
                     is Screen.Welcome, is Screen.Login, is Screen.Register -> OnboardingScreen(
                         viewModel = onboarding,
                         initialStep = when (overlay) {

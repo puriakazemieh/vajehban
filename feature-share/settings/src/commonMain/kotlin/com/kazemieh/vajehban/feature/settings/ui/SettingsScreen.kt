@@ -287,8 +287,13 @@ private fun MenuItem(title: String, icon: ImageVector, tone: Int, subtitle: Stri
 
 @Composable
 internal fun ToggleRow(label: String, checked: Boolean, onToggle: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(checked, role = androidx.compose.ui.semantics.Role.Switch) { onToggle() },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         Text(label, Modifier.weight(1f), color = VajehbanTheme.colors.ink)
-        Switch(checked, onCheckedChange = { onToggle() })
+        Switch(checked, onCheckedChange = null)
     }
 }

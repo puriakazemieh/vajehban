@@ -77,6 +77,7 @@ fun NotesScreen(
                 },
             )
         }
+        val listScroll = rememberScrollState()
         androidx.compose.runtime.key(state.isEditing, state.preview?.id) {
             Column(modifier = Modifier.fillMaxSize().imePadding()) {
                 DetailHeading(
@@ -84,7 +85,8 @@ fun NotesScreen(
                     onBack = { viewModel.onIntent(if (state.preview != null) NotesIntent.CancelCards else if (state.isEditing) NotesIntent.CancelEdit else NotesIntent.Close) },
                 )
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(if (state.isEditing || state.preview != null) rememberScrollState() else listScroll)
+                        .padding(horizontal = 18.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (state.preview != null) {
@@ -131,8 +133,9 @@ fun NotesScreen(
                         rows.forEachIndexed { index, note ->
                             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                                 .background(if (index == 0) colors.lavender else colors.surface)
-                                .clickable { viewModel.onIntent(NotesIntent.Edit(note)) }.padding(horizontal = 14.dp, vertical = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button) { viewModel.onIntent(NotesIntent.Edit(note)) }
+                                .padding(horizontal = 20.dp, vertical = 10.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(note.title, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
                                     androidx.compose.material3.IconButton({ viewModel.onIntent(NotesIntent.ConfirmDelete(note.id)) }, Modifier.size(48.dp)) {
