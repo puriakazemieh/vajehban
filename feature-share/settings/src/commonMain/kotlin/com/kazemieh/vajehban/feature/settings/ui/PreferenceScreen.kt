@@ -2,6 +2,7 @@ package com.kazemieh.vajehban.feature.settings.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -73,19 +74,20 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                 } else {
                     Text(stringResource(Res.string.access_sample), color = colors.ink)
                     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                        val size = (16 * state.scale / state.settings.fontScale.coerceAtLeast(0.5f)).sp
-                        BidiText(stringResource(Res.string.access_german), fontSize = size, color = colors.ink)
+                        val size = (18 * state.scale / state.settings.fontScale.coerceAtLeast(0.5f)).sp
+                        BidiText(stringResource(Res.string.access_german), Modifier.fillMaxWidth(), fontSize = size, color = colors.ink)
+                        Spacer(Modifier.height(10.dp))
                         Text(stringResource(Res.string.access_persian), fontSize = size, color = if (state.highContrast) colors.ink else colors.muted)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(stringResource(Res.string.access_size), color = colors.ink)
                         Text((state.scale * 100 + 0.5f).toInt().toFa() + "٪", color = colors.brand)
                     }
-                    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        listOf(90, 100, 115, 130, 150).forEach { percent ->
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(90, 100, 115, 120, 130, 150).forEach { percent ->
                             val scale = percent / 100f
                             val selected = state.scale == scale
-                            Box(Modifier.weight(1f).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            Box(Modifier.widthIn(min = 54.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
                                 .background(if (selected) colors.primary else colors.secondary)
                                 .selectable(selected, role = Role.RadioButton) { viewModel.onIntent(SettingsIntent.SetFontScale(scale)) }
                                 .heightIn(min = 48.dp), contentAlignment = Alignment.Center) {

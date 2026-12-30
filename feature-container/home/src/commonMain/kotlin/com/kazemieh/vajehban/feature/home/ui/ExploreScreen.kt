@@ -76,13 +76,27 @@ fun ExploreScreen(
                         ExploreTarget.Media -> Res.string.e67_media
                         ExploreTarget.League -> Res.string.s52_league
                         ExploreTarget.Anki -> Res.string.e67_import
-                        ExploreTarget.Access -> Res.string.access_size
+                        ExploreTarget.Access -> Res.string.e67_access
                         else -> null
                     }
                     Triple(target, stringResource(key) to (detail?.let { stringResource(it) } ?: ""), icon)
                 }.filter { state.matches(it.second.first, it.second.second) }
                 if (items.isEmpty()) Text(stringResource(Res.string.library_no_match), color = colors.muted)
-                items.chunked(2).forEach { pair ->
+                val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 1 else 2
+                items.filterNot { state.query.isBlank() && it.first == ExploreTarget.Access }.chunked(columns).forEachIndexed { row, pair ->
+                    if (row * columns == 8 && state.query.isBlank()) {
+                        VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(ExploreIntent.Open(ExploreTarget.Access)) }) {
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Icon(VajehbanIcons.Adjust, null, tint = colors.brand)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(stringResource(Res.string.e67_access), color = colors.ink, style = MaterialTheme.typography.titleMedium)
+                                    Text(stringResource(Res.string.access_sample), color = colors.muted)
+                                }
+                                Icon(VajehbanIcons.Next, null, tint = colors.muted)
+                            }
+                        }
+                    }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { (target, labels, icon) ->
                             val tint = when (target) {

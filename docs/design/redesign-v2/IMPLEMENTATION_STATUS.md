@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۶۵**. پایان مرور و کاوش، ظاهر و دسترس‌پذیری.
+**ادامه از ردیف ۷۰**. تعیین سطح و برنامهٔ یادگیری.
 
 دور سوم از انتهای جدول عبور کرد. ۱۰۶ ردیف غیرمسدود در این دور بازبینی شده‌اند. از ۲۶ ردیف مسدود، بخش محلی ۲۴ ردیف بررسی شد. دو حالت تراکنش ۵۱ و ۶۶ با رسید معتبر اجرا نشده‌اند. وضعیت «مشاهده» فقط ثبت اجرای بصری است. هیچ ردیفی هنوز تأیید نهایی طراحی و دسترس‌پذیری روی تمام هدف‌ها ندارد.
 
@@ -366,6 +366,10 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 اولین بیلد هم‌زمان با تغییر امضای AddWordScreen روی JS و iOS خطای startBulk داد. اجرای کامل دوباره با فرمان Gradle مرحلهٔ شنیداری در ۴ ثانیه موفق شد. ۱۰۶ تست بدون شکست و پرش. Android اجرا و JS و iOS Simulator کامپایل شدند. [ظاهر](evidence/appearance51.jpg) و [دسترس‌پذیری](evidence/access51.jpg) هم مشاهده شدند.
 
+### دور چهارم، پایان مرور و دسترس‌پذیری
+
+[پایان مرور](evidence/end52.jpg)، [کاوش](evidence/explore52.jpg)، [ظاهر](evidence/appearance52.jpg)، [دسترس‌پذیری](evidence/access52.jpg). چهار مسیر در دو تم اندروید. ۶۶ بدون تراکنش و استعلام واقعی همچنان مسدود است. Gradle با همان فرمان مرحلهٔ شنیداری در ۲۶ ثانیه موفق بود. ۱۰۶ تست بدون شکست و پرش، کامپایل JS و iOS Simulator.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -436,11 +440,11 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |62|همگام‌سازی|`XO6lC` / `C4kpv`|وابسته به سرویس|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← همگام‌سازی|مسدود|مسدود|دو تم، وضعیت بدون ارسال، کنترل رضایت نوبتی|اتصال، احراز هویت، ارسال و تعارض آزمایش نشد. هیچ داده‌ای ارسال نشد|
 |63|پشتیبان و خروجی|`f5jplM` / `yl6Hv`|حالت یک صفحه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← پشتیبان و خروجی|مشاهده|مشاهده|دو تم، خروجی واقعی ۲۲ ردیف سه‌ستونه و باز کردن فرم ورود، تست رفت‌وبرگشت CSV|شمار واژه و یادداشت واقعی. خروجی فقط واژگان فعال است. بازیابی کامل و تاریخچهٔ پشتیبان باز است|
 |64|کیف خالی|`Av7SB` / `yEzRh`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|خانه ← کیف ← انتقال همه|مشاهده|مشاهده|انتقال چهار مدخل آزمایشی به لایتنر، هر دو تم در اندازهٔ معمول و ۱۵۰٪|دکمهٔ تمرین سریع و افزودن حفظ شد. بازگشت از دیکشنری به خانه است|
-|65|پایان مرور|`HuOLi` / `uuQAe`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|پایان صف مرور|مشاهده|مشاهده|دو تم، جلسه ۱۲ کارتی و برگشت به خانه|تغییر واقعی جعبه؛ آزمایش افزایش متن، صفحه‌خوان و مرزهای FSRS در UI باقی است|
+|65|پایان مرور|`HuOLi` / `uuQAe`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|پایان صف مرور|مشاهده|مشاهده|دو تم، پایان سه مرور با دو پاسخ درست و یک نادرست|۲ کارت بالاتر و یک کارت بدون تغییر در جعبهٔ اول. صفحه‌خوان و مرزهای FSRS باز است|
 |66|پرداخت ناموفق|`QOfsx` / `DzPLy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
-|67|کاوش در واژه‌بان|`UrXaF` / `WECPD`|نیازمند توسعه|[ExploreScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/ExploreScreen.kt)|خانه ← قطب‌نما|مشاهده|مشاهده|دو تم و پیمایش به ابزار|۱۷ مقصد و جست‌وجو در عنوان و توضیح، چیدمان دو ستونی. آزمون همهٔ مقصدها در عرض کم باقی است|
-|68|ظاهر برنامه|`XNsVL` / `zTZwx`|موجود و نیازمند بازطراحی|[AppearanceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/AppearanceScreen.kt)|تنظیمات ← ظاهر|مشاهده|مشاهده|دو تم و ورود به دسترس‌پذیری|تغییر خودکار هنگام غروب و آزمون لغو و ذخیره روی سایر پلتفرم‌ها باز است|
-|69|دسترس‌پذیری|`PCWPC` / `RQ9De`|نیازمند توسعه|[PreferenceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/PreferenceScreen.kt)|تنظیمات ← دسترس‌پذیری|مشاهده|مشاهده|دو تم و پیش‌نمایش اندازه|ترجمهٔ زیرنویس قابل ذخیره است. آزمون صفحه‌خوان، کاهش حرکت و خوانش خودکار کارت باز است|
+|67|کاوش در واژه‌بان|`UrXaF` / `WECPD`|نیازمند توسعه|[ExploreScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/ExploreScreen.kt)|خانه ← قطب‌نما|مشاهده|مشاهده|دو تم، مشاهدهٔ دسترس‌پذیری در سطر تمام‌عرض|مقصدهای اضافی حفظ شد. بررسی مسیرها در عرض کم و قلم درشت باز است|
+|68|ظاهر برنامه|`XNsVL` / `zTZwx`|موجود و نیازمند بازطراحی|[AppearanceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/AppearanceScreen.kt)|تنظیمات ← ظاهر|مشاهده|مشاهده|دو تم، حالت سیستم و پیوند دسترس‌پذیری|نماد و شرح پیش‌نمایش تغییر کرد. زمان‌بندی غروب و بررسی ذخیره روی سکوهای دیگر باز است|
+|69|دسترس‌پذیری|`PCWPC` / `RQ9De`|نیازمند توسعه|[PreferenceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/PreferenceScreen.kt)|تنظیمات ← دسترس‌پذیری|مشاهده|مشاهده|دو تم، پیش‌نمایش دوزبانه و گزینهٔ ۱۲۰ درصد|گزینه‌های قبلی در نوار افقی حفظ شدند. صفحه‌خوان و خوانش خودکار گزینه‌ها باز است|
 |70|تعیین سطح|`rqkDO` / `u4sWk`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← تعیین سطح|مشاهده|مشاهده|دو تم و شروع پرسش‌ها|توضیح دامنه و نحوهٔ ذخیره فعال است. فقط چهار سؤال ساختار جمله وجود دارد|
 |71|تعیین سطح تطبیقی|`nxz61` / `tiKG7`|وابسته به سرویس|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مسدود|مسدود|فرم محلی در دو تم و حفظ انتخاب|توزیع موقعیت پاسخ صحیح و تأیید مستقل پیاده شد. آزمون ثابت است. بانک کالیبره و روش تطبیقی معتبر وجود ندارد|
 |72|نتیجه تعیین سطح|`pYcmR` / `nar7M`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← تعیین سطح ← پایان|مشاهده|مشاهده|نتیجهٔ واقعی و مسیر ساخت برنامه|درستی هر سؤال مشخص است. داده برای درصد معتبر هر مهارت موجود نیست|

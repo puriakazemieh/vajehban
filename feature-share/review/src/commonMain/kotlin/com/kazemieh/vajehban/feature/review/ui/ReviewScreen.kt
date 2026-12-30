@@ -146,7 +146,7 @@ fun ReviewScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                         ) {
-                            SceneImage(Res.drawable.vb_scene_01, 216.dp)
+                            SceneImage(Res.drawable.vb_scene_01, 218.dp)
                             Text(
                                 stringResource(when {
                                     empty -> Res.string.review_empty
