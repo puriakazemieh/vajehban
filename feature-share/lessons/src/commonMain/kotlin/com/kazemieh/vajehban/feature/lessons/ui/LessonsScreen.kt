@@ -1,6 +1,8 @@
 package com.kazemieh.vajehban.feature.lessons.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.selectable
+import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -28,6 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -271,46 +274,82 @@ private fun LessonRunnerView(state: LessonsState, onIntent: (LessonsIntent) -> U
 
 @Composable
 private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit) {
-    val colors = VajehbanTheme.colors
-    Column(modifier = Modifier.fillMaxSize()) {
-        OverlayTopBar(title = stringResource(Res.string.lesson_place), onClose = { onIntent(LessonsIntent.ClosePlacement) })
-        Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (state.placementIntro) {
-                SceneImage(Res.drawable.vb_scene_11, 188.dp)
-                Text(stringResource(Res.string.lesson_place_info), color = colors.ink, lineHeight = 24.sp)
-                VajehbanPrimaryButton(stringResource(Res.string.lesson_place_start),
-                    { onIntent(LessonsIntent.BeginPlacement) }, Modifier.fillMaxWidth())
-                VajehbanSecondaryButton(stringResource(Res.string.lesson_place_skip),
-                    { onIntent(LessonsIntent.ClosePlacement) }, Modifier.fillMaxWidth())
-            } else if (state.placementResultLevel != null) {
-                VajehbanCard(radius = 20.dp) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SceneImage(Res.drawable.vb_scene_08, 162.dp)
-                        Text(stringResource(Res.string.lesson_offer, state.placementResultLevel.orEmpty()), color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
-                        Text(stringResource(Res.string.book_summary, state.placementScore.toFa(), LessonsCatalog.placementQuestions.size.toFa()), color = colors.textSecondary, fontSize = 13.sp)
-                        VajehbanPrimaryButton(text = stringResource(Res.string.lesson_continue), onClick = { onIntent(LessonsIntent.ClosePlacement) }, modifier = Modifier.fillMaxWidth())
+    val c = VajehbanTheme.colors
+    val done = state.placementResultLevel != null
+    val close = { onIntent(LessonsIntent.ClosePlacement) }
+    Column(Modifier.fillMaxSize()) {
+        DetailHeading(stringResource(if (done) Res.string.p70_result else Res.string.lesson_place), close)
+        androidx.compose.runtime.key(state.placementIntro, done, state.placementIdx) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when {
+                    state.placementIntro -> {
+                        SceneImage(Res.drawable.vb_scene_11, 204.dp)
+                        Text(stringResource(Res.string.p70_start), color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(Res.string.lesson_place_info), color = c.muted, lineHeight = 24.sp)
+                        listOf(Res.string.p70_verbs, Res.string.p70_order).forEach { label ->
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Icon(VajehbanIcons.Spelling, null, tint = c.brand)
+                                    Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
-                }
-            } else {
-                val q = LessonsCatalog.placementQuestions[state.placementIdx]
-                ExamProgressBar(state.placementIdx.toFloat() / LessonsCatalog.placementQuestions.size)
-                VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
-                    SceneImage(Res.drawable.vb_scene_02, 146.dp)
-                    Spacer(Modifier.height(12.dp))
-                    Text(q.subtitle, color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(8.dp))
-                    BidiText(q.prompt, color = colors.textPrimary, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                }
-                q.options.forEachIndexed { idx, opt ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(colors.card).border(1.5.dp, colors.border, RoundedCornerShape(14.dp))
-                            .clickable { onIntent(LessonsIntent.AnswerPlacement(idx)) }.padding(14.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        BidiText(opt, color = colors.textPrimary, fontWeight = FontWeight.Bold)
+                    done -> {
+                        SceneImage(Res.drawable.vb_scene_08, 162.dp)
+                        Text(stringResource(Res.string.lesson_offer, state.placementResultLevel.orEmpty()),
+                            color = c.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(Res.string.book_summary, state.placementScore.toFa(), state.placementPool.size.toFa()), color = c.muted)
+                        state.placementResults.forEachIndexed { i, correct ->
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(state.placementPool[i].subtitle, Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(if (correct) Res.string.exam_hit else Res.string.exam_miss),
+                                        color = if (correct) c.success else c.error)
+                                }
+                            }
+                        }
+                        VajehbanSecondaryButton(stringResource(Res.string.lesson_continue), close, Modifier.fillMaxWidth())
+                    }
+                    else -> {
+                        val q = state.placementPool[state.placementIdx]
+                        Text(stringResource(Res.string.lesson_exam_progress, (state.placementIdx + 1).toFa(), state.placementPool.size.toFa()), color = c.brand)
+                        ExamProgressBar((state.placementIdx + 1f) / state.placementPool.size)
+                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender, borderColor = c.lavender) {
+                            SceneImage(Res.drawable.vb_scene_02, 146.dp)
+                            Spacer(Modifier.height(14.dp))
+                            BidiText(q.prompt, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                        }
+                        q.options.forEachIndexed { index, option ->
+                            val selected = index == state.placementChoice
+                            val shape = RoundedCornerShape(16.dp)
+                            Row(Modifier.fillMaxWidth().clip(shape).background(if (selected) c.lavender else c.surface)
+                                .border(1.dp, if (selected) c.brand else c.border, shape)
+                                .selectable(selected, role = androidx.compose.ui.semantics.Role.RadioButton) {
+                                    onIntent(LessonsIntent.SelectPlacement(index))
+                                }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                                BidiText(option, Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                                androidx.compose.material3.RadioButton(selected, null)
+                            }
+                        }
                     }
                 }
             }
+        }
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            VajehbanPrimaryButton(stringResource(when {
+                state.placementIntro -> Res.string.lesson_place_start
+                done -> Res.string.p70_plan
+                else -> Res.string.p70_check
+            }), {
+                onIntent(when {
+                    state.placementIntro -> LessonsIntent.BeginPlacement
+                    done -> LessonsIntent.PlacementPlan
+                    else -> LessonsIntent.CheckPlacement
+                })
+            }, Modifier.fillMaxWidth(), enabled = state.placementIntro || done || state.placementChoice != null)
+            if (state.placementIntro) VajehbanSecondaryButton(stringResource(Res.string.lesson_place_skip), close, Modifier.fillMaxWidth())
         }
     }
 }

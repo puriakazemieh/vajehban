@@ -33,6 +33,19 @@ enum class StudyGoal(val drills: List<String>) {
 
 enum class ChapterMode { Overview, Study, Quiz, Result }
 
+internal fun placementSession(random: kotlin.random.Random = kotlin.random.Random.Default): List<LessonStepUi> {
+    val questions = LessonsCatalog.placementQuestions
+    val positions = questions.first().options.indices.shuffled(random)
+    return questions.mapIndexed { index, q ->
+        val distractors = q.options.filterIndexed { i, _ -> i != q.correctIndex }.shuffled(random).toMutableList()
+        val slot = positions[index % positions.size] % q.options.size
+        distractors.add(slot, q.options[q.correctIndex])
+        q.copy(options = distractors, correctIndex = slot)
+    }
+}
+
+internal fun planDay(date: kotlinx.datetime.LocalDate) = (date.dayOfWeek.ordinal + 2) % 7
+
 data class LessonsState(
     val onlySaved: Boolean = false,
     val saved: Set<Long> = emptySet(),
@@ -69,6 +82,10 @@ data class LessonsState(
     val examFeedback: Boolean = true,
     val examFlags: Set<String> = emptySet(),
     val examErrors: Set<String> = emptySet(),
+    val placementPool: List<LessonStepUi> = emptyList(),
+    val placementChoice: Int? = null,
+    val placementResults: List<Boolean> = emptyList(),
+    val goalDraft: StudyGoal? = null,
     val placementRunning: Boolean = false,
     val placementIdx: Int = 0,
     val placementScore: Int = 0,
@@ -123,7 +140,10 @@ sealed interface LessonsIntent {
     data class ExamLevel(val level: String) : LessonsIntent
     data object ToggleFeedback : LessonsIntent
     data object FlagQuestion : LessonsIntent
-    data class AnswerPlacement(val index: Int) : LessonsIntent
+    data class SelectPlacement(val index: Int) : LessonsIntent
+    data object CheckPlacement : LessonsIntent
+    data object PlacementPlan : LessonsIntent
+    data object ConfirmGoal : LessonsIntent
     data object ClosePlacement : LessonsIntent
     data object StartOfficialExam : LessonsIntent
     data class AnswerOfficialExam(val index: Int) : LessonsIntent
@@ -178,12 +198,19 @@ class LessonsViewModel(
                 val saved = preferences.toggleSavedLesson(lesson.id)
                 _state.update { it.copy(saved = saved) }
             }
-            LessonsIntent.ChooseGoal -> _state.update { it.copy(choosingGoal = true) }
-            is LessonsIntent.PickGoal -> {
-                preferences.learningGoal = intent.goal.name
-                _state.update { it.copy(studyGoal = intent.goal, choosingGoal = false, showingPlan = true) }
+            LessonsIntent.ChooseGoal, LessonsIntent.PlacementPlan -> _state.update {
+                it.copy(choosingGoal = true, goalDraft = it.studyGoal ?: StudyGoal.Migration, placementRunning = false)
             }
-            LessonsIntent.ShowPlan -> _state.update { it.copy(showingPlan = it.studyGoal != null, choosingGoal = it.studyGoal == null) }
+            is LessonsIntent.PickGoal -> _state.update { it.copy(goalDraft = intent.goal) }
+            LessonsIntent.ConfirmGoal -> {
+                val goal = state.value.goalDraft ?: return
+                preferences.learningGoal = goal.name
+                _state.update { it.copy(studyGoal = goal, choosingGoal = false, showingPlan = true) }
+            }
+            LessonsIntent.ShowPlan -> _state.update {
+                it.copy(showingPlan = it.studyGoal != null, choosingGoal = it.studyGoal == null,
+                    goalDraft = it.studyGoal ?: StudyGoal.Migration)
+            }
             LessonsIntent.ClosePlan -> _state.update {
                 if (it.choosingGoal) it.copy(choosingGoal = false) else it.copy(showingPlan = false)
             }
@@ -268,8 +295,18 @@ class LessonsViewModel(
             is LessonsIntent.PickSoundGroup -> _state.update { it.copy(soundGroup = intent.index, soundIndex = 0) }
             is LessonsIntent.PickSound -> _state.update { it.copy(soundIndex = intent.index) }
             LessonsIntent.StartPlacement -> _state.update { it.copy(placementIntro = true, placementRunning = true, placementResultLevel = null) }
-            LessonsIntent.BeginPlacement -> _state.update { it.copy(placementIntro = false, placementRunning = true, placementIdx = 0, placementScore = 0, placementResultLevel = null) }
-            is LessonsIntent.AnswerPlacement -> handlePlacement(intent.index)
+            LessonsIntent.BeginPlacement -> {
+                val pool = placementSession()
+                _state.update { it.copy(placementIntro = false, placementRunning = true, placementIdx = 0,
+                    placementScore = 0, placementResultLevel = null, placementPool = pool,
+                    placementChoice = null, placementResults = emptyList()) }
+            }
+            is LessonsIntent.SelectPlacement -> _state.update {
+                val q = it.placementPool.getOrNull(it.placementIdx)
+                if (it.placementRunning && !it.placementIntro && it.placementResultLevel == null &&
+                    q != null && intent.index in q.options.indices) it.copy(placementChoice = intent.index) else it
+            }
+            LessonsIntent.CheckPlacement -> state.value.placementChoice?.let { handlePlacement(it) } ?: Unit
             LessonsIntent.ClosePlacement -> _state.update { it.copy(placementRunning = false) }
             is LessonsIntent.ConfigureExam -> {
                 val pool = LessonsCatalog.officialExams.filter { intent.name == null || it.examName == intent.name }
@@ -342,10 +379,12 @@ class LessonsViewModel(
     private fun handlePlacement(index: Int) {
         val s = _state.value
         if (!s.placementRunning || s.placementResultLevel != null) return
-        val q = LessonsCatalog.placementQuestions.getOrNull(s.placementIdx) ?: return
+        val q = s.placementPool.getOrNull(s.placementIdx) ?: return
+        if (s.placementIntro || index !in q.options.indices) return
+        val results = s.placementResults + (index == q.correctIndex)
         val nextScore = s.placementScore + if (index == q.correctIndex) 1 else 0
         val nextIdx = s.placementIdx + 1
-        if (nextIdx >= LessonsCatalog.placementQuestions.size) {
+        if (nextIdx >= s.placementPool.size) {
             val level = when (nextScore) {
                 0, 1 -> "A1"
                 2 -> "A2"
@@ -357,7 +396,7 @@ class LessonsViewModel(
             _state.update { cur ->
                 cur.copy(
                     placementScore = nextScore,
-                    placementResultLevel = level,
+                    placementResultLevel = level, placementResults = results, placementChoice = null,
                     units = cur.units.map { u ->
                         u.copy(lessons = u.lessons.map { l ->
                             if (l.status == LessonStatus.LOCKED && nextScore >= 2) l.copy(status = LessonStatus.CURRENT) else l
@@ -367,7 +406,7 @@ class LessonsViewModel(
             }
             viewModelScope.launch { _effect.send(LessonsEffect.ShowToast("سطح پیشنهادی تو: $level")) }
         } else {
-            _state.update { it.copy(placementIdx = nextIdx, placementScore = nextScore) }
+            _state.update { it.copy(placementIdx = nextIdx, placementScore = nextScore, placementResults = results, placementChoice = null) }
         }
     }
 

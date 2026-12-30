@@ -826,4 +826,17 @@
     <string name="e67_access">اندازه متن و دسترس‌پذیری</string>
     <string name="e67_sub">نمایش ترجمهٔ زیرنویس ویدیو</string>
     <string name="e67_import">ورود از فایل</string>
+    <string name="p70_start">از کجا شروع کنیم؟</string>
+    <string name="p70_result">نتیجهٔ تعیین سطح</string>
+    <string name="p70_verbs">صرف فعل و زمان گذشته</string>
+    <string name="p70_order">ترتیب واژه‌ها و جملهٔ شرطی</string>
+    <string name="p70_plan">ساخت برنامه شخصی</string>
+    <string name="p70_check">بررسی پاسخ</string>
+    <string name="p70_guide">با انتخاب هدف، تمرین‌های این هفته تغییر می‌کنند.</string>
+    <string name="p70_migration">اداره، خرید و زندگی روزمره</string>
+    <string name="p70_degree">خواندن، دستور و نگارش</string>
+    <string name="p70_work">مکالمه و مصاحبه</string>
+    <string name="p70_trip">شنیدن، اعداد و تلفظ</string>
+    <string name="p70_confirm">ادامه با مسیر %1$s</string>
+    <string name="p70_today">شروع تمرین امروز</string>
 </resources>

@@ -39,7 +39,7 @@ import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.ExamProgressBar
 import com.kazemieh.vajehban.designsystem.components.GenderBadge
-import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
+import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.VajehbanDarkButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
@@ -57,19 +57,28 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
     )
     Box(Modifier.fillMaxSize().background(c.canvas)) {
         Column(Modifier.fillMaxSize()) {
-            OverlayTopBar(stringResource(if (state.choosingGoal) Res.string.study_goal else Res.string.study_week),
-                { send(LessonsIntent.ClosePlan) }, closeIcon = "›")
+            DetailHeading(stringResource(if (state.choosingGoal) Res.string.study_goal else Res.string.study_week),
+                { send(LessonsIntent.ClosePlan) })
             androidx.compose.runtime.key(state.choosingGoal) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     SceneImage(if (state.choosingGoal) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_10, 164.dp)
                     if (state.choosingGoal) {
+                        Text(stringResource(Res.string.p70_guide), color = c.muted)
                         labels.forEach { (goal, label) ->
                             VajehbanCard(Modifier.fillMaxWidth(), onClick = { send(LessonsIntent.PickGoal(goal)) },
-                                backgroundColor = if (goal == state.studyGoal) c.positive else c.surface) {
+                                backgroundColor = if (goal == state.goalDraft) c.positive else c.surface) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Icon(VajehbanIcons.Compass, null, tint = c.brand)
-                                    Text(stringResource(label), Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
+                                    Column(Modifier.weight(1f)) {
+                                        Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(when (goal) {
+                                            StudyGoal.Migration -> Res.string.p70_migration
+                                            StudyGoal.Degree -> Res.string.p70_degree
+                                            StudyGoal.Work -> Res.string.p70_work
+                                            StudyGoal.Travel -> Res.string.p70_trip
+                                        }), color = c.muted, fontSize = 13.sp)
+                                    }
                                     Icon(VajehbanIcons.ChevronBack, null, tint = c.muted)
                                 }
                             }
@@ -105,6 +114,15 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                         VajehbanSecondaryButton(stringResource(Res.string.study_change), { send(LessonsIntent.ChooseGoal) }, Modifier.fillMaxWidth())
                     }
                 }
+            }
+            if (state.choosingGoal) {
+                val goal = state.goalDraft ?: StudyGoal.Migration
+                VajehbanPrimaryButton(stringResource(Res.string.p70_confirm, stringResource(labels.getValue(goal))),
+                    { send(LessonsIntent.ConfirmGoal) }, Modifier.fillMaxWidth().padding(18.dp))
+            } else {
+                VajehbanPrimaryButton(stringResource(Res.string.p70_today),
+                    { send(LessonsIntent.StartDay(planDay(com.kazemieh.vajehban.domain.usecase.activityDate()))) },
+                    Modifier.fillMaxWidth().padding(18.dp))
             }
         }
     }
