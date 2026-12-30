@@ -61,6 +61,7 @@ import com.kazemieh.vajehban.domain.repository.StatsRepository
 import com.kazemieh.vajehban.domain.usecase.domainModule
 import com.kazemieh.vajehban.feature.addword.di.addWordPresentationModule
 import com.kazemieh.vajehban.feature.addword.ui.AddWordScreen
+import com.kazemieh.vajehban.feature.addword.ui.QuickWordScreen
 import com.kazemieh.vajehban.feature.aichat.di.aiPresentationModule
 import com.kazemieh.vajehban.feature.aichat.ui.AiStudioScreen
 import com.kazemieh.vajehban.feature.aichat.ui.CoachScreen
@@ -80,6 +81,7 @@ import com.kazemieh.vajehban.feature.home.di.homePresentationModule
 import com.kazemieh.vajehban.feature.home.ui.HomeScreen
 import com.kazemieh.vajehban.feature.home.ui.ExploreScreen
 import com.kazemieh.vajehban.feature.home.ui.ExploreTarget
+import com.kazemieh.vajehban.feature.home.ui.WidgetOptionsScreen
 import com.kazemieh.vajehban.feature.onboarding.ui.OnboardingScreen
 import com.kazemieh.vajehban.feature.onboarding.ui.onboardingPresentationModule
 import com.kazemieh.vajehban.feature.leitner.di.leitnerPresentationModule
@@ -171,6 +173,9 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
 @Composable
 fun App(
     initialSharedText: String? = null,
+    initialScreen: Screen? = null,
+    onPickWords: (((String) -> Unit) -> Unit)? = null,
+    onPinWidget: ((String, Boolean) -> Unit)? = null,
     onExport: ((String, String) -> Unit)? = null,
     onSchedule: ((Boolean, Int, Int) -> Unit)? = null,
     prepareMicrophone: () -> Boolean = { false },
@@ -189,7 +194,7 @@ fun App(
     }
 
     var currentTab by remember { mutableStateOf(MainTab.HOME) }
-    var overlayStack by remember { mutableStateOf<List<Screen>>(emptyList()) }
+    var overlayStack by remember { mutableStateOf<List<Screen>>(listOfNotNull(initialScreen)) }
     val activeOverlay = overlayStack.lastOrNull()
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var popupWordToken by remember(initialSharedText) { mutableStateOf(initialSharedText) }
@@ -240,6 +245,10 @@ fun App(
                 val detail = libraryState.selectedGrammar != null || libraryState.selectedStory != null ||
                     libraryState.selectedVideo != null || libraryState.selectedAudio != null
                 library.onIntent(if (detail) LibraryIntent.CloseDetail else LibraryIntent.BackToGrid)
+            }
+            currentTab == MainTab.LESSONS && lessonState.companionMode && lessonState.chapter == null -> {
+                lessons.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.PATH))
+                currentTab = MainTab.LIBRARY
             }
             inLesson -> lessons.onIntent(when {
                 lessonState.choosingGoal || lessonState.showingPlan -> LessonsIntent.ClosePlan
@@ -352,7 +361,7 @@ fun App(
                             onPlayTts = { text, speed -> tts.speak(text, speed) },
                             onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
                             onNavigateToBooks = {
-                                lessons.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.TEXTBOOKS))
+                                lessons.onIntent(LessonsIntent.CompanionBooks)
                                 currentTab = MainTab.LESSONS
                             },
                             onNavigateToNotes = { pushOverlay(Screen.Notes) },
@@ -399,6 +408,10 @@ fun App(
                         onShowToast = { toastMessage = it },
                     )
                     is Screen.WordBag -> WordBagScreen(
+                        onDictionary = {
+                            clearOverlays()
+                            currentTab = MainTab.DICTIONARY
+                        },
                         onNavigateBack = { popOverlay() },
                         onOpenAddWord = { pushOverlay(Screen.AddWord("bag")) },
                         onStartExam = { pushOverlay(Screen.BagExam) },
@@ -406,7 +419,15 @@ fun App(
                         onOpenPracticeHub = { pushOverlay(Screen.PracticeHub) },
                         onShowToast = { toastMessage = it },
                     )
+                    Screen.WidgetOptions -> WidgetOptionsScreen(
+                        onPin = onPinWidget, onBack = { popOverlay() },
+                    )
+                    is Screen.QuickWord -> QuickWordScreen(
+                        text = overlay.text, onBack = { popOverlay() }, toast = { toastMessage = it },
+                    )
                     is Screen.AddWord -> AddWordScreen(
+                        importOnly = overlay.initialMode == "anki",
+                        onPickWords = onPickWords,
                         initialDest = overlay.dest,
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
@@ -554,6 +575,10 @@ fun App(
                                 ExploreTarget.Stats -> pushOverlay(Screen.StatsDashboard)
                                 ExploreTarget.Coach -> pushOverlay(Screen.AiStudio())
                                 ExploreTarget.Settings -> pushOverlay(Screen.Settings)
+                                ExploreTarget.Widget -> pushOverlay(Screen.WidgetOptions)
+                                ExploreTarget.Quick -> pushOverlay(Screen.QuickWord())
+                                ExploreTarget.Anki -> pushOverlay(Screen.AddWord("bag", "anki"))
+                                ExploreTarget.Welcome -> pushOverlay(Screen.Welcome)
                             }
                         },
                     )

@@ -2,12 +2,12 @@
 
 شاخه `feature/redesign-v2` · **پذیرش نهایی ۰ از ۱۳۲**. خروجی هنوز آمادهٔ انتشار نیست. شناسه‌های روشن و تیره در Pen و تصاویر هر دو PDF برای همهٔ ردیف‌ها به صورت گروهی مرور شدند. این بررسی جای مقایسهٔ خروجی واقعی هر ردیف را نمی‌گیرد.
 
-- 100 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
-- 3 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
-- 3 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
+- 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
+- 0 ردیف با تغییر اولیه در کد یا کنترل مشترک و بدون آزمون بصری دو تم
+- 0 ردیف باز با تطبیق اختصاصی باقی‌مانده، از جمله مسیرهای جدید
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۱۲۹**. ابزارک اندروید، پردازش متن و واردکردن فایل و حالت‌های باقی‌مانده.
+**ادامه از ردیف ۱**. تراز سربرگ و فاصله‌های خانه را با مرجع دو تم مقایسه کنید. سپس متن بزرگ، صفحه‌کلید، خوانش صفحه و مسیر واقعی پاسخ مرور را روی نسخهٔ فعلی بسنجید. مشاهده به معنی پذیرش نهایی نیست.
 
 ## تغییرات و اختلاف‌های هفت مرحله در دور اول
 
@@ -25,7 +25,7 @@
 
 ۷. جمع‌بندی هفتگی و پنجرهٔ ۲۸ روزه از دادهٔ محلی. دریافت پاداش یک‌باره، تعامل آنلاین و ابزارک باقی مانده‌اند.
 
-## شواهد و بازتولید
+## شواهد و بازتولید دور اول
 
 اجرای قبلی با ۷۶۲ وظیفه در ۵ دقیقه و ۳۱ ثانیه موفق شد. فرمان تجمیعی زیر برای چند برش اجرا شد. برای هر هفت مرحله به‌صورت مستقل بیلد و آزمون تصویری کامل انجام نشده است. برای رفع مشکل دریافت وابستگی‌ها، یک init script موقت فقط Maven Central را به ابتدای فهرست مخازن افزود. مسیر توزیع محلی Kotlin/Native با `-Pkotlin.native.home` تعیین شد.
 
@@ -93,6 +93,20 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 
 بیلد تجمیعی در ۶۴ ثانیه و ۵۲ تست موفق. [سرفصل‌ها و آواها](evidence/learning11.jpg)، [تعیین سطح](evidence/placement11.jpg) و [تنظیم تمرین و کارنامه](evidence/goethe11.jpg) با دادهٔ آزمایشی بررسی شدند. تعیین سطح موجود ثابت است و با پاسخ به هر چهار سؤال به نتیجه رسید. آزمون گوتهٔ محلی یک پرسش B1 داشت. انتخاب پاسخ نادرست و نشانه‌گذاری سؤال تا کارنامه حفظ شد. این تمرین برای استنباط نتیجهٔ رسمی اعتبار ندارد.
 
+### دور دوم، ابزارک و ورودی‌های محلی
+
+- [خوش‌آمد، آنکی و همراه کتاب](evidence/import12.jpg). در شبیه‌ساز Android از Downloads فایل UTF-8 با سه ستون der Bahnhof، ایستگاه و Ich bin am Bahnhof. جداشده با تب انتخاب شد. یک رکورد آماده و صفر نامعتبر و تکراری دیده شد. تغییر تم پیش‌نمایش را حفظ کرد. ذخیره انجام نشد. سقف خواندن یک MiB و کمتر از ۱۰ هزار نویسهٔ پایان خط است.
+- [کیف خالی، رفتن به دیکشنری و انتخاب واژه](evidence/bag12.jpg). سه واژهٔ آزمایشی به لایتنر منتقل شد. در مسیر جداگانه با ACTION_PROCESS_TEXT جملهٔ Ich gehe zum Bahnhof. وارد شد. انتخاب Bahnhof معنی ایستگاه قطار را از فرهنگ محلی آورد. انتخاب ذخیره به عنوان مثال با تغییر تم باقی ماند.
+- [پیش‌نمایش اولیه و فرم خالی](evidence/tools12.jpg) و [پس از انتقال وضعیت به ViewModel، نصب و لمس ابزارک](evidence/launcher12.jpg). [ارائه‌دهندهٔ Android](../../../app/src/main/java/com/kazemieh/vajehban/WordWidget.kt) برای واژهٔ روز پس از فعال‌سازی معنی، kommen و آمدن را روی لانچر در دو تم نشان داد. لمس آن به همان واژه رسید. پیش‌نمایش خود لانچر هنگام تأیید نصب همچنان نماد عمومی دارد. نصب فقط در AVD آزمایشی انجام شد.
+
+### وضعیت اجرای تجمیعی در پایان دور دوم
+
+فرمان Gradle با کش محلی، تقدم موقت Maven Central در init script و Kotlin Native محلی 2.4.20 اجرا شد. فایل تنظیمات سراسری تغییر نکرد.
+
+`sh gradlew --offline -I /tmp/vbdeps.gradle -Pkotlin.native.home="$HOME/.konan/kotlin-native-prebuilt-macos-aarch64-2.4.20" jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64 --continue`
+
+پس از رفع import دکمه، بیلد موفق بود. پس از انتقال تنظیمات ابزارک به MVI هم بیلد افزایشی در ۹ ثانیه موفق شد. مجموع گزارش‌های XML شامل ۵۲ آزمون با صفر خطا، شکست و پرش است. برخی وظایف به‌روز بودند. Android Debug روی VBTest در اندازهٔ ۳۹۰ در ۸۴۴ dp اجرا شد. شواهد ردیف‌ها مربوط به زمان اجرای هر مرحله است. آزمون مجدد همهٔ مسیرها روی آخرین APK انجام نشده است. Desktop در مسیر JVM و JS و iOS Simulator arm64 در حد کامپایل بررسی شدند. بررسی بصری روی این سه سکو و آزمون دستگاه واقعی باقی است. ۲۶ ردیف مسدود در جدول تفکیک شده‌اند. حالت‌های محلی آن‌ها جای نتیجهٔ واقعی سرویس را نمی‌گیرند.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
@@ -153,7 +167,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |52|نقشه مهارت‌ها|`Z05zdK` / `ftbzn`|حالت یک صفحه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← نقشهٔ مهارت‌ها|مشاهده|مشاهده|دو تم و Back|نمودار ۶ مهارت. اعتبارسنجی امتیازهای اولیه و اتصال به تمرین مرتبط باز است|
 |53|آمار یادگیری|`I92Nf` / `s8MN8o`|موجود و نیازمند بازطراحی|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری|مشاهده|مشاهده|دو تم و Back|روزهای خالی تأیید شد. بازه‌های ماه و سال و بررسی مرز تاریخ باز است|
 |54|لیگ و نشان‌ها|`khnfR` / `KRrdk`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
-|55|خوش‌آمد|`tG699` / `EB8Vm`|موجود و نیازمند بازطراحی|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|اولیه|اولیه|اجرا نشده|آزمون شروع مهمان، بازگشت و حفظ حساب قبلی|
+|55|خوش‌آمد|`tG699` / `EB8Vm`|موجود و نیازمند بازطراحی|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|خانه ← کاوش ← خوش‌آمدگویی و حساب|مشاهده|مشاهده|باز کردن و بازگشت|فاصله‌ها و تصویر، آزمون ادامه به‌عنوان مهمان و حفظ حساب قبلی باز است|
 |56|ورود|`eVWbZ` / `Y6zws`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|اجرا نشده|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|
 |57|ثبت‌نام|`clD2u` / `z6JS4`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|اجرا نشده|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|
 |58|هدف روزانه|`Sfsom` / `qv3ky`|حالت یک صفحه|[PreferenceScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/PreferenceScreen.kt)|تنظیمات ← هدف|مشاهده|مشاهده|باز کردن در دو تم|آزمون لغو، ذخیره و بازیابی، خوانش صفحه و کاهش حرکت|
@@ -162,7 +176,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |61|اعلان‌ها|`S9ERLt` / `m364BP`|حالت یک صفحه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← اعلان‌ها|مشاهده|مشاهده|Android دو تم|زمان‌بندی تقریبی Android. تحویل واقعی، رد مجوز و سایر پلتفرم‌ها باقی است|
 |62|همگام‌سازی|`XO6lC` / `C4kpv`|وابسته به سرویس|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← همگام‌سازی|مسدود|مسدود|دو تم بدون ارسال|تأیید نوبتی اضافه شد. احراز هویت، همگام‌سازی دوسویه و تعارض باز است|
 |63|پشتیبان و خروجی|`f5jplM` / `yl6Hv`|حالت یک صفحه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← پشتیبان و خروجی|مشاهده|مشاهده|Android دو تم|JSON واژه‌ها روی Android موفق. TSV و Desktop آزموده نشده، بازیابی و تاریخچه باز است|
-|64|کیف خالی|`Av7SB` / `yEzRh`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|خانه ← کیف|اولیه|اولیه|اجرا نشده|تطبیق حالت خالی و مرور، آزمون انتقال واژه بین کیف و لایتنر|
+|64|کیف خالی|`Av7SB` / `yEzRh`|حالت یک صفحه|[WordBagScreen.kt](../../../feature-share/wordbag/src/commonMain/kotlin/com/kazemieh/vajehban/feature/wordbag/ui/WordBagScreen.kt)|خانه ← کیف ← انتقال همه|مشاهده|مشاهده|انتقال ۳ واژه و رفتن به دیکشنری|Back از تب دیکشنری به خانه برگشت. بازگشت مستقیم به کیف و بررسی ماندگاری بعد از راه‌اندازی باز است|
 |65|پایان مرور|`HuOLi` / `uuQAe`|حالت یک صفحه|[ReviewScreen.kt](../../../feature-share/review/src/commonMain/kotlin/com/kazemieh/vajehban/feature/review/ui/ReviewScreen.kt)|پایان صف مرور|مشاهده|مشاهده|مرور و بازگشت|شمارنده واقعی، جزئیات پاداش و چیدمان نتیجه باز است|
 |66|پرداخت ناموفق|`QOfsx` / `DzPLy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مسدود|مسدود|اجرا نشده|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |67|کاوش در واژه‌بان|`UrXaF` / `WECPD`|نیازمند توسعه|[ExploreScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/ExploreScreen.kt)|خانه ← قطب‌نما|مشاهده|مشاهده|باز کردن در دو تم|۸ مقصد و جست‌وجوی محلی، پوشش مقصدهای باقی‌مانده و RTL|
@@ -215,8 +229,8 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |114|اسکن متن|`IbNVK` / `OTffO`|وابسته به سرویس|[AiStudioScreen.kt](../../../feature-share/ai-chat/src/commonMain/kotlin/com/kazemieh/vajehban/feature/aichat/ui/AiStudioScreen.kt)|کاوش ← مربی هوشمند ← اسکنر|مسدود|مسدود|فرم محلی در دو تم، بدون ارسال|فعلاً متن چسبانده‌شده، نیازمند OCR و مجوز دوربین|
 |115|یادداشت هوشمند|`JOe90` / `U8x2s`|نیازمند توسعه|[NotesScreen.kt](../../../feature-share/notes/src/commonMain/kotlin/com/kazemieh/vajehban/feature/notes/ui/NotesScreen.kt)|کتابخانه ← یادداشت‌ها ← پیش‌نمایش کارت‌ها|مشاهده|مشاهده|دو تم و Back|پیشنهاد از جفت‌واژه، آزمون ثبت واقعی و ارتباط دوطرفه باقی است|
 |116|دانلودها|`ReISK` / `qf0Uj`|نیازمند توسعه|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|کتابخانه ← رسانه‌های من ← دانلودها|مشاهده|مشاهده|دو تم و Back|محتوای متنی همراه برنامه و پیام عدم دسترسی. دانلود، فضای ذخیره‌سازی و لغو باز است|
-|117|همراه کتاب درسی|`gK17r` / `D6s8Tm`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|آموزش ← کتاب‌های مرجع|اولیه|اولیه|اجرا نشده|مسیر فصل و کارت مشترک فعال، جزئیات اختصاصی همراه کتاب باز است|
-|118|ورود کارت‌های آنکی|`zNWcH` / `KfWAq`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|باز|باز|اجرا نشده|پیش‌نمایش TSV سه‌ستونه از متن فعال، انتخاب فایل و بستهٔ آنکی باز است|
+|117|همراه کتاب درسی|`gK17r` / `D6s8Tm`|حالت یک صفحه|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|کتابخانه ← کتاب‌ها ← همراه کتاب درسی|مشاهده|مشاهده|فهرست دو تم|مسیر فصل و آخرین شناسهٔ فصل در تنظیمات محلی. آزمون ادامه پس از راه‌اندازی، جزئیات و تراز عنوان آلمانی باز است|
+|118|ورود کارت‌های آنکی|`zNWcH` / `KfWAq`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|خانه ← کاوش ← ورود کارت‌های آنکی|مشاهده|مشاهده|انتخاب TSV و حفظ پیش‌نمایش|انتخاب فایل Android و ورودی متنی. خوانایی تب‌ها، ذخیرهٔ نهایی، فایل بستهٔ apkg، رسانه و انتخاب فایل سایر سکوها باز است|
 |119|اشتراک حرفه‌ای|`Qi7VZ` / `Q1RRy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← اشتراک حرفه‌ای|مسدود|مسدود|عدم دسترسی در دو تم و Back|تأیید رسید سمت سرور و استعلام مجدد با شناسه خرید یکتا|
 |120|کلاس زنده|`u7mNs` / `OiEMy`|وابسته به سرویس|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|دوره‌ها ← کلاس زنده|مسدود|مسدود|عدم دسترسی در دو تم و Back|زمان‌بندی، مجوز ورود و اتصال کلاس زنده|
 |121|مأموریت‌های روزانه|`q3j9N` / `E5sXbi`|نیازمند توسعه|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|کاوش ← آمار یادگیری ← مأموریت‌ها|مشاهده|مشاهده|دو تم و Back|دو مأموریت روزانه با دریافت یک‌باره. آزمون دریافت در رابط و گذر از نیمه‌شب باز است|
@@ -227,7 +241,7 @@ sh gradlew jvmTest :server:test :app:assembleDebug :composeApp:compileKotlinJs :
 |126|ساخت چالش|`yjRld` / `Yi8rf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|اجرا نشده|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
 |127|تالار رفع اشکال|`iQu1y` / `paxXf`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|پیش‌نویس محلی در دو تم|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
 |128|تصحیح همتا|`ySA1A` / `dVEOV`|وابسته به سرویس|[StatsDashboardScreen.kt](../../../feature-share/stats/src/commonMain/kotlin/com/kazemieh/vajehban/feature/stats/ui/StatsDashboardScreen.kt)|خانه ← آمار|مسدود|مسدود|پیش‌نویس محلی در دو تم|نیاز به هویت، API تعامل و رتبه‌بندی. پیش‌نویس محلی انتشار نیست|
-|129|ابزارک صفحه اصلی|`Gj2vi` / `LV7ff`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|خانه ← تنظیمات|باز|باز|اجرا نشده|نیازمند پیاده‌سازی ابزارک بومی|
-|130|افزودن سریع|`Ctjp0` / `L24kD`|نیازمند توسعه|[AddWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/AddWordScreen.kt)|کیف یا لایتنر ← +|باز|باز|اجرا نشده|اتصال میان‌بر و پیش‌نویس به افزودن واژه|
+|129|ابزارک صفحه اصلی|`Gj2vi` / `LV7ff`|نیازمند توسعه|[WidgetOptionsScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/WidgetOptionsScreen.kt)|خانه ← کاوش ← ابزارک صفحه اصلی|مشاهده|مشاهده|نصب و لمس واژه روز روی لانچر|ابزارک Android به تم سیستم وابسته است. آزمون حالت مرور، افزودن، تغییر اندازه، تازه‌سازی دوره‌ای و طراحی پیش‌نمایش سیستم باز است|
+|130|افزودن سریع|`Ctjp0` / `L24kD`|نیازمند توسعه|[QuickWordScreen.kt](../../../feature-share/addword/src/commonMain/kotlin/com/kazemieh/vajehban/feature/addword/ui/QuickWordScreen.kt)|کاوش ← افزودن سریع یا پردازش متن Android|مشاهده|مشاهده|Android PROCESS_TEXT و انتخاب واژه|معنی از فرهنگ محلی و انتخاب مثال فعال است. ذخیرهٔ نهایی، صفحه‌کلید، متن بلند و میان‌برهای سایر سکوها باز است|
 |131|حریم خصوصی|`cr6JH` / `EUuDW`|نیازمند توسعه|[SettingsScreen.kt](../../../feature-share/settings/src/commonMain/kotlin/com/kazemieh/vajehban/feature/settings/ui/SettingsScreen.kt)|تنظیمات ← حریم خصوصی|مشاهده|مشاهده|Android دو تم|توضیح داده و دسترسی به خروجی و همگام‌سازی. قفل و مدیریت مجوزها باقی است|
 |132|بازیابی حساب|`pl98n` / `rUkIs`|وابسته به سرویس|[OnboardingScreen.kt](../../../feature-container/onboarding/src/commonMain/kotlin/com/kazemieh/vajehban/feature/onboarding/ui/OnboardingScreen.kt)|تنظیمات ← ورود|مسدود|مسدود|اجرا نشده|پروفایل محلی، نیازمند احراز هویت و بازیابی امن سمت سرور|

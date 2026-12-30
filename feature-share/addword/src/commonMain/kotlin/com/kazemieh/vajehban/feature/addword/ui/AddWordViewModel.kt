@@ -25,6 +25,7 @@ data class BulkCandidate(
 )
 
 data class AddWordState(
+    val selection: String = "",
     val activeTab: AddWordTab = AddWordTab.MANUAL,
     val destination: WordDestination = WordDestination.LEITNER,
     val german: String = "",
@@ -48,6 +49,8 @@ data class AddWordState(
 }
 
 sealed interface AddWordIntent {
+    data class Quick(val selection: String) : AddWordIntent
+    data class Suggest(val term: String) : AddWordIntent
     data class SetTab(val tab: AddWordTab) : AddWordIntent
     data class SetDestination(val dest: WordDestination) : AddWordIntent
     data class GermanChanged(val value: String) : AddWordIntent
@@ -86,9 +89,20 @@ class AddWordViewModel(
 
     fun onIntent(intent: AddWordIntent) {
         when (intent) {
+            is AddWordIntent.Quick -> {
+                if (state.value.selection != intent.selection) {
+                    _state.value = AddWordState(selection = intent.selection, destination = WordDestination.BAG)
+                    onIntent(AddWordIntent.Suggest(intent.selection.trim()))
+                }
+            }
+            is AddWordIntent.Suggest -> {
+                val hit = com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine.lookupExactOrInflected(intent.term)?.entry
+                _state.update { it.copy(german = hit?.lemma ?: intent.term, persian = hit?.meaningsFa?.firstOrNull().orEmpty(),
+                    selectedArticle = hit?.article, saveFailed = false) }
+            }
             is AddWordIntent.SetTab -> _state.update { it.copy(activeTab = intent.tab) }
             is AddWordIntent.SetDestination -> _state.update { it.copy(destination = intent.dest) }
-            is AddWordIntent.GermanChanged -> _state.update { it.copy(german = intent.value) }
+            is AddWordIntent.GermanChanged -> _state.update { it.copy(german = intent.value, selectedArticle = if (it.selection.isEmpty()) it.selectedArticle else null, saveFailed = false) }
             is AddWordIntent.PersianChanged -> _state.update { it.copy(persian = intent.value) }
             is AddWordIntent.ArticleSelected -> _state.update {
                 it.copy(selectedArticle = if (it.selectedArticle == intent.article) null else intent.article)
@@ -115,23 +129,31 @@ class AddWordViewModel(
         val s = _state.value
         if (!s.canSaveManual || s.isSaving) return
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true) }
-            val now = Clock.System.now().toEpochMilliseconds()
-            val tags = s.tagInput.split(",", "،").map { it.trim() }.filter { it.isNotEmpty() }
-            useCases.addWord(
-                word = Word(
-                    de = s.german.trim(),
-                    fa = s.persian.trim(),
-                    article = s.selectedArticle,
-                    exampleDe = s.exampleDe.trim().ifEmpty { null },
-                    mnemonic = s.mnemonic.trim().ifEmpty { null },
-                    tags = tags,
-                ),
-                toBag = s.destination == WordDestination.BAG,
-                nowMillis = now,
-            )
+            _state.update { it.copy(isSaving = true, saveFailed = false) }
+            try {
+                val now = Clock.System.now().toEpochMilliseconds()
+                val tags = s.tagInput.split(",", "،").map { it.trim() }.filter { it.isNotEmpty() }
+                useCases.addWord(
+                    word = Word(
+                        de = s.german.trim(),
+                        fa = s.persian.trim(),
+                        article = s.selectedArticle,
+                        exampleDe = s.exampleDe.trim().ifEmpty { null },
+                        mnemonic = s.mnemonic.trim().ifEmpty { null },
+                        tags = tags,
+                    ),
+                    toBag = s.destination == WordDestination.BAG,
+                    nowMillis = now,
+                )
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                _state.update { it.copy(isSaving = false) }
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(isSaving = false, saveFailed = true) }
+                return@launch
+            }
             val destLabel = if (s.destination == WordDestination.BAG) "کیف لغت" else "جعبه ۱ لایتنر"
-            _state.update { it.copy(isSaving = false, german = "", persian = "", exampleDe = "", mnemonic = "") }
+            _state.update { it.copy(isSaving = false, german = "", persian = "", exampleDe = "", mnemonic = "", selection = "", selectedArticle = null, tagInput = "") }
             _effect.send(AddWordEffect.ShowToast("«${s.german.trim()}» به $destLabel اضافه شد"))
             _effect.send(AddWordEffect.NavigateBack)
         }

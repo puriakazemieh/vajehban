@@ -182,6 +182,16 @@ fun LessonsScreen(
                         LessonsTrackTab.ALPHABET -> SoundLesson(state, viewModel::onIntent)
 
                         LessonsTrackTab.TEXTBOOKS -> {
+                            if (state.companionMode) {
+                                Text(stringResource(Res.string.companion_title), color = colors.ink, fontWeight = FontWeight.Bold)
+                                LessonsCatalog.textbooks.find { it.id == state.lastChapterId }?.let { last ->
+                                    VajehbanSecondaryButton(stringResource(Res.string.companion_resume) + " · " + last.bookTitle,
+                                        {
+                                            viewModel.onIntent(LessonsIntent.OpenChapter(last))
+                                            viewModel.onIntent(LessonsIntent.StudyChapter)
+                                        }, Modifier.fillMaxWidth())
+                                }
+                            }
                             com.kazemieh.vajehban.designsystem.components.VajehbanTextField(
                                 state.bookQuery, { viewModel.onIntent(LessonsIntent.FindBook(it)) },
                                 stringResource(Res.string.book_search), Modifier.fillMaxWidth(),
@@ -198,7 +208,7 @@ fun LessonsScreen(
                                             .padding(horizontal = 15.dp, vertical = 12.dp))
                                 }
                             }
-                            SceneImage(Res.drawable.vb_scene_07, 160.dp)
+                            SceneImage(if (state.companionMode) Res.drawable.vb_scene_07 else Res.drawable.vb_scene_06, 160.dp)
                             val books = LessonsCatalog.textbooks.filter { ch ->
                                 (state.bookLevel == null || state.bookLevel == ch.level) &&
                                     (ch.bookTitle.contains(state.bookQuery.trim(), true) || ch.chapterTitle.contains(state.bookQuery.trim(), true))

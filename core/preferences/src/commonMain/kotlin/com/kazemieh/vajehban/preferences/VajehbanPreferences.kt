@@ -49,6 +49,12 @@ class VajehbanPreferences(
         settings.putString("completed_lessons", (completedLessons() + id).joinToString(","))
     }
 
+    var lastChapterId: String?
+        get() = settings.getStringOrNull("last_chapter")
+        set(value) {
+            if (value == null) settings.remove("last_chapter") else settings.putString("last_chapter", value)
+        }
+
     var learningGoal: String?
         get() = settings.getStringOrNull("learning_goal")
         set(value) {

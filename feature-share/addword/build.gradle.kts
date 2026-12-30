@@ -22,6 +22,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":core:common"))
+            implementation(project(":core:linguistics"))
             implementation(project(":core:domain"))
             implementation(project(":core:designsystem"))
 

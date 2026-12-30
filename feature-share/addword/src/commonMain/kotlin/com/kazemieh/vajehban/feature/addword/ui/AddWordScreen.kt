@@ -32,6 +32,7 @@ import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
+import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanTextField
 import com.kazemieh.vajehban.designsystem.generated.resources.*
 import com.kazemieh.vajehban.designsystem.generated.resources.add_word_title
@@ -42,6 +43,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun AddWordScreen(
+    importOnly: Boolean = false,
+    onPickWords: (((String) -> Unit) -> Unit)? = null,
     initialDest: String = "leitner",
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
@@ -53,6 +56,7 @@ fun AddWordScreen(
 
     LaunchedEffect(initialDest) {
         viewModel.setInitialDestination(initialDest)
+        if (importOnly) viewModel.onIntent(AddWordIntent.SetTab(AddWordTab.BULK))
     }
 
     LaunchedEffect(viewModel) {
@@ -67,7 +71,7 @@ fun AddWordScreen(
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             OverlayTopBar(
-                title = stringResource(Res.string.add_word_title),
+                title = stringResource(if (importOnly) Res.string.wid_anki else Res.string.add_word_title),
                 onClose = { viewModel.onIntent(AddWordIntent.Close) },
             )
 
@@ -78,8 +82,12 @@ fun AddWordScreen(
                     .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                // Mode Tabs: Single vs Bulk
-                Row(
+                if (importOnly) {
+                    Text(stringResource(Res.string.wid_file_help), color = colors.muted)
+                    if (onPickWords != null) VajehbanSecondaryButton(stringResource(Res.string.wid_file), {
+                        onPickWords { viewModel.onIntent(AddWordIntent.Paste(it)) }
+                    }, Modifier.fillMaxWidth())
+                } else Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
@@ -135,7 +143,8 @@ fun AddWordScreen(
                     }
                 }
 
-                if (state.activeTab == AddWordTab.MANUAL) {
+                if (!importOnly && state.activeTab == AddWordTab.MANUAL) {
+                    if (state.saveFailed) Text(stringResource(Res.string.wid_failed), color = colors.error)
                     VajehbanTextField(
                         value = state.german,
                         inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
@@ -220,6 +229,7 @@ fun AddWordScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
+                        if (importOnly) return@Column
                         Text(stringResource(Res.string.bulk_catalog), color = colors.ink)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("افعال", "سفر", "غذا", "مهاجرت").forEach { cat ->

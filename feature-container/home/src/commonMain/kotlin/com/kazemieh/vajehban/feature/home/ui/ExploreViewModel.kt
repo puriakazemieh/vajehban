@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 
-enum class ExploreTarget { Lessons, Practice, Coach, Stats, Leitner, Library, Notes, Settings }
+enum class ExploreTarget { Lessons, Practice, Coach, Stats, Leitner, Library, Notes, Settings, Widget, Quick, Anki, Welcome }
 
 data class ExploreState(val query: String = "")
 

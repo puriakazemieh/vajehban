@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
-import com.kazemieh.vajehban.designsystem.components.EmptyStateDashed
 import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
@@ -45,10 +44,12 @@ import com.kazemieh.vajehban.designsystem.generated.resources.wordbag_move_all
 import com.kazemieh.vajehban.designsystem.generated.resources.wordbag_subtitle
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.jetbrains.compose.resources.stringResource
+import com.kazemieh.vajehban.designsystem.generated.resources.*
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun WordBagScreen(
+    onDictionary: () -> Unit,
     onNavigateBack: () -> Unit,
     onOpenAddWord: () -> Unit,
     onStartExam: () -> Unit,
@@ -135,6 +136,22 @@ fun WordBagScreen(
                         .padding(horizontal = spacing.pagePadding, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
+                    if (state.isLoading) {
+                        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+                        return@Column
+                    }
+                    if (state.items.isEmpty()) {
+                        SceneImage(Res.drawable.vb_scene_06, 220.dp)
+                        Text(stringResource(Res.string.bag_empty), color = colors.ink, fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
+                        Text(stringResource(Res.string.bag_tip), color = colors.muted)
+                        VajehbanSecondaryButton(stringResource(Res.string.bag_sample),
+                            { viewModel.onIntent(WordBagIntent.StartExam) }, Modifier.fillMaxWidth())
+                        VajehbanPrimaryButton(stringResource(Res.string.bag_dict), onDictionary, Modifier.fillMaxWidth())
+                        VajehbanSecondaryButton(stringResource(Res.string.add_word_title), onOpenAddWord, Modifier.fillMaxWidth())
+                        VajehbanSecondaryButton(stringResource(Res.string.bag_drill), onOpenPracticeHub, Modifier.fillMaxWidth())
+                        return@Column
+                    }
                     Text(stringResource(Res.string.wordbag_subtitle), color = colors.textSecondary, fontSize = 13.sp)
 
                     // Hero count card (#4F46E5)
@@ -191,15 +208,7 @@ fun WordBagScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
 
-                    // Bag words list or dashed empty state
-                    if (state.items.isEmpty()) {
-                        SceneImage(Res.drawable.vb_scene_06, 210.dp)
-                        EmptyStateDashed(
-                            message = "کیف لغت خالی است — آزمون و تمرین‌ها در این حالت از بانک نمونه‌ی پایه استفاده می‌کنند",
-                            actionLabel = "افزودن لغت جدید",
-                            onAction = { viewModel.onIntent(WordBagIntent.OpenAddToBag) },
-                        )
-                    } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("لغت‌های کیف", color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         state.items.forEach { item ->
                             VajehbanCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {

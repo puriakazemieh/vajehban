@@ -42,6 +42,8 @@ data class LessonsState(
     val chapterIndex: Int = 0,
     val chapterChoice: String? = null,
     val chapterScore: Int = 0,
+    val companionMode: Boolean = false,
+    val lastChapterId: String? = null,
     val bookQuery: String = "",
     val bookLevel: String? = null,
     val activeTab: LessonsTrackTab = LessonsTrackTab.PATH,
@@ -96,6 +98,7 @@ sealed interface LessonsIntent {
     data class AnswerChapter(val choice: String) : LessonsIntent
     data object NextChapterWord : LessonsIntent
     data object SaveChapterWord : LessonsIntent
+    data object CompanionBooks : LessonsIntent
     data class SelectTrack(val tab: LessonsTrackTab) : LessonsIntent
     data class OpenLesson(val lesson: LessonNodeUi) : LessonsIntent
     data object DismissGrammarTip : LessonsIntent
@@ -178,6 +181,8 @@ class LessonsViewModel(
             is LessonsIntent.FilterBook -> _state.update { it.copy(bookLevel = intent.level) }
             is LessonsIntent.OpenChapter -> {
                 if (intent.chapter.words.isEmpty()) return
+                preferences.lastChapterId = intent.chapter.id
+                _state.update { it.copy(lastChapterId = intent.chapter.id) }
                 _state.update { it.copy(chapter = intent.chapter, chapterMode = ChapterMode.Overview,
                     chapterIndex = 0, chapterChoice = null, chapterScore = 0) }
             }
@@ -217,7 +222,9 @@ class LessonsViewModel(
                 val word = s.chapter?.words?.getOrNull(s.chapterIndex) ?: return
                 saveVocab(listOf(word), true, "به کیف لغت اضافه شد")
             }
-            is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab) }
+            LessonsIntent.CompanionBooks -> _state.update { it.copy(companionMode = true, activeTab = LessonsTrackTab.TEXTBOOKS,
+                bookQuery = "", bookLevel = null, lastChapterId = preferences.lastChapterId) }
+            is LessonsIntent.SelectTrack -> _state.update { it.copy(activeTab = intent.tab, companionMode = false) }
             is LessonsIntent.OpenLesson -> {
                 if (intent.lesson.status == LessonStatus.LOCKED) {
                     viewModelScope.launch { _effect.send(LessonsEffect.ShowToast("ابتدا درس قبلی یا تعیین سطح را کامل کن 🔒")) }

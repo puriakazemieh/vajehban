@@ -58,6 +58,10 @@ fun ExploreScreen(
                     Triple(ExploreTarget.Library, stringResource(Res.string.tab_library), VajehbanIcons.TabLibrary),
                     Triple(ExploreTarget.Notes, stringResource(Res.string.explore_notes), VajehbanIcons.Pencil),
                     Triple(ExploreTarget.Settings, stringResource(Res.string.settings_title), VajehbanIcons.Settings),
+                    Triple(ExploreTarget.Quick, stringResource(Res.string.wid_quick), VajehbanIcons.Add),
+                    Triple(ExploreTarget.Widget, stringResource(Res.string.wid_home), VajehbanIcons.TabHome),
+                    Triple(ExploreTarget.Anki, stringResource(Res.string.wid_anki), VajehbanIcons.Cards),
+                    Triple(ExploreTarget.Welcome, stringResource(Res.string.wid_welcome), VajehbanIcons.Compass),
                 ).filter { it.second.contains(state.query.trim()) }
                 if (items.isEmpty()) Text(stringResource(Res.string.library_no_match), color = colors.muted)
                 items.chunked(2).forEach { pair ->
@@ -68,6 +72,8 @@ fun ExploreScreen(
                                 ExploreTarget.Library, ExploreTarget.Practice -> colors.mint
                                 ExploreTarget.Coach, ExploreTarget.Notes -> colors.amber
                                 ExploreTarget.Stats, ExploreTarget.Settings -> colors.rose
+                                ExploreTarget.Widget, ExploreTarget.Welcome -> colors.lavender
+                                ExploreTarget.Quick, ExploreTarget.Anki -> colors.mint
                             }
                             VajehbanCard(
                                 modifier = Modifier.weight(1f).heightIn(min = 104.dp),

@@ -14,8 +14,36 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.kazemieh.vajehban.composeapp.App
+import com.kazemieh.vajehban.composeapp.navigation.Screen
 
 class MainActivity : AppCompatActivity() {
+    private var wordFile: ((String) -> Unit)? = null
+    private val openWords = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val callback = wordFile
+        wordFile = null
+        if (uri != null && callback != null) lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val buffer = ByteArray(8192)
+                        val bytes = java.io.ByteArrayOutputStream()
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            require(bytes.size() + count <= 1024 * 1024)
+                            bytes.write(buffer, 0, count)
+                        }
+                        bytes.toByteArray().decodeToString(throwOnInvalidSequence = true).also {
+                            require(it.isNotBlank() && '\u0000' !in it && it.count { c -> c == '\n' } < 10000)
+                        }
+                    }
+                }.getOrNull()
+            }
+            if (text == null) Toast.makeText(this@MainActivity, R.string.import_failed, Toast.LENGTH_LONG).show()
+            else callback(text)
+        }
+    }
+
     private var exportBody: String? = null
     private val saveDocument = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         val body = exportBody
@@ -50,9 +78,24 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
         )
         val sharedText = extractSharedText(intent)
+        val firstScreen = when (intent.action) {
+            Intent.ACTION_PROCESS_TEXT -> Screen.QuickWord(intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.take(2048)?.toString().orEmpty())
+            WordWidget.OPEN -> when (intent.getStringExtra("kind")) {
+                "daily" -> Screen.WordOfDay
+                "review" -> Screen.ReviewSession()
+                else -> Screen.QuickWord()
+            }
+            else -> null
+        }
         setContent {
             App(
                 initialSharedText = sharedText,
+                initialScreen = firstScreen,
+                onPinWidget = { kind, meaning -> WordWidget.request(this, kind, meaning) },
+                onPickWords = { callback ->
+                    wordFile = callback
+                    openWords.launch(arrayOf("text/*", "application/octet-stream"))
+                },
                 onExport = { name, body ->
                     exportBody = body
                     saveDocument.launch(name)

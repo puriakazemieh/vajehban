@@ -8,4 +8,9 @@
     <string name="file_failure">ذخیرهٔ فایل انجام نشد.</string>
     <string name="mic_ready">برای شروع، دوباره دکمهٔ ضبط را بزنید.</string>
     <string name="mic_blocked">اجازهٔ میکروفون داده نشد. پخش نمونه همچنان در دسترس است.</string>
+    <string name="widget_add">افزودن سریع</string>
+    <string name="widget_day">واژهٔ روز</string>
+    <string name="widget_review">مرور امروز</string>
+    <string name="widget_unavailable">نصب ابزارک پشتیبانی نمی‌شود.</string>
+    <string name="import_failed">یک فایل متنی UTF-8 با حجم حداکثر یک مگابایت انتخاب کن.</string>
 </resources>

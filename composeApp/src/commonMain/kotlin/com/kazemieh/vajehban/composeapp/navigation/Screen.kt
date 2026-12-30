@@ -31,6 +31,8 @@ sealed class Screen {
     @Serializable data object BagExam : Screen()
     @Serializable data object PracticeHub : Screen()
     @Serializable data class Drill(val type: String, val poolKey: String? = null) : Screen()
+    @Serializable data object WidgetOptions : Screen()
+    @Serializable data class QuickWord(val text: String = "") : Screen()
     @Serializable data class AddWord(val dest: String = "leitner", val initialMode: String = "manual") : Screen()
     @Serializable data class LessonExercise(val lessonId: Long) : Screen()
     @Serializable data object AlphabetFoundations : Screen()
