@@ -386,11 +386,12 @@ fun VajehbanTextField(
     clearLabel: String? = null,
     onSearchSubmit: (() -> Unit)? = null,
     fieldIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    cornerRadius: Dp = if (search) 16.dp else 12.dp,
     trailingAction: (@Composable () -> Unit)? = null,
 ) {
     val colors = VajehbanTheme.colors
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
-    val fieldShape = RoundedCornerShape(if (search) 16.dp else 12.dp)
+    val fieldShape = RoundedCornerShape(cornerRadius)
     // Draw the surface in the same composition as the text during live theme changes.
     OutlinedTextField(
         value = value,

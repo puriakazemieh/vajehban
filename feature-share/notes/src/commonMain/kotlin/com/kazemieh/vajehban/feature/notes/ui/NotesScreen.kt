@@ -89,7 +89,7 @@ fun NotesScreen(
                 Column(
                     modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(if (state.isEditing || state.preview != null) rememberScrollState() else listScroll)
                         .padding(horizontal = 18.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     if (state.preview != null) {
                         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.surface) {
@@ -151,10 +151,10 @@ fun NotesScreen(
                     if (state.isEditing) {
                         Text(stringResource(Res.string.note_title), color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.titleInput, { viewModel.onIntent(NotesIntent.TitleChanged(it)) },
-                            stringResource(Res.string.note_title), fieldIcon = VajehbanIcons.Pencil)
+                            stringResource(Res.string.note_title), fieldIcon = VajehbanIcons.Pencil, cornerRadius = 16.dp)
                         Text(stringResource(Res.string.note_body), color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.bodyInput, { viewModel.onIntent(NotesIntent.BodyChanged(it)) },
-                            stringResource(Res.string.note_body), Modifier.fillMaxWidth().heightIn(min = 300.dp, max = 460.dp), singleLine = false)
+                            stringResource(Res.string.note_body), Modifier.fillMaxWidth().heightIn(min = 300.dp, max = 460.dp), singleLine = false, cornerRadius = 20.dp)
                         if (state.saveFailed) Text(stringResource(Res.string.v44_failed), color = colors.error)
                     } else {
                         VajehbanTextField(state.searchQuery, { viewModel.onIntent(NotesIntent.SearchChanged(it)) },
@@ -171,12 +171,12 @@ fun NotesScreen(
                                 .padding(horizontal = 20.dp, vertical = 10.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(note.title, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                                    Text(note.title, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp)
                                     androidx.compose.material3.IconButton({ viewModel.onIntent(NotesIntent.ConfirmDelete(note.id)) }, Modifier.size(48.dp)) {
-                                        Icon(VajehbanIcons.Trash, stringResource(Res.string.nt_delete), Modifier.size(20.dp), colors.muted)
+                                        Icon(VajehbanIcons.Trash, stringResource(Res.string.nt_delete), Modifier.size(18.dp), colors.muted)
                                     }
                                 }
-                                Text(note.body, color = colors.textMuted, fontSize = 15.sp, lineHeight = 24.sp,
+                                Text(note.body, color = colors.ink, fontSize = 15.sp, lineHeight = 24.sp,
                                     maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(noteDate(note.updatedAt), Modifier.weight(1f), color = colors.brand, fontSize = 13.sp)
@@ -224,6 +224,8 @@ private fun noteDate(millis: Long): String {
     return when ((today.toEpochDays() - date.toEpochDays()).toInt()) {
         0 -> stringResource(Res.string.v44_today)
         1 -> stringResource(Res.string.v44_yesterday)
+        in 2..6 -> stringResource(Res.string.settings_week).split('،')
+            .getOrNull((date.dayOfWeek.ordinal + 2) % 7) ?: date.toString().toFa()
         else -> date.toString().toFa()
     }
 }

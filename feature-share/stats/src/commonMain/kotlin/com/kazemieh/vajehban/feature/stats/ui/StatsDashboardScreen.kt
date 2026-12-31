@@ -135,7 +135,7 @@ fun StatsDashboardScreen(
             LaunchedEffect(section) { viewModel.onIntent(StatsIntent.SelectTab(section)) }
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(if (section == StatsTab.SKILLS) 10.dp else 14.dp),
             ) {
                 if (state.activeTab == section && (section == StatsTab.QUESTS || section == StatsTab.SHOP)) {
                     state.walletResult?.let { result ->
@@ -166,7 +166,7 @@ fun StatsDashboardScreen(
                         }
                     }
                     StatsTab.SKILLS -> {
-                        SceneImage(Res.drawable.vb_scene_01, 158.dp)
+                        SceneImage(Res.drawable.vb_scene_01, 164.dp)
                         val assessed = state.skills.updatedAt > 0 &&
                             state.skills.copy(updatedAt = 0L) != com.kazemieh.vajehban.common.model.SkillProfile()
                         if (!assessed && state.bagResult.isEmpty()) Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
@@ -196,7 +196,8 @@ fun StatsDashboardScreen(
                                 BagTask.GENDER -> Res.string.quick_gender
                                 null -> null
                             }
-                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { onPractice(drill) }) {
+                            VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp, borderColor = colors.surface,
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(13.dp), onClick = { onPractice(drill) }) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(name), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
                                     Text(when {
@@ -208,7 +209,7 @@ fun StatsDashboardScreen(
                                         color = colors.brand, fontSize = 13.sp)
                                 }
                                 if (assessed || result != null) {
-                                    Spacer(Modifier.height(8.dp))
+                                    Spacer(Modifier.height(10.dp))
                                     ExamProgressBar(if (result != null) result.correct.toFloat() / result.total
                                         else score.coerceIn(0, 100) / 100f)
                                 }
@@ -571,7 +572,7 @@ private fun ActivitySummary(state: StatsDashboardState, send: (StatsIntent) -> U
     ).chunked(2).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             row.forEach { (label, value, tint) ->
-                Column(Modifier.weight(1f).background(tint, RoundedCornerShape(18.dp)).padding(14.dp)) {
+                Column(Modifier.weight(1f).background(tint, RoundedCornerShape(20.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(value, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                     Text(stringResource(label), color = c.muted, fontSize = 14.sp)
                 }

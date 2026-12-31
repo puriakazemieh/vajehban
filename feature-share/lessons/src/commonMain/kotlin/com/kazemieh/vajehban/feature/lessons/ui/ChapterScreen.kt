@@ -182,7 +182,6 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                                 VajehbanSecondaryButton(stringResource(Res.string.book_overview),
                                     { send(LessonsIntent.ChapterBack) }, Modifier.fillMaxWidth())
                             }
-                            else -> Unit
                         }
                     }
                     if (state.vocabSaving) Text(stringResource(Res.string.d41_saving), color = c.muted)

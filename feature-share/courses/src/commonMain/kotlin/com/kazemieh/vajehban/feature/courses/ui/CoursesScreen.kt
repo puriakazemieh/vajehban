@@ -32,6 +32,9 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,6 +111,8 @@ private fun travelCourse() = CourseUi(
     syllabus = travelOutline.map { stringResource(it.second) to true },
 )
 
+enum class CourseGateway { ZarinPal, Saman, Mellat }
+
 enum class CourseInfo { Pro, Live }
 
 data class CoursesState(
@@ -125,7 +130,7 @@ data class CoursesState(
     val verification: ReceiptCheck? = null,
     val checking: Boolean = false,
     val canVerify: Boolean = false,
-    val selectedGateway: String = "زرین‌پال",
+    val selectedGateway: CourseGateway = CourseGateway.ZarinPal,
     val isPro: Boolean = false,
 )
 
@@ -140,7 +145,7 @@ sealed interface CoursesIntent {
     data class OpenCourse(val course: CourseUi) : CoursesIntent
     data object CloseDetail : CoursesIntent
     data class StartCheckout(val course: CourseUi) : CoursesIntent
-    data class SelectGateway(val gateway: String) : CoursesIntent
+    data class SelectGateway(val gateway: CourseGateway) : CoursesIntent
     data object CheckReceipt : CoursesIntent
     data object MyCourses : CoursesIntent
     data object CloseCheckout : CoursesIntent
@@ -278,32 +283,45 @@ fun CoursesScreen(
                 Column(modifier = Modifier.fillMaxSize()) {
                     DetailHeading(stringResource(Res.string.checkout_title), onBack = { viewModel.onIntent(CoursesIntent.CloseCheckout) })
                     Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        SceneImage(c.cover(), 150.dp)
+                        SceneImage(c.cover(), 149.dp)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(c.title, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
-                            Text(stringResource(Res.string.lesson_steps, c.syllabus.size.toFa()), color = colors.brand)
+                            Text(c.title, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(Res.string.lesson_steps, c.syllabus.size.toFa()), color = colors.muted, fontSize = 13.sp)
                         }
-                        VajehbanCard {
+                        Text(stringResource(Res.string.course_coupon_unavailable), color = colors.muted, fontSize = 14.sp)
+                        VajehbanCard(radius = 20.dp, borderColor = colors.surface) {
                             Row(Modifier.fillMaxWidth()) {
-                                Text(stringResource(Res.string.c49_price), Modifier.weight(1f), color = colors.ink)
+                                Text(stringResource(Res.string.c49_price), Modifier.weight(1f), color = colors.ink, fontSize = 18.sp)
                                 Text(stringResource(Res.string.course_price, c.priceThousandToman.toFa()), color = colors.brand,
                                     fontWeight = FontWeight.Bold)
                             }
+                            for (label in listOf(Res.string.course_discount, Res.string.course_total)) {
+                                Spacer(Modifier.height(10.dp))
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(label), Modifier.weight(1f), color = colors.ink, fontSize = 18.sp)
+                                    Text(stringResource(Res.string.course_pending_price), color = colors.muted, fontSize = 13.sp)
+                                }
+                            }
+                            Spacer(Modifier.height(10.dp))
                             Text(stringResource(Res.string.course_catalog_note), color = colors.muted, fontSize = 13.sp)
                         }
                         Text(stringResource(Res.string.course_gate), color = colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("زرین‌پال", "سامان", "ملت").forEach { gw ->
+                        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CourseGateway.entries.forEach { gw ->
                                 val active = state.selectedGateway == gw
                                 Box(
-                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
                                         .background(if (active) colors.brandTint else colors.card)
                                         .border(1.5.dp, if (active) colors.brand else colors.border, RoundedCornerShape(12.dp))
                                         .selectable(active, role = androidx.compose.ui.semantics.Role.RadioButton) { viewModel.onIntent(CoursesIntent.SelectGateway(gw)) }
                                         .padding(vertical = 12.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(gw, color = if (active) colors.brand else colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text(stringResource(when (gw) {
+                                        CourseGateway.ZarinPal -> Res.string.gateway_zarinpal
+                                        CourseGateway.Saman -> Res.string.gateway_saman
+                                        CourseGateway.Mellat -> Res.string.gateway_mellat
+                                    }), color = if (active) colors.brand else colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                                 }
                             }
                         }
@@ -329,10 +347,10 @@ fun CoursesScreen(
                         { viewModel.onIntent(CoursesIntent.SaveCurrent) }, VajehbanIcons.Bookmark)
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        SceneImage(c.cover(), 192.dp)
+                        SceneImage(c.cover(), 193.dp)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(c.meta, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
-                            Text(c.level, color = colors.brand, fontWeight = FontWeight.Bold)
+                            Text(c.meta, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(c.level, color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                         Text(c.longDesc, color = colors.ink, fontSize = 15.sp, lineHeight = 24.sp)
                         if (owned) Text(stringResource(Res.string.download_unavailable), color = colors.muted)
@@ -352,17 +370,17 @@ fun CoursesScreen(
                             val target = c.practiceAt(index, owned)
                             val (ink, bg) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
                                 colors.orange to colors.amber)[index % 3]
-                            VajehbanCard(Modifier.fillMaxWidth(), onClick = target?.let { route -> { onPractice(route) } }) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface, contentPadding = PaddingValues(12.dp), onClick = target?.let { route -> { onPractice(route) } }) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     Box(Modifier.size(44.dp).background(bg, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                                        Icon(if (target != null) VajehbanIcons.Play else VajehbanIcons.Lock, null, tint = ink)
+                                        Icon(if (target != null) VajehbanIcons.Play else VajehbanIcons.Lock, null, Modifier.size(23.dp), tint = ink)
                                     }
                                     Column(Modifier.weight(1f)) {
                                         Text((index + 1).toFa() + ". " + row.first, color = colors.ink, fontWeight = FontWeight.Bold)
                                         Text(stringResource(if (target != null) Res.string.course_preview else Res.string.course_locked),
                                             color = colors.muted, fontSize = 13.sp)
                                     }
-                                    if (target != null) Icon(VajehbanIcons.Next, null, Modifier.size(18.dp), tint = colors.muted)
+                                    if (target != null) Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), tint = colors.muted)
                                 }
                             }
                         }

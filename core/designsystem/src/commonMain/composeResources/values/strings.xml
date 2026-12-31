@@ -1126,4 +1126,11 @@
     <string name="drill_pick_verb">فعل مناسب را انتخاب کن</string>
     <string name="pair_matched">جفت شده</string>
     <string name="memory_revealed">کارت رو شده</string>
+    <string name="gateway_zarinpal">زرین‌پال</string>
+    <string name="gateway_mellat">ملت</string>
+    <string name="gateway_saman">سامان</string>
+    <string name="course_discount">تخفیف</string>
+    <string name="course_total">مبلغ پرداخت</string>
+    <string name="course_pending_price">نیازمند استعلام</string>
+    <string name="course_coupon_unavailable">بررسی کد تخفیف تا اتصال به فروشگاه در دسترس نیست.</string>
 </resources>
