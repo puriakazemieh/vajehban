@@ -5,6 +5,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class CoachToolsTest {
+    @Test fun correctionIsLimitedToRecognizedRequests() {
+        val fix = com.kazemieh.vajehban.linguistics.correctRequest("Ich mochte ein Termin vereinbaren.")
+        assertEquals("Ich möchte einen Termin vereinbaren.", fix?.revised)
+        assertEquals("einen Tisch reservieren", com.kazemieh.vajehban.linguistics.correctRequest("Ich will ein Tisch reservieren!")?.phrase)
+        for (sentence in listOf("Ich mochte ein Lied.", "Ich möchte ein Glas kaufen.", "Ich möchte einen Kaffee bestellen.")) {
+            assertEquals(null, com.kazemieh.vajehban.linguistics.correctRequest(sentence))
+        }
+    }
+
     @Test fun formalLetterHasOneGreetingAndClosing() {
         val result = writingSuggestion("Ich komme morgen.", true, WritingKind.Letter)
         assertEquals("Sehr geehrte Damen und Herren,\n\nich komme morgen.\n\nMit freundlichen Grüßen", result)

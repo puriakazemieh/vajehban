@@ -8,6 +8,8 @@ import com.kazemieh.vajehban.domain.repository.LeitnerRepository
 import com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup
 import com.kazemieh.vajehban.linguistics.GermanLinguistics
 import com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine
+import com.kazemieh.vajehban.linguistics.RequestCorrection
+import com.kazemieh.vajehban.linguistics.correctRequest
 import com.kazemieh.vajehban.network.AiRequestDto
 import com.kazemieh.vajehban.network.VajehbanApiClient
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
@@ -22,13 +24,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
-enum class AiStudioTab(val labelFa: String) {
-    ROLEPLAY("هم‌صحبت AI"),
-    WRITING("مربی نگارش"),
-    STORY("قصه‌ساز"),
-    SCANNER("اسکنر کتاب"),
-    TOOLS("ابزارها ✨"),
-}
+enum class AiStudioTab { ROLEPLAY, WRITING, STORY, SCANNER, TOOLS }
 
 data class RoleplayScenario(
     val id: String,
@@ -110,6 +106,8 @@ data class AiStudioState(
     val noWords: Boolean = false,
     val writingIssues: List<String> = emptyList(),
     val writingRewrite: String? = null,
+    val correction: RequestCorrection? = null,
+    val correctionSave: MemorySave = MemorySave.Idle,
     val choices: List<String> = emptyList(),
     val picked: Set<String> = emptySet(),
     val level: String = "A1",
@@ -146,6 +144,7 @@ sealed interface AiStudioIntent {
     data class ChooseWriting(val kind: WritingKind) : AiStudioIntent
     data object SaveMemory : AiStudioIntent
     data object AnalyzeWriting : AiStudioIntent
+    data object SaveCorrection : AiStudioIntent
     data class Pick(val word: String) : AiStudioIntent
     data class Level(val value: String) : AiStudioIntent
     data object GeneratePersonalizedStory : AiStudioIntent
@@ -206,7 +205,7 @@ class AiStudioViewModel(
             }
             AiStudioIntent.SaveMemory -> saveMemory()
             is AiStudioIntent.ChooseWriting -> _state.update {
-                it.copy(writingKind = intent.kind, writingRewrite = null, writingIssues = emptyList())
+                it.copy(writingKind = intent.kind, writingRewrite = null, writingIssues = emptyList(), correction = null)
             }
             is AiStudioIntent.SelectTab -> {
                 _state.update { it.copy(activeTab = intent.tab, readingWeekend = false) }
@@ -241,18 +240,19 @@ class AiStudioViewModel(
             AiStudioIntent.ApplyRewrite -> _state.update { draft ->
                 val suggestion = draft.writingRewrite ?: return@update draft
                 draft.copy(writingText = suggestion, beforeRewrite = draft.writingText,
-                    writingRewrite = null, writingIssues = emptyList())
+                    writingRewrite = null, writingIssues = emptyList(), correction = null)
             }
             AiStudioIntent.UndoRewrite -> _state.update { draft ->
                 val original = draft.beforeRewrite ?: return@update draft
                 draft.copy(writingText = original, beforeRewrite = null,
-                    writingRewrite = null, writingIssues = emptyList())
+                    writingRewrite = null, writingIssues = emptyList(), correction = null)
             }
             is AiStudioIntent.WritingChanged -> _state.update {
-                it.copy(writingText = intent.value, beforeRewrite = null, writingRewrite = null, writingIssues = emptyList())
+                it.copy(writingText = intent.value, beforeRewrite = null, writingRewrite = null, writingIssues = emptyList(), correction = null)
             }
-            AiStudioIntent.ToggleRegister -> _state.update { it.copy(formalRegister = !it.formalRegister, writingRewrite = null, writingIssues = emptyList()) }
+            AiStudioIntent.ToggleRegister -> _state.update { it.copy(formalRegister = !it.formalRegister, writingRewrite = null, writingIssues = emptyList(), correction = null) }
             AiStudioIntent.AnalyzeWriting -> analyzeWriting()
+            AiStudioIntent.SaveCorrection -> saveCorrection()
             AiStudioIntent.GeneratePersonalizedStory -> generateStory()
             is AiStudioIntent.ScannerTextChanged -> _state.update { it.copy(scannerRawText = intent.value, scannedWords = emptyList()) }
             AiStudioIntent.ExtractWordsFromScan -> extractWords()
@@ -293,6 +293,27 @@ class AiStudioViewModel(
         }
     }
 
+    private fun saveCorrection() {
+        val draft = _state.value
+        val correction = draft.correction ?: return
+        if (draft.correctionSave == MemorySave.Saving || draft.correctionSave == MemorySave.Saved) return
+        _state.update { it.copy(correctionSave = MemorySave.Saving) }
+        viewModelScope.launch {
+            val outcome = try {
+                leitnerUseCases.addWord(
+                    Word(de = correction.phrase, fa = correction.meaning),
+                    toBag = false, nowMillis = Clock.System.now().toEpochMilliseconds(),
+                )
+                MemorySave.Saved
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                MemorySave.Failed
+            }
+            _state.update { if (it.correction === correction) it.copy(correctionSave = outcome) else it }
+        }
+    }
+
     private fun analyzeWriting() {
         val text = _state.value.writingText.trim()
         if (text.isEmpty()) return
@@ -300,11 +321,12 @@ class AiStudioViewModel(
         if (_state.value.formalRegister && Regex("\\b(du|dein|dir|dich)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text)) {
             issues += "⚠️ لحن رسمی (Sie) انتخاب شده اما از ضمیر دوستانه‌ی «du» استفاده کرده‌ای."
         }
-        val rewrite = writingSuggestion(text, state.value.formalRegister, state.value.writingKind)
+        val correction = correctRequest(text)
+        val rewrite = writingSuggestion(correction?.revised ?: text, state.value.formalRegister, state.value.writingKind)
         _state.update {
             it.copy(
                 writingIssues = issues,
-                writingRewrite = rewrite,
+                writingRewrite = rewrite, correction = correction, correctionSave = MemorySave.Idle,
             )
         }
     }

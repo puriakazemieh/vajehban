@@ -26,7 +26,7 @@ fun CoachScreen(onBack: () -> Unit, onTool: (AiStudioTab) -> Unit, onVoice: () -
         Column {
             OverlayTopBar(title = stringResource(Res.string.explore_trainer), onClose = onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SceneImage(Res.drawable.vb_scene_11, 161.dp)
                 Text(stringResource(Res.string.coach_menu), color = c.textSecondary, fontSize = 13.sp)
                 listOf(AiStudioTab.ROLEPLAY, AiStudioTab.WRITING, AiStudioTab.TOOLS, null,
@@ -45,9 +45,9 @@ fun CoachScreen(onBack: () -> Unit, onTool: (AiStudioTab) -> Unit, onVoice: () -
                         null -> c.roseTint to c.roseText
                         else -> c.aiVioletTint to c.aiViolet
                     }
-                    VajehbanCard(Modifier.fillMaxWidth(), borderColor = c.card, contentPadding = PaddingValues(12.dp),
+                    VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp, borderColor = c.card, contentPadding = PaddingValues(12.dp),
                         onClick = { if (tab == null) onVoice() else onTool(tab) }) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(icon, null, Modifier.size(44.dp).background(background, RoundedCornerShape(14.dp)).padding(10.dp), tint = foreground)
                             Column(Modifier.weight(1f)) {
                                 val title = when (tab) {
@@ -58,10 +58,10 @@ fun CoachScreen(onBack: () -> Unit, onTool: (AiStudioTab) -> Unit, onVoice: () -
                                     AiStudioTab.STORY -> Res.string.coach_story_title
                                     AiStudioTab.SCANNER -> Res.string.coach_scan_title
                                 }
-                                Text(stringResource(title), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                Text(stringResource(subtitle), color = c.textSecondary, fontSize = 12.sp)
+                                Text(stringResource(title), color = c.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                Text(stringResource(subtitle), color = c.textSecondary, fontSize = 13.sp)
                             }
-                            Icon(VajehbanIcons.ChevronBack, null, Modifier.rotate(180f), tint = c.muted)
+                            Icon(VajehbanIcons.ChevronBack, null, Modifier.rotate(180f).size(17.dp), tint = c.muted)
                         }
                     }
                 }

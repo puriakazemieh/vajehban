@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.Role
@@ -37,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -104,7 +104,7 @@ fun AiStudioScreen(
             // AI Mode Tabs
             Row(
                 modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
+                    .horizontalScroll(rememberScrollState()).selectableGroup()
                     .padding(horizontal = 18.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -115,10 +115,17 @@ fun AiStudioScreen(
                             .clip(RoundedCornerShape(12.dp))
                             .background(if (active) colors.primary else colors.card)
                             .border(1.dp, if (active) colors.aiViolet else colors.border, RoundedCornerShape(12.dp))
-                            .clickable { viewModel.onIntent(AiStudioIntent.SelectTab(tab)) }
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                            .selectable(active, role = Role.Tab) { viewModel.onIntent(AiStudioIntent.SelectTab(tab)) }
+                            .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text(tab.labelFa, color = if (active) Color.White else colors.textSecondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(when (tab) {
+                            AiStudioTab.ROLEPLAY -> Res.string.coach_chat_tab
+                            AiStudioTab.WRITING -> Res.string.coach_write_title
+                            AiStudioTab.STORY -> Res.string.coach_story_title
+                            AiStudioTab.SCANNER -> Res.string.coach_scan_tab
+                            AiStudioTab.TOOLS -> Res.string.coach_tools_tab
+                        }), color = if (active) colors.inverse else colors.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -126,7 +133,7 @@ fun AiStudioScreen(
             Column(
                 modifier = Modifier
                     .weight(1f).fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(remember(state.activeTab) { androidx.compose.foundation.ScrollState(0) })
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -248,7 +255,7 @@ fun AiStudioScreen(
                                 .fillMaxWidth(if (msg.isUser) 0.84f else 1f)
                                 .background(if (msg.isUser) colors.primary else if (corrected) colors.mint else colors.surface,
                                     RoundedCornerShape(18.dp)).padding(14.dp)) {
-                                BidiText(msg.textDe, Modifier.fillMaxWidth(), color = if (msg.isUser) Color.White else colors.ink,
+                                BidiText(msg.textDe, Modifier.fillMaxWidth(), color = if (msg.isUser) colors.inverse else colors.ink,
                                     fontWeight = FontWeight.Bold, fontSize = 17.sp)
                                 if (translation.value) msg.textFa?.let { Text(it, color = colors.ink) }
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -260,7 +267,7 @@ fun AiStudioScreen(
                                     Spacer(Modifier.weight(1f))
                                     IconButton({ viewModel.onIntent(AiStudioIntent.Speak(msg.textDe)) }) {
                                         Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read),
-                                            tint = if (msg.isUser) Color.White else colors.brand)
+                                            tint = if (msg.isUser) colors.inverse else colors.brand)
                                     }
                                 }
                             }
@@ -306,10 +313,28 @@ fun AiStudioScreen(
                             )
                         }
                         if (state.writingRewrite != null) {
+                            state.correction?.let { correction ->
+                                VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp, backgroundColor = colors.danger, borderColor = colors.danger) {
+                                    Text(stringResource(Res.string.writing_original), color = colors.error, fontSize = 13.sp)
+                                    BidiText(state.writingText, Modifier.fillMaxWidth(), color = colors.error, fontSize = 19.sp)
+                                }
+                                VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp, backgroundColor = colors.mint, borderColor = colors.mint) {
+                                    Text(stringResource(Res.string.writing_corrected), color = colors.success, fontSize = 13.sp)
+                                    BidiText(correction.revised, Modifier.fillMaxWidth(), color = colors.success, fontSize = 19.sp)
+                                }
+                                if (correction.articleChanged) Text(stringResource(Res.string.case_hint), color = colors.ink, fontSize = 15.sp)
+                                if (correction.verbChanged) Text(stringResource(Res.string.polite_hint), color = colors.ink, fontSize = 15.sp)
+                                VajehbanSecondaryButton(
+                                    stringResource(if (state.correctionSave == MemorySave.Saved) Res.string.case_saved else Res.string.case_to_card),
+                                    { viewModel.onIntent(AiStudioIntent.SaveCorrection) }, Modifier.fillMaxWidth(),
+                                    enabled = state.correctionSave != MemorySave.Saved && state.correctionSave != MemorySave.Saving,
+                                )
+                                if (state.correctionSave == MemorySave.Failed) Text(stringResource(Res.string.case_failed), color = colors.error)
+                            }
                             VajehbanCard(backgroundColor = colors.successTint, borderColor = colors.success.copy(alpha = 0.3f)) {
                                 Text(stringResource(Res.string.ai_local), color = colors.successText, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
                                 Spacer(Modifier.height(6.dp))
-                                if (state.writingIssues.isEmpty()) Text(stringResource(Res.string.ai_no_issues), color = colors.ink)
+                                if (state.writingIssues.isEmpty() && state.correction == null) Text(stringResource(Res.string.ai_no_issues), color = colors.ink)
                                 state.writingIssues.forEach { Text(it, color = colors.textPrimary, fontSize = 12.sp, lineHeight = 20.sp) }
                                 state.writingRewrite?.let { rw ->
                                     Spacer(Modifier.height(10.dp))

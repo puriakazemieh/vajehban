@@ -1146,4 +1146,14 @@
     <string name="placement_active">تعیین سطح تطبیقی</string>
     <string name="placement_instruction">گزینهٔ مناسب را پیدا کن</string>
     <string name="placement_duration">حدود %1$s دقیقه</string>
+    <string name="coach_chat_tab">هم‌صحبت AI</string>
+    <string name="coach_scan_tab">اسکنر کتاب</string>
+    <string name="coach_tools_tab">ابزارها</string>
+    <string name="case_hint">در این عبارت، اسم مذکر مفعول مستقیم است. در حالت آکوزاتیو به جای ein از einen استفاده کن.</string>
+    <string name="polite_hint">برای بیان درخواست مؤدبانه از möchte استفاده کن. mochte به علاقه در گذشته اشاره دارد.</string>
+    <string name="case_to_card">ایجاد کارت از اشتباه</string>
+    <string name="case_saved">کارت در لایتنر است</string>
+    <string name="case_failed">کارت ذخیره نشد. دوباره تلاش کن.</string>
+    <string name="writing_original">متن اولیه</string>
+    <string name="writing_corrected">پیشنهاد اصلاح</string>
 </resources>
