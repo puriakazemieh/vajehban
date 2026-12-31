@@ -1124,4 +1124,6 @@
     <string name="drill_fill_gap">جای خالی را پر کن</string>
     <string name="drill_pick_article">حرف تعریف مناسب را انتخاب کن</string>
     <string name="drill_pick_verb">فعل مناسب را انتخاب کن</string>
+    <string name="pair_matched">جفت شده</string>
+    <string name="memory_revealed">کارت رو شده</string>
 </resources>

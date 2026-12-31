@@ -26,6 +26,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -293,7 +295,9 @@ private fun RecordingControls(s: PracticeDrillState, send: Send, stop: () -> Uni
 @Composable
 private fun PairBoard(s: PracticeDrillState, send: Send) {
     val c = VajehbanTheme.colors
+    val matched = stringResource(Res.string.pair_matched)
     if (s.drillType == "memory") {
+        val revealed = stringResource(Res.string.memory_revealed)
         val columns = if (LocalDensity.current.fontScale >= 1.35f) 2 else 3
         s.memoryCards.chunked(columns).forEachIndexed { row, cards ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -302,13 +306,16 @@ private fun PairBoard(s: PracticeDrillState, send: Send) {
                     Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 108.dp).clip(RoundedCornerShape(20.dp))
                         .background(if (face) c.mint else c.lavender)
                         .then(if (card.matched) Modifier.border(2.dp, c.success, RoundedCornerShape(20.dp)) else Modifier)
+                        .semantics {
+                            if (face) stateDescription = if (card.matched) matched else revealed
+                        }
                         .selectable(selected = face, enabled = !face && s.openMemoryIds.size < 2, role = Role.Button) {
                             send(PracticeIntent.FlipMemoryCard(card.id))
                         }.padding(8.dp), contentAlignment = Alignment.Center) {
                         if (!face) Icon(VajehbanIcons.Layers, stringResource(Res.string.p40_hidden, (row * columns + col + 1).toFa()),
                             Modifier.size(28.dp), tint = c.brand)
-                        else if (card.text == card.pairKey) BidiText(card.text, color = c.ink, fontWeight = FontWeight.Bold)
-                        else Text(card.text, color = c.ink, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                        else if (card.text == card.pairKey) BidiText(card.text, color = c.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center)
+                        else Text(card.text, color = c.ink, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
             }
@@ -323,6 +330,7 @@ private fun PairBoard(s: PracticeDrillState, send: Send) {
                     Box(Modifier.weight(1f).fillMaxHeight().heightIn(min = 54.dp).clip(shape)
                         .background(when { card.matched -> c.mint; selected -> c.lavender; else -> c.surface })
                         .then(if (selected) Modifier.border(2.dp, c.brand, shape) else Modifier)
+                        .semantics { if (card.matched) stateDescription = matched }
                         .selectable(selected = selected || card.matched, enabled = !card.matched, role = Role.Button) {
                             send(if (german) PracticeIntent.SelectMatchLeft(card.pairKey) else PracticeIntent.SelectMatchRight(card.pairKey))
                         }.padding(8.dp), contentAlignment = Alignment.Center) {

@@ -6,6 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.domain.repository.LeitnerRepository
@@ -375,7 +376,7 @@ class NavigationUiTest {
             fun visibleText(value: String) = onAllNodesWithText(value, substring = true).fetchSemanticsNodes().isNotEmpty()
             val words = mapOf("Bibliothek" to "کتابخانه", "Reise" to "سفر", "wichtig" to "مهم")
             val radio = SemanticsMatcher.expectValue(
-                androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
+                SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
             )
             fun choose(text: String) = onNode(radio and hasText(text, substring = true)).performScrollTo().performClick()
             assertTrue(screens.trySend(Screen.BagExam).isSuccess)
@@ -460,12 +461,12 @@ class NavigationUiTest {
             captureThemes("hub")
             onNodeWithContentDescription("همه").performClick()
             val item = SemanticsMatcher("practice item") {
-                it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)
+                it.config.getOrNull(SemanticsProperties.TestTag)
                     ?.startsWith("practice-item-") == true
             }
             onAllNodes(item).assertCountEquals(36)
             val ids = onAllNodes(item).fetchSemanticsNodes().map {
-                it.config[androidx.compose.ui.semantics.SemanticsProperties.TestTag].removePrefix("practice-item-")
+                it.config[SemanticsProperties.TestTag].removePrefix("practice-item-")
             }.toSet()
             assertEquals(36, ids.size)
             for (id in ids) {
@@ -573,16 +574,54 @@ class NavigationUiTest {
                 node.assertIsFocused().performKeyInput { pressKey(Key.Enter) }
             }
             pressEnter(onNodeWithContentDescription("کارت ۱"))
-            captureThemes("memory")
+            captureThemes("memoryFirstFlip")
+            onNode(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "کارت رو شده")).assertExists()
             onAllNodes(isSelected()).assertCountEquals(1)
             onNodeWithContentDescription("کارت ۱").assertDoesNotExist()
             onNodeWithText("شروع دوباره").performClick()
             onNodeWithContentDescription("کارت ۱").assertExists()
+            // Learn the shuffled board exclusively from revealed faces, as a player would.
+            val board = onAllNodes(isSelectable() and hasClickAction()).assertCountEquals(12)
+            val faces = mutableMapOf<String, Int>()
+            fun flip(index: Int) = board[index].performScrollTo().performClick()
+            val matchedCards = onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "جفت شده"))
+            fun captureFirstPair() {
+                if (matchedCards.fetchSemanticsNodes().size == 2) captureThemes("memory")
+            }
+            for (first in 0 until 12 step 2) {
+                flip(first)
+                flip(first + 1)
+                if (onAllNodesWithText("تمرین تمام شد").fetchSemanticsNodes().isNotEmpty()) break
+                val cards = board.fetchSemanticsNodes()
+                for (index in first..first + 1) {
+                    val label = cards[index].config[SemanticsProperties.Text].single().text
+                    faces[label] = index
+                }
+                waitUntil(timeoutMillis = 5000) {
+                    board.fetchSemanticsNodes().any { !it.config.contains(SemanticsProperties.Disabled) }
+                }
+                if (cards[first].config.getOrNull(SemanticsProperties.StateDescription) == "جفت شده") captureFirstPair()
+            }
+            for (word in com.kazemieh.vajehban.drill.GermanDrillPools.practicePool) {
+                val german = faces[com.kazemieh.vajehban.designsystem.components.isolateLtr(word.de)] ?: continue
+                val persian = faces[word.fa] ?: continue
+                if (onAllNodesWithText("تمرین تمام شد").fetchSemanticsNodes().isNotEmpty()) break
+                if (board[german].fetchSemanticsNode().config[SemanticsProperties.Selected].not()) {
+                    flip(german)
+                    flip(persian)
+                    captureFirstPair()
+                }
+            }
+            awaitText("تمرین تمام شد")
+            onNodeWithText("۶ پاسخ درست از ۶ سؤال").assertExists()
+            onNodeWithText("تمرین دوباره").performScrollTo().performClick()
+            onAllNodes(isSelected()).assertCountEquals(0)
+            onNodeWithContentDescription("کارت ۱۲").assertExists()
             returnHome()
             open(Screen.Drill("match"), "تطبیق واژه‌ها")
             val choices = onAllNodes(isSelectable() and hasClickAction()).assertCountEquals(12)
             pressEnter(choices.onFirst())
-            captureThemes("match")
+            captureThemes("matchSelected")
             onAllNodes(isSelected()).assertCountEquals(1)
             pressEnter(onNode(isSelected()))
             onAllNodes(isSelected()).assertCountEquals(0)
@@ -598,7 +637,10 @@ class NavigationUiTest {
                 val persian = onNodeWithText(item.fa)
                 val order = if (index % 2 == 0) listOf(german, persian) else listOf(persian, german)
                 order.forEach { it.performScrollTo().performClick() }
-                if (index == 0) captureThemes("matchedPair")
+                if (index == 0) {
+                    onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "جفت شده")).assertCountEquals(2)
+                    captureThemes("match")
+                }
             }
             awaitText("تمرین تمام شد")
             onNodeWithText("۶ پاسخ درست از ۶ سؤال").assertExists()
@@ -1899,7 +1941,7 @@ class NavigationUiTest {
         open(Screen.PlacementTest, "شروع تعیین سطح")
         onNodeWithText("شروع تعیین سطح").performClick()
         val options = SemanticsMatcher.expectValue(
-            androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
+            SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
         )
         repeat(10) { index ->
             onNodeWithText("بررسی پاسخ").assertIsNotEnabled()
