@@ -1451,6 +1451,38 @@ class NavigationUiTest {
             }
             awaitText("۳ پاسخ درست · ۱ نیاز به تکرار")
             captureThemes("gradedReport")
+            escape()
+            open(Screen.AiScanner, "استخراج واژه‌ها")
+            onNode(hasSetTextAction()).performTextReplacement("Tee, Kuchen.")
+            onNodeWithText("استخراج واژه‌ها").performScrollTo().performClick()
+            val addPair = "افزودن ۲ واژه به کیف"
+            awaitText(addPair)
+            onNodeWithContentDescription("پخش تلفظ der Tee").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 4000) { spoken.lastOrNull() == "der Tee" }
+            onNodeWithText("der Tee", substring = true).performClick()
+            onNodeWithText("افزودن ۱ واژه به کیف").assertIsEnabled()
+            onNodeWithText("der Tee", substring = true).performClick()
+            captureThemes("scanResult")
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    fun pairSize() = sql.executeQuery(
+                        "SELECT COUNT(*) FROM bag_word JOIN word ON word.id=word_id WHERE de IN ('Tee','Kuchen')"
+                    ).use { it.next(); it.getInt(1) }
+                    assertEquals(0, pairSize())
+                    sql.execute("CREATE TRIGGER fail_scan BEFORE INSERT ON bag_word " +
+                        "WHEN (SELECT de FROM word WHERE id=NEW.word_id)='Kuchen' BEGIN SELECT RAISE(ABORT, 'test'); END")
+                    try {
+                        onNodeWithText(addPair).performClick()
+                        awaitText("ذخیره انجام نشد")
+                        assertEquals(0, pairSize())
+                    } finally {
+                        sql.execute("DROP TRIGGER fail_scan")
+                    }
+                    onNodeWithText("تلاش دوباره").performClick()
+                    awaitText("واژه‌های انتخابی به کیف اضافه شدند")
+                    assertEquals(2, pairSize())
+                }
+            }
         }
         // Reference and largeText have the same image dimensions.
         File(home, "viewport.txt").writeText(viewport)

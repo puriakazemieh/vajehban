@@ -1185,4 +1185,14 @@
     <string name="scan_pick">انتخاب تصویر صفحه</string>
     <string name="scan_info">متن آلمانی از تصویر انتخابی روی همین دستگاه خوانده می‌شود. قبل از استخراج واژه‌ها متن را بررسی کن.</string>
     <string name="scan_short">تشخیص متن آلمانی از تصویر</string>
+    <string name="scan_text">متن تشخیص داده‌شده</string>
+    <string name="scan_edit">ویرایش</string>
+    <string name="scan_results">واژه‌های تازه</string>
+    <string name="scan_total">%1$s واژه</string>
+    <string name="scan_add">افزودن %1$s واژه به کیف</string>
+    <string name="scan_fail">ذخیره انجام نشد. واژه‌ها را دوباره ذخیره کن.</string>
+    <string name="scan_done">واژه‌های انتخابی به کیف اضافه شدند</string>
+    <string name="scan_modify">ویرایش معنی</string>
+    <string name="scan_finish">پایان ویرایش معنی</string>
+    <string name="scan_play">پخش تلفظ %1$s</string>
 </resources>

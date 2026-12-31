@@ -103,8 +103,9 @@ fun AiStudioScreen(
                 onClose = { viewModel.onIntent(AiStudioIntent.Close) },
             )
 
-            // AI Mode Tabs
-            Row(
+            val reviewing = state.activeTab == AiStudioTab.SCANNER && state.scannedWords.isNotEmpty()
+            val saving = state.scanSave == MemorySave.Saving
+            if (!reviewing) Row(
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState()).selectableGroup()
                     .padding(horizontal = 18.dp, vertical = 4.dp),
@@ -135,7 +136,7 @@ fun AiStudioScreen(
             Column(
                 modifier = Modifier
                     .weight(1f).fillMaxWidth()
-                    .verticalScroll(remember(state.activeTab) { androidx.compose.foundation.ScrollState(0) })
+                    .verticalScroll(remember(state.activeTab, reviewing) { androidx.compose.foundation.ScrollState(0) })
                     .padding(horizontal = 18.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -377,7 +378,10 @@ fun AiStudioScreen(
                         }
                     }
 
-                    AiStudioTab.SCANNER -> {
+                    AiStudioTab.SCANNER -> if (!reviewing) {
+                        if (state.scanSave == MemorySave.Saved) {
+                            Text(stringResource(Res.string.scan_done), color = colors.successText, fontWeight = FontWeight.Bold)
+                        }
                         VajehbanCard {
                             Text(stringResource(if (onPickScan == null) Res.string.ai_scan else Res.string.scan_short), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(6.dp))
@@ -411,26 +415,50 @@ fun AiStudioScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                        if (state.scannedWords.isNotEmpty()) {
-                            state.scannedWords.forEach { w ->
-                                VajehbanCard(onClick = { viewModel.onIntent(AiStudioIntent.ToggleScannedWord(w.de)) }) {
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text(if (w.selected) "☑" else "☐", color = colors.brand)
-                                        w.article?.let { GenderBadge(it) }
-                                        BidiText(w.de, color = colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                                    }
-                                    VajehbanTextField(
-                                        w.fa, { viewModel.onIntent(AiStudioIntent.Meaning(w.de, it)) },
-                                        stringResource(Res.string.ai_meaning),
-                                    )
+                    } else {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.scan_text), Modifier.weight(1f), color = colors.ink,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                            androidx.compose.material3.TextButton({ viewModel.onIntent(AiStudioIntent.EditScan) }, enabled = !saving) {
+                                Text(stringResource(Res.string.scan_edit), color = colors.brand)
+                            }
+                        }
+                        VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp) {
+                            BidiText(state.scannerRawText, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 19.sp)
+                        }
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(Res.string.scan_results), Modifier.weight(1f), color = colors.ink,
+                                fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                            Text(stringResource(Res.string.scan_total, state.scannedWords.size.toFa()), color = colors.brand)
+                        }
+                        state.scannedWords.forEach { word ->
+                            val term = listOfNotNull(word.article, word.de).joinToString(" ")
+                            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                                .background(if (word.selected) colors.surface else colors.secondary)
+                                .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.weight(1f).heightIn(min = 48.dp)
+                                    .toggleable(word.selected, enabled = !saving, role = Role.Checkbox) {
+                                        viewModel.onIntent(AiStudioIntent.ToggleScannedWord(word.de))
+                                    }, verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    if (word.selected) Icon(VajehbanIcons.Check, null, tint = colors.brand)
+                                    Text(word.fa.ifBlank { stringResource(Res.string.ai_meaning) },
+                                        Modifier.weight(1f), color = colors.muted, fontSize = 14.sp)
+                                    BidiText(term, Modifier.weight(1f), color = if (word.selected) colors.ink else colors.muted,
+                                        fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                }
+                                IconButton({ viewModel.onIntent(AiStudioIntent.Speak(term)) }) {
+                                    Icon(VajehbanIcons.Speaker, stringResource(Res.string.scan_play, term), tint = colors.brand)
                                 }
                             }
-                            VajehbanPrimaryButton(
-                                text = stringResource(Res.string.z82_action3),
-                                enabled = state.scannedWords.any { it.selected } && state.scannedWords.none { it.selected && it.fa.isBlank() },
-                                onClick = { viewModel.onIntent(AiStudioIntent.SaveScannedWordsToBag) },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                            if (state.editingMeanings && !saving) {
+                                VajehbanTextField(word.fa, { viewModel.onIntent(AiStudioIntent.Meaning(word.de, it)) },
+                                    stringResource(Res.string.ai_meaning))
+                            }
+                        }
+                        androidx.compose.material3.TextButton({ viewModel.onIntent(AiStudioIntent.EditMeanings) }, enabled = !saving) {
+                            Text(stringResource(if (state.editingMeanings) Res.string.scan_finish else Res.string.scan_modify))
                         }
                     }
 
@@ -501,6 +529,22 @@ fun AiStudioScreen(
                     }
                 }
                 Spacer(Modifier.height(16.dp))
+            }
+            if (reviewing) {
+                val selected = state.scannedWords.filter { it.selected }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+                    if (state.scanSave == MemorySave.Failed) Text(stringResource(Res.string.scan_fail), color = colors.error)
+                    VajehbanPrimaryButton(
+                        text = when (state.scanSave) {
+                            MemorySave.Saving -> stringResource(Res.string.memory_saving)
+                            MemorySave.Failed -> stringResource(Res.string.rv_retry)
+                            else -> stringResource(Res.string.scan_add, selected.size.toFa())
+                        },
+                        enabled = !saving && selected.isNotEmpty() && selected.none { it.fa.isBlank() },
+                        onClick = { viewModel.onIntent(AiStudioIntent.SaveScannedWordsToBag) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
             if (chat) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 6.dp)) {

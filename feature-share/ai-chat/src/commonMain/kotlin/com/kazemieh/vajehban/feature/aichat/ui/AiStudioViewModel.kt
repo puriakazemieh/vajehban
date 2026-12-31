@@ -118,6 +118,8 @@ data class AiStudioState(
     // Scanner / OCR text extractor
     val scannerRawText: String = "",
     val scannedWords: List<ScannedWordCandidate> = emptyList(),
+    val editingMeanings: Boolean = false,
+    val scanSave: MemorySave = MemorySave.Idle,
     // Tools (Mnemonic / Syntax breakdown / Pronunciation / Picture challenge)
     val readingWeekend: Boolean = false,
     val weekendAnswer: Boolean? = null,
@@ -150,6 +152,8 @@ sealed interface AiStudioIntent {
     data object GeneratePersonalizedStory : AiStudioIntent
     data class ScannedImage(val value: String) : AiStudioIntent
     data class ScannerTextChanged(val value: String) : AiStudioIntent
+    data object EditScan : AiStudioIntent
+    data object EditMeanings : AiStudioIntent
     data object ExtractWordsFromScan : AiStudioIntent
     data class ToggleScannedWord(val de: String) : AiStudioIntent
     data object SaveScannedWordsToBag : AiStudioIntent
@@ -233,7 +237,8 @@ class AiStudioViewModel(
             is AiStudioIntent.Consent -> _state.update { it.copy(consent = intent.allowed) }
             AiStudioIntent.CancelRequest -> cancelRequest()
             is AiStudioIntent.Meaning -> _state.update { state ->
-                state.copy(scannedWords = state.scannedWords.map {
+                if (state.scanSave == MemorySave.Saving) state
+                else state.copy(scanSave = MemorySave.Idle, scannedWords = state.scannedWords.map {
                     if (it.de == intent.de) it.copy(fa = intent.fa) else it
                 })
             }
@@ -257,12 +262,25 @@ class AiStudioViewModel(
             AiStudioIntent.GeneratePersonalizedStory -> generateStory()
             is AiStudioIntent.ScannedImage -> _state.update {
                 if (it.scannerRawText.isNotBlank() || intent.value.isBlank()) it
-                else it.copy(scannerRawText = intent.value, scannedWords = emptyList())
+                else it.copy(scannerRawText = intent.value, scannedWords = emptyList(), scanSave = MemorySave.Idle)
             }
-            is AiStudioIntent.ScannerTextChanged -> _state.update { it.copy(scannerRawText = intent.value, scannedWords = emptyList()) }
+            is AiStudioIntent.ScannerTextChanged -> _state.update {
+                if (it.scanSave == MemorySave.Saving) it
+                else it.copy(scannerRawText = intent.value, scannedWords = emptyList(), scanSave = MemorySave.Idle)
+            }
+            AiStudioIntent.EditScan -> _state.update {
+                if (it.scanSave == MemorySave.Saving) it
+                else it.copy(scannedWords = emptyList(), editingMeanings = false, scanSave = MemorySave.Idle)
+            }
+            AiStudioIntent.EditMeanings -> _state.update { it.copy(editingMeanings = !it.editingMeanings) }
             AiStudioIntent.ExtractWordsFromScan -> extractWords()
             is AiStudioIntent.ToggleScannedWord -> _state.update { s ->
-                s.copy(scannedWords = s.scannedWords.map { if (it.de == intent.de) it.copy(selected = !it.selected) else it })
+                if (s.scanSave == MemorySave.Saving) s
+                else s.copy(scanSave = MemorySave.Idle,
+                    editingMeanings = s.editingMeanings || s.scannedWords.any { it.de == intent.de && !it.selected && it.fa.isBlank() },
+                    scannedWords = s.scannedWords.map {
+                    if (it.de == intent.de) it.copy(selected = !it.selected) else it
+                })
             }
             AiStudioIntent.SaveScannedWordsToBag -> saveScannedWords()
             is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, syntaxGroups = emptyList(), toolResultFa = null, mnemonicTerm = null, memoryImage = "", memorySave = MemorySave.Idle) }
@@ -372,7 +390,7 @@ class AiStudioViewModel(
 
     private fun extractWords() {
         val raw = _state.value.scannerRawText.trim()
-        if (raw.isEmpty()) return
+        if (raw.isEmpty() || state.value.scanSave == MemorySave.Saving) return
         val tokens = Regex("[A-Za-zÄÖÜäöüß]{3,}").findAll(raw).map { it.value }.distinct().take(20).toList()
         val candidates = tokens.mapNotNull { tok ->
             val hit = OfflineDictionaryEngine.lookupExactOrInflected(tok)
@@ -385,22 +403,34 @@ class AiStudioViewModel(
                 else -> null
             }
         }.distinctBy { it.de.lowercase() }
-        _state.update { it.copy(scannedWords = candidates) }
+        _state.update { it.copy(scannedWords = candidates, editingMeanings = false, scanSave = MemorySave.Idle) }
         viewModelScope.launch {
             _effect.send(AiStudioEffect.ShowToast("${candidates.size.toFa()} واژه‌ی آلمانی استخراج شد"))
         }
     }
 
     private fun saveScannedWords() {
-        val chosen = _state.value.scannedWords.filter { it.selected }
+        val snapshot = state.value
+        if (snapshot.scanSave == MemorySave.Saving) return
+        val chosen = snapshot.scannedWords.filter { it.selected }
         if (chosen.isEmpty() || chosen.any { it.fa.isBlank() }) return
+        _state.update { it.copy(scanSave = MemorySave.Saving) }
         viewModelScope.launch {
-            val now = Clock.System.now().toEpochMilliseconds()
-            chosen.forEach { w ->
-                leitnerUseCases.addWord(Word(de = w.de, fa = w.fa, article = w.article, tags = listOf("اسکنر AI")), toBag = true, nowMillis = now)
+            try {
+                leitnerUseCases.addWord.addAll(
+                    words = chosen.map { Word(de = it.de, fa = it.fa.trim(), article = it.article, tags = listOf("اسکنر AI")) },
+                    toBag = true,
+                    nowMillis = Clock.System.now().toEpochMilliseconds(),
+                )
+                _state.update {
+                    it.copy(scannedWords = emptyList(), scannerRawText = "", editingMeanings = false, scanSave = MemorySave.Saved)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                _state.update { it.copy(scanSave = MemorySave.Idle) }
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(scanSave = MemorySave.Failed) }
             }
-            _effect.send(AiStudioEffect.ShowToast("${chosen.size.toFa()} واژه به کیف لغت اضافه شد"))
-            _state.update { it.copy(scannedWords = emptyList(), scannerRawText = "") }
         }
     }
 
