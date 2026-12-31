@@ -39,7 +39,7 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
             )
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (isGoal) 12.dp else 14.dp),
             ) {
                 if (isGoal) {
                     SceneImage(Res.drawable.vb_scene_06, 199.dp)
@@ -88,7 +88,8 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                     }
                 } else {
                     Text(stringResource(Res.string.access_sample), color = colors.ink)
-                    VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
+                    VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp, backgroundColor = colors.lavender,
+                        borderColor = colors.lavender, contentPadding = PaddingValues(22.dp)) {
                         val size = (19 * state.scale / state.settings.fontScale.coerceAtLeast(0.5f)).sp
                         BidiText(stringResource(Res.string.access_german), Modifier.fillMaxWidth(), fontSize = size, color = colors.ink)
                         Spacer(Modifier.height(10.dp))
@@ -102,7 +103,7 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                         listOf(90, 100, 115, 120, 130, 150).forEach { percent ->
                             val scale = percent / 100f
                             val selected = state.scale == scale
-                            Box(Modifier.widthIn(min = 54.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                            Box(Modifier.widthIn(min = 54.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(13.dp))
                                 .background(if (selected) colors.primary else colors.secondary)
                                 .selectable(selected, role = Role.RadioButton) { viewModel.onIntent(SettingsIntent.SetFontScale(scale)) }
                                 .heightIn(min = 48.dp), contentAlignment = Alignment.Center) {

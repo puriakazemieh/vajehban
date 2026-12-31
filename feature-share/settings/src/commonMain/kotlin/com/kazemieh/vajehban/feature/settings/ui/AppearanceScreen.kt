@@ -109,17 +109,10 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
                 if (!state.night.enabled && state.preview == ThemeMode.System) {
                     Text(stringResource(Res.string.appearance_system_hint), style = MaterialTheme.typography.bodyMedium, color = colors.muted)
                 }
-                com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(), onClick = onAccess) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(com.kazemieh.vajehban.designsystem.components.VajehbanIcons.Adjust, null, tint = colors.brand)
-                        Spacer(Modifier.width(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(Res.string.e67_access), color = colors.ink, style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(Res.string.access_sample), color = colors.muted)
-                        }
-                        androidx.compose.material3.Icon(com.kazemieh.vajehban.designsystem.components.VajehbanIcons.Next, null, tint = colors.muted)
-                    }
-                }
+                com.kazemieh.vajehban.designsystem.components.SettingsLink(
+                    stringResource(Res.string.e67_access), stringResource(Res.string.access_sample),
+                    com.kazemieh.vajehban.designsystem.components.VajehbanIcons.Adjust, onAccess,
+                )
                 TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.appearance_cancel), color = colors.brand)
                 }

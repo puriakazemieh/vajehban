@@ -1133,4 +1133,14 @@
     <string name="course_total">مبلغ پرداخت</string>
     <string name="course_pending_price">نیازمند استعلام</string>
     <string name="course_coupon_unavailable">بررسی کد تخفیف تا اتصال به فروشگاه در دسترس نیست.</string>
+    <string name="explore_tools">ابزارهای من</string>
+    <string name="explore_tools_detail">اسکن و دانلود</string>
+    <string name="explore_appearance">ظاهر و دسترس‌پذیری</string>
+    <string name="explore_theme_choices">تم روشن، تیره و سیستم</string>
+    <string name="explore_daily_life">سفر و مهاجرت</string>
+    <string name="explore_exam_types">گوته، تلک و بیشتر</string>
+    <string name="explore_coach_skills">نوشتن و تلفظ</string>
+    <string name="explore_club">چالش و مأموریت</string>
+    <string name="explore_review_modes">صوتی و شبانه</string>
+    <string name="explore_media_title">رسانه</string>
 </resources>

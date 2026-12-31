@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -36,6 +35,29 @@ fun ExploreScreen(
         }
     }
     Box(Modifier.fillMaxSize().background(colors.canvas)) {
+        if (state.toolsVisible) {
+            val dismiss = { viewModel.onIntent(ExploreIntent.CloseTools) }
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = dismiss,
+                title = { Text(stringResource(Res.string.explore_tools)) },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        listOf(
+                            ExploreTarget.Scanner to Res.string.coach_scan_title,
+                            ExploreTarget.Downloads to Res.string.lib_download,
+                            ExploreTarget.Anki to Res.string.wid_anki,
+                        ).forEach { (target, label) ->
+                            androidx.compose.material3.TextButton(
+                                { viewModel.onIntent(ExploreIntent.Open(target)) }, Modifier.fillMaxWidth(),
+                            ) { Text(stringResource(label), color = colors.brand) }
+                        }
+                    }
+                },
+                confirmButton = {
+                    androidx.compose.material3.TextButton(dismiss) { Text(stringResource(Res.string.close)) }
+                },
+            )
+        }
         Column(Modifier.fillMaxSize()) {
             DetailHeading(
                 stringResource(Res.string.home_explore),
@@ -53,11 +75,15 @@ fun ExploreScreen(
                 val items = listOf(
                     Triple(ExploreTarget.Lessons, Res.string.e67_path, VajehbanIcons.Path),
                     Triple(ExploreTarget.Exams, Res.string.e67_exams, VajehbanIcons.TabCourses),
-                    Triple(ExploreTarget.Coach, Res.string.explore_trainer, VajehbanIcons.Brain),
+                    Triple(ExploreTarget.Coach, Res.string.explore_trainer, VajehbanIcons.Sparkles),
                     Triple(ExploreTarget.Situations, Res.string.e67_life, VajehbanIcons.TabLibrary),
-                    Triple(ExploreTarget.Leitner, Res.string.e67_review, VajehbanIcons.Cards),
-                    Triple(ExploreTarget.Media, Res.string.lib_media, VajehbanIcons.AudioLines),
-                    Triple(ExploreTarget.League, Res.string.e67_league, VajehbanIcons.Medal),
+                    Triple(ExploreTarget.Leitner, Res.string.e67_review, VajehbanIcons.Brain),
+                    Triple(ExploreTarget.Media, Res.string.explore_media_title, VajehbanIcons.AudioLines),
+                    Triple(ExploreTarget.League, Res.string.e67_league, VajehbanIcons.Trophy),
+                    Triple(ExploreTarget.Tools, Res.string.explore_tools, VajehbanIcons.Scan),
+                    Triple(ExploreTarget.Appearance, Res.string.explore_appearance, VajehbanIcons.Contrast),
+                    Triple(ExploreTarget.Scanner, Res.string.coach_scan_title, VajehbanIcons.Scan),
+                    Triple(ExploreTarget.Downloads, Res.string.lib_download, VajehbanIcons.Folder),
                     Triple(ExploreTarget.Anki, Res.string.wid_anki, VajehbanIcons.Cards),
                     Triple(ExploreTarget.Access, Res.string.access_title, VajehbanIcons.Adjust),
                     Triple(ExploreTarget.Settings, Res.string.settings_title, VajehbanIcons.Settings),
@@ -71,33 +97,41 @@ fun ExploreScreen(
                 ).map { (target, key, icon) ->
                     val detail = when (target) {
                         ExploreTarget.Lessons -> Res.string.e67_plan
-                        ExploreTarget.Exams -> Res.string.e67_test
-                        ExploreTarget.Coach -> Res.string.e67_coach
-                        ExploreTarget.Situations -> Res.string.dr9_situations
-                        ExploreTarget.Leitner -> Res.string.home_leitner_title
+                        ExploreTarget.Exams -> if (state.query.isBlank()) Res.string.explore_exam_types else Res.string.e67_test
+                        ExploreTarget.Coach -> Res.string.explore_coach_skills
+                        ExploreTarget.Situations -> Res.string.explore_daily_life
+                        ExploreTarget.Leitner -> Res.string.explore_review_modes
                         ExploreTarget.Media -> Res.string.e67_media
-                        ExploreTarget.League -> Res.string.s52_league
+                        ExploreTarget.League -> Res.string.explore_club
+                        ExploreTarget.Tools -> Res.string.explore_tools_detail
+                        ExploreTarget.Appearance -> Res.string.explore_theme_choices
                         ExploreTarget.Anki -> Res.string.e67_import
                         ExploreTarget.Access -> Res.string.e67_access
                         else -> null
                     }
-                    Triple(target, stringResource(key) to (detail?.let { stringResource(it) } ?: ""), icon)
-                }.filter { state.matches(it.second.first, it.second.second) }
+                    val title = stringResource(key)
+                    val subtitle = detail?.let { stringResource(it) }.orEmpty()
+                    val aliases = when (target) {
+                        ExploreTarget.Exams -> listOf(Res.string.e67_test, Res.string.explore_exam_types)
+                        ExploreTarget.Coach -> listOf(Res.string.e67_coach)
+                        ExploreTarget.Leitner -> listOf(Res.string.home_leitner_title)
+                        ExploreTarget.League -> listOf(Res.string.s52_league)
+                        ExploreTarget.Situations -> listOf(Res.string.dr9_situations)
+                        ExploreTarget.Media -> listOf(Res.string.lib_media)
+                        else -> emptyList()
+                    }.map { stringResource(it) }
+                    Triple(target, title to subtitle, icon) to state.matches(title, (aliases + subtitle).joinToString(" "))
+                }.filter { it.second }.map { it.first }
                 if (items.isEmpty()) Text(stringResource(Res.string.library_no_match), color = colors.muted)
                 val columns = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 1 else 2
-                items.filterNot { state.query.isBlank() && it.first == ExploreTarget.Access }.chunked(columns).forEachIndexed { row, pair ->
+                val grouped = setOf(ExploreTarget.Appearance, ExploreTarget.Scanner, ExploreTarget.Downloads)
+                val tiles = items.filterNot { state.query.isBlank() && it.first in grouped }
+                tiles.chunked(columns).forEachIndexed { row, pair ->
                     if (row * columns == 8 && state.query.isBlank()) {
-                        VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(ExploreIntent.Open(ExploreTarget.Access)) }) {
-                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                                Icon(VajehbanIcons.Adjust, null, tint = colors.brand)
-                                Spacer(Modifier.width(12.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(stringResource(Res.string.e67_access), color = colors.ink, style = MaterialTheme.typography.titleMedium)
-                                    Text(stringResource(Res.string.access_sample), color = colors.muted)
-                                }
-                                Icon(VajehbanIcons.Next, null, tint = colors.muted)
-                            }
-                        }
+                        SettingsLink(
+                            stringResource(Res.string.explore_appearance), stringResource(Res.string.explore_theme_choices),
+                            VajehbanIcons.Contrast,
+                        ) { viewModel.onIntent(ExploreIntent.Open(ExploreTarget.Appearance)) }
                     }
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         pair.forEach { (target, labels, icon) ->
@@ -106,7 +140,9 @@ fun ExploreScreen(
                                 ExploreTarget.Library, ExploreTarget.Practice, ExploreTarget.Exams, ExploreTarget.Media -> colors.mint
                                 ExploreTarget.Coach, ExploreTarget.Notes, ExploreTarget.League -> colors.amber
                                 ExploreTarget.Stats, ExploreTarget.Settings, ExploreTarget.Situations, ExploreTarget.Anki -> colors.rose
-                                ExploreTarget.Widget, ExploreTarget.Welcome -> colors.lavender
+                                ExploreTarget.Widget, ExploreTarget.Welcome, ExploreTarget.Appearance -> colors.lavender
+                                ExploreTarget.Tools, ExploreTarget.Scanner -> colors.rose
+                                ExploreTarget.Downloads -> colors.mint
                                 ExploreTarget.Quick, ExploreTarget.Access -> colors.mint
                             }
                             VajehbanCard(

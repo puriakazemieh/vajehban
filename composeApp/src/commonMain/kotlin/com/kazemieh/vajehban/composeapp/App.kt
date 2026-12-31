@@ -741,6 +741,16 @@ fun App(
                                     currentTab = MainTab.LESSONS
                                     clearOverlays()
                                 }
+                                ExploreTarget.Appearance -> pushOverlay(Screen.Appearance)
+                                ExploreTarget.Scanner -> pushOverlay(Screen.AiScanner)
+                                ExploreTarget.Tools -> Unit // Handled locally by the exploration panel.
+                                ExploreTarget.Downloads -> {
+                                    library.onIntent(LibraryIntent.OpenResource(
+                                        com.kazemieh.vajehban.feature.library.ui.LibraryCategory.DOWNLOADS, null,
+                                    ))
+                                    currentTab = MainTab.LIBRARY
+                                    clearOverlays()
+                                }
                                 ExploreTarget.Media -> {
                                     library.onIntent(LibraryIntent.OpenCategory(com.kazemieh.vajehban.feature.library.ui.LibraryCategory.MEDIA))
                                     currentTab = MainTab.LIBRARY

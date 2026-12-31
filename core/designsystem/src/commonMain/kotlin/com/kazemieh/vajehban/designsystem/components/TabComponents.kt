@@ -3,6 +3,7 @@ package com.kazemieh.vajehban.designsystem.components
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.text.style.TextAlign
@@ -123,5 +124,28 @@ fun RetryPanel(
             }
         }
         VajehbanPrimaryButton(label, onRetry, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+fun SettingsLink(title: String, detail: String, icon: ImageVector, onOpen: () -> Unit) {
+    val colors = VajehbanTheme.colors
+    VajehbanCard(
+        Modifier.fillMaxWidth(), radius = 18.dp, borderColor = colors.surface,
+        contentPadding = PaddingValues(12.dp), onClick = onOpen,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Box(
+                Modifier.size(44.dp).background(colors.lavender, androidx.compose.foundation.shape.RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, null, Modifier.size(23.dp), colors.brand)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(detail, color = colors.muted, fontSize = 13.sp)
+            }
+            Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
+        }
     }
 }
