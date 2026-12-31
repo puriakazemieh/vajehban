@@ -47,6 +47,12 @@ import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.ConicProgressRing
 import com.kazemieh.vajehban.designsystem.components.ExamProgressBar
+import com.kazemieh.vajehban.designsystem.components.QuestionColumn
+import com.kazemieh.vajehban.designsystem.components.QuestionPart
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.layout.layoutId
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.VajehbanDarkButton
@@ -150,12 +156,9 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-            val controlsHeight = if (spelling) 292.dp else 121.dp + 68.dp * q.options.size
-            val extraTextSpace = 84.dp * (scale - 1f).coerceAtLeast(0f)
             val compact = maxHeight < 600.dp
-            val questionHeight = (maxHeight - controlsHeight - extraTextSpace).coerceAtLeast(92.dp)
             val scroll = androidx.compose.runtime.key(state.currentIndex, q.skill) { rememberScrollState() }
-            Column(Modifier.fillMaxSize().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            QuestionColumn(maxHeight, Modifier.fillMaxSize().verticalScroll(scroll), spacing = 14.dp) {
                 val perRow = if (this@BoxWithConstraints.maxWidth < 340.dp && scale >= 1.25f || scale >= 1.5f) 2 else 4
                 Column(Modifier.fillMaxWidth().semantics { isTraversalGroup = true },
                     verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -184,7 +187,7 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                         color = c.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
                 ExamProgressBar((state.currentIndex + 1f) / state.questions.size)
-                Column(Modifier.fillMaxWidth().heightIn(min = questionHeight).background(c.lavender, RoundedCornerShape(20.dp))
+                Column(Modifier.fillMaxWidth().layoutId(QuestionPart.Prompt).heightIn(min = 92.dp).background(c.lavender, RoundedCornerShape(20.dp))
                     .padding(if (compact) 10.dp else 20.dp), horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 18.dp, Alignment.CenterVertically)) {
                     when (q.skill) {
@@ -207,6 +210,13 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                 if (spelling) {
                     OutlinedTextField(value = state.spellingInput, onValueChange = { send(BagExamIntent.SpellingChanged(it)) },
                         modifier = Modifier.fillMaxWidth(), readOnly = state.isAnswered, singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
+                        keyboardActions = KeyboardActions(onDone = {
+                            if (!state.isAnswered && state.spellingInput.isNotBlank()) {
+                                focus.clearFocus()
+                                send(BagExamIntent.CheckSpelling)
+                            }
+                        }),
                         trailingIcon = if (state.spellingInput.isNotEmpty() && !state.isAnswered) {
                             {
                                 androidx.compose.material3.IconButton({ send(BagExamIntent.SpellingChanged("")) }) {
@@ -225,7 +235,7 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                             if (hints.isEmpty()) Text(stringResource(if (ok) Res.string.exam_hit else Res.string.exam_miss),
                                 color = if (ok) c.success else c.error, fontWeight = FontWeight.Bold)
                             hints.forEach { Text(spellingMessage(it), color = c.error, fontWeight = FontWeight.Bold) }
-                            BidiText(q.expectedInput ?: q.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.success, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                            BidiText(q.expectedInput ?: q.germanWord, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.success, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 } else Column(Modifier.fillMaxWidth().selectableGroup(),

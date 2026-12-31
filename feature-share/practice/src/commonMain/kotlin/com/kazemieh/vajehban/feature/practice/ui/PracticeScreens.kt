@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
-import androidx.compose.ui.unit.Dp
+import com.kazemieh.vajehban.designsystem.components.QuestionColumn
+import com.kazemieh.vajehban.designsystem.components.QuestionPart
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -657,29 +657,5 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
         VajehbanPrimaryButton(stringResource(if (state.isAnswered) Res.string.a39_next else Res.string.a39_check),
             { send(if (state.isAnswered) PracticeIntent.Next else PracticeIntent.CheckArrange) },
             Modifier.fillMaxWidth(), enabled = state.chosenSlots.size == item.tokens.size)
-    }
-}
-
-private enum class QuestionPart { Prompt }
-
-/** Measure the real header and answers first. The prompt can grow beyond its
- * share for large type because the parent scrolls and the CTA is outside it. */
-@Composable
-private fun QuestionColumn(minHeight: Dp, content: @Composable () -> Unit) {
-    Layout(content = content, modifier = Modifier.fillMaxWidth()) { children, constraints ->
-        val gap = 12.dp.roundToPx()
-        val prompt = children.single { it.layoutId == QuestionPart.Prompt }
-        val loose = constraints.copy(minHeight = 0, minWidth = 0)
-        val others = children.filterNot { it === prompt }.associateWith { it.measure(loose) }
-        val used = others.values.sumOf { it.height } + gap * others.size
-        val card = prompt.measure(loose.copy(minHeight = (minHeight.roundToPx() - used).coerceAtLeast(0)))
-        layout(constraints.maxWidth, used + card.height) {
-            var y = 0
-            for (child in children) {
-                val item = if (child === prompt) card else others.getValue(child)
-                item.placeRelative(0, y)
-                y += item.height + gap
-            }
-        }
     }
 }

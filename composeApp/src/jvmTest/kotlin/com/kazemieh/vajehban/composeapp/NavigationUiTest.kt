@@ -400,7 +400,8 @@ class NavigationUiTest {
                     }
                     else -> choose("die")
                 }
-                check.assertIsEnabled().performClick()
+                check.assertIsEnabled()
+                if (index == 2) onNode(hasSetTextAction()).performImeAction() else check.performClick()
                 val next = if (index == 7) "دیدن نتیجه" else "سؤال بعدی"
                 awaitText(next)
                 when (index) {
