@@ -119,6 +119,7 @@ data class AiStudioState(
     val scannerRawText: String = "",
     val scannedWords: List<ScannedWordCandidate> = emptyList(),
     val editingMeanings: Boolean = false,
+    val scanEmpty: Boolean = false,
     val scanSave: MemorySave = MemorySave.Idle,
     // Tools (Mnemonic / Syntax breakdown / Pronunciation / Picture challenge)
     val readingWeekend: Boolean = false,
@@ -262,11 +263,11 @@ class AiStudioViewModel(
             AiStudioIntent.GeneratePersonalizedStory -> generateStory()
             is AiStudioIntent.ScannedImage -> _state.update {
                 if (it.scannerRawText.isNotBlank() || intent.value.isBlank()) it
-                else it.copy(scannerRawText = intent.value, scannedWords = emptyList(), scanSave = MemorySave.Idle)
+                else it.copy(scannerRawText = intent.value, scanEmpty = false, scannedWords = emptyList(), scanSave = MemorySave.Idle)
             }
             is AiStudioIntent.ScannerTextChanged -> _state.update {
                 if (it.scanSave == MemorySave.Saving) it
-                else it.copy(scannerRawText = intent.value, scannedWords = emptyList(), scanSave = MemorySave.Idle)
+                else it.copy(scannerRawText = intent.value, scanEmpty = false, scannedWords = emptyList(), scanSave = MemorySave.Idle)
             }
             AiStudioIntent.EditScan -> _state.update {
                 if (it.scanSave == MemorySave.Saving) it
@@ -276,11 +277,15 @@ class AiStudioViewModel(
             AiStudioIntent.ExtractWordsFromScan -> extractWords()
             is AiStudioIntent.ToggleScannedWord -> _state.update { s ->
                 if (s.scanSave == MemorySave.Saving) s
-                else s.copy(scanSave = MemorySave.Idle,
-                    editingMeanings = s.editingMeanings || s.scannedWords.any { it.de == intent.de && !it.selected && it.fa.isBlank() },
+                else s.copy(
+                    scanSave = MemorySave.Idle,
+                    editingMeanings = s.editingMeanings || s.scannedWords.any {
+                        it.de == intent.de && !it.selected && it.fa.isBlank()
+                    },
                     scannedWords = s.scannedWords.map {
-                    if (it.de == intent.de) it.copy(selected = !it.selected) else it
-                })
+                        if (it.de == intent.de) it.copy(selected = !it.selected) else it
+                    },
+                )
             }
             AiStudioIntent.SaveScannedWordsToBag -> saveScannedWords()
             is AiStudioIntent.ToolInputChanged -> _state.update { it.copy(toolWordInput = intent.value, syntaxGroups = emptyList(), toolResultFa = null, mnemonicTerm = null, memoryImage = "", memorySave = MemorySave.Idle) }
@@ -391,7 +396,7 @@ class AiStudioViewModel(
     private fun extractWords() {
         val raw = _state.value.scannerRawText.trim()
         if (raw.isEmpty() || state.value.scanSave == MemorySave.Saving) return
-        val tokens = Regex("[A-Za-zÄÖÜäöüß]{3,}").findAll(raw).map { it.value }.distinct().take(20).toList()
+        val tokens = Regex("[A-Za-zÄÖÜäöüß]{3,}").findAll(raw).map { it.value }.distinct().take(200)
         val candidates = tokens.mapNotNull { tok ->
             val hit = OfflineDictionaryEngine.lookupExactOrInflected(tok)
             val compound = if (hit == null) GermanLinguistics.splitCompound(tok) else null
@@ -402,10 +407,10 @@ class AiStudioViewModel(
                 tok.first().isUpperCase() -> ScannedWordCandidate(tok, "", rule?.article, selected = false)
                 else -> null
             }
-        }.distinctBy { it.de.lowercase() }
-        _state.update { it.copy(scannedWords = candidates, editingMeanings = false, scanSave = MemorySave.Idle) }
-        viewModelScope.launch {
-            _effect.send(AiStudioEffect.ShowToast("${candidates.size.toFa()} واژه‌ی آلمانی استخراج شد"))
+        }.distinctBy { it.de.lowercase() }.take(20).toList()
+        _state.update {
+            it.copy(scannedWords = candidates, editingMeanings = false,
+                scanEmpty = candidates.isEmpty(), scanSave = MemorySave.Idle)
         }
     }
 

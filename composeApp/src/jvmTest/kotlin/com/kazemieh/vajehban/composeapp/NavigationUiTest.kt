@@ -1490,6 +1490,9 @@ class NavigationUiTest {
             captureThemes("gradedReport")
             escape()
             open(Screen.AiScanner, "استخراج واژه‌ها")
+            onNode(hasSetTextAction()).performTextReplacement("123 !")
+            onNodeWithText("استخراج واژه‌ها").performScrollTo().performClick()
+            awaitText("واژه‌ای پیدا نشد")
             onNode(hasSetTextAction()).performTextReplacement("Tee, Kuchen.")
             onNodeWithText("استخراج واژه‌ها").performScrollTo().performClick()
             val addPair = "افزودن ۲ واژه به کیف"
@@ -1499,7 +1502,13 @@ class NavigationUiTest {
             onNodeWithText("der Tee", substring = true).performClick()
             onNodeWithText("افزودن ۱ واژه به کیف").assertIsEnabled()
             onNodeWithText("der Tee", substring = true).performClick()
-            captureThemes("scanResult")
+            captureThemes("scanner")
+            onNodeWithText("ویرایش معنی").performScrollTo().performClick()
+            onAllNodes(hasSetTextAction())[0].performTextReplacement("")
+            onNodeWithText(addPair).assertIsNotEnabled()
+            onAllNodes(hasSetTextAction())[0].performTextReplacement("چای")
+            onNodeWithText("پایان ویرایش معنی").performScrollTo().performClick()
+            onNodeWithText(addPair).assertIsEnabled()
             DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
                 db.createStatement().use { sql ->
                     fun pairSize() = sql.executeQuery(
@@ -1589,7 +1598,7 @@ class NavigationUiTest {
         waitFor("پخش صدای من")
         capture("speakingReplay")
         back()
-        page(Screen.AiScanner, "استخراج واژه‌ها", "scanner")
+        page(Screen.AiScanner, "استخراج واژه‌ها", "scannerInput")
         page(Screen.ReviewOptions("smart"), "ذخیره و شروع", "smart")
         open(Screen.ReviewSession("smart"), "نمایش معنی")
         onNodeWithText("نمایش معنی").performClick()

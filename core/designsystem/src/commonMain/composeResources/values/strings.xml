@@ -1195,4 +1195,6 @@
     <string name="scan_modify">ویرایش معنی</string>
     <string name="scan_finish">پایان ویرایش معنی</string>
     <string name="scan_play">پخش تلفظ %1$s</string>
+    <string name="scan_no_results">واژه‌ای پیدا نشد. متن آلمانی را بررسی کن.</string>
+    <string name="scan_limit">از ۲۰۰ واژهٔ متفاوت اول، تا ۲۰ مورد نمایش داده می‌شود.</string>
 </resources>

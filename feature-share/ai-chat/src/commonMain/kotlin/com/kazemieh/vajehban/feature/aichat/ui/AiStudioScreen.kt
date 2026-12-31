@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.BidiText
-import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
@@ -401,6 +400,8 @@ fun AiStudioScreen(
                                 singleLine = false,
                                 inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                             )
+                            Text(stringResource(if (state.scanEmpty) Res.string.scan_no_results else Res.string.scan_limit),
+                                color = if (state.scanEmpty) colors.error else colors.muted, fontSize = 13.sp)
                             if (onUseBookText != null) {
                                 Spacer(Modifier.height(8.dp))
                                 VajehbanPrimaryButton(stringResource(Res.string.book_send),
@@ -532,7 +533,7 @@ fun AiStudioScreen(
             }
             if (reviewing) {
                 val selected = state.scannedWords.filter { it.selected }
-                Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)) {
+                Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 28.dp)) {
                     if (state.scanSave == MemorySave.Failed) Text(stringResource(Res.string.scan_fail), color = colors.error)
                     VajehbanPrimaryButton(
                         text = when (state.scanSave) {
