@@ -148,8 +148,8 @@ fun ReviewOptionsScreen(
     Box(Modifier.fillMaxSize().background(c.background)) {
         Column(Modifier.fillMaxSize()) {
             OverlayTopBar(stringResource(title), onClose = onBack)
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (manage) 10.dp else 14.dp)) {
                 if (manage) {
                     item {
                         VajehbanTextField(value = state.query, onValueChange = { vm.onIntent(OptionsIntent.Find(it)) },
@@ -183,13 +183,13 @@ fun ReviewOptionsScreen(
                         } }
                         items(rows, key = { it.word.id }) { row ->
                             val select = { vm.onIntent(OptionsIntent.Select(row.word.id)) }
-                            VajehbanCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(6.dp), onClick = select) {
+                            VajehbanCard(Modifier.fillMaxWidth(), radius = 16.dp, borderColor = c.surface, contentPadding = PaddingValues(6.dp), onClick = select) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Checkbox(row.word.id in state.selected, { select() })
                                     Text(row.word.fa, color = c.muted, modifier = Modifier.weight(1f), fontSize = 13.sp)
                                     BidiText(listOfNotNull(row.word.article, row.word.de).joinToString(" "),
                                         modifier = Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
-                                    IconButton({ onSpeak(row.word.de) }) {
+                                    IconButton({ onSpeak(listOfNotNull(row.word.article, row.word.de).joinToString(" ")) }) {
                                         Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = c.brand)
                                     }
                                 }

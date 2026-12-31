@@ -349,6 +349,12 @@ private fun WordDetailView(
     onIntent: (DictionaryIntent) -> Unit,
 ) {
     val colors = VajehbanTheme.colors
+    val context = state.context
+    val shown = if (panel == EntryPanel.Context) entry.examples.filter {
+        (selectedExampleLevel == null || it.level == selectedExampleLevel) &&
+            (context.matches(it.de) || context.matches(it.fa))
+    } else emptyList()
+    val current = context.selected?.takeIf { it in shown } ?: shown.firstOrNull()
     Column(modifier = Modifier.fillMaxSize()) {
         var menuOpen by remember(entry.id, panel) { mutableStateOf(false) }
         Box(Modifier.fillMaxWidth()) {
@@ -608,55 +614,83 @@ private fun WordDetailView(
                 EntryExample(entry, onIntent)
             }
             if (panel == EntryPanel.Context) {
-            if (entry.examples.isNotEmpty()) {
-                VajehbanCard(Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        val levels = entry.examples.map { it.level }.distinct().sorted()
-                        (listOf(null) + levels).forEach { level ->
-                            val active = selectedExampleLevel == level
-                            Box(
-                                Modifier.clip(RoundedCornerShape(12.dp))
-                                    .background(if (active) colors.brand else colors.surfaceNeutral)
-                                    .selectable(active, role = Role.Tab) {
-                                        onIntent(DictionaryIntent.ExampleLevelSelected(level))
-                                    }
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
+                VajehbanTextField(context.query, { onIntent(DictionaryIntent.ContextSearch(it)) },
+                    stringResource(Res.string.context_search), search = true, clearLabel = stringResource(Res.string.dict_clear))
+                Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    ContextSection.entries.forEach { section ->
+                        val active = section == context.section
+                        val label = when (section) {
+                            ContextSection.Examples -> Res.string.context_tab
+                            ContextSection.Synonyms -> Res.string.dict_synonyms
+                            ContextSection.Antonyms -> Res.string.dict_antonyms
+                        }
+                        Text(stringResource(label), Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                            .background(if (active) colors.primary else colors.secondary)
+                            .selectable(active, role = Role.Tab) { onIntent(DictionaryIntent.ContextTab(section)) }
+                            .padding(vertical = 13.dp), color = if (active) colors.inverse else colors.ink,
+                            fontWeight = FontWeight.Bold, fontSize = 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    }
+                }
+                if (context.section == ContextSection.Examples) {
+                    val levels = entry.examples.map { it.level }.distinct().sorted()
+                    if (levels.size > 1 || selectedExampleLevel != null) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            (listOf(null) + levels).forEach { level ->
+                                val active = selectedExampleLevel == level
                                 Text(level ?: stringResource(Res.string.drill_filter_all),
-                                    color = if (active) colors.inverse else colors.ink,
-                                    fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Modifier.clip(RoundedCornerShape(13.dp)).background(if (active) colors.primary else colors.secondary)
+                                        .selectable(active, role = Role.Tab) { onIntent(DictionaryIntent.ExampleLevelSelected(level)) }
+                                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    color = if (active) colors.inverse else colors.ink, fontSize = 13.sp)
                             }
                         }
                     }
-                    Spacer(Modifier.height(8.dp))
-                    val shown = if (selectedExampleLevel == null) entry.examples else entry.examples.filter { it.level == selectedExampleLevel }
                     if (shown.isEmpty()) Text(stringResource(Res.string.dict_missing_example), color = colors.muted)
-                    shown.forEachIndexed { idx, ex ->
-                        if (idx > 0) HorizontalDivider(color = colors.divider, modifier = Modifier.padding(vertical = 8.dp))
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                BidiText(ex.de, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                Text(ex.fa, color = colors.textSecondary, fontSize = 13.sp)
-                                androidx.compose.material3.TextButton(
-                                    onClick = { onIntent(DictionaryIntent.AddToBag(entry.copy(examples = listOf(ex)))) },
-                                    enabled = !state.saving && state.savedToBag != true,
-                                ) { Text(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.z91_example), color = colors.brand) }
+                    shown.forEach { ex ->
+                        val active = ex == current
+                        val tint = if (active) colors.lavender else colors.surface
+                        VajehbanCard(Modifier.fillMaxWidth().selectable(active, role = Role.RadioButton) {
+                            onIntent(DictionaryIntent.SelectExample(ex))
+                        }, radius = 20.dp, backgroundColor = tint, borderColor = tint) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                BidiText(ex.de, Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(ex.de)) }) {
+                                    Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_speech), Modifier.size(20.dp), colors.brand)
+                                }
                             }
-                            androidx.compose.material3.IconButton({ onIntent(DictionaryIntent.Speak(ex.de)) }) {
-                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_speech), tint = colors.brand)
-                            }
+                            Text(ex.fa, color = colors.muted, fontSize = 15.sp)
+                            if (active) androidx.compose.material3.TextButton(
+                                onClick = { onIntent(DictionaryIntent.AddToBag(entry.copy(examples = listOf(ex)))) },
+                                enabled = !state.saving && state.savedToBag != true,
+                            ) { Text(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.z91_example), color = colors.brand) }
+                        }
+                    }
+                } else {
+                    val words = if (context.section == ContextSection.Synonyms) entry.synonyms else entry.antonyms
+                    val filtered = words.filter(context::matches)
+                    if (filtered.isEmpty()) Text(stringResource(Res.string.context_none), color = colors.muted)
+                    filtered.forEach { term ->
+                        VajehbanCard(Modifier.fillMaxWidth(), onClick = { onIntent(DictionaryIntent.OpenByLemma(term)) }) {
+                            BidiText(term, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 18.sp)
                         }
                     }
                 }
             }
-
-            }
             Spacer(Modifier.height(20.dp))
         }
+        }
+        if (panel == EntryPanel.Context && context.section == ContextSection.Examples && current != null) {
+            VajehbanPrimaryButton(
+                stringResource(when (current.de) {
+                    state.savedExample -> Res.string.context_done
+                    state.failedExample -> Res.string.context_retry
+                    else -> Res.string.context_card
+                }),
+                { onIntent(DictionaryIntent.SaveExample(current)) },
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                enabled = !state.saving && state.savedExample != current.de,
+            )
         }
         if (panel == EntryPanel.Conjugation) {
             val round = state.verbPractice

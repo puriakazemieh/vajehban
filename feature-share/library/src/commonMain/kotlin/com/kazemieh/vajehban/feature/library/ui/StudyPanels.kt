@@ -265,7 +265,7 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
         DetailHeading(title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.l42_options),
             { send(LibraryIntent.ToggleAudioOptions) })
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (item.id == 2L) 10.dp else 11.dp)) {
             val coverHeight = when (item.id) {
                 2L -> 205.dp
                 3L -> 157.dp

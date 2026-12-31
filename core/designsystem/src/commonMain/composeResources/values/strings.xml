@@ -1156,4 +1156,10 @@
     <string name="case_failed">کارت ذخیره نشد. دوباره تلاش کن.</string>
     <string name="writing_original">متن اولیه</string>
     <string name="writing_corrected">پیشنهاد اصلاح</string>
+    <string name="context_tab">مثال‌ها</string>
+    <string name="context_search">جستجو در مثال‌ها و واژه‌ها</string>
+    <string name="context_none">برای این واژه موردی پیدا نشد.</string>
+    <string name="context_card">ساخت کارت از مثال</string>
+    <string name="context_done">کارت مثال در لایتنر است</string>
+    <string name="context_retry">ذخیره نشد. تلاش دوباره</string>
 </resources>

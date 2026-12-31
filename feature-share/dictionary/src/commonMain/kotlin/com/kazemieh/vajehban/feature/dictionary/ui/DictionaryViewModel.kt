@@ -47,6 +47,9 @@ data class DictionaryState(
     val selectedEntry: DictEntryModel? = null,
     val entryTrail: List<Long> = emptyList(),
     val selectedExampleLevel: String? = null,
+    val context: ContextFilter = ContextFilter(),
+    val savedExample: String? = null,
+    val failedExample: String? = null,
     val verbPractice: VerbPractice? = null,
     val compoundSaved: Long? = null,
     val compoundFailed: Long? = null,
@@ -61,9 +64,26 @@ data class DictionaryState(
     }
 }
 
+enum class ContextSection { Examples, Synonyms, Antonyms }
+
+data class ContextFilter(
+    val section: ContextSection = ContextSection.Examples,
+    val query: String = "",
+    val selected: DictExampleSentence? = null,
+) {
+    fun matches(text: String): Boolean {
+        val normalize = com.kazemieh.vajehban.linguistics.GermanLinguistics::normalizeSearchQuery
+        return normalize(text).contains(normalize(query.trim()))
+    }
+}
+
 enum class EntryPanel { Meaning, Conjugation, Context }
 
 sealed interface DictionaryIntent {
+    data class ContextSearch(val query: String) : DictionaryIntent
+    data class ContextTab(val section: ContextSection) : DictionaryIntent
+    data class SelectExample(val example: DictExampleSentence) : DictionaryIntent
+    data class SaveExample(val example: DictExampleSentence) : DictionaryIntent
     data object RetrySave : DictionaryIntent
     data object ToggleDetails : DictionaryIntent
     data object ToggleHistory : DictionaryIntent
@@ -127,6 +147,16 @@ class DictionaryViewModel(
                 preferences.clearHistory()
                 _state.update { it.copy(recentEntries = emptyList()) }
             }
+            is DictionaryIntent.ContextSearch -> _state.update {
+                it.copy(context = it.context.copy(query = intent.query, selected = null))
+            }
+            is DictionaryIntent.ContextTab -> _state.update {
+                it.copy(context = it.context.copy(section = intent.section, query = ""))
+            }
+            is DictionaryIntent.SelectExample -> _state.update {
+                it.copy(context = it.context.copy(selected = intent.example))
+            }
+            is DictionaryIntent.SaveExample -> saveExample(intent.example)
             is DictionaryIntent.Panel -> _state.update { it.copy(panel = intent.panel) }
             is DictionaryIntent.OpenEntry -> {
                 val recent = preferences.recordEntry(intent.entry.id).mapNotNull(entriesById::get)
@@ -135,7 +165,7 @@ class DictionaryViewModel(
                     it.copy(selectedEntry = intent.entry, expandedDetails = false,
                         entryTrail = if (previous == null) it.entryTrail else (it.entryTrail + previous).takeLast(32),
                         related = OfflineDictionaryEngine.relatedTo(intent.entry),
-                        savedToBag = null, failedSave = null, selectedExampleLevel = null,
+                        savedToBag = null, failedSave = null, selectedExampleLevel = null, context = ContextFilter(),
                         panel = EntryPanel.Meaning, verbPractice = null, selectedTenseIndex = 0, recentEntries = recent,
                     )
                 }
@@ -196,6 +226,28 @@ class DictionaryViewModel(
                 parallelExamples = OfflineDictionaryEngine.searchParallelExamples(q),
                 compoundResult = GermanLinguistics.splitCompound(q),
             )
+        }
+    }
+
+    private fun saveExample(example: DictExampleSentence) {
+        val current = state.value
+        if (current.saving || current.savedExample == example.de || current.panel != EntryPanel.Context ||
+            current.selectedEntry?.examples?.contains(example) != true) return
+        _state.update { it.copy(saving = true, failedExample = null) }
+        viewModelScope.launch {
+            try {
+                leitnerUseCases.addWord(
+                    Word(de = example.de, fa = example.fa), toBag = false,
+                    nowMillis = Clock.System.now().toEpochMilliseconds(),
+                )
+                _state.update { it.copy(savedExample = example.de) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(failedExample = example.de) }
+            } finally {
+                _state.update { it.copy(saving = false) }
+            }
         }
     }
 

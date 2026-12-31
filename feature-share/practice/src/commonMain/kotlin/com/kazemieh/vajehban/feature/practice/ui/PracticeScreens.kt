@@ -578,8 +578,7 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
     Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)) {
         val scroll = androidx.compose.runtime.key(position) { rememberScrollState() }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),
-            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        val content: @Composable () -> Unit = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(if (listen) Res.string.arrange_listen_instruction else Res.string.a39_instruction), Modifier.weight(1f),
                     fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = colors.ink)
@@ -588,15 +587,17 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
             }
             ExamProgressBar(position.toFloat() / total)
             if (listen) {
-                VajehbanCard(Modifier.fillMaxWidth(), radius = 20.dp, backgroundColor = colors.lavender,
-                    borderColor = Color.Transparent, contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        androidx.compose.material3.FilledIconButton(
-                            { send(PracticeIntent.Speak(item.tokens.joinToString(" "))) }, Modifier.size(76.dp),
-                            colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = colors.primary),
-                        ) { Icon(VajehbanIcons.Speaker, stringResource(Res.string.a39_speak), Modifier.size(34.dp), tint = Color.White) }
-                        Text(stringResource(Res.string.arrange_replay), color = colors.brand, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    }
+                Column(
+                    Modifier.fillMaxWidth().layoutId(QuestionPart.Prompt)
+                        .background(colors.lavender, RoundedCornerShape(20.dp)).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    androidx.compose.material3.FilledIconButton(
+                        { send(PracticeIntent.Speak(item.tokens.joinToString(" "))) }, Modifier.size(76.dp),
+                        colors = androidx.compose.material3.IconButtonDefaults.filledIconButtonColors(containerColor = colors.primary),
+                    ) { Icon(VajehbanIcons.Speaker, stringResource(Res.string.a39_speak), Modifier.size(34.dp), tint = colors.inverse) }
+                    Text(stringResource(Res.string.arrange_replay), color = colors.brand, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
             } else {
                 item.illustrationTerm?.let { WordIllustration(it, 159.dp) }
@@ -653,6 +654,11 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
                     if (!listen) repeat(columns - tokens.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
+        }
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val area = Modifier.fillMaxSize().verticalScroll(scroll)
+            if (listen) QuestionColumn(maxHeight, area, spacing = 14.dp, content = content)
+            else Column(area, verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
         }
         VajehbanPrimaryButton(stringResource(if (state.isAnswered) Res.string.a39_next else Res.string.a39_check),
             { send(if (state.isAnswered) PracticeIntent.Next else PracticeIntent.CheckArrange) },

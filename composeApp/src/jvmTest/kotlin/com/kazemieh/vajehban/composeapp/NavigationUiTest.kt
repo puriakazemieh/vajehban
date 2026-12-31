@@ -1179,6 +1179,13 @@ class NavigationUiTest {
             onNodeWithContentDescription("گزینه‌های واژه").performClick()
             onNodeWithText("معنی در بافت").performClick()
             awaitText("افزودن واژه با این مثال به کیف")
+            onNodeWithText("مترادف‌ها").performScrollTo().performClick().assertIsSelected()
+            onNodeWithText("متضادها").performClick().assertIsSelected()
+            onNodeWithText("مثال‌ها").performClick().assertIsSelected()
+            onNode(hasSetTextAction()).performTextReplacement("zzzz")
+            onNodeWithText("ساخت کارت از مثال").assertDoesNotExist()
+            onNode(hasSetTextAction()).performTextReplacement("warten")
+            onNodeWithText("ساخت کارت از مثال").assertIsEnabled()
             DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
                 db.createStatement().use { sql ->
                     fun entryCount() = sql.executeQuery("SELECT COUNT(*) FROM word WHERE de='Bahnsteig'").use {
@@ -1197,6 +1204,14 @@ class NavigationUiTest {
                     }
                     onNodeWithText("تلاش دوباره").performClick()
                     awaitText("واژه در کیف است")
+                    onNodeWithText("ساخت کارت از مثال").performClick()
+                    awaitText("کارت مثال در لایتنر است")
+                    onNodeWithText("کارت مثال در لایتنر است").assertIsNotEnabled()
+                    // Verify the sentence card and keep it out of the four-card grading fixture below.
+                    assertEquals(1, sql.executeUpdate(
+                        "UPDATE leitner_card SET due_at=9223372036854 WHERE word_id IN " +
+                            "(SELECT id FROM word WHERE de='Wir warten auf dem Bahnsteig.')"
+                    ))
                     sql.executeQuery("SELECT example_de FROM word JOIN bag_word ON word.id=word_id WHERE de='Bahnsteig'").use {
                         assertTrue(it.next())
                         assertEquals("Wir warten auf dem Bahnsteig.", it.getString(1))
