@@ -51,6 +51,7 @@ android {
 dependencies {
     implementation(project(":composeApp"))
     implementation(project(":core:common"))
+    implementation(project(":core:storage"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
     implementation(project(":core:preferences"))

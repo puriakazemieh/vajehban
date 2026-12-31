@@ -11,6 +11,7 @@ import com.kazemieh.vajehban.common.decodeTextImport
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
 import com.kazemieh.vajehban.designsystem.generated.resources.import_text_failed
 import org.jetbrains.compose.resources.stringResource
+import com.kazemieh.vajehban.designsystem.generated.resources.book_read_failed
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -26,7 +27,8 @@ fun main() = application {
         window.minimumSize = Dimension(390, 700)
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         val invalidText = stringResource(Res.string.import_text_failed)
-        App(prepareMicrophone = { true }, onPickWords = { callback ->
+        val invalidBook = stringResource(Res.string.book_read_failed)
+        fun pickFile(book: Boolean, callback: (String) -> Unit) {
             val dialog = java.awt.FileDialog(window, window.title, java.awt.FileDialog.LOAD)
             val selected = try {
                 dialog.isVisible = true
@@ -38,13 +40,18 @@ fun main() = application {
                 val text = withContext(Dispatchers.IO) {
                     runCatching {
                         require(selected.isFile)
-                        selected.inputStream().use { decodeTextImport(it.readNBytes(MAX_TEXT_IMPORT_BYTES + 1)) }
+                        selected.inputStream().use {
+                            if (book) com.kazemieh.vajehban.storage.readBookText(it)
+                            else decodeTextImport(it.readNBytes(MAX_TEXT_IMPORT_BYTES + 1))
+                        }
                     }.getOrNull()
                 }
-                if (text == null) javax.swing.JOptionPane.showMessageDialog(window, invalidText)
+                if (text == null) javax.swing.JOptionPane.showMessageDialog(window, if (book) invalidBook else invalidText)
                 else callback(text)
             }
-        }, onExport = { name, body ->
+        }
+        App(prepareMicrophone = { true }, onPickWords = { pickFile(false, it) },
+            onPickBook = { pickFile(true, it) }, onExport = { name, body ->
             val dialog = java.awt.FileDialog(window, window.title, java.awt.FileDialog.SAVE)
             try {
                 dialog.file = name

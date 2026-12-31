@@ -1177,4 +1177,6 @@
     <string name="book_resume_edit">ادامهٔ ویرایش</string>
     <string name="book_send">انتقال متن به کتاب</string>
     <string name="book_edit">ویرایش متن</string>
+    <string name="book_types">EPUB متنی یا TXT با کدگذاری UTF-8</string>
+    <string name="book_read_failed">کتاب خوانده نشد. فایل TXT یا EPUB متنی بدون قفل انتخاب کن. حجم EPUB تا ۸ مگابایت و متن تا ۱ مگابایت است.</string>
 </resources>

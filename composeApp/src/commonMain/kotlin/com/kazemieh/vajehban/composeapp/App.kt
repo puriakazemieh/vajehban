@@ -201,6 +201,7 @@ fun App(
     initialScreen: Screen? = null,
     incomingScreens: kotlinx.coroutines.flow.Flow<Screen>? = null,
     onPickWords: (((String) -> Unit) -> Unit)? = null,
+    onPickBook: (((String) -> Unit) -> Unit)? = null,
     onPermissions: (() -> Unit)? = null,
     onPinWidget: ((String, Boolean) -> Unit)? = null,
     onExport: ((String, String) -> Unit)? = null,
@@ -462,7 +463,8 @@ fun App(
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LIBRARY -> LibraryScreen(
-                            onPickText = onPickWords,
+                            onPickText = onPickBook ?: onPickWords,
+                            epubSupported = onPickBook != null,
                             onScanPage = { pushOverlay(Screen.AiScanner) },
                             viewModel = library,
                             onStopTts = { tts.stop() },

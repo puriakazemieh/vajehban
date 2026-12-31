@@ -14,4 +14,5 @@
     <string name="widget_unavailable">نصب ابزارک پشتیبانی نمی‌شود.</string>
     <string name="import_failed">یک فایل متنی UTF-8 با حجم حداکثر یک مگابایت انتخاب کن.</string>
     <string name="permissions_unavailable">تنظیمات مجوزهای دستگاه در دسترس نیست.</string>
+    <string name="book_failed">کتاب خوانده نشد. فایل TXT یا EPUB متنی بدون قفل انتخاب کن. حجم EPUB تا ۸ مگابایت و متن تا ۱ مگابایت است.</string>
 </resources>

@@ -18,6 +18,9 @@ kotlin {
     jvm()
 
     sourceSets {
+        androidMain { kotlin.srcDir("src/jvmAndroidMain/kotlin") }
+        jvmMain { kotlin.srcDir("src/jvmAndroidMain/kotlin") }
+        jvmTest.dependencies { implementation(kotlin("test")) }
         commonMain.dependencies {
             implementation(project(":core:common"))
             implementation(libs.kotlinx.coroutines.core)

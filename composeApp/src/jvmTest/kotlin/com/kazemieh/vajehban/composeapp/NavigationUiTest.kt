@@ -127,7 +127,7 @@ class NavigationUiTest {
                 val bounds = if (narrow.value) androidx.compose.ui.Modifier.size(320.dp, 640.dp)
                     else androidx.compose.ui.Modifier.fillMaxSize()
                 androidx.compose.foundation.layout.Box(bounds) {
-                    App(incomingScreens = incoming, prepareMicrophone = { microphone.get() }, onPickWords = { it(rows) })
+                    App(incomingScreens = incoming, prepareMicrophone = { microphone.get() }, onPickWords = { it(rows) }, onPickBook = { it(rows) })
                 }
             }
             fun tab(tab: MainTab) = onNodeWithTag("main-tab-${tab.name}")

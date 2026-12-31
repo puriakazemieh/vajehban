@@ -40,6 +40,21 @@ class MainActivity : AppCompatActivity() {
         else -> null
     }
 
+    private var bookFile: ((String) -> Unit)? = null
+    private val openBook = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val callback = bookFile
+        bookFile = null
+        if (uri != null && callback != null) lifecycleScope.launch {
+            val text = withContext(Dispatchers.IO) {
+                runCatching {
+                    contentResolver.openInputStream(uri)?.use { com.kazemieh.vajehban.storage.readBookText(it) }
+                }.getOrNull()
+            }
+            if (text == null) Toast.makeText(this@MainActivity, R.string.book_failed, Toast.LENGTH_LONG).show()
+            else callback(text)
+        }
+    }
+
     private var wordFile: ((String) -> Unit)? = null
     private val openWords = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val callback = wordFile
@@ -115,6 +130,10 @@ class MainActivity : AppCompatActivity() {
                     }
                 },
                 onPinWidget = { kind, meaning -> WordWidget.request(this, kind, meaning) },
+                onPickBook = { callback ->
+                    bookFile = callback
+                    openBook.launch(arrayOf("text/plain", "application/epub+zip", "application/octet-stream"))
+                },
                 onPickWords = { callback ->
                     wordFile = callback
                     openWords.launch(arrayOf("text/*", "application/octet-stream"))
