@@ -1955,6 +1955,8 @@ class NavigationUiTest {
         speakOptions.performScrollTo().assertIsOn()
         back()
         open(Screen.PlacementTest, "شروع تعیین سطح")
+        onNodeWithText("حدود ۴ دقیقه").assertExists()
+        onNodeWithText("حدود ۶ دقیقه").assertExists()
         capture("placement")
         onNodeWithText("الفبا و آواها").performScrollTo().performClick()
         waitFor("همهٔ آواها")
@@ -1965,6 +1967,7 @@ class NavigationUiTest {
             SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
         )
         repeat(10) { index ->
+            onNodeWithText("تعیین سطح تطبیقی").assertIsDisplayed()
             onNodeWithText("بررسی پاسخ").assertIsNotEnabled()
             val beforeSpeech = spoken.size
             val choice = onAllNodes(options).onFirst().performScrollTo()

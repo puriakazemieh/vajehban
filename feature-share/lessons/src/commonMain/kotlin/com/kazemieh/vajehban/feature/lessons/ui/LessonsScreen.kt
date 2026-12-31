@@ -28,6 +28,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.layout.layoutId
+import com.kazemieh.vajehban.designsystem.components.QuestionColumn
+import com.kazemieh.vajehban.designsystem.components.QuestionPart
 import com.kazemieh.vajehban.designsystem.components.SceneImage
 import com.kazemieh.vajehban.designsystem.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -322,10 +326,51 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
     val done = state.placementResultLevel != null
     val close = { onIntent(LessonsIntent.ClosePlacement) }
     Column(Modifier.fillMaxSize()) {
-        DetailHeading(stringResource(if (done) Res.string.p70_result else Res.string.lesson_place), close)
+        val active = !done && !state.placementIntro
+        DetailHeading(stringResource(when {
+            done -> Res.string.p70_result
+            active -> Res.string.placement_active
+            else -> Res.string.lesson_place
+        }), close)
         androidx.compose.runtime.key(state.placementIntro, done, state.placementIdx) {
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (active) {
+                val q = state.placementPool[state.placementIdx]
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp)) {
+                    QuestionColumn(maxHeight, Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(Res.string.placement_instruction), Modifier.weight(1f),
+                                    color = c.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text(stringResource(Res.string.lesson_exam_progress,
+                                    (state.placementIdx + 1).toFa(), state.placementPool.size.toFa()),
+                                    color = c.brand, fontSize = 13.sp)
+                            }
+                            ExamProgressBar((state.placementIdx + 1f) / state.placementPool.size)
+                        }
+                        Column(
+                            Modifier.fillMaxWidth().layoutId(QuestionPart.Prompt)
+                                .background(c.surface, androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).padding(20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+                        ) {
+                            SceneImage(Res.drawable.vb_scene_02, if (q.audioDe == null) 145.dp else 96.dp)
+                            q.audioDe?.let { audio ->
+                                VajehbanSecondaryButton(stringResource(Res.string.review_speak),
+                                    { onIntent(LessonsIntent.Speak(audio)) }, Modifier.fillMaxWidth())
+                            }
+                            BidiText(q.prompt, color = c.ink, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold,
+                                textAlign = TextAlign.Center, style = androidx.compose.material3.LocalTextStyle.current.copy(lineHeight = 32.sp))
+                        }
+                        q.options.forEachIndexed { index, option ->
+                            AnswerChoice(index, state.placementChoice, correctIndex = null, enabled = true,
+                                onSelect = { onIntent(LessonsIntent.SelectPlacement(index)) }) {
+                                BidiText(option, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                }
+            } else Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(if (done) 12.dp else 14.dp)) {
                 when {
                     state.placementIntro -> {
                         SceneImage(Res.drawable.vb_scene_11, 204.dp)
@@ -337,7 +382,11 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                             VajehbanCard(Modifier.fillMaxWidth()) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Icon(if (index == 0) VajehbanIcons.Spelling else VajehbanIcons.Headphones, null, tint = c.brand)
-                                    Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(Res.string.placement_duration, if (index == 0) 4.toFa() else 6.toFa()),
+                                            color = c.muted, fontSize = 13.sp)
+                                    }
                                 }
                             }
                         }
@@ -370,26 +419,6 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                             }
                         }
                         VajehbanSecondaryButton(stringResource(Res.string.lesson_continue), close, Modifier.fillMaxWidth())
-                    }
-                    else -> {
-                        val q = state.placementPool[state.placementIdx]
-                        Text(stringResource(Res.string.lesson_exam_progress, (state.placementIdx + 1).toFa(), state.placementPool.size.toFa()), color = c.brand)
-                        ExamProgressBar((state.placementIdx + 1f) / state.placementPool.size)
-                        VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender, borderColor = c.lavender) {
-                            SceneImage(Res.drawable.vb_scene_02, if (q.audioDe == null) 145.dp else 96.dp)
-                            q.audioDe?.let { audio ->
-                                VajehbanSecondaryButton(stringResource(Res.string.review_speak),
-                                    { onIntent(LessonsIntent.Speak(audio)) }, Modifier.fillMaxWidth())
-                            }
-                            Spacer(Modifier.height(14.dp))
-                            BidiText(q.prompt, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                        }
-                        q.options.forEachIndexed { index, option ->
-                            AnswerChoice(index, state.placementChoice, correctIndex = null, enabled = true,
-                                onSelect = { onIntent(LessonsIntent.SelectPlacement(index)) }) {
-                                BidiText(option, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                            }
-                        }
                     }
                 }
             }
@@ -437,6 +466,8 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                     VajehbanCard(Modifier.fillMaxWidth()) {
                         BidiText(section, color = colors.ink, fontWeight = FontWeight.Bold)
                         Text(stringResource(Res.string.lesson_count, questions.size.toFa()), color = colors.muted)
+                        Text(stringResource(Res.string.placement_duration, questions.practiceMinutes().toFa()),
+                            color = colors.muted, fontSize = 13.sp)
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

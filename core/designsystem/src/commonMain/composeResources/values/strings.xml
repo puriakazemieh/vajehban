@@ -1143,4 +1143,7 @@
     <string name="explore_club">چالش و مأموریت</string>
     <string name="explore_review_modes">صوتی و شبانه</string>
     <string name="explore_media_title">رسانه</string>
+    <string name="placement_active">تعیین سطح تطبیقی</string>
+    <string name="placement_instruction">گزینهٔ مناسب را پیدا کن</string>
+    <string name="placement_duration">حدود %1$s دقیقه</string>
 </resources>

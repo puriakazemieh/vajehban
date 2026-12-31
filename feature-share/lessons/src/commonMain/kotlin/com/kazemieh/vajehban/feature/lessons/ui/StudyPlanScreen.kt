@@ -61,7 +61,7 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                 { send(LessonsIntent.ClosePlan) })
             androidx.compose.runtime.key(state.choosingGoal) {
                 Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    verticalArrangement = Arrangement.spacedBy(if (state.choosingGoal) 12.dp else 10.dp)) {
                     SceneImage(if (state.choosingGoal) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_10,
                         if (state.choosingGoal) 161.dp else 148.dp)
                     if (state.choosingGoal) {
