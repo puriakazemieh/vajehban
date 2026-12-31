@@ -253,7 +253,8 @@ fun CoursesScreen(
                     OverlayTopBar(stringResource(if (live) Res.string.course_live else Res.string.course_pro), onClose = back)
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        SceneImage(if (live) Res.drawable.vb_scene_11 else Res.drawable.vb_scene_08, 172.dp)
+                        SceneImage(if (live) Res.drawable.vb_scene_11 else Res.drawable.vb_scene_08,
+                            if (live) 192.dp else 155.dp)
                         Text(stringResource(if (live) Res.string.z125_classes else Res.string.z125_plans),
                             color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         VajehbanCard(Modifier.fillMaxWidth()) {

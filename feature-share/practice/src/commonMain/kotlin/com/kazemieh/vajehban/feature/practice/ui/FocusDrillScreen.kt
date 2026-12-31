@@ -182,7 +182,7 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
     val listen = s.drillType == "listeningCard"
     val item = s.mcItems.getOrNull(s.currentIndex)
     if (s.drillType == "speakingChallenge") {
-        SceneImage(Res.drawable.vb_scene_03, 168.dp)
+        SceneImage(Res.drawable.vb_scene_03, 197.dp)
         Text(stringResource(Res.string.challenge_steps), Modifier.fillMaxWidth(), color = c.ink, fontSize = 16.sp)
         for ((phraseId, label) in listOf(
             Res.string.challenge_request to Res.string.challenge_order,

@@ -437,7 +437,7 @@ private fun PlaybackPanel(state: ReviewState, send: (ReviewIntent) -> Unit, stop
         verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         ExamProgressBar(state.progress)
         VajehbanCard(Modifier.fillMaxWidth()) {
-            WordIllustration(item.word.de, 186.dp)
+            WordIllustration(item.word.de, 184.dp)
             Spacer(Modifier.height(18.dp))
             BidiText(listOfNotNull(item.word.article, item.word.de).joinToString(" "),
                 Modifier.fillMaxWidth(), color = c.ink, fontSize = 26.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
@@ -480,7 +480,7 @@ private fun ReversePanel(state: ReviewState, alternatives: List<String>, send: (
         ExamProgressBar(state.progress)
         Text(stringResource(Res.string.rv_choose), color = c.muted)
         VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {
-            WordIllustration(word.de, 148.dp)
+            WordIllustration(word.de, 145.dp)
             Text(word.fa, Modifier.fillMaxWidth().padding(vertical = 14.dp), textAlign = TextAlign.Center,
                 color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }

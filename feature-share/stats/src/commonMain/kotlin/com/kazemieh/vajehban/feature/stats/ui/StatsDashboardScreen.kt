@@ -315,7 +315,7 @@ fun StatsDashboardScreen(
                         VajehbanSecondaryButton(stringResource(Res.string.stats_report), { onOpen(StatsTab.WEEK) }, Modifier.fillMaxWidth())
                     }
                     StatsTab.WEEK -> {
-                        SceneImage(Res.drawable.vb_scene_08, 158.dp)
+                        SceneImage(Res.drawable.vb_scene_08, 154.dp)
                         val week = state.history.takeLast(7)
                         val xp = week.sumOf { it.xp }
                         val reviews = week.sumOf { it.reviewCount }
@@ -345,7 +345,7 @@ fun StatsDashboardScreen(
                             { onPractice(if (needsReview) "listeningCard" else "sentenceBuild") }, Modifier.fillMaxWidth())
                     }
                     StatsTab.QUESTS -> {
-                        SceneImage(Res.drawable.vb_scene_08, 158.dp)
+                        SceneImage(Res.drawable.vb_scene_08, 173.dp)
                         val today = state.history.lastOrNull()
                         listOf(WalletItem.DailyReviews, WalletItem.DailyXp, WalletItem.DailyRun).forEach { item ->
                             val offer = WalletUseCase.offer(item, today?.date.orEmpty())
@@ -411,7 +411,7 @@ fun StatsDashboardScreen(
                         val draft = state.challenge
                         val send = viewModel::onIntent
                         if (edit == null) {
-                            SceneImage(Res.drawable.vb_scene_08, 174.dp)
+                            SceneImage(Res.drawable.vb_scene_08, 181.dp)
                             Text(stringResource(Res.string.z125_offline), color = colors.muted)
                             if (draft != null) {
                                 val count = state.history.takeLast(draft.days).sumOf { it.reviewCount }

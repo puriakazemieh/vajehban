@@ -225,7 +225,7 @@ fun SettingsScreen(
                             Modifier.fillMaxWidth(), enabled = state.consent && s.userEmail.isNotBlank() && !state.syncing)
                     }
                     "privacy" -> {
-                        SceneImage(Res.drawable.vb_scene_07, 156.dp)
+                        SceneImage(Res.drawable.vb_scene_07, 145.dp)
                         Text(stringResource(Res.string.settings_privacy_note), color = colors.ink)
                         if (onPermissions != null) MenuItem(stringResource(Res.string.z129_permissions), VajehbanIcons.Lock, 0,
                             stringResource(Res.string.z129_system)) { send(SettingsIntent.Permissions) }
@@ -246,7 +246,7 @@ fun SettingsScreen(
                         }
                         MenuItem(stringResource(Res.string.settings_review), VajehbanIcons.Speaker, 2) { send(SettingsIntent.OpenSection("review")) }
                         MenuItem(stringResource(Res.string.appearance_title), VajehbanIcons.Settings, 3,
-                            stringResource(when (s.themeMode) {
+                            stringResource(if (s.night.enabled) Res.string.night_schedule else when (s.themeMode) {
                                 ThemeMode.Light -> Res.string.appearance_light
                                 ThemeMode.Dark -> Res.string.appearance_dark
                                 ThemeMode.System -> Res.string.appearance_system

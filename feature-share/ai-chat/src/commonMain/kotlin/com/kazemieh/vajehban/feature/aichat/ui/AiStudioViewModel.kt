@@ -103,6 +103,7 @@ data class AiStudioState(
     val isBusy: Boolean = false,
     // Writing coach
     val writingText: String = "",
+    val beforeRewrite: String? = null,
     val formalRegister: Boolean = true,
     val consent: Boolean = false,
     val requestFailed: Boolean = false,
@@ -138,6 +139,8 @@ sealed interface AiStudioIntent {
     data object CancelRequest : AiStudioIntent
     data class Meaning(val de: String, val fa: String) : AiStudioIntent
     data object SendChat : AiStudioIntent
+    data object ApplyRewrite : AiStudioIntent
+    data object UndoRewrite : AiStudioIntent
     data class WritingChanged(val value: String) : AiStudioIntent
     data object ToggleRegister : AiStudioIntent
     data class ChooseWriting(val kind: WritingKind) : AiStudioIntent
@@ -235,7 +238,19 @@ class AiStudioViewModel(
                 })
             }
             AiStudioIntent.SendChat -> sendRoleplayMessage()
-            is AiStudioIntent.WritingChanged -> _state.update { it.copy(writingText = intent.value, writingRewrite = null, writingIssues = emptyList()) }
+            AiStudioIntent.ApplyRewrite -> _state.update { draft ->
+                val suggestion = draft.writingRewrite ?: return@update draft
+                draft.copy(writingText = suggestion, beforeRewrite = draft.writingText,
+                    writingRewrite = null, writingIssues = emptyList())
+            }
+            AiStudioIntent.UndoRewrite -> _state.update { draft ->
+                val original = draft.beforeRewrite ?: return@update draft
+                draft.copy(writingText = original, beforeRewrite = null,
+                    writingRewrite = null, writingIssues = emptyList())
+            }
+            is AiStudioIntent.WritingChanged -> _state.update {
+                it.copy(writingText = intent.value, beforeRewrite = null, writingRewrite = null, writingIssues = emptyList())
+            }
             AiStudioIntent.ToggleRegister -> _state.update { it.copy(formalRegister = !it.formalRegister, writingRewrite = null, writingIssues = emptyList()) }
             AiStudioIntent.AnalyzeWriting -> analyzeWriting()
             AiStudioIntent.GeneratePersonalizedStory -> generateStory()

@@ -330,7 +330,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                             }
                         }
                     }
-                    SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 150.dp else 162.dp)
+                    SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 193.dp else 161.dp)
                     if (!daily) Text(stringResource(Res.string.p48_migration), color = colors.ink)
                     val packs = situationList(daily, state.packLevel, state.search)
                     if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
@@ -439,10 +439,10 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                     "numbers", "cloze" -> Res.drawable.vb_scene_01
                                     else -> null
                                 }
-                                if (scene != null) SceneImage(scene, 146.dp)
+                                if (scene != null) SceneImage(scene, 145.dp)
                                 if (state.drillType == "imageMatch") {
                                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                        WordIllustration(item.germanKey, if (maxWidth < 285.dp) 96.dp else 156.dp)
+                                        WordIllustration(item.germanKey, if (maxWidth < 285.dp) 96.dp else 145.dp)
                                     }
                                 }
                                 Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {

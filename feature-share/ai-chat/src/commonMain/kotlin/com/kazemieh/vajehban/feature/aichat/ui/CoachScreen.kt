@@ -27,7 +27,7 @@ fun CoachScreen(onBack: () -> Unit, onTool: (AiStudioTab) -> Unit, onVoice: () -
             OverlayTopBar(title = stringResource(Res.string.explore_trainer), onClose = onBack)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                SceneImage(Res.drawable.vb_scene_11, 162.dp)
+                SceneImage(Res.drawable.vb_scene_11, 161.dp)
                 Text(stringResource(Res.string.coach_menu), color = c.textSecondary, fontSize = 13.sp)
                 listOf(AiStudioTab.ROLEPLAY, AiStudioTab.WRITING, AiStudioTab.TOOLS, null,
                     AiStudioTab.STORY, AiStudioTab.SCANNER).forEach { tab ->

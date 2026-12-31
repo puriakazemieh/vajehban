@@ -263,7 +263,12 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
             { send(LibraryIntent.ToggleAudioOptions) })
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(11.dp)) {
-            SceneImage(if (item.id == 3L || item.id == 6L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, 222.dp)
+            val coverHeight = when (item.id) {
+                2L -> 205.dp
+                3L -> 157.dp
+                else -> 222.dp
+            }
+            SceneImage(if (item.id == 3L || item.id == 6L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, coverHeight)
             BidiText(item.title, color = c.ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
             if (s.audioOptions) Text(listOf(item.kind, item.artistOrSource, item.level).joinToString(" · "), color = c.muted, fontSize = 13.sp)
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp)) {

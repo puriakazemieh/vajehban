@@ -202,7 +202,7 @@ fun OnboardingScreen(
                     DetailHeading(stringResource(Res.string.z129_recovery), back)
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        SceneImage(Res.drawable.vb_scene_01, 176.dp)
+                        SceneImage(Res.drawable.vb_scene_01, 177.dp)
                         Text(stringResource(Res.string.z129_lost), color = colors.ink, fontWeight = FontWeight.Bold)
                         Text(stringResource(Res.string.z129_recovery_note), color = colors.muted)
                     }

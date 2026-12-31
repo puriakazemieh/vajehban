@@ -157,9 +157,14 @@ fun AiStudioScreen(
                     AiStudioTab.STORY -> if (state.generatedStoryDe == null) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_02
                     AiStudioTab.TOOLS -> Res.drawable.vb_scene_11
                 }
-                if (state.activeTab != AiStudioTab.TOOLS && (!chat || state.messages.size <= 1)) {
-                    SceneImage(scene, if (chat) 136.dp else 158.dp)
+                val sceneHeight = when (state.activeTab) {
+                    AiStudioTab.ROLEPLAY -> if (state.messages.size <= 1) 177.dp else null
+                    AiStudioTab.WRITING -> if (state.writingRewrite == null) 156.dp else null
+                    AiStudioTab.STORY -> 180.dp
+                    AiStudioTab.SCANNER -> 218.dp
+                    AiStudioTab.TOOLS -> null
                 }
+                sceneHeight?.let { SceneImage(scene, it) }
                 if (state.activeTab == AiStudioTab.STORY) {
                     VajehbanSecondaryButton(stringResource(Res.string.z88_open),
                         { viewModel.onIntent(AiStudioIntent.Weekend(true)) }, Modifier.fillMaxWidth(), enabled = !state.isBusy)
@@ -288,6 +293,10 @@ fun AiStudioScreen(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 152.dp),
                                 singleLine = false,
                             )
+                            if (state.beforeRewrite != null) {
+                                VajehbanSecondaryButton(stringResource(Res.string.coach_restore_draft),
+                                    { viewModel.onIntent(AiStudioIntent.UndoRewrite) }, Modifier.fillMaxWidth())
+                            }
                             Spacer(Modifier.height(10.dp))
                             VajehbanPrimaryButton(
                                 text = stringResource(Res.string.z82_action0),
@@ -308,7 +317,7 @@ fun AiStudioScreen(
                                     BidiText(rw, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 16.sp)
                                     if (rw != state.writingText) VajehbanSecondaryButton(
                                         stringResource(Res.string.z82_apply),
-                                        { viewModel.onIntent(AiStudioIntent.WritingChanged(rw)) },
+                                        { viewModel.onIntent(AiStudioIntent.ApplyRewrite) },
                                         modifier = Modifier.fillMaxWidth(),
                                     )
                                 }
@@ -404,7 +413,7 @@ fun AiStudioScreen(
                         }
                         state.mnemonicTerm?.let { term ->
                             if (term.equals("Bahnhof", true) || term.equals("Hauptbahnhof", true)) {
-                                SceneImage(Res.drawable.vb_scene_05, 168.dp)
+                                SceneImage(Res.drawable.vb_scene_05, 213.dp)
                             }
                             BidiText(term, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                             VajehbanTextField(state.memoryImage, { viewModel.onIntent(AiStudioIntent.ImageChanged(it)) },
@@ -485,7 +494,7 @@ fun AiStudioScreen(
 private fun WeekendReading(answer: Boolean?, send: (AiStudioIntent) -> Unit) {
     val c = VajehbanTheme.colors
     val body = stringResource(Res.string.z88_de)
-    SceneImage(Res.drawable.vb_scene_02, 174.dp)
+    SceneImage(Res.drawable.vb_scene_02, 194.dp)
     Text(stringResource(Res.string.z88_source), color = c.muted, fontSize = 13.sp)
     BidiText(body, Modifier.fillMaxWidth(), color = c.ink, fontSize = 18.sp)
     Text(stringResource(Res.string.z88_fa), color = c.muted)

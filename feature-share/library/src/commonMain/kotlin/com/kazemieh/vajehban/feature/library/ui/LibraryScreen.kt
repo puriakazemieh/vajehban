@@ -241,7 +241,7 @@ fun LibraryScreen(
                         if (levels.isNotEmpty()) LevelChooser(levels, state.level, viewModel::onIntent)
                         when (state.activeCategory) {
                             LibraryCategory.MEDIA -> {
-                                SceneImage(Res.drawable.vb_scene_04, 158.dp)
+                                SceneImage(Res.drawable.vb_scene_04, 161.dp)
                                 listOf(
                                     Res.string.lib_podcast to LibraryIntent.OpenAudio(LibraryCatalog.audioItems.first { it.id == 2L }),
                                     Res.string.lib_news to LibraryIntent.OpenAudio(LibraryCatalog.audioItems.first { it.id == 3L }),
@@ -290,7 +290,7 @@ fun LibraryScreen(
                                 }
                             }
                             LibraryCategory.IMPORT -> {
-                                SceneImage(Res.drawable.vb_scene_07, 166.dp)
+                                SceneImage(Res.drawable.vb_scene_07, 173.dp)
                                 if (onPickText == null) Text(stringResource(Res.string.lib_no_file), color = colors.muted)
                                 else {
                                     Text(stringResource(Res.string.z109_txt), color = colors.muted)
