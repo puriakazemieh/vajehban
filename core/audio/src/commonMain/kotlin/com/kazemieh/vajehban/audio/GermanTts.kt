@@ -4,6 +4,7 @@ import org.koin.core.scope.Scope
 import org.koin.dsl.module
 
 interface GermanTts {
+    val failures: kotlinx.coroutines.flow.Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
     fun speak(text: String, speed: Float = 1.0f)
     fun stop()
 }

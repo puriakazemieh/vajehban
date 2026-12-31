@@ -2,55 +2,83 @@ package com.kazemieh.vajehban.audio
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
-import co.touchlab.kermit.Logger
+import android.os.Handler
+import android.os.Looper
+import android.speech.tts.UtteranceProgressListener
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.koin.core.scope.Scope
 import org.koin.mp.KoinPlatform
 import java.util.Locale
 
 private class AndroidGermanTts(context: Context) : GermanTts {
-    private var ready = false
-    private var pendingText: String? = null
-    private var pendingSpeed: Float = 1.0f
+    override val failures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val main = Handler(Looper.getMainLooper())
+    private var pending: Pair<String, Float>? = null
+    private var initialized = false
+    private var failed = false
+    private var nextId = 0L
+    private var activeId: String? = null
 
-    private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status ->
-        if (status == TextToSpeech.SUCCESS) {
-            val langResult = setGermanLanguage()
-            if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                Logger.w("VajehbanTTS") { "Offline German voice data not installed yet (code=$langResult)" }
+    private val tts = TextToSpeech(context.applicationContext) { status ->
+        main.post { initialize(status) }
+    }
+
+    private fun initialize(status: Int) {
+        initialized = true
+        failed = status != TextToSpeech.SUCCESS
+        if (!failed) {
+            tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) = Unit
+                override fun onDone(utteranceId: String?) = finish(utteranceId, false)
+                override fun onError(utteranceId: String?) = finish(utteranceId, true)
+            })
+        }
+        val queued = pending
+        pending = null
+        if (queued != null) play(queued.first, queued.second)
+    }
+
+    private fun finish(id: String?, error: Boolean) {
+        main.post {
+            if (id != null && id == activeId) {
+                activeId = null
+                if (error) failures.tryEmit(Unit)
             }
-            ready = true
-            pendingText?.let { queued ->
-                val speed = pendingSpeed
-                pendingText = null
-                speak(queued, speed)
-            }
-        } else {
-            Logger.w("VajehbanTTS") { "TextToSpeech init failed (status=$status)" }
         }
     }
 
-    private fun setGermanLanguage(): Int =
-        runCatching { tts.setLanguage(Locale.GERMAN) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
-
     override fun speak(text: String, speed: Float) {
-        if (!ready) {
-            pendingText = text
-            pendingSpeed = speed
-            Logger.d("VajehbanTTS") { "TTS initializing, queued text: $text" }
-            return
+        main.post {
+            if (text.isBlank()) return@post
+            if (initialized) play(text, speed) else pending = text to speed
         }
-        runCatching {
+    }
+
+    private fun play(text: String, speed: Float) {
+        activeId = null
+        val started = !failed && runCatching {
+            // Check again after the user installs a language pack.
+            val voice = tts.voices.orEmpty().filter {
+                it.locale.language == Locale.GERMAN.language && !it.isNetworkConnectionRequired &&
+                    TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty()
+            }.maxByOrNull { it.quality + if (it.locale.country == Locale.GERMANY.country) 1000 else 0 }
+            if (voice == null || tts.setVoice(voice) != TextToSpeech.SUCCESS) return@runCatching false
+            val id = "vajehban_${++nextId}"
+            activeId = id
             tts.setSpeechRate(speed.coerceIn(0.5f, 1.5f))
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "vajehban_${text.hashCode()}")
-        }.onFailure {
-            Logger.w("VajehbanTTS") { "Offline TTS speak failed: ${it.message}" }
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS
+        }.getOrDefault(false)
+        if (!started) {
+            activeId = null
+            failures.tryEmit(Unit)
         }
     }
 
     override fun stop() {
-        pendingText = null
-        if (ready) {
-            runCatching { tts.stop() }
+        main.post {
+            pending = null
+            activeId = null
+            if (initialized && !failed) runCatching { tts.stop() }
         }
     }
 }

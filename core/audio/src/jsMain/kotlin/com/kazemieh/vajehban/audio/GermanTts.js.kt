@@ -3,7 +3,9 @@ package com.kazemieh.vajehban.audio
 import org.koin.core.scope.Scope
 
 private class JsGermanTts : GermanTts {
+    override val failures = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     override fun speak(text: String, speed: Float) {
+        val report: () -> Unit = { failures.tryEmit(Unit) }
         try {
             js(
                 """
@@ -12,11 +14,15 @@ private class JsGermanTts : GermanTts {
                     var u = new SpeechSynthesisUtterance(text);
                     u.lang = 'de-DE';
                     u.rate = speed;
+                    u.onerror = function(event) {
+                        if (event.error !== 'canceled' && event.error !== 'interrupted') report();
+                    };
                     window.speechSynthesis.speak(u);
-                }
+                } else report();
                 """
             )
         } catch (_: Throwable) {
+            report()
         }
     }
 

@@ -10,6 +10,7 @@ import javax.sound.sampled.TargetDataLine
 import kotlin.math.abs
 
 private class JvmGermanTts : GermanTts {
+    override val failures = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "German speech").apply { isDaemon = true } }
     private var process: Process? = null
     private var generation = 0L
@@ -22,7 +23,10 @@ private class JvmGermanTts : GermanTts {
             File("/usr/bin/say").canExecute() -> listOf("/usr/bin/say", "-v", "Anna", "-r", rate)
             File("/usr/bin/espeak-ng").canExecute() -> listOf("/usr/bin/espeak-ng", "-v", "de", "-s", rate, "--stdin")
             File("/usr/bin/espeak").canExecute() -> listOf("/usr/bin/espeak", "-v", "de", "-s", rate, "--stdin")
-            else -> return
+            else -> {
+                failures.tryEmit(Unit)
+                return
+            }
         }
         val request = generation
         worker.execute {
@@ -32,19 +36,24 @@ private class JvmGermanTts : GermanTts {
                     ProcessBuilder(command).redirectError(ProcessBuilder.Redirect.DISCARD)
                         .redirectOutput(ProcessBuilder.Redirect.DISCARD).start().also { process = it }
                 } catch (_: java.io.IOException) {
+                    failures.tryEmit(Unit)
                     return@execute
                 }
             }
             try {
                 child.outputStream.bufferedWriter().use { it.write(text) }
-                child.waitFor()
+                if (child.waitFor() != 0) reportFailure(request)
             } catch (_: java.io.IOException) {
-                // A new utterance can close stdin while text is being written.
+                reportFailure(request)
             } finally {
                 child.destroy()
                 synchronized(this) { if (process === child) process = null }
             }
         }
+    }
+
+    @Synchronized private fun reportFailure(request: Long) {
+        if (request == generation) failures.tryEmit(Unit)
     }
 
     @Synchronized override fun stop() {

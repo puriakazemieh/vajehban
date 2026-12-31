@@ -64,6 +64,7 @@ import com.kazemieh.vajehban.designsystem.components.OverlayTopBar
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.VajehbanToast
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
+import com.kazemieh.vajehban.designsystem.generated.resources.tts_failed
 import com.kazemieh.vajehban.designsystem.generated.resources.tab_courses
 import com.kazemieh.vajehban.designsystem.generated.resources.tab_dictionary
 import com.kazemieh.vajehban.designsystem.generated.resources.tab_home
@@ -226,6 +227,10 @@ fun App(
         if (!inSettingsFlow) settingsPages.removeState("settings")
     }
     var toastMessage by remember { mutableStateOf<String?>(null) }
+    val speechFailure = stringResource(Res.string.tts_failed)
+    LaunchedEffect(tts, speechFailure) {
+        tts.failures.collect { toastMessage = speechFailure }
+    }
     var popupWordToken by remember(initialSharedText) { mutableStateOf(initialSharedText) }
     val leitnerUseCases = koinInject<com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup>()
     val appScope = androidx.compose.runtime.rememberCoroutineScope()

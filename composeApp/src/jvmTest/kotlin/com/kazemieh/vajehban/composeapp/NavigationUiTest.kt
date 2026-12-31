@@ -78,7 +78,9 @@ class NavigationUiTest {
             viewModel { WordBagViewModel(bagSource) }
         }), allowOverride = true)
         val spoken = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val playbackErrors = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         GlobalContext.get().declare<GermanTts>(object : GermanTts {
+            override val failures = playbackErrors
             override fun speak(text: String, speed: Float) { spoken.add(text) }
             override fun stop() = Unit
         }, allowOverride = true)
@@ -166,6 +168,12 @@ class NavigationUiTest {
                         waitUntil(timeoutMillis = 5000) { spoken.isNotEmpty() }
                         assertTrue(spoken.single().isNotBlank())
                         spoken.clear()
+                        assertTrue(playbackErrors.tryEmit(Unit))
+                        val message = "پخش تلفظ انجام نشد. صدای آلمانی دستگاه را بررسی کن."
+                        waitUntil(timeoutMillis = 5000) { onAllNodesWithText(message).fetchSemanticsNodes().isNotEmpty() }
+                        onNodeWithText(message).assertIsDisplayed()
+                        snapshot("$theme-speechFailure")
+                        waitUntil(timeoutMillis = 6000) { onAllNodesWithText(message).fetchSemanticsNodes().isEmpty() }
                     }
                 }
                 assertTrue(screens.trySend(Screen.QuickWord("die U-Bahn")).isSuccess)

@@ -6,11 +6,17 @@ import platform.AVFAudio.AVSpeechSynthesizer
 import platform.AVFAudio.AVSpeechUtterance
 
 private class IosGermanTts : GermanTts {
+    override val failures = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val synthesizer = AVSpeechSynthesizer()
 
     override fun speak(text: String, speed: Float) {
         val utterance = AVSpeechUtterance.speechUtteranceWithString(text)
-        utterance.voice = AVSpeechSynthesisVoice.voiceWithLanguage("de-DE")
+        val voice = AVSpeechSynthesisVoice.voiceWithLanguage("de-DE")
+        if (voice == null) {
+            failures.tryEmit(Unit)
+            return
+        }
+        utterance.voice = voice
         utterance.rate = (0.5f * speed).coerceIn(0.25f, 0.75f)
         synthesizer.stopSpeakingAtBoundary(platform.AVFAudio.AVSpeechBoundary.AVSpeechBoundaryImmediate)
         synthesizer.speakUtterance(utterance)

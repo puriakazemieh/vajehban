@@ -5,7 +5,7 @@
 - 106 ردیف با مشاهدهٔ خروجی Android در دو تم، در انتظار رفع اختلاف و آزمون تکمیلی
 - 26 ردیف مسدود برای تأیید نهایی به علت نیاز به سرویس، داده معتبر یا OCR. بخش محلی برخی از آنها تغییر کرده است. در مجموع ۱۰۶ ردیف خارج از این دسته همچنان کار دارند.
 
-**ادامه از ردیف ۱**. پخش تلفظ و خطای موتور گفتار.
+**ادامه از ردیف ۱۰۰**. ارتفاع پرسش و تراز پاسخ‌ها در تمرین.
 
 ### آزمون سراسری مرحلهٔ ۱۱۸
 
@@ -1085,13 +1085,21 @@ Gradle با فرمان مرحلهٔ شنیداری در ۲۳ ثانیه موفق
 
 تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۵۷ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
 
+### دور دهم، مرحلهٔ ۱۲۰، بازخورد خطای پخش واژه
+
+[خانه](evidence/pass120HOME.jpg)
+
+[پیام خطای پخش در دو تم](evidence/speech120.jpg) از طریق شبیه‌سازی رویداد خطا در JVM ثبت شد. Android در صورت نبود صدای محلی آلمانی به صدای زبان دیگر یا صدای شبکه تغییر نمی‌کند. متن تلفظ از لاگ و شناسهٔ درخواست حذف شد. خطاهای درخواست لغوشدهٔ قبلی در Android و JVM نادیده گرفته می‌شوند. در شبیه‌ساز VBTest اتصال موتور و دکمهٔ پخش خانه با UIAutomator بررسی شد. غیرفعال‌سازی موتور روی دستگاه انجام نشد. آزمون مستقل موتور Anna با ورودی آزمایشی der Bahnhof روی macOS فایل ۱۹۶۲۶ فریم ۲۲۰۵۰ هرتز با دامنهٔ غیرصفر ساخت. شنیدن و سنجش تلفظ و اجرای واقعی JS و iOS باقی‌اند.
+
+تست و بیلد آفلاین `jvmTest :server:test :composeApp:jvmJar :app:assembleDebug :composeApp:compileKotlinJs :composeApp:compileKotlinIosSimulatorArm64` با ۱۵۷ تست موفق، بدون پرش یا خطا. پذیرش نهایی باز است.
+
 ## ردیف‌ها
 
 فایل و ورودی در مسیرهای ساخته‌نشده نزدیک‌ترین محل اتصال‌اند. «مشاهده» به معنی مشاهدهٔ حالت اصلی در Android است. «اولیه» تغییر کد را نشان می‌دهد. «باز» شامل مسیرهایی است که فقط از تغییرات عمومی بهره برده‌اند. ستون آزمون مربوط به رابط است.
 
 |شماره|طرح|فریم‌ها|نوع|فایل|ورودی|روشن|تیره|آزمون رابط|مانع یا کار بعدی|
 |---|---|---|---|---|---|---|---|---|---|
-|1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|دو تم، ۳۲۰، ۳۹۰، ۷۲۰، متن ۱۵۰٪، مرور و Back، بازگشت با Escape، فوکوس تب در دو تم دسکتاپ · [مقایسه](evidence/pass97HOME.jpg) · [چهار نما](evidence/profiles118/001.jpg)|نام و ابزارها در عرض کم یا قلم درشت جدا شدند. فاصلهٔ استریک و اندازهٔ بلندگو اصلاح شد. شنیدن صدا و خوانش با صفحه‌خوان واقعی باز است|
+|1|خانه|`gtcZX` / `hJC9q`|موجود و نیازمند بازطراحی|[HomeScreen.kt](../../../feature-container/home/src/commonMain/kotlin/com/kazemieh/vajehban/feature/home/ui/HomeScreen.kt)|خانه|مشاهده|مشاهده|درخواست تلفظ در دو تم، خطای تزریقی و محو پیام، بررسی دکمه در UIAutomator و لمس Android · [مقایسه](evidence/pass120HOME.jpg) · [چهار نما](evidence/profiles118/001.jpg)|اتصال موتور Android دیده شد. شبیه‌ساز بدون خروجی صدا بود. کیفیت گفتار، صفحه‌خوان دستگاه و چیدمان با نام بلند باز است|
 |2|مسیر آموزش|`ofB3V` / `aPwej`|موجود و نیازمند بازطراحی|[LessonsScreen.kt](../../../feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/LessonsScreen.kt)|تب Lessons|مشاهده|مشاهده|قفل اولیهٔ ۱۰۳، ثبت پایان ۱۰۲، ۱۰۳ و ۱۰۱ و شروع درس واحد دوم · [مقایسه](evidence/pass99LESSONS.jpg) · [چهار نما](evidence/profiles118/001.jpg)|کل واحد اول و ورود به درس Perfekt در چهار حالت JVM آزموده شد. تعداد درس محلی است و خوانش دستگاه باز است|
 |3|کتابخانه|`V6mqO` / `DiX0b`|موجود و نیازمند بازطراحی|[LibraryScreen.kt](../../../feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryScreen.kt)|تب Library|مشاهده|مشاهده|فیلتر با ي عربی و فاصله، حذف نتایج نامرتبط و پاک‌کردن، هر دو تم و Back · [مقایسه](evidence/pass99LIBRARY.jpg) · [چهار نما](evidence/profiles118/001.jpg)|خوانش با صفحه‌خوان و آزمون فیلتر با صفحه‌کلید دستگاه باز است|
 |4|دوره‌های آموزشی|`da3TW` / `gMHI7`|موجود و نیازمند بازطراحی|[CoursesScreen.kt](../../../feature-share/courses/src/commonMain/kotlin/com/kazemieh/vajehban/feature/courses/ui/CoursesScreen.kt)|تب Courses|مشاهده|مشاهده|فیلتر B1 و بازنشانی، نشان، دو تم و Back، فوکوس با Alt+4 · [مقایسه](evidence/pass99COURSES.jpg) · [چهار نما](evidence/profiles118/004.jpg)|پیشرفت دورهٔ خریداری‌شده وابسته به سرویس و خوانش واقعی باز است|
