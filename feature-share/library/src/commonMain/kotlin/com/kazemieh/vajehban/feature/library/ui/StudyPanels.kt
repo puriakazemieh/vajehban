@@ -435,7 +435,7 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
 internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -> Unit, word: (String) -> Unit) {
     val story = s.selectedStory ?: return
     val c = VajehbanTheme.colors
-    val pages = remember(story) { readerSections(story.paragraphs) }
+    val pages = remember(story) { story.sections() }
     val page = s.currentLine.coerceIn(0, pages.lastIndex.coerceAtLeast(0))
     val tokens = pages.getOrNull(page).orEmpty()
     val text = remember(tokens) { tokens.joinToString(" ") }

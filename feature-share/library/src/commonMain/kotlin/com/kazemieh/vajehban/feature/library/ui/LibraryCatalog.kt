@@ -16,6 +16,7 @@ data class ReadingStoryUi(
     val titleDe: String,
     val titleFa: String,
     val paragraphs: List<Pair<String, String>>,
+    val detectChapters: Boolean = false,
 )
 
 data class AudioSongOrPodcastUi(

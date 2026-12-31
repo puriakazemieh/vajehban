@@ -17,18 +17,45 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
-// Bound the number of composables for single-line imports.
-internal fun readerSections(paragraphs: List<Pair<String, String>>): List<List<String>> =
-    paragraphs.asSequence().flatMap { it.first.readingTokens() }
-        .filter { it.isNotBlank() }.chunked(80).toList()
+private val chapterHeading = Regex(
+    """^(?:(?:Kapitel|Teil|Abschnitt)\s+(?:\d+|[IVXLCDM]+)|\d+\.\s*Kapitel)(?:$|[\s.:–—-].*)""",
+    RegexOption.IGNORE_CASE,
+)
 
+// Headings start a new section. Keep the 80-token bound even for a single huge paragraph.
+internal fun readerSections(
+    paragraphs: List<Pair<String, String>>,
+    detectChapters: Boolean = false,
+): List<List<String>> = buildList {
+    var page = mutableListOf<String>()
+    for ((line, _) in paragraphs) {
+        if (detectChapters && page.isNotEmpty() && chapterHeading.matches(line.trim())) {
+            add(page)
+            page = mutableListOf()
+        }
+        for (token in line.readingTokens()) {
+            if (token.isBlank()) continue
+            page.add(token)
+            if (page.size == 80) {
+                add(page)
+                page = mutableListOf()
+            }
+        }
+    }
+    if (page.isNotEmpty()) add(page)
+}
+
+internal fun ReadingStoryUi.sections() = readerSections(paragraphs, detectChapters)
+
+private const val CHAPTER_TAG = "vajehban:chapters:v1"
 private const val READER_TAG = "vajehban:reader:v2"
 
 internal val personalLevels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
 private const val LEVEL_TAG = "vajehban:cefr:"
 
-internal fun personalTags(level: String?) = buildList {
+internal fun personalTags(level: String?, detectChapters: Boolean = false) = buildList {
     add(READER_TAG)
+    if (detectChapters) add(CHAPTER_TAG)
     if (level in personalLevels) add(LEVEL_TAG + level)
 }
 
@@ -78,6 +105,8 @@ data class LibraryState(
     val videoTranslation: Boolean = true,
     val bilingualParallel: Boolean = true,
     val showImportBox: Boolean = false,
+    val bookEditor: Boolean = false,
+    val detectChapters: Boolean = true,
     val importing: Boolean = false,
     val importFailed: Boolean = false,
     val personal: List<ReadingStoryUi> = emptyList(),
@@ -122,6 +151,9 @@ sealed interface LibraryIntent {
     data class SaveTerm(val entry: DictEntryModel) : LibraryIntent
     data object SavePersonalStory : LibraryIntent
     data object TogglePersonal : LibraryIntent
+    data class BookEditor(val open: Boolean) : LibraryIntent
+    data class BookText(val text: String) : LibraryIntent
+    data object ToggleChapters : LibraryIntent
     data object ToggleImportBox : LibraryIntent
     data class ImportLevel(val value: String?) : LibraryIntent
     data class ImportTitleChanged(val value: String) : LibraryIntent
@@ -164,6 +196,7 @@ class LibraryViewModel(
 
     private fun asReaderText(note: com.kazemieh.vajehban.common.model.UserNote) = ReadingStoryUi(
         id = -note.id, level = personalLevel(note.tags), titleDe = note.title, titleFa = "",
+        detectChapters = CHAPTER_TAG in note.tags,
         paragraphs = note.body.lines().filter { it.isNotBlank() }.map { it to "" },
     )
 
@@ -222,6 +255,7 @@ class LibraryViewModel(
                     fromMedia = it.activeCategory == LibraryCategory.MEDIA, listQuery = "") }
             }
             LibraryIntent.BackToGrid -> _state.update {
+                if (it.activeCategory == LibraryCategory.IMPORT && it.bookEditor) return@update it.copy(bookEditor = false)
                 it.copy(activeCategory = if (it.fromMedia) LibraryCategory.MEDIA else null, fromMedia = false,
                     level = null, listQuery = "", selectedGrammar = null, selectedStory = null, selectedAudio = null, selectedVideo = null)
             }
@@ -236,7 +270,7 @@ class LibraryViewModel(
             }
             is LibraryIntent.ReadSection -> {
                 val story = state.value.selectedStory ?: return
-                if (story.id >= 0 || intent.index !in readerSections(story.paragraphs).indices) return
+                if (story.id >= 0 || intent.index !in story.sections().indices) return
                 if (state.value.personal.any { it.id == story.id }) {
                     preferences.saveReaderSection(story.id, intent.index)
                     preferences.saveReaderPosition(story.id, 0)
@@ -247,7 +281,7 @@ class LibraryViewModel(
             is LibraryIntent.OpenStory -> {
                 val position = preferences.readerPosition(intent.story.id)
                 val section = if (intent.story.id < 0) preferences.readerSection(intent.story.id)
-                    .coerceAtMost(readerSections(intent.story.paragraphs).lastIndex.coerceAtLeast(0)) else 0
+                    .coerceAtMost(intent.story.sections().lastIndex.coerceAtLeast(0)) else 0
                 _state.update { it.copy(selectedStory = intent.story, masteryFailed = false, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = section) }
             }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }
@@ -262,14 +296,14 @@ class LibraryViewModel(
                         val now = Clock.System.now().toEpochMilliseconds()
                         val note = com.kazemieh.vajehban.common.model.UserNote(
                             title = draft.importTitle.trim().ifBlank { draft.importBodyDe.trim().take(48) },
-                            body = draft.importBodyDe, tags = personalTags(draft.importLevel), createdAt = now, updatedAt = now,
+                            body = draft.importBodyDe, tags = personalTags(draft.importLevel, draft.detectChapters), createdAt = now, updatedAt = now,
                         )
                         val id = notes.saveNote(note)
                         check(id > 0)
                         _state.update { current ->
                             if (!current.canOpenSavedImport(draft)) current
                             else current.copy(personalOnly = true, selectedStory = asReaderText(note.copy(id = id)),
-                                readerOffset = 0, currentLine = 0, listQuery = "", showImportBox = false, importBodyDe = "", importTitle = "", importLevel = null, level = null)
+                                readerOffset = 0, currentLine = 0, listQuery = "", showImportBox = false, bookEditor = false, importBodyDe = "", importTitle = "", importLevel = null, level = null)
                         }
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
@@ -279,6 +313,12 @@ class LibraryViewModel(
                         _state.update { it.copy(importing = false) }
                     }
                 }
+            }
+            is LibraryIntent.BookEditor -> _state.update { it.copy(bookEditor = intent.open) }
+            LibraryIntent.ToggleChapters -> _state.update { if (it.importing) it else it.copy(detectChapters = !it.detectChapters) }
+            is LibraryIntent.BookText -> _state.update {
+                if (it.importing || it.importBodyDe.isNotBlank() || it.activeCategory != LibraryCategory.IMPORT) it
+                else it.copy(importBodyDe = intent.text.removePrefix("\uFEFF"), bookEditor = true, importFailed = false)
             }
             LibraryIntent.ToggleImportBox -> _state.update { it.copy(showImportBox = !it.showImportBox) }
             is LibraryIntent.ImportLevel -> _state.update { state ->
@@ -294,13 +334,14 @@ class LibraryViewModel(
                     level = s.importLevel.orEmpty(),
                     titleDe = s.importTitle.ifBlank { "متن ایمپورت‌شده" },
                     titleFa = "متن شخصی کاربر",
+                    detectChapters = s.detectChapters,
                     paragraphs = s.importBodyDe.split("\n").filter { it.isNotBlank() }.map { it.trim() to "" },
                 )
                 _state.update {
                     it.copy(
                         stories = listOf(story) + it.stories,
                         selectedStory = story, readerOffset = 0, currentLine = 0,
-                        showImportBox = false,
+                        showImportBox = false, bookEditor = false,
                         importLevel = null,
                         importTitle = "",
                         importBodyDe = "",
@@ -402,7 +443,8 @@ class LibraryViewModel(
 internal fun LibraryState.canOpenSavedImport(draft: LibraryState): Boolean =
     activeCategory == draft.activeCategory && selectedStory == null &&
         (activeCategory == LibraryCategory.IMPORT || (activeCategory == LibraryCategory.READING && showImportBox)) &&
-        importBodyDe == draft.importBodyDe && importTitle == draft.importTitle && importLevel == draft.importLevel
+        importBodyDe == draft.importBodyDe && importTitle == draft.importTitle && importLevel == draft.importLevel &&
+        detectChapters == draft.detectChapters
 
 internal fun LibraryState.markListeningEnd(index: Int): LibraryState {
     val lines = selectedAudio?.lines ?: return this

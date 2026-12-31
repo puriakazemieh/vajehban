@@ -1166,4 +1166,15 @@
     <string name="z134_me">شما</string>
     <string name="z134_like">پسندیدن</string>
     <string name="z134_unlike">لغو پسند</string>
+    <string name="book_file">انتخاب فایل</string>
+    <string name="book_txt">TXT با کدگذاری UTF-8 تا ۱ مگابایت</string>
+    <string name="book_scan">اسکن صفحه</string>
+    <string name="book_scandesc">ورود متن اسکن‌شده بدون دسترسی به دوربین</string>
+    <string name="book_paste">چسباندن متن</string>
+    <string name="book_pastedesc">تایپ یا چسباندن از حافظهٔ موقت</string>
+    <string name="book_split">تقسیم خودکار به فصل‌ها</string>
+    <string name="book_notice">فقط فایل‌هایی را وارد کن که اجازهٔ استفاده از آن‌ها را داری.</string>
+    <string name="book_resume_edit">ادامهٔ ویرایش</string>
+    <string name="book_send">انتقال متن به کتاب</string>
+    <string name="book_edit">ویرایش متن</string>
 </resources>

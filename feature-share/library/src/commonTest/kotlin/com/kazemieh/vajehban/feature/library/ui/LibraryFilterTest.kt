@@ -7,6 +7,18 @@ import kotlin.test.assertEquals
 
 class LibraryFilterTest {
     @Test
+    fun chaptersAreOptionalAndLongSectionsRemainBounded() {
+        val input = listOf("Vorwort", "Kapitel 1: Berlin", "ein Kapitel 2", "TEIL II", "3. Kapitel").map { it to "" }
+        assertEquals(1, readerSections(input).size)
+        val pages = readerSections(input, true)
+        assertEquals(4, pages.size)
+        assertEquals(readerSections(input).flatten(), pages.flatten())
+        assertEquals(listOf(80, 1), readerSections(listOf(List(81) { "Wort" }.joinToString(" ") to ""), true).map { it.size })
+        assertEquals("B1", personalLevel(personalTags("B1", true)))
+        assertTrue(personalTags(null, true) != personalTags(null))
+    }
+
+    @Test
     fun repetitionRequiresBothEndpointsInTheCurrentPassage() {
         val item = LibraryCatalog.audioItems.first { it.lines.size >= 3 }
         val off = LibraryState(selectedAudio = item, currentLine = 1)

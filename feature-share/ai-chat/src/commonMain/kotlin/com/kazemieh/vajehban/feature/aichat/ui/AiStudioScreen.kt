@@ -60,6 +60,7 @@ fun AiStudioScreen(
     onNavigateBack: () -> Unit,
     onPlayTts: (String) -> Unit,
     onShowToast: (String) -> Unit,
+    onUseBookText: ((String) -> Unit)? = null,
     initialScenarioId: String? = null,
     viewModel: AiStudioViewModel = koinViewModel(),
 ) {
@@ -386,7 +387,14 @@ fun AiStudioScreen(
                                 onValueChange = { viewModel.onIntent(AiStudioIntent.ScannerTextChanged(it)) },
                                 placeholder = stringResource(Res.string.z82_action10),
                                 singleLine = false,
+                                inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                             )
+                            if (onUseBookText != null) {
+                                Spacer(Modifier.height(8.dp))
+                                VajehbanPrimaryButton(stringResource(Res.string.book_send),
+                                    { onUseBookText(state.scannerRawText) }, Modifier.fillMaxWidth(),
+                                    enabled = state.scannerRawText.isNotBlank())
+                            }
                             Spacer(Modifier.height(8.dp))
                             VajehbanPrimaryButton(
                                 text = stringResource(Res.string.z82_action2),

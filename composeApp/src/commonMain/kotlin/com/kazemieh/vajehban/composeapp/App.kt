@@ -463,6 +463,7 @@ fun App(
                         )
                         MainTab.LIBRARY -> LibraryScreen(
                             onPickText = onPickWords,
+                            onScanPage = { pushOverlay(Screen.AiScanner) },
                             viewModel = library,
                             onStopTts = { tts.stop() },
                             onOpenWordPopup = { token -> popupWordToken = token },
@@ -606,6 +607,12 @@ fun App(
                             onVoice = { pushOverlay(Screen.Drill("voiceCheck")) },
                         ) else AiStudioScreen(
                         onVoiceChallenge = { pushOverlay(Screen.Drill("speakingChallenge")) },
+                        onUseBookText = if (overlay == Screen.AiScanner && inLibrary &&
+                            libraryState.activeCategory == LibraryCategory.IMPORT && libraryState.importBodyDe.isBlank()
+                        ) { text ->
+                            library.onIntent(LibraryIntent.BookText(text))
+                            popOverlay()
+                        } else null,
                         initialScenarioId = (overlay as? Screen.AiStudio)?.scenarioId,
                         initialTab = when (overlay) {
                             Screen.AiWritingCoach -> AiStudioTab.WRITING

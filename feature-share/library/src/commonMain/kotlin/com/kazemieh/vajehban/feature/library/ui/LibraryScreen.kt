@@ -2,6 +2,7 @@ package com.kazemieh.vajehban.feature.library.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +58,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun LibraryScreen(
     onPickText: (((String) -> Unit) -> Unit)? = null,
+    onScanPage: () -> Unit,
     onStopTts: () -> Unit,
     onOpenWordPopup: (String) -> Unit,
     onPlayTts: (String, Float) -> Unit,
@@ -211,7 +213,7 @@ fun LibraryScreen(
                 }
                 val personal = state.activeCategory == LibraryCategory.READING && state.personalOnly
                 val listScroll = rememberScrollState()
-                androidx.compose.runtime.LaunchedEffect(state.showImportBox, personal) { if (state.showImportBox || personal) listScroll.scrollTo(0) }
+                androidx.compose.runtime.LaunchedEffect(state.showImportBox, personal, state.bookEditor) { listScroll.scrollTo(0) }
                 Column(modifier = Modifier.fillMaxSize()) {
                     DetailHeading(catTitle, { viewModel.onIntent(LibraryIntent.BackToGrid) },
                         if (personal) stringResource(Res.string.reader_other) else if (state.activeCategory == LibraryCategory.READING) stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add) else null,
@@ -290,17 +292,44 @@ fun LibraryScreen(
                                 }
                             }
                             LibraryCategory.IMPORT -> {
-                                SceneImage(Res.drawable.vb_scene_07, 173.dp)
-                                if (onPickText == null) Text(stringResource(Res.string.lib_no_file), color = colors.muted)
-                                else {
-                                    Text(stringResource(Res.string.z109_txt), color = colors.muted)
-                                    VajehbanSecondaryButton(stringResource(Res.string.wid_file), {
-                                        onPickText { body ->
-                                            viewModel.onIntent(LibraryIntent.ImportBodyChanged(body.removePrefix("\uFEFF")))
-                                        }
-                                    }, Modifier.fillMaxWidth(), enabled = !state.importing && state.importBodyDe.isBlank())
-                                }
-                                VajehbanCard {
+                                if (!state.bookEditor) {
+                                    val resume = state.importBodyDe.isNotBlank()
+                                    val edit = { viewModel.onIntent(LibraryIntent.BookEditor(true)) }
+                                    val pick = {
+                                        if (resume || onPickText == null) edit()
+                                        else onPickText { viewModel.onIntent(LibraryIntent.BookText(it)) }
+                                    }
+                                    SceneImage(Res.drawable.vb_scene_07, 173.dp)
+                                    if (!resume) {
+                                        if (onPickText != null) StudyListRow(0, VajehbanIcons.Folder,
+                                            stringResource(Res.string.book_file), stringResource(Res.string.book_txt), pick)
+                                        StudyListRow(1, VajehbanIcons.Scan, stringResource(Res.string.book_scan),
+                                            stringResource(Res.string.book_scandesc), onScanPage)
+                                    }
+                                    StudyListRow(2, VajehbanIcons.FileText,
+                                        stringResource(if (resume) Res.string.book_resume_edit else Res.string.book_paste),
+                                        if (resume) state.importTitle.ifBlank { state.importBodyDe.take(48) }
+                                        else stringResource(Res.string.book_pastedesc), edit)
+                                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface)
+                                        .toggleable(state.detectChapters, enabled = !state.importing,
+                                            role = androidx.compose.ui.semantics.Role.Switch) {
+                                            viewModel.onIntent(LibraryIntent.ToggleChapters)
+                                        }.padding(horizontal = 15.dp, vertical = 5.dp),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        Text(stringResource(Res.string.book_split), Modifier.weight(1f),
+                                            color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                        androidx.compose.material3.Switch(state.detectChapters, onCheckedChange = null,
+                                            colors = androidx.compose.material3.SwitchDefaults.colors(
+                                                checkedTrackColor = colors.primary, checkedThumbColor = colors.inverse))
+                                    }
+                                    Text(stringResource(Res.string.book_notice), color = colors.muted, fontSize = 15.sp)
+                                    VajehbanPrimaryButton(stringResource(when {
+                                        resume -> Res.string.book_resume_edit
+                                        onPickText == null -> Res.string.book_edit
+                                        else -> Res.string.book_file
+                                    }), pick, Modifier.fillMaxWidth(), enabled = !state.importing)
+                                } else {
+                                    VajehbanCard {
                                     VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, stringResource(Res.string.reader_name))
                                         Spacer(Modifier.height(8.dp))
                                         VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), modifier = Modifier.heightIn(min = 120.dp, max = 260.dp), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
@@ -315,6 +344,7 @@ fun LibraryScreen(
                                         if (!state.importing) VajehbanSecondaryButton(stringResource(Res.string.reader_open),
                                             { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, Modifier.fillMaxWidth())
                                     }
+                                }
                             }
                             LibraryCategory.GRAMMAR -> {
                                 SceneImage(Res.drawable.vb_scene_03, 150.dp)
@@ -355,7 +385,7 @@ fun LibraryScreen(
                                 items.forEachIndexed { index, story ->
                                     StudyListRow(index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
                                         if (personal) listOfNotNull(story.level.takeIf { it.isNotBlank() },
-                                            stringResource(Res.string.r45_size, readerSections(story.paragraphs).size.toFa()),
+                                            stringResource(Res.string.r45_size, story.sections().size.toFa()),
                                             stringResource(Res.string.reader_count, (state.linkedCounts[story.id] ?: 0).toFa())).joinToString(" · ") else {
                                             val count = story.wordCount()
                                             stringResource(Res.string.lib_read_time, count.toFa(), ((count + 29) / 30).coerceAtLeast(1).toFa())
