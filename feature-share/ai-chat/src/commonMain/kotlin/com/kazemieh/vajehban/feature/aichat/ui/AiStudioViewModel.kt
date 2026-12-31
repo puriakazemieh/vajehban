@@ -148,6 +148,7 @@ sealed interface AiStudioIntent {
     data class Pick(val word: String) : AiStudioIntent
     data class Level(val value: String) : AiStudioIntent
     data object GeneratePersonalizedStory : AiStudioIntent
+    data class ScannedImage(val value: String) : AiStudioIntent
     data class ScannerTextChanged(val value: String) : AiStudioIntent
     data object ExtractWordsFromScan : AiStudioIntent
     data class ToggleScannedWord(val de: String) : AiStudioIntent
@@ -254,6 +255,10 @@ class AiStudioViewModel(
             AiStudioIntent.AnalyzeWriting -> analyzeWriting()
             AiStudioIntent.SaveCorrection -> saveCorrection()
             AiStudioIntent.GeneratePersonalizedStory -> generateStory()
+            is AiStudioIntent.ScannedImage -> _state.update {
+                if (it.scannerRawText.isNotBlank() || intent.value.isBlank()) it
+                else it.copy(scannerRawText = intent.value, scannedWords = emptyList())
+            }
             is AiStudioIntent.ScannerTextChanged -> _state.update { it.copy(scannerRawText = intent.value, scannedWords = emptyList()) }
             AiStudioIntent.ExtractWordsFromScan -> extractWords()
             is AiStudioIntent.ToggleScannedWord -> _state.update { s ->

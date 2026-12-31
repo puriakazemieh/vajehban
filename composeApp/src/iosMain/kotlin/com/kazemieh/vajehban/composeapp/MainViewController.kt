@@ -23,6 +23,10 @@ import platform.Foundation.NSInputStream
 import platform.Foundation.NSURL
 import platform.UIKit.*
 import platform.UniformTypeIdentifiers.UTTypeText
+import platform.UniformTypeIdentifiers.UTTypeImage
+import platform.UniformTypeIdentifiers.UTTypePDF
+import com.kazemieh.vajehban.designsystem.generated.resources.book_pdf_error
+import com.kazemieh.vajehban.designsystem.generated.resources.scan_error
 import platform.darwin.NSObject
 
 fun MainViewController(): UIViewController {
@@ -32,14 +36,21 @@ fun MainViewController(): UIViewController {
         val scope = rememberCoroutineScope()
         val close = stringResource(Res.string.close)
         val message = stringResource(Res.string.import_text_failed)
+        val bookError = stringResource(Res.string.book_pdf_error)
+        val scanError = stringResource(Res.string.scan_error)
         // UIKit retains the presented controller, but its delegate is weak.
         val picker = remember(host, scope, close) { TextPicker(host, scope, close) }
         App(
             prepareMicrophone = ::prepareIosMicrophone,
-            onPickWords = { callback -> picker.open(message, callback) },
+            onPickWords = { callback -> picker.open(message, ImportKind.WORDS, callback) },
+            onPickBook = { callback -> picker.open(bookError, ImportKind.BOOK, callback) },
+            pdfBooks = true,
+            onPickScan = { callback -> picker.open(scanError, ImportKind.IMAGE, callback) },
         )
     }
 }
+
+private enum class ImportKind { WORDS, BOOK, IMAGE }
 
 private class TextPicker(
     private val host: UIViewController,
@@ -49,9 +60,17 @@ private class TextPicker(
     private var pending: ((String) -> Unit)? = null
     private var failureMessage = ""
 
-    fun open(message: String, callback: (String) -> Unit) {
+    private var kind = ImportKind.WORDS
+
+    fun open(message: String, type: ImportKind, callback: (String) -> Unit) {
         if (pending != null || host.presentedViewController != null) return
-        val picker = UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeText), asCopy = true)
+        kind = type
+        val accepted = when (type) {
+            ImportKind.WORDS -> listOf(UTTypeText)
+            ImportKind.BOOK -> listOf(UTTypeText, UTTypePDF)
+            ImportKind.IMAGE -> listOf(UTTypeImage)
+        }
+        val picker = UIDocumentPickerViewController(forOpeningContentTypes = accepted, asCopy = true)
         picker.delegate = this
         picker.allowsMultipleSelection = false
         failureMessage = message
@@ -69,7 +88,14 @@ private class TextPicker(
         scope.launch {
             try {
                 val text = withContext(Dispatchers.Default) {
-                    runCatching { readTextCopy(requireNotNull(url)) }.getOrNull()
+                    runCatching {
+                        val copy = requireNotNull(url)
+                        when {
+                            kind == ImportKind.IMAGE -> PageReader.imageText(copy)
+                            kind == ImportKind.BOOK && copy.pathExtension.equals("pdf", true) -> PageReader.pdfText(copy)
+                            else -> readTextCopy(copy)
+                        }
+                    }.getOrNull()
                 }
                 if (text != null) callback(text)
                 else {

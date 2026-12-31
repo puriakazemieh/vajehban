@@ -60,6 +60,7 @@ fun AiStudioScreen(
     onNavigateBack: () -> Unit,
     onPlayTts: (String) -> Unit,
     onShowToast: (String) -> Unit,
+    onPickScan: (((String) -> Unit) -> Unit)? = null,
     onUseBookText: ((String) -> Unit)? = null,
     initialScenarioId: String? = null,
     viewModel: AiStudioViewModel = koinViewModel(),
@@ -378,9 +379,16 @@ fun AiStudioScreen(
 
                     AiStudioTab.SCANNER -> {
                         VajehbanCard {
-                            Text(stringResource(Res.string.ai_scan), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(if (onPickScan == null) Res.string.ai_scan else Res.string.scan_short), color = colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
                             Spacer(Modifier.height(6.dp))
-                            Text(stringResource(Res.string.z82_action9), color = colors.textSecondary, fontSize = 12.sp)
+                            Text(stringResource(if (onPickScan == null) Res.string.z82_action9 else Res.string.scan_info),
+                                color = colors.textSecondary, fontSize = 12.sp)
+                            if (onPickScan != null && state.scannerRawText.isBlank()) {
+                                Spacer(Modifier.height(8.dp))
+                                VajehbanPrimaryButton(stringResource(Res.string.scan_pick), {
+                                    onPickScan { result -> viewModel.onIntent(AiStudioIntent.ScannedImage(result)) }
+                                }, Modifier.fillMaxWidth())
+                            }
                             Spacer(Modifier.height(8.dp))
                             VajehbanTextField(
                                 value = state.scannerRawText,

@@ -202,6 +202,8 @@ fun App(
     incomingScreens: kotlinx.coroutines.flow.Flow<Screen>? = null,
     onPickWords: (((String) -> Unit) -> Unit)? = null,
     onPickBook: (((String) -> Unit) -> Unit)? = null,
+    pdfBooks: Boolean = false,
+    onPickScan: (((String) -> Unit) -> Unit)? = null,
     onPermissions: (() -> Unit)? = null,
     onPinWidget: ((String, Boolean) -> Unit)? = null,
     onExport: ((String, String) -> Unit)? = null,
@@ -464,7 +466,9 @@ fun App(
                         )
                         MainTab.LIBRARY -> LibraryScreen(
                             onPickText = onPickBook ?: onPickWords,
-                            epubSupported = onPickBook != null,
+                            epubSupported = onPickBook != null && !pdfBooks,
+                            pdfSupported = pdfBooks,
+                            imageScan = onPickScan != null,
                             onScanPage = { pushOverlay(Screen.AiScanner) },
                             viewModel = library,
                             onStopTts = { tts.stop() },
@@ -609,6 +613,7 @@ fun App(
                             onVoice = { pushOverlay(Screen.Drill("voiceCheck")) },
                         ) else AiStudioScreen(
                         onVoiceChallenge = { pushOverlay(Screen.Drill("speakingChallenge")) },
+                        onPickScan = onPickScan,
                         onUseBookText = if (overlay == Screen.AiScanner && inLibrary &&
                             libraryState.activeCategory == LibraryCategory.IMPORT && libraryState.importBodyDe.isBlank()
                         ) { text ->

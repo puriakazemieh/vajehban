@@ -60,6 +60,8 @@ fun LibraryScreen(
     onPickText: (((String) -> Unit) -> Unit)? = null,
     onScanPage: () -> Unit,
     epubSupported: Boolean = false,
+    pdfSupported: Boolean = false,
+    imageScan: Boolean = false,
     onStopTts: () -> Unit,
     onOpenWordPopup: (String) -> Unit,
     onPlayTts: (String, Float) -> Unit,
@@ -304,9 +306,13 @@ fun LibraryScreen(
                                     SceneImage(Res.drawable.vb_scene_07, 173.dp)
                                     if (!resume) {
                                         if (onPickText != null) StudyListRow(0, VajehbanIcons.Folder,
-                                            stringResource(Res.string.book_file), stringResource(if (epubSupported) Res.string.book_types else Res.string.book_txt), pick)
+                                            stringResource(Res.string.book_file), stringResource(when {
+                                                pdfSupported -> Res.string.book_pdf
+                                                epubSupported -> Res.string.book_types
+                                                else -> Res.string.book_txt
+                                            }), pick)
                                         StudyListRow(1, VajehbanIcons.Scan, stringResource(Res.string.book_scan),
-                                            stringResource(Res.string.book_scandesc), onScanPage)
+                                            stringResource(if (imageScan) Res.string.scan_short else Res.string.book_scandesc), onScanPage)
                                     }
                                     StudyListRow(2, VajehbanIcons.FileText,
                                         stringResource(if (resume) Res.string.book_resume_edit else Res.string.book_paste),

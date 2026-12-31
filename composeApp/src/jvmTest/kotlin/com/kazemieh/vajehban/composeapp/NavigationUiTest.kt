@@ -127,7 +127,13 @@ class NavigationUiTest {
                 val bounds = if (narrow.value) androidx.compose.ui.Modifier.size(320.dp, 640.dp)
                     else androidx.compose.ui.Modifier.fillMaxSize()
                 androidx.compose.foundation.layout.Box(bounds) {
-                    App(incomingScreens = incoming, prepareMicrophone = { microphone.get() }, onPickWords = { it(rows) }, onPickBook = { it(rows) })
+                    App(
+                        incomingScreens = incoming,
+                        prepareMicrophone = { microphone.get() },
+                        onPickWords = { it(rows) },
+                        onPickBook = { it(rows) },
+                        onPickScan = { it("Der Zug fährt nach Berlin.") },
+                    )
                 }
             }
             fun tab(tab: MainTab) = onNodeWithTag("main-tab-${tab.name}")
@@ -948,6 +954,10 @@ class NavigationUiTest {
             awaitText("اسکن صفحه")
             onNodeWithText("اسکن صفحه").performScrollTo().performClick()
             awaitText("انتقال متن به کتاب")
+            onNodeWithText("انتخاب تصویر صفحه").performScrollTo().performClick()
+            awaitText("Der Zug fährt nach Berlin.")
+            onNodeWithText("انتخاب تصویر صفحه").assertDoesNotExist()
+            captureThemes("scanReview")
             onNode(hasSetTextAction()).performTextReplacement("Kapitel 1: Die Reise")
             onNodeWithText("انتقال متن به کتاب").performScrollTo().performClick()
             awaitText("عنوان متن")

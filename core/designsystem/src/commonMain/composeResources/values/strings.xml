@@ -1179,4 +1179,10 @@
     <string name="book_edit">ویرایش متن</string>
     <string name="book_types">EPUB متنی یا TXT با کدگذاری UTF-8</string>
     <string name="book_read_failed">کتاب خوانده نشد. فایل TXT یا EPUB متنی بدون قفل انتخاب کن. حجم EPUB تا ۸ مگابایت و متن تا ۱ مگابایت است.</string>
+    <string name="book_pdf">PDF متنی یا TXT با کدگذاری UTF-8</string>
+    <string name="book_pdf_error">متن خوانده نشد. PDF متنی بدون قفل تا ۱۶ مگابایت و ۵۰۰ صفحه یا TXT انتخاب کن. متن نهایی باید کمتر از یک مگابایت باشد.</string>
+    <string name="scan_error">متن آلمانی خوانده نشد. تصویر واضح‌تری تا ۱۶ مگابایت انتخاب کن.</string>
+    <string name="scan_pick">انتخاب تصویر صفحه</string>
+    <string name="scan_info">متن آلمانی از تصویر انتخابی روی همین دستگاه خوانده می‌شود. قبل از استخراج واژه‌ها متن را بررسی کن.</string>
+    <string name="scan_short">تشخیص متن آلمانی از تصویر</string>
 </resources>
