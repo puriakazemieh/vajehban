@@ -422,18 +422,29 @@ fun LibraryScreen(
                     com.kazemieh.vajehban.designsystem.components.TabHeading(
                         stringResource(Res.string.tab_library), stringResource(Res.string.reader_saved)
                     ) { viewModel.onIntent(LibraryIntent.OpenPersonal) }
-                    VajehbanTextField(
-                        state.resourceQuery,
-                        { viewModel.onIntent(LibraryIntent.ResourceQueryChanged(it)) },
-                        stringResource(Res.string.lib_find),
-                        search = true, clearLabel = stringResource(Res.string.dict_reset),
-                    )
                     val needle = resourceKey(state.resourceQuery)
                     fun matches(text: String) = resourceKey(text).contains(needle, ignoreCase = true)
                     val visible = tiles.filter { matches(it.title) || matches(it.subtitle) }
                     val personal = matches(stringResource(Res.string.reader_saved)) ||
                         matches(stringResource(Res.string.lib_personal))
                     val media = matches(stringResource(Res.string.lib_media))
+                    VajehbanTextField(
+                        state.resourceQuery,
+                        { viewModel.onIntent(LibraryIntent.ResourceQueryChanged(it)) },
+                        stringResource(Res.string.lib_find),
+                        search = true, clearLabel = stringResource(Res.string.dict_reset),
+                        onSearchSubmit = {
+                            // Do not guess when more than one destination matches the query.
+                            val matches = visible.size + listOf(personal, media).count { it }
+                            if (needle.isNotBlank() && matches == 1) {
+                                viewModel.onIntent(when {
+                                    personal -> LibraryIntent.OpenPersonal
+                                    media -> LibraryIntent.OpenCategory(LibraryCategory.MEDIA)
+                                    else -> LibraryIntent.OpenCategory(visible.single().category)
+                                })
+                            }
+                        },
+                    )
                     if (visible.isEmpty() && !personal && !media) Text(stringResource(Res.string.library_no_match), color = colors.muted)
                     visible.chunked(2).forEach { pair ->
                         Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),

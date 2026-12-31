@@ -384,6 +384,7 @@ fun VajehbanTextField(
     inputDirection: androidx.compose.ui.text.style.TextDirection = androidx.compose.ui.text.style.TextDirection.Content,
     search: Boolean = false,
     clearLabel: String? = null,
+    onSearchSubmit: (() -> Unit)? = null,
     fieldIcon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     trailingAction: (@Composable () -> Unit)? = null,
 ) {
@@ -410,7 +411,10 @@ fun VajehbanTextField(
         keyboardOptions = if (search && singleLine) androidx.compose.foundation.text.KeyboardOptions(
             imeAction = androidx.compose.ui.text.input.ImeAction.Search,
         ) else androidx.compose.foundation.text.KeyboardOptions.Default,
-        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { focus.clearFocus() }),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = {
+            focus.clearFocus()
+            onSearchSubmit?.invoke()
+        }),
         textStyle = androidx.compose.material3.MaterialTheme.typography.bodyLarge.copy(
             textDirection = inputDirection,
             fontWeight = if (search) FontWeight.Medium else androidx.compose.material3.MaterialTheme.typography.bodyLarge.fontWeight,

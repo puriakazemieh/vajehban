@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import com.kazemieh.vajehban.domain.usecase.observeTimedCards
 
 data class WeeklyBarUi(val label: String, val heightFraction: Float, val isToday: Boolean = false)
 data class LeagueRowUi(val rank: Int, val name: String, val xp: Int, val isMe: Boolean = false)
@@ -92,19 +93,17 @@ class HomeViewModel(
     init {
         viewModelScope.launch {
             val coreFlow = combine(
-                leitnerRepository.observeAllCards(),
+                leitnerRepository.observeTimedCards { Clock.System.now().toEpochMilliseconds() },
                 wordBagRepository.observeBagWords(),
                 statsRepository.observeStreak(),
                 statsRepository.observeGamification(),
                 leitnerRepository.observeAccuracyPercent(),
             ) { cards, bag, streak, gam, accuracy ->
-                HomeDbSnapshot(cards, bag.size, streak, gam, accuracy)
+                HomeDbSnapshot(cards.cards, cards.summary.totalDue, bag.size, streak, gam, accuracy)
             }
             combine(coreFlow, preferences.snapshot, statsRepository.observeRecentDailyStats(7)) { dbSnap, prefs, recent ->
                 val week = com.kazemieh.vajehban.domain.usecase.activityWindow(recent, 7)
                 val peak = week.maxOf { it.xp }.coerceAtLeast(1)
-                val now = Clock.System.now().toEpochMilliseconds()
-                val dueCount = dbSnap.cards.count { it.card.dueAtMillis <= now }
                 _state.value.copy(
                     isLoading = false,
                     userName = prefs.userName,
@@ -120,7 +119,7 @@ class HomeViewModel(
                     weeklyBars = week.map { day ->
                         WeeklyBarUi(day.date.takeLast(2).toFa(), day.xp.toFloat() / peak, day == week.last())
                     },
-                    dueToday = dueCount,
+                    dueToday = dbSnap.totalDue,
                     totalWords = dbSnap.cards.size,
                     dailyWord = dailyWord(dbSnap.cards.map { it.word }),
                     bagWordCount = dbSnap.bagCount,
@@ -157,6 +156,7 @@ class HomeViewModel(
 
 private data class HomeDbSnapshot(
     val cards: List<com.kazemieh.vajehban.common.model.WordWithCard>,
+    val totalDue: Int,
     val bagCount: Int,
     val streak: com.kazemieh.vajehban.common.model.StreakInfo,
     val gam: com.kazemieh.vajehban.common.model.GamificationProfile,

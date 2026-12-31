@@ -32,10 +32,68 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.launch
+import com.kazemieh.vajehban.domain.usecase.observeTimedCards
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class LeitnerUseCasesTest {
+    @Test
+    fun localDayChangesEvenWhenNoCardIsScheduled() = runTest {
+        val tomorrow = LocalDate(2026, 12, 31)
+        val midnight = tomorrow.atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+        val dates = fakeLeitnerRepo.observeTimedCards { midnight - 250 + testScheduler.currentTime }
+            .take(2).map { it.date }.toList()
+        assertEquals(listOf(LocalDate(2026, 12, 30), tomorrow), dates)
+        assertEquals(250L, testScheduler.currentTime)
+    }
+
+    @Test
+    fun dueCountChangesAtDeadlineWithoutDatabaseWrites() = runTest {
+        wordsFlow.value = listOf(Word(id = 1, de = "See", fa = "دریاچه"), Word(id = 2, de = "Tag", fa = "روز"))
+        cardsFlow.value = mapOf(
+            1L to LeitnerCardSnapshot(1, box = 2, dueAtMillis = 1100),
+            2L to LeitnerCardSnapshot(2, box = 5, dueAtMillis = 1100),
+        )
+        val states = ObserveLeitnerBoxesUseCase(fakeLeitnerRepo).invoke { testScheduler.currentTime }.take(2).toList()
+        assertEquals(1100L, testScheduler.currentTime)
+        assertEquals(listOf(0, 2), states.map { it.totalDue })
+        assertEquals(1, states.last().dueCounts[2])
+        assertEquals(1, states.last().dueCounts[5])
+    }
+
+    @Test
+    fun replacingCardCancelsOldDeadlineAndClockRollbackRecomputesDue() = runTest {
+        wordsFlow.value = listOf(Word(id = 1, de = "See", fa = "دریاچه"))
+        cardsFlow.value = mapOf(1L to LeitnerCardSnapshot(1, dueAtMillis = 500))
+        var offset = 0L
+        val counts = mutableListOf<Int>()
+        backgroundScope.launch {
+            ObserveLeitnerBoxesUseCase(fakeLeitnerRepo).invoke { testScheduler.currentTime + offset }
+                .collect { counts += it.totalDue }
+        }
+        runCurrent()
+        fakeLeitnerRepo.saveCard(LeitnerCardSnapshot(1, dueAtMillis = 900))
+        advanceTimeBy(899)
+        runCurrent()
+        assertEquals(listOf(0), counts)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf(0, 1), counts)
+        offset = -60_000L
+        advanceTimeBy(59_100)
+        runCurrent()
+        assertEquals(listOf(0, 1, 0), counts)
+    }
+
     private val wordsFlow = MutableStateFlow<List<Word>>(emptyList())
     private val cardsFlow = MutableStateFlow<Map<Long, LeitnerCardSnapshot>>(emptyMap())
     private val bagFlow = MutableStateFlow<List<BagWordItem>>(emptyList())

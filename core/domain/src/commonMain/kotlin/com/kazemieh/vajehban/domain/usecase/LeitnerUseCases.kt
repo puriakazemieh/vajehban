@@ -15,7 +15,14 @@ import com.kazemieh.vajehban.domain.repository.WordBagRepository
 import com.kazemieh.vajehban.domain.repository.WordRepository
 import com.kazemieh.vajehban.leitner.FiveBoxLeitnerScheduler
 import com.kazemieh.vajehban.leitner.LeitnerScheduler
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.koin.dsl.module
@@ -28,22 +35,56 @@ data class LeitnerBoxSummary(
     val box5Count: Int,
 )
 
+data class TimedLeitnerCards(
+    val cards: List<WordWithCard>,
+    val summary: LeitnerBoxSummary,
+    val date: LocalDate,
+)
+
+/**
+ * Observe a single database subscription. A replacement snapshot cancels the
+ * previous alarm. Recheck the wall clock after sleep or a clock/zone change.
+ */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+fun LeitnerRepository.observeTimedCards(nowMillis: () -> Long): Flow<TimedLeitnerCards> =
+    observeAllCards().transformLatest { cards ->
+        val counts = (1..5).associateWith { box -> cards.count { it.card.box == box } }
+        var previousDue: Long? = null
+        var nextDue: Long? = null
+        var lastDate: LocalDate? = null
+        while (true) {
+            val now = nowMillis()
+            val date = Instant.fromEpochMilliseconds(now).toLocalDateTime(TimeZone.currentSystemDefault()).date
+            if (date != lastDate || previousDue?.let { now < it } == true || nextDue?.let { now >= it } == true) {
+                previousDue = null
+                nextDue = null
+                val dues = (1..5).associateWith { 0 }.toMutableMap()
+                for ((_, card) in cards) {
+                    val due = card.dueAtMillis
+                    if (due <= now) {
+                        previousDue = maxOf(previousDue ?: due, due)
+                        if (card.box in dues) dues[card.box] = dues.getValue(card.box) + 1
+                    } else {
+                        nextDue = minOf(nextDue ?: due, due)
+                    }
+                }
+                val summary = LeitnerBoxSummary(counts, dues, cards.size, dues.values.sum(), counts.getValue(5))
+                emit(TimedLeitnerCards(cards, summary, date))
+                lastDate = date
+            }
+            // Cap long waits for platform timer limits and manual clock changes.
+            val minute = 60_000L
+            val nextMinute = minute - now.mod(minute)
+            val remaining = nextDue?.let { it - now }?.takeIf { it > 0 } ?: nextMinute
+            delay(minOf(nextMinute, remaining))
+        }
+    }.distinctUntilChanged()
+
 class ObserveLeitnerBoxesUseCase(
     private val leitnerRepository: LeitnerRepository,
 ) {
     operator fun invoke(nowMillisProvider: () -> Long): Flow<LeitnerBoxSummary> =
-        leitnerRepository.observeAllCards().map { all ->
-            val now = nowMillisProvider()
-            val counts = (1..5).associateWith { box -> all.count { it.card.box == box } }
-            val dues = (1..5).associateWith { box -> all.count { it.card.box == box && it.card.dueAtMillis <= now } }
-            LeitnerBoxSummary(
-                boxCounts = counts,
-                dueCounts = dues,
-                totalWords = all.size,
-                totalDue = dues.values.sum(),
-                box5Count = counts[5] ?: 0,
-            )
-        }
+        leitnerRepository.observeTimedCards(nowMillisProvider).map { it.summary }.distinctUntilChanged()
 }
 
 class BuildTodayReviewQueueUseCase(
