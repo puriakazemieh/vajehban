@@ -1121,4 +1121,7 @@
     <string name="lesson_retry_review">تمرین اشتباه‌ها و نشان‌دارها</string>
     <string name="coach_restore_draft">بازگرداندن متن قبلی</string>
     <string name="tts_failed">پخش تلفظ انجام نشد. صدای آلمانی دستگاه را بررسی کن.</string>
+    <string name="drill_fill_gap">جای خالی را پر کن</string>
+    <string name="drill_pick_article">حرف تعریف مناسب را انتخاب کن</string>
+    <string name="drill_pick_verb">فعل مناسب را انتخاب کن</string>
 </resources>

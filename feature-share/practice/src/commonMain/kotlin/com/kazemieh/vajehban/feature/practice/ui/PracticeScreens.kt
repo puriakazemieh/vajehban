@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -305,197 +309,211 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
         )
 
         val practiceScroll = androidx.compose.runtime.key(state.currentIndex, state.isDone) { rememberScrollState() }
-        Column(
-            modifier = Modifier
-                .weight(1f).fillMaxWidth()
-                .verticalScroll(practiceScroll)
-                .padding(horizontal = 18.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            when (state.drillType) {
-                "situations", "everyday" -> {
-                    val daily = state.drillType == "everyday"
-                    if (daily || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
-                        stringResource(Res.string.dr9_find), Modifier.fillMaxWidth(), search = true, clearLabel = stringResource(Res.string.dict_clear))
-                    if (daily) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            (listOf<String?>(null) + dailyBands.values.distinct()).forEach { level ->
-                                val selected = state.packLevel == level
-                                Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                                    .background(if (selected) colors.primary else colors.secondary)
-                                    .selectable(selected, role = Role.Tab) { viewModel.onIntent(PracticeIntent.FilterPacks(level)) }
-                                    .heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
-                                    Text(level ?: stringResource(Res.string.drill_all),
-                                        color = if (selected) Color.White else colors.muted, fontWeight = FontWeight.Bold)
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val stretch = !state.isDone && !state.isAnswered && state.drillType in confirmTypes
+            val questionHeight = if (stretch) (maxHeight - 16.dp).coerceAtLeast(0.dp) else 0.dp
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(practiceScroll)
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                when (state.drillType) {
+                    "situations", "everyday" -> {
+                        val daily = state.drillType == "everyday"
+                        if (daily || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
+                            stringResource(Res.string.dr9_find), Modifier.fillMaxWidth(), search = true, clearLabel = stringResource(Res.string.dict_clear))
+                        if (daily) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                (listOf<String?>(null) + dailyBands.values.distinct()).forEach { level ->
+                                    val selected = state.packLevel == level
+                                    Box(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                                        .background(if (selected) colors.primary else colors.secondary)
+                                        .selectable(selected, role = Role.Tab) { viewModel.onIntent(PracticeIntent.FilterPacks(level)) }
+                                        .heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
+                                        Text(level ?: stringResource(Res.string.drill_all),
+                                            color = if (selected) Color.White else colors.muted, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }
-                    }
-                    SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 193.dp else 161.dp)
-                    if (!daily) Text(stringResource(Res.string.p48_migration), color = colors.ink)
-                    val packs = situationList(daily, state.packLevel, state.search)
-                    if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
-                    val prompt = stringResource(Res.string.dr9_meaning)
-                    packs.forEachIndexed { index, pack ->
-                        val (ink, tint) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
-                            colors.orange to colors.amber, colors.pink to colors.rose)[index % 4]
-                        VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
-                            onClick = { viewModel.onIntent(PracticeIntent.ExpandPack(pack.id)) }) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Box(Modifier.size(44.dp).background(tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                                    Icon(when {
-                                        daily -> VajehbanIcons.Chat
-                                        pack.id == "sp_housing" -> VajehbanIcons.TabHome
-                                        pack.id == "sp_job" -> VajehbanIcons.Bag
-                                        pack.id == "sp_doctor" -> VajehbanIcons.Chat
-                                        else -> VajehbanIcons.TabLibrary
-                                    }, null, tint = ink)
+                        SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 193.dp else 161.dp)
+                        if (!daily) Text(stringResource(Res.string.p48_migration), color = colors.ink)
+                        val packs = situationList(daily, state.packLevel, state.search)
+                        if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
+                        val prompt = stringResource(Res.string.dr9_meaning)
+                        packs.forEachIndexed { index, pack ->
+                            val (ink, tint) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
+                                colors.orange to colors.amber, colors.pink to colors.rose)[index % 4]
+                            VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp,
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
+                                onClick = { viewModel.onIntent(PracticeIntent.ExpandPack(pack.id)) }) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    Box(Modifier.size(44.dp).background(tint, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                                        Icon(when {
+                                            daily -> VajehbanIcons.Chat
+                                            pack.id == "sp_housing" -> VajehbanIcons.TabHome
+                                            pack.id == "sp_job" -> VajehbanIcons.Bag
+                                            pack.id == "sp_doctor" -> VajehbanIcons.Chat
+                                            else -> VajehbanIcons.TabLibrary
+                                        }, null, tint = ink)
+                                    }
+                                    Column(Modifier.weight(1f)) {
+                                        val topic = if (daily) dailyTopics[pack.id] else null
+                                        Text(topic?.first ?: pack.title.substringBefore(" ("), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                        val count = stringResource(Res.string.p48_count, pack.words.size.toFa())
+                                        Text(if (topic != null && pack.id != state.expanded) topic.second else if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
+                                            color = colors.muted, fontSize = 13.sp)
+                                    }
+                                    Icon(if (pack.id == state.expanded) VajehbanIcons.Close else VajehbanIcons.Next, null,
+                                        Modifier.size(18.dp), tint = colors.muted)
                                 }
-                                Column(Modifier.weight(1f)) {
-                                    val topic = if (daily) dailyTopics[pack.id] else null
-                                    Text(topic?.first ?: pack.title.substringBefore(" ("), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                    val count = stringResource(Res.string.p48_count, pack.words.size.toFa())
-                                    Text(if (topic != null && pack.id != state.expanded) topic.second else if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
-                                        color = colors.muted, fontSize = 13.sp)
-                                }
-                                Icon(if (pack.id == state.expanded) VajehbanIcons.Close else VajehbanIcons.Next, null,
-                                    Modifier.size(18.dp), tint = colors.muted)
-                            }
-                            if (pack.id == state.expanded) {
-                                pack.words.forEach { (de, fa, article) ->
-                                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text(fa, color = colors.muted, modifier = Modifier.weight(1f))
-                                        BidiText(listOfNotNull(article, de).joinToString(" "), color = colors.ink, fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.weight(1f))
-                                        androidx.compose.material3.IconButton({ viewModel.onIntent(PracticeIntent.Speak(de)) }) {
-                                            Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.brand)
+                                if (pack.id == state.expanded) {
+                                    pack.words.forEach { (de, fa, article) ->
+                                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Text(fa, color = colors.muted, modifier = Modifier.weight(1f))
+                                            BidiText(listOfNotNull(article, de).joinToString(" "), color = colors.ink, fontWeight = FontWeight.Bold,
+                                                modifier = Modifier.weight(1f))
+                                            androidx.compose.material3.IconButton({ viewModel.onIntent(PracticeIntent.Speak(de)) }) {
+                                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.brand)
+                                            }
                                         }
                                     }
+                                    if (state.failedPack == pack.id) Text(stringResource(Res.string.pack_error), color = colors.error)
+                                    VajehbanSecondaryButton(stringResource(when {
+                                        pack.id in state.savedPacks -> Res.string.pack_saved
+                                        state.savingPack == pack.id -> Res.string.d41_saving
+                                        else -> Res.string.dr9_add
+                                    }), { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) }, Modifier.fillMaxWidth(),
+                                        enabled = state.savingPack == null && pack.id !in state.savedPacks, height = 54.dp)
+                                    Spacer(Modifier.height(8.dp))
+                                    VajehbanPrimaryButton(stringResource(Res.string.dr9_pack),
+                                        { viewModel.onIntent(PracticeIntent.DrillWords(pack.words, prompt)) }, Modifier.fillMaxWidth())
                                 }
-                                if (state.failedPack == pack.id) Text(stringResource(Res.string.pack_error), color = colors.error)
-                                VajehbanSecondaryButton(stringResource(when {
-                                    pack.id in state.savedPacks -> Res.string.pack_saved
-                                    state.savingPack == pack.id -> Res.string.d41_saving
-                                    else -> Res.string.dr9_add
-                                }), { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) }, Modifier.fillMaxWidth(),
-                                    enabled = state.savingPack == null && pack.id !in state.savedPacks, height = 54.dp)
-                                Spacer(Modifier.height(8.dp))
-                                VajehbanPrimaryButton(stringResource(Res.string.dr9_pack),
-                                    { viewModel.onIntent(PracticeIntent.DrillWords(pack.words, prompt)) }, Modifier.fillMaxWidth())
                             }
                         }
                     }
-                }
-                "sentenceDaily" -> {
-                    state.arrangeItems.firstOrNull()?.let { sentence ->
-                        val german = sentence.tokens.joinToString(" ")
-                        SceneImage(Res.drawable.vb_scene_01, 176.dp)
-                        BidiText(german, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 23.sp,
-                            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
-                        Text(sentence.fa, color = colors.muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-                        VajehbanSecondaryButton(stringResource(Res.string.dr9_repeat),
-                            { viewModel.onIntent(PracticeIntent.Speak(german)) }, Modifier.fillMaxWidth())
-                        Text(stringResource(Res.string.dr9_make), color = colors.ink, fontWeight = FontWeight.Bold)
-                        VajehbanTextField(state.sentenceDraft, { viewModel.onIntent(PracticeIntent.DailyDraft(it)) },
-                            sentence.tokens.firstOrNull().orEmpty() + " …", Modifier.fillMaxWidth(), singleLine = false,
-                            inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
-                        VajehbanPrimaryButton(stringResource(Res.string.review_speak),
-                            { viewModel.onIntent(PracticeIntent.Speak(state.sentenceDraft)) }, Modifier.fillMaxWidth(),
-                            enabled = state.sentenceDraft.isNotBlank())
+                    "sentenceDaily" -> {
+                        state.arrangeItems.firstOrNull()?.let { sentence ->
+                            val german = sentence.tokens.joinToString(" ")
+                            SceneImage(Res.drawable.vb_scene_01, 176.dp)
+                            BidiText(german, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 23.sp,
+                                fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
+                            Text(sentence.fa, color = colors.muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                            VajehbanSecondaryButton(stringResource(Res.string.dr9_repeat),
+                                { viewModel.onIntent(PracticeIntent.Speak(german)) }, Modifier.fillMaxWidth())
+                            Text(stringResource(Res.string.dr9_make), color = colors.ink, fontWeight = FontWeight.Bold)
+                            VajehbanTextField(state.sentenceDraft, { viewModel.onIntent(PracticeIntent.DailyDraft(it)) },
+                                sentence.tokens.firstOrNull().orEmpty() + " …", Modifier.fillMaxWidth(), singleLine = false,
+                                inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
+                            VajehbanPrimaryButton(stringResource(Res.string.review_speak),
+                                { viewModel.onIntent(PracticeIntent.Speak(state.sentenceDraft)) }, Modifier.fillMaxWidth(),
+                                enabled = state.sentenceDraft.isNotBlank())
+                        }
                     }
-                }
 
-                else -> {
-                    if (state.isDone) {
-                        if (state.drillType == "mistakes" && state.mcItems.isEmpty()) {
-                            EmptyStateDashed(message = stringResource(Res.string.practice_no_mistakes), actionLabel = stringResource(Res.string.review_back), onAction = { viewModel.onIntent(PracticeIntent.Close) })
+                    else -> {
+                        if (state.isDone) {
+                            if (state.drillType == "mistakes" && state.mcItems.isEmpty()) {
+                                EmptyStateDashed(message = stringResource(Res.string.practice_no_mistakes), actionLabel = stringResource(Res.string.review_back), onAction = { viewModel.onIntent(PracticeIntent.Close) })
+                            } else {
+                                DrillDoneCard(
+                                    score = state.score,
+                                    total = state.mcItems.size,
+                                    onRetry = { viewModel.onIntent(PracticeIntent.StartDrill(state.drillType)) },
+                                    onClose = { viewModel.onIntent(PracticeIntent.Close) },
+                                )
+                            }
                         } else {
-                            DrillDoneCard(
-                                score = state.score,
-                                total = state.mcItems.size,
-                                onRetry = { viewModel.onIntent(PracticeIntent.StartDrill(state.drillType)) },
-                                onClose = { viewModel.onIntent(PracticeIntent.Close) },
-                            )
-                        }
-                    } else {
-                        val item = state.mcItems.getOrNull(state.currentIndex)
-                        if (item != null) {
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(stringResource(when (state.drillType) {
-                                    "numbers" -> Res.string.z100_task
-                                    "imageMatch" -> Res.string.z104_pick
-                                    else -> Res.string.z100_pick
-                                }),
-                                    Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
-                                Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.mcItems.size.toFa()), color = colors.brand)
-                            }
-                            ExamProgressBar((state.currentIndex + 1).toFloat() / state.mcItems.size.coerceAtLeast(1))
-                            VajehbanCard(backgroundColor = colors.lavender, borderColor = colors.lavender) {
-                                val scene = when (state.drillType) {
-                                    "prep", "mistakes" -> Res.drawable.vb_scene_05
-                                    "cases" -> Res.drawable.vb_scene_11
-                                    "collocations" -> Res.drawable.vb_scene_10
-                                    "numbers", "cloze" -> Res.drawable.vb_scene_01
-                                    else -> null
-                                }
-                                if (scene != null) SceneImage(scene, 145.dp)
-                                if (state.drillType == "imageMatch") {
-                                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                                        WordIllustration(item.germanKey, if (maxWidth < 285.dp) 96.dp else 145.dp)
+                            val item = state.mcItems.getOrNull(state.currentIndex)
+                            if (item != null) {
+                                QuestionColumn(questionHeight) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                        Text(stringResource(when (state.drillType) {
+                                            "prep", "cloze" -> Res.string.drill_fill_gap
+                                            "cases" -> Res.string.drill_pick_article
+                                            "collocations" -> Res.string.drill_pick_verb
+                                            "numbers" -> Res.string.z100_task
+                                            "imageMatch" -> Res.string.z104_pick
+                                            else -> Res.string.z100_pick
+                                        }),
+                                            Modifier.weight(1f), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(Res.string.review_queue_position, (state.currentIndex + 1).toFa(), state.mcItems.size.toFa()), color = colors.brand, fontSize = 13.sp)
+                                    }
+                                    ExamProgressBar((state.currentIndex + 1).toFloat() / state.mcItems.size.coerceAtLeast(1))
+                                    Column(
+                                        Modifier.fillMaxWidth().layoutId(QuestionPart.Prompt)
+                                            .background(colors.lavender, RoundedCornerShape(20.dp)).padding(20.dp),
+                                        verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                    ) {
+                                        val scene = when (state.drillType) {
+                                            "prep", "mistakes" -> Res.drawable.vb_scene_05
+                                            "cases" -> Res.drawable.vb_scene_11
+                                            "collocations" -> Res.drawable.vb_scene_10
+                                            "numbers", "cloze" -> Res.drawable.vb_scene_01
+                                            else -> null
+                                        }
+                                        if (scene != null) SceneImage(scene, 145.dp)
+                                        if (state.drillType == "imageMatch") {
+                                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                                                WordIllustration(item.germanKey, if (maxWidth < 285.dp) 96.dp else 145.dp)
+                                            }
+                                        }
+                                        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            BidiText(
+                                                text = if (state.drillType == "imageMatch") stringResource(Res.string.z104_what) else item.prompt,
+                                                color = colors.textPrimary,
+                                                fontSize = 24.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                textAlign = TextAlign.Center,
+                                            )
+                                            if (state.drillType !in setOf("numbers", "imageMatch") || state.isAnswered) Text(item.subtitle, color = colors.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
+                                            item.audioText?.let { aud ->
+                                                VajehbanSecondaryButton(text = stringResource(Res.string.dr9_repeat), onClick = { viewModel.onIntent(PracticeIntent.Speak(aud)) }, height = 36.dp)
+                                            }
+                                        }
+                                    }
+                                    val confirm = state.drillType in confirmTypes
+                                    Column(
+                                        modifier = if (confirm) Modifier.fillMaxWidth().selectableGroup() else Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        item.options.forEachIndexed { idx, opt ->
+                                            AnswerChoice(idx, state.selectedOpt, item.correctIndex.takeIf { state.isAnswered },
+                                                enabled = !state.isAnswered, radio = confirm, showLabel = true,
+                                                onSelect = { viewModel.onIntent(PracticeIntent.SelectOption(idx)) }) {
+                                                val fg = if (state.drillType == "gender" && !state.isAnswered) colors.genderColor(opt) else colors.ink
+                                                BidiText(opt, color = fg, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                                                    textAlign = TextAlign.Center)
+                                            }
+                                        }
+                                    }
+                                    if (state.isAnswered && state.drillType != "speed") {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(colors.brandTint)
+                                                .padding(12.dp),
+                                        ) {
+                                            if (state.drillType in grammarLabels) {
+                                                BidiText(item.explanationFa, Modifier.fillMaxWidth(), color = colors.brand,
+                                                    textAlign = TextAlign.Left, fontSize = 17.sp)
+                                            } else Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)
+                                        }
+                                        if (!confirm) VajehbanDarkButton(text = stringResource(Res.string.rv_next),
+                                            onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
                                     }
                                 }
-                                Column(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    BidiText(
-                                        text = if (state.drillType == "imageMatch") stringResource(Res.string.z104_what) else item.prompt,
-                                        color = colors.textPrimary,
-                                        fontSize = 24.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        textAlign = TextAlign.Center,
-                                    )
-                                    if (state.drillType !in setOf("numbers", "imageMatch") || state.isAnswered) Text(item.subtitle, color = colors.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
-                                    item.audioText?.let { aud ->
-                                        VajehbanSecondaryButton(text = stringResource(Res.string.dr9_repeat), onClick = { viewModel.onIntent(PracticeIntent.Speak(aud)) }, height = 36.dp)
-                                    }
-                                }
-                            }
-                            val confirm = state.drillType in confirmTypes
-                            Column(
-                                modifier = if (confirm) Modifier.fillMaxWidth().selectableGroup() else Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(14.dp),
-                            ) {
-                                item.options.forEachIndexed { idx, opt ->
-                                    AnswerChoice(idx, state.selectedOpt, item.correctIndex.takeIf { state.isAnswered },
-                                        enabled = !state.isAnswered, radio = confirm, showLabel = true,
-                                        onSelect = { viewModel.onIntent(PracticeIntent.SelectOption(idx)) }) {
-                                        val fg = if (state.drillType == "gender" && !state.isAnswered) colors.genderColor(opt) else colors.ink
-                                        BidiText(opt, color = fg, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-                                            textAlign = TextAlign.Center)
-                                    }
-                                }
-                            }
-                            if (state.isAnswered && state.drillType != "speed") {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(colors.brandTint)
-                                        .padding(12.dp),
-                                ) {
-                                    if (state.drillType in grammarLabels) {
-                                        BidiText(item.explanationFa, Modifier.fillMaxWidth(), color = colors.brand,
-                                            textAlign = TextAlign.Left, fontSize = 17.sp)
-                                    } else Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)
-                                }
-                                if (!confirm) VajehbanDarkButton(text = stringResource(Res.string.rv_next),
-                                    onClick = { viewModel.onIntent(PracticeIntent.Next) }, modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
                 }
+                if (!stretch) Spacer(Modifier.height(16.dp))
             }
-            Spacer(Modifier.height(16.dp))
         }
         if (!state.isDone && state.drillType in confirmTypes && state.currentIndex in state.mcItems.indices) {
             val button = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)
@@ -639,5 +657,29 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
         VajehbanPrimaryButton(stringResource(if (state.isAnswered) Res.string.a39_next else Res.string.a39_check),
             { send(if (state.isAnswered) PracticeIntent.Next else PracticeIntent.CheckArrange) },
             Modifier.fillMaxWidth(), enabled = state.chosenSlots.size == item.tokens.size)
+    }
+}
+
+private enum class QuestionPart { Prompt }
+
+/** Measure the real header and answers first. The prompt can grow beyond its
+ * share for large type because the parent scrolls and the CTA is outside it. */
+@Composable
+private fun QuestionColumn(minHeight: Dp, content: @Composable () -> Unit) {
+    Layout(content = content, modifier = Modifier.fillMaxWidth()) { children, constraints ->
+        val gap = 12.dp.roundToPx()
+        val prompt = children.single { it.layoutId == QuestionPart.Prompt }
+        val loose = constraints.copy(minHeight = 0, minWidth = 0)
+        val others = children.filterNot { it === prompt }.associateWith { it.measure(loose) }
+        val used = others.values.sumOf { it.height } + gap * others.size
+        val card = prompt.measure(loose.copy(minHeight = (minHeight.roundToPx() - used).coerceAtLeast(0)))
+        layout(constraints.maxWidth, used + card.height) {
+            var y = 0
+            for (child in children) {
+                val item = if (child === prompt) card else others.getValue(child)
+                item.placeRelative(0, y)
+                y += item.height + gap
+            }
+        }
     }
 }
