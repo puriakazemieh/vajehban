@@ -736,7 +736,7 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("امروز"),
             examples = listOf(DictExampleSentence("Heute lerne ich zwanzig neue Wörter.", "امروز بیست واژه‌ی جدید یاد می‌گیرم.", "A1")),
         ),
-    ) + transportEntries
+    ) + transportEntries + cafeEntries
 
     fun relatedTo(entry: DictEntryModel): List<DictEntryModel> =
         (entry.relatedLemmas + entry.synonyms + entry.antonyms)

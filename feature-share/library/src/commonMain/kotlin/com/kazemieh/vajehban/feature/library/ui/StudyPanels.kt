@@ -18,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -86,7 +88,7 @@ internal fun LevelChooser(levels: List<String>, selected: String?, send: Send, i
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val count = minOf(4, group.size)
         val width = ((maxWidth - 5.dp * (count - 1)) / count).coerceAtLeast(64.dp)
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             group.forEach { level ->
                 val active = selected == level
                 Box(Modifier.width(width).heightIn(min = 48.dp).clip(RoundedCornerShape(13.dp))
@@ -223,6 +225,7 @@ internal fun PassageControls(
 ) {
     val c = VajehbanTheme.colors
     ExamProgressBar((index + 1f) / count.coerceAtLeast(1))
+    Spacer(Modifier.height(10.dp))
     Row(Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
         Text(stringResource(Res.string.lib_progress, (index + 1).toFa(), count.toFa()), Modifier.weight(1f), color = c.muted, fontSize = 13.sp)
@@ -285,7 +288,7 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
                         color = if (s.loopAbActive) c.inverse else c.muted)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(false, true).forEach { vocabulary ->
                     val active = vocabulary == s.audioWords
                     Text(stringResource(if (vocabulary) Res.string.l42_words else Res.string.l42_text),
@@ -296,9 +299,10 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
             }
             if (s.audioWords) {
                 if (words.isEmpty()) Text(stringResource(Res.string.l42_no_vocab), color = c.muted)
-                words.forEach { StudyExample(it.lemma, it.meaningsFa.first(), play) }
+                words.forEach { StudyExample(listOfNotNull(it.article, it.lemma).joinToString(" "), it.meaningsFa.first(), play) }
             } else item.lines.forEachIndexed { n, (de, fa) ->
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                    .semantics { selected = n in index..end }
                     .background(if (n in index..end) c.lavender else c.surface)
                     .clickable { send(LibraryIntent.Line(n)); play(de, s.audioSpeed) }.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -353,14 +357,15 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
     Column(Modifier.fillMaxSize().imePadding()) {
         DetailHeading(v.title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.v44_full),
             { play(v.subtitles.joinToString(" ") { it.first }, 1f) })
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
             SceneImage(when (v.id) {
                 4L -> Res.drawable.vb_scene_04
                 6L -> Res.drawable.vb_scene_01
                 else -> Res.drawable.vb_scene_03
-            }, 200.dp)
-            Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(18.dp)).padding(12.dp)) {
+            }, 196.dp)
+            Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(Res.string.video_missing), color = c.muted, fontSize = 13.sp)
                 if (v.subtitles.isNotEmpty()) {
                     val index = s.currentLine.coerceIn(v.subtitles.indices)
@@ -369,23 +374,24 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 listOf(Res.string.b43_video, Res.string.b43_word, Res.string.b43_note).forEachIndexed { index, label ->
                     val selected = s.videoSection == index
-                    Text(stringResource(label), Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                    Text(stringResource(label), Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(13.dp))
                         .background(if (selected) c.primary else c.secondary)
                         .selectable(selected, role = Role.Tab) { send(LibraryIntent.VideoSection(index)) }
                         .padding(vertical = 12.dp), textAlign = TextAlign.Center,
-                        color = if (selected) c.inverse else c.muted, fontWeight = FontWeight.Bold)
+                        color = if (selected) c.inverse else c.muted, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 }
             }
             when (s.videoSection) {
                 0 -> {
                     v.subtitles.forEachIndexed { index, (de, fa) ->
-                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
+                        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                            .semantics { selected = s.currentLine == index }
                             .background(if (s.currentLine == index) c.lavender else c.surface)
                             .clickable { send(LibraryIntent.Line(index)); play(de, 1f) }.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     remember(de) { de.readingTokens().toList() }.forEach { token ->
@@ -399,11 +405,18 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                             if (s.videoTranslation) Text(fa, color = c.muted, fontSize = 15.sp)
                         }
                     }
+                    val current = v.subtitles.getOrNull(s.currentLine)
+                    val term = remember(current) {
+                        current?.let { localWords(listOf(it)).firstOrNull { entry -> entry.article != null } }
+                    }
+                    if (term != null) {
+                        StudyExample(listOfNotNull(term.article, term.lemma).joinToString(" "), term.meaningsFa.first(), play)
+                    }
                     Text(v.descFa, color = c.muted)
                 }
                 1 -> {
                     if (words.isEmpty()) Text(stringResource(Res.string.l42_no_vocab), color = c.muted)
-                    words.forEach { StudyExample(it.lemma, it.meaningsFa.first(), play) }
+                    words.forEach { StudyExample(listOfNotNull(it.article, it.lemma).joinToString(" "), it.meaningsFa.first(), play) }
                 }
                 else -> {
                     VajehbanTextField(draft, { send(LibraryIntent.VideoDraft(it)) }, stringResource(Res.string.b43_note_hint),

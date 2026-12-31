@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -129,7 +130,13 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val scroll = rememberScrollState()
-                    Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll),
+                    if (study || mode == ChapterMode.Quiz) {
+                        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                            QuestionColumn(maxHeight, Modifier.fillMaxSize().verticalScroll(scroll), spacing = 14.dp) {
+                                ChapterQuestion(state, chapter, send)
+                            }
+                        }
+                    } else Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(scroll),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         when (mode) {
                             ChapterMode.Overview -> {
@@ -157,12 +164,12 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                                 }
                                 chapter.words.forEach { (de, fa, article) ->
                                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.surface)
-                                        .clickable(role = Role.Button) { send(LessonsIntent.Speak(listOfNotNull(article, de).joinToString(" "))) }.padding(14.dp),
-                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text(fa, Modifier.weight(1f), color = c.muted)
-                                        BidiText(listOfNotNull(article, de).joinToString(" "), Modifier.weight(1.3f),
-                                            textAlign = TextAlign.Left, color = c.ink)
-                                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(22.dp), c.brand)
+                                        .clickable(role = Role.Button) { send(LessonsIntent.Speak(listOfNotNull(article, de).joinToString(" "))) }.padding(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        Text(fa, Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
+                                        BidiText(listOfNotNull(article, de).joinToString(" "), Modifier.weight(1.2f),
+                                            textAlign = TextAlign.Left, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.daily_word_speak), Modifier.size(20.dp), c.brand)
                                     }
                                 }
                             }
@@ -175,7 +182,7 @@ internal fun ChapterScreen(state: LessonsState, send: ChapterSend) {
                                 VajehbanSecondaryButton(stringResource(Res.string.book_overview),
                                     { send(LessonsIntent.ChapterBack) }, Modifier.fillMaxWidth())
                             }
-                            else -> ChapterQuestion(state, chapter, send)
+                            else -> Unit
                         }
                     }
                     if (state.vocabSaving) Text(stringResource(Res.string.d41_saving), color = c.muted)
@@ -220,7 +227,7 @@ private fun ChapterQuestion(s: LessonsState, chapter: TextbookChapterUi, send: C
         Text(stringResource(Res.string.review_queue_position, (s.chapterIndex + 1).toFa(), s.chapterLength.toFa()), color = c.brand, fontSize = 13.sp)
     }
     ExamProgressBar((s.chapterIndex + 1f) / s.chapterLength)
-    Column(Modifier.fillMaxWidth().heightIn(min = if (study) 574.dp else if (prompt == null) 270.dp else 338.dp)
+    Column(Modifier.fillMaxWidth().layoutId(QuestionPart.Prompt)
         .background(c.surface, RoundedCornerShape(20.dp)).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
         SceneImage(when (chapter.id) {

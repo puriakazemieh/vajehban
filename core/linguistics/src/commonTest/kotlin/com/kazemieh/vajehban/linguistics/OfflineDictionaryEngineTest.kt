@@ -7,6 +7,19 @@ import kotlin.test.assertTrue
 
 class OfflineDictionaryEngineTest {
     @Test
+    fun cafeNounsResolveFromSubtitlesAndPluralForms() {
+        val engine = OfflineDictionaryEngine
+        for (entry in cafeEntries) {
+            assertEquals(entry.id, engine.lookupExactOrInflected(entry.lemma + "?")?.entry?.id)
+            entry.plural?.let { assertEquals(entry.id, engine.lookupExactOrInflected(it.removePrefix("die "))?.entry?.id) }
+            assertEquals(entry.relatedLemmas, engine.relatedTo(entry).map { it.lemma })
+            assertTrue(entry.examples.isNotEmpty())
+        }
+        assertEquals("Stuhl", engine.lookupExactOrInflected("Stuehle")?.entry?.lemma)
+        assertEquals("Zitrone", engine.search("لیموترش").first().entry.lemma)
+    }
+
+    @Test
     fun railwayTicketIsSearchableInBothLanguagesAndRespectsLevel() {
         val engine = OfflineDictionaryEngine
         assertEquals(listOf("Bahn", "Bahnhof", "Bahnsteig", "Bahnkarte"),

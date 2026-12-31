@@ -1088,7 +1088,13 @@ class NavigationUiTest {
             libraryList("books")
             open(Screen.VideoPlayer(3), "زیرنویس")
             captureThemes("cafeVideo")
+            val teaStart = spoken.size
+            onNodeWithContentDescription("der Tee", substring = true).performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > teaStart }
+            assertEquals("der Tee", spoken.last())
             onNodeWithContentDescription("بخش بعد").performScrollTo().performClick()
+            onNodeWithContentDescription("der Kuchen", substring = true).assertExists()
+            onNodeWithContentDescription("der Tee", substring = true).assertDoesNotExist()
             val subtitleStart = spoken.size
             onNodeWithContentDescription("شنیدن متن زیرنویس").performClick()
             waitUntil(timeoutMillis = 5000) { spoken.size > subtitleStart }
