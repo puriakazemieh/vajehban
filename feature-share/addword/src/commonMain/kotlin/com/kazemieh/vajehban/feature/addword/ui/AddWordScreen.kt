@@ -136,17 +136,17 @@ fun AddWordScreen(
                     }
                 } else Row(
                     modifier = Modifier.selectableGroup().fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     listOf(AddWordTab.MANUAL to stringResource(Res.string.b36_manual), AddWordTab.BULK to stringResource(Res.string.b36_bulk)).forEach { (tab, label) ->
                         val active = state.activeTab == tab
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(13.dp))
                                 .background(if (active) colors.primary else colors.secondary)
                                 .selectable(active, role = Role.Tab) { viewModel.onIntent(AddWordIntent.SetTab(tab)) }
-                                .padding(vertical = 13.dp),
+                                .heightIn(min = 48.dp).padding(vertical = 8.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -184,9 +184,9 @@ fun AddWordScreen(
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(RoundedCornerShape(13.dp))
                                         .background(if (selected) artColor.copy(alpha = 0.16f) else colors.card)
-                                        .border(1.5.dp, if (selected) artColor else colors.border, RoundedCornerShape(10.dp))
+                                        .border(1.5.dp, if (selected) artColor else colors.border, RoundedCornerShape(13.dp))
                                         .selectable(selected, role = Role.RadioButton) { viewModel.onIntent(AddWordIntent.ArticleSelected(art)) }
                                         .heightIn(min = 48.dp).padding(vertical = 10.dp),
                                     contentAlignment = Alignment.Center,
@@ -265,9 +265,9 @@ fun AddWordScreen(
                             val selected = state.selectedCategory == cat
                             Box(
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(13.dp))
                                     .background(if (selected) colors.primary else colors.card)
-                                    .border(1.dp, if (selected) colors.brand else colors.border, RoundedCornerShape(10.dp))
+                                    .border(1.dp, if (selected) colors.brand else colors.border, RoundedCornerShape(13.dp))
                                     .clickable { viewModel.onIntent(AddWordIntent.CategorySelected(cat)) }
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
                             ) {

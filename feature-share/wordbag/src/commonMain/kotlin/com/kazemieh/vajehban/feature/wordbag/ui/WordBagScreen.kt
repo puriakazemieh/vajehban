@@ -183,7 +183,7 @@ fun WordBagScreen(
                     contentPadding = PaddingValues(22.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(Res.string.leitner_due, state.items.size.toFa()), Modifier.weight(1f), color = colors.ink,
-                            fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+                            fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         androidx.compose.material3.TextButton({ send(WordBagIntent.OpenAddToBag) }) {
                             Icon(VajehbanIcons.Add, null, Modifier.size(16.dp), colors.brand)
                             Text(stringResource(Res.string.b36_new), color = colors.brand)
@@ -223,7 +223,7 @@ fun WordBagScreen(
                             if (state.editing) IconButton({ send(WordBagIntent.RemoveWord(item.word.id)) }, enabled = !state.busy) {
                                 Icon(VajehbanIcons.Close, stringResource(Res.string.remove_term, term), tint = colors.error)
                             } else IconButton({ send(WordBagIntent.Pronounce(term)) }) {
-                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, term), tint = colors.brand)
+                                Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, term), Modifier.size(20.dp), tint = colors.brand)
                             }
                         }
                         com.kazemieh.vajehban.designsystem.components.NoteLinks(item.word, notes)
