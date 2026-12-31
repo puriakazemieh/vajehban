@@ -383,8 +383,8 @@ private fun WordDetailView(
                     }
                     action(stringResource(if (isBookmarked) Res.string.dict_unmark else Res.string.dict_bookmark),
                         DictionaryIntent.ToggleBookmark(entry.id))
-                    action(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.home_wordbag_title),
-                        DictionaryIntent.AddToBag(entry), !state.saving && state.savedToBag != true)
+                    action(stringResource(if (state.savedToBag) Res.string.dict_bag_saved else Res.string.home_wordbag_title),
+                        DictionaryIntent.AddToBag(entry), !state.saving && !state.savedToBag)
                     if (panel == EntryPanel.Meaning) {
                         if (entry.conjugation != null) action(stringResource(Res.string.dict_conjugate),
                             DictionaryIntent.Panel(EntryPanel.Conjugation))
@@ -662,8 +662,8 @@ private fun WordDetailView(
                             Text(ex.fa, color = colors.muted, fontSize = 15.sp)
                             if (active) androidx.compose.material3.TextButton(
                                 onClick = { onIntent(DictionaryIntent.AddToBag(entry.copy(examples = listOf(ex)))) },
-                                enabled = !state.saving && state.savedToBag != true,
-                            ) { Text(stringResource(if (state.savedToBag == true) Res.string.dict_bag_saved else Res.string.z91_example), color = colors.brand) }
+                                enabled = !state.saving && !state.savedToBag,
+                            ) { Text(stringResource(if (state.savedToBag) Res.string.dict_bag_saved else Res.string.z91_example), color = colors.brand) }
                         }
                     }
                 } else {
@@ -683,13 +683,13 @@ private fun WordDetailView(
         if (panel == EntryPanel.Context && context.section == ContextSection.Examples && current != null) {
             VajehbanPrimaryButton(
                 stringResource(when (current.de) {
-                    state.savedExample -> Res.string.context_done
+                    in state.savedExamples -> Res.string.context_done
                     state.failedExample -> Res.string.context_retry
                     else -> Res.string.context_card
                 }),
                 { onIntent(DictionaryIntent.SaveExample(current)) },
                 Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
-                enabled = !state.saving && state.savedExample != current.de,
+                enabled = !state.saving && current.de !in state.savedExamples,
             )
         }
         if (panel == EntryPanel.Conjugation) {
@@ -717,10 +717,10 @@ private fun WordDetailView(
         }
         if (panel == EntryPanel.Meaning) {
             VajehbanPrimaryButton(
-                stringResource(if (state.savedToBag == false) Res.string.dict_added else Res.string.dict_add),
+                stringResource(if (state.savedToLeitner) Res.string.dict_added else Res.string.dict_add),
                 { onIntent(DictionaryIntent.AddToLeitner(entry)) },
                 Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
-                enabled = !state.saving && state.savedToBag != false,
+                enabled = !state.saving && !state.savedToLeitner,
             )
         }
     }

@@ -1236,7 +1236,18 @@ class NavigationUiTest {
                     }
                     onNodeWithText("تلاش دوباره").performClick()
                     awaitText("واژه در کیف است")
-                    onNodeWithText("ساخت کارت از مثال").performClick()
+                    sql.execute("CREATE TRIGGER fail_example BEFORE INSERT ON leitner_card BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try {
+                        onNodeWithText("ساخت کارت از مثال").performClick()
+                        awaitText("ذخیره نشد. تلاش دوباره")
+                        sql.executeQuery("SELECT COUNT(*) FROM word WHERE de='Wir warten auf dem Bahnsteig.'").use {
+                            assertTrue(it.next())
+                            assertEquals(0, it.getInt(1))
+                        }
+                    } finally {
+                        sql.execute("DROP TRIGGER fail_example")
+                    }
+                    onNodeWithText("ذخیره نشد. تلاش دوباره").performClick()
                     awaitText("کارت مثال در لایتنر است")
                     onNodeWithText("کارت مثال در لایتنر است").assertIsNotEnabled()
                     // Verify the sentence card and keep it out of the four-card grading fixture below.
@@ -1249,6 +1260,32 @@ class NavigationUiTest {
                         assertEquals("Wir warten auf dem Bahnsteig.", it.getString(1))
                         assertTrue(!it.next())
                     }
+                }
+            }
+            escape()
+            awaitText("افزودن به لایتنر")
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    sql.execute("CREATE TRIGGER fail_card BEFORE INSERT ON leitner_card BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try {
+                        onNodeWithText("افزودن به لایتنر").performClick()
+                        awaitText("ذخیرهٔ واژه انجام نشد")
+                        captureThemes("leitnerSaveError")
+                    } finally {
+                        sql.execute("DROP TRIGGER fail_card")
+                    }
+                    onNodeWithText("تلاش دوباره").performClick()
+                    awaitText("واژه در لایتنر است")
+                    onNodeWithText("واژه در لایتنر است").assertIsNotEnabled()
+                    onNodeWithContentDescription("گزینه‌های واژه").performClick()
+                    onNodeWithText("واژه در کیف است").assertIsNotEnabled()
+                    onNodeWithText("معنی در بافت").performClick()
+                    awaitText("کارت مثال در لایتنر است")
+                    onNodeWithText("واژه در کیف است").assertIsNotEnabled()
+                    captureThemes("bothDestinations")
+                    assertEquals(1, sql.executeUpdate(
+                        "UPDATE leitner_card SET due_at=9223372036854 WHERE word_id IN (SELECT id FROM word WHERE de='Bahnsteig')"
+                    ))
                 }
             }
             escape()

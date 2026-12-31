@@ -32,7 +32,8 @@ data class FailedDictionarySave(val entry: DictEntryModel, val toBag: Boolean)
 data class DictionaryState(
     val saving: Boolean = false,
     val failedSave: FailedDictionarySave? = null,
-    val savedToBag: Boolean? = null,
+    val savedToBag: Boolean = false,
+    val savedToLeitner: Boolean = false,
     val expandedDetails: Boolean = false,
     val related: List<DictEntryModel> = emptyList(),
     val historyOnly: Boolean = false,
@@ -48,7 +49,7 @@ data class DictionaryState(
     val entryTrail: List<Long> = emptyList(),
     val selectedExampleLevel: String? = null,
     val context: ContextFilter = ContextFilter(),
-    val savedExample: String? = null,
+    val savedExamples: Set<String> = emptySet(),
     val failedExample: String? = null,
     val verbPractice: VerbPractice? = null,
     val compoundSaved: Long? = null,
@@ -165,7 +166,8 @@ class DictionaryViewModel(
                     it.copy(selectedEntry = intent.entry, expandedDetails = false,
                         entryTrail = if (previous == null) it.entryTrail else (it.entryTrail + previous).takeLast(32),
                         related = OfflineDictionaryEngine.relatedTo(intent.entry),
-                        savedToBag = null, failedSave = null, selectedExampleLevel = null, context = ContextFilter(),
+                        savedToBag = false, savedToLeitner = false, failedSave = null,
+                        savedExamples = emptySet(), failedExample = null, selectedExampleLevel = null, context = ContextFilter(),
                         panel = EntryPanel.Meaning, verbPractice = null, selectedTenseIndex = 0, recentEntries = recent,
                     )
                 }
@@ -186,7 +188,8 @@ class DictionaryViewModel(
                 it.copy(
                     selectedEntry = previous, entryTrail = it.entryTrail.dropLast(1),
                     related = previous?.let(OfflineDictionaryEngine::relatedTo).orEmpty(),
-                    expandedDetails = false, savedToBag = null, failedSave = null,
+                    expandedDetails = false, savedToBag = false, savedToLeitner = false, failedSave = null,
+                    savedExamples = emptySet(), failedExample = null,
                     selectedExampleLevel = null, selectedTenseIndex = 0,
                 )
             }
@@ -231,7 +234,7 @@ class DictionaryViewModel(
 
     private fun saveExample(example: DictExampleSentence) {
         val current = state.value
-        if (current.saving || current.savedExample == example.de || current.panel != EntryPanel.Context ||
+        if (current.saving || example.de in current.savedExamples || current.panel != EntryPanel.Context ||
             current.selectedEntry?.examples?.contains(example) != true) return
         _state.update { it.copy(saving = true, failedExample = null) }
         viewModelScope.launch {
@@ -240,11 +243,17 @@ class DictionaryViewModel(
                     Word(de = example.de, fa = example.fa), toBag = false,
                     nowMillis = Clock.System.now().toEpochMilliseconds(),
                 )
-                _state.update { it.copy(savedExample = example.de) }
+                _state.update {
+                    if (it.selectedEntry?.id == current.selectedEntry?.id) it.copy(savedExamples = it.savedExamples + example.de)
+                    else it
+                }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                _state.update { it.copy(failedExample = example.de) }
+                _state.update {
+                    if (it.selectedEntry?.id == current.selectedEntry?.id) it.copy(failedExample = example.de)
+                    else it
+                }
             } finally {
                 _state.update { it.copy(saving = false) }
             }
@@ -252,8 +261,11 @@ class DictionaryViewModel(
     }
 
     private fun saveEntry(entry: DictEntryModel, toBag: Boolean, compound: Boolean = false) {
-        if (_state.value.saving) return
-        _state.update { it.copy(saving = true, failedSave = null, savedToBag = null, compoundFailed = null) }
+        val current = state.value
+        if (current.saving) return
+        if (!compound && current.selectedEntry?.id == entry.id &&
+            (if (toBag) current.savedToBag else current.savedToLeitner)) return
+        _state.update { it.copy(saving = true, failedSave = null, compoundFailed = null) }
         viewModelScope.launch {
             try {
                 val now = Clock.System.now().toEpochMilliseconds()
@@ -276,7 +288,7 @@ class DictionaryViewModel(
                 _state.update {
                     when {
                         compound -> it.copy(compoundSaved = entry.id)
-                        it.selectedEntry?.id == entry.id -> it.copy(savedToBag = toBag)
+                        it.selectedEntry?.id == entry.id -> if (toBag) it.copy(savedToBag = true) else it.copy(savedToLeitner = true)
                         else -> it
                     }
                 }
