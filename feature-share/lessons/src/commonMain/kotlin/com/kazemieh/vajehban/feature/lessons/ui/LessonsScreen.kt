@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.lessons.ui
 
+import com.kazemieh.vajehban.designsystem.components.AnswerChoice
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
@@ -384,15 +385,9 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
                             BidiText(q.prompt, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                         }
                         q.options.forEachIndexed { index, option ->
-                            val selected = index == state.placementChoice
-                            val shape = RoundedCornerShape(16.dp)
-                            Row(Modifier.fillMaxWidth().clip(shape).background(if (selected) c.lavender else c.surface)
-                                .border(1.dp, if (selected) c.brand else c.border, shape)
-                                .selectable(selected, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                                    onIntent(LessonsIntent.SelectPlacement(index))
-                                }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                BidiText(option, Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-                                androidx.compose.material3.RadioButton(selected, null)
+                            AnswerChoice(index, state.placementChoice, correctIndex = null, enabled = true,
+                                onSelect = { onIntent(LessonsIntent.SelectPlacement(index)) }) {
+                                BidiText(option, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -505,15 +500,10 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                     ExamText(q.prompt)
                 }
                 q.options.forEachIndexed { idx, opt ->
-                    val ok = idx == q.correctIndex
-                    val sel = idx == state.examSelected
-                    val bg = when { !state.examFeedback && sel -> colors.lavender; !state.examAnswered || !state.examFeedback -> colors.card; ok -> colors.successTint; sel -> colors.errorTint; else -> colors.card }
-                    val border = when { !state.examFeedback && sel -> colors.brand; !state.examAnswered || !state.examFeedback -> colors.border; ok -> colors.success; sel -> colors.error; else -> colors.border }
-                    Box(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(bg).border(2.dp, border, RoundedCornerShape(14.dp))
-                            .selectable(sel, enabled = !state.examAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) { onIntent(LessonsIntent.AnswerOfficialExam(idx)) }.padding(14.dp),
-                    ) {
-                        BidiText(opt, Modifier.fillMaxWidth(), color = colors.textPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp, textAlign = TextAlign.Center, forceLtr = false)
+                    AnswerChoice(idx, state.examSelected, q.correctIndex.takeIf { state.examAnswered && state.examFeedback },
+                        enabled = !state.examAnswered, onSelect = { onIntent(LessonsIntent.AnswerOfficialExam(idx)) }) {
+                        BidiText(opt, color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                            textAlign = TextAlign.Center, forceLtr = false)
                     }
                 }
                 val flagged = q.id in state.examFlags

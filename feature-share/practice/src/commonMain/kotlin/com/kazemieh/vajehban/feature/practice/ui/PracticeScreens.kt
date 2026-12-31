@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.practice.ui
 
+import com.kazemieh.vajehban.designsystem.components.AnswerChoice
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
@@ -465,56 +466,12 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                 verticalArrangement = Arrangement.spacedBy(14.dp),
                             ) {
                                 item.options.forEachIndexed { idx, opt ->
-                                    val isRight = idx == item.correctIndex
-                                    val isPicked = idx == state.selectedOpt
-                                    val bg = when {
-                                        !state.isAnswered && isPicked -> colors.lavender
-                                        !state.isAnswered -> colors.card
-                                        isRight -> colors.successTint
-                                        isPicked && !isRight -> colors.errorTint
-                                        else -> colors.card
-                                    }
-                                    val border = when {
-                                        !state.isAnswered && isPicked -> colors.brand
-                                        !state.isAnswered -> colors.border
-                                        isRight -> colors.success
-                                        isPicked && !isRight -> colors.error
-                                        else -> colors.border
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .background(bg)
-                                            .heightIn(min = 56.dp)
-                                            .border(2.dp, border, RoundedCornerShape(14.dp))
-                                            .then(
-                                                if (confirm) Modifier.selectable(isPicked, enabled = !state.isAnswered, role = Role.RadioButton) {
-                                                    viewModel.onIntent(PracticeIntent.SelectOption(idx))
-                                                } else Modifier.clickable(enabled = !state.isAnswered, role = Role.Button) {
-                                                    viewModel.onIntent(PracticeIntent.SelectOption(idx))
-                                                }
-                                            )
-                                            .padding(14.dp),
-                                        contentAlignment = Alignment.Center,
-                                    ) {
-                                        val fg = if (state.drillType == "gender" && !state.isAnswered) colors.genderColor(opt) else colors.textPrimary
-                                        if (!state.isAnswered && confirm) {
-                                            androidx.compose.material3.RadioButton(isPicked, onClick = null, modifier = Modifier.align(Alignment.CenterEnd))
-                                        }
-                                        Column(
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = if (confirm && !state.isAnswered) 32.dp else 0.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                        ) {
-                                            BidiText(opt, color = fg, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                                                textAlign = TextAlign.Center)
-                                            if (state.isAnswered && (isRight || isPicked)) {
-                                                Text(
-                                                    stringResource(if (isRight) Res.string.exam_hit else Res.string.exam_miss),
-                                                    color = if (isRight) colors.success else colors.error, fontSize = 13.sp,
-                                                )
-                                            }
-                                        }
+                                    AnswerChoice(idx, state.selectedOpt, item.correctIndex.takeIf { state.isAnswered },
+                                        enabled = !state.isAnswered, radio = confirm, showLabel = true,
+                                        onSelect = { viewModel.onIntent(PracticeIntent.SelectOption(idx)) }) {
+                                        val fg = if (state.drillType == "gender" && !state.isAnswered) colors.genderColor(opt) else colors.ink
+                                        BidiText(opt, color = fg, fontWeight = FontWeight.Bold, fontSize = 17.sp,
+                                            textAlign = TextAlign.Center)
                                     }
                                 }
                             }

@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.exam.ui
 
+import com.kazemieh.vajehban.designsystem.components.AnswerChoice
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -230,37 +231,13 @@ private fun QuestionPanel(state: BagExamState, send: (BagExamIntent) -> Unit) {
                 } else Column(Modifier.fillMaxWidth().selectableGroup(),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     q.options.forEachIndexed { index, option ->
-                        val selected = index == state.selectedOptionIndex
-                        val right = state.isAnswered && index == q.correctIndex
-                        val wrong = state.isAnswered && selected && !right
-                        val border = when {
-                            right -> c.success
-                            wrong -> c.error
-                            selected -> c.brand
-                            else -> c.border
-                        }
-                        val background = when {
-                            right -> c.positive
-                            wrong -> c.danger
-                            selected -> c.lavender
-                            else -> c.surface
-                        }
-                        val shape = RoundedCornerShape(16.dp)
-                        Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(background)
-                            .semantics { if (right || wrong) liveRegion = LiveRegionMode.Polite }
-                            .border(if (selected || right) 2.dp else 1.dp, border, shape)
-                            .selectable(selected, enabled = !state.isAnswered, role = androidx.compose.ui.semantics.Role.RadioButton) {
-                                send(BagExamIntent.SelectOption(index))
-                            }.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-                            if (right || wrong) {
-                                Icon(if (right) VajehbanIcons.Checked else VajehbanIcons.Close,
-                                    stringResource(if (right) Res.string.exam_hit else Res.string.exam_miss),
-                                    Modifier.align(Alignment.CenterEnd).size(21.dp), border)
-                            } else Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, if (selected) c.brand else c.muted, CircleShape)
-                                .padding(4.dp).background(if (selected) c.brand else Color.Transparent, CircleShape))
-                            if (q.skill == ExamSkill.TRANSLATION) Text(option, Modifier.padding(horizontal = 25.dp), color = c.ink,
-                                textAlign = TextAlign.Center, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                            else BidiText(option, Modifier.padding(horizontal = 25.dp), color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        AnswerChoice(index, state.selectedOptionIndex, q.correctIndex.takeIf { state.isAnswered },
+                            enabled = !state.isAnswered, onSelect = { send(BagExamIntent.SelectOption(index)) }) {
+                            if (q.skill == ExamSkill.TRANSLATION) {
+                                Text(option, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            } else {
+                                BidiText(option, color = c.ink, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            }
                         }
                     }
                 }

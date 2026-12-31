@@ -1863,12 +1863,14 @@ class NavigationUiTest {
         capture("simulator")
         onNodeWithText("شروع تمرین").performClick()
         waitFor("نشانه‌گذاری سؤال")
+        onNodeWithContentDescription("پاسخ درست").assertDoesNotExist()
         capture("goethe")
         onNodeWithText("نشانه‌گذاری سؤال").performScrollTo().performClick().assertIsOn()
         var attempts = 0
         while (onAllNodesWithText("کارنامهٔ تمرین").fetchSemanticsNodes().isEmpty()) {
             check(attempts++ < 40)
             onAllNodes(options).onFirst().performScrollTo().performClick()
+            if (attempts == 1) onNodeWithContentDescription("پاسخ درست").assertExists()
             onNodeWithText("بعدی").performClick()
         }
         assertTrue(attempts >= 5)

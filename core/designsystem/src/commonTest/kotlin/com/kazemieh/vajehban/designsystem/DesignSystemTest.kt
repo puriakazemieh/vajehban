@@ -16,8 +16,8 @@ class DesignSystemTest {
             val text = listOf(c.ink to c.canvas, c.muted to c.canvas, c.orange to c.canvas,
                 c.brand to c.canvas, c.inverse to c.primary, c.brand to c.lavender,
                 c.ink to c.surface, c.muted to c.surface, c.ink to c.lavender,
-                c.muted to c.lavender, c.ink to c.mint, c.muted to c.mint)
-            val icons = listOf(c.success to c.mint, c.brand to c.rail, c.brand to c.surface)
+                c.ink to c.positive, c.ink to c.danger, c.muted to c.lavender, c.ink to c.mint, c.muted to c.mint)
+            val icons = listOf(c.muted to c.surface, c.success to c.positive, c.error to c.danger, c.success to c.mint, c.brand to c.rail, c.brand to c.surface)
             for ((foreground, background) in text + icons) {
                 val a = foreground.luminance() + 0.05f
                 val b = background.luminance() + 0.05f

@@ -1,5 +1,6 @@
 package com.kazemieh.vajehban.feature.practice.ui
 
+import com.kazemieh.vajehban.designsystem.components.AnswerChoice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -349,18 +350,9 @@ private fun SpeedQuestion(s: PracticeDrillState, send: Send, available: androidx
         else if (item.subtitle.isNotBlank()) Text(item.subtitle, color = c.muted, textAlign = TextAlign.Center)
     }
     item.options.forEachIndexed { index, text ->
-        val correct = s.isAnswered && index == item.correctIndex
-        val wrong = !correct && index == s.selectedOpt
-        val shape = RoundedCornerShape(16.dp)
-        Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape)
-            .background(when { correct -> c.mint; wrong -> c.danger; else -> c.surface })
-            .border(1.dp, when { correct -> c.success; wrong -> c.error; else -> c.border }, shape)
-            .selectable(selected = index == s.selectedOpt, enabled = !s.isAnswered, role = Role.RadioButton) {
-                send(PracticeIntent.SelectOption(index))
-            }.padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-            Text(text, Modifier.fillMaxWidth().padding(horizontal = 24.dp), color = c.ink, fontSize = 17.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-            Box(Modifier.align(Alignment.CenterEnd).size(18.dp).border(1.dp, c.subdued, CircleShape)
-                .background(when { correct -> c.success; wrong -> c.error; else -> c.surface }, CircleShape))
+        AnswerChoice(index, s.selectedOpt, item.correctIndex.takeIf { s.isAnswered },
+            enabled = !s.isAnswered, onSelect = { send(PracticeIntent.SelectOption(index)) }) {
+            Text(text, color = c.ink, fontSize = 17.sp, textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
         }
     }
 }
