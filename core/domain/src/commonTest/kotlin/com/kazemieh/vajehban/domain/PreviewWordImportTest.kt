@@ -7,6 +7,21 @@ import kotlin.test.assertEquals
 
 class PreviewWordImportTest {
     @Test
+    fun additionalFieldsCanBeMappedBeforeRetrying() {
+        val preview = PreviewWordImportUseCase()
+        val mapping = com.kazemieh.vajehban.domain.usecase.ImportColumns().assign(0, 3).assign(2, 4)
+        val text = "#separator:tab\n42\tقطار\tDE\tder Zug\tDer Zug kommt.\n43\tخانه\tDE"
+        val result = preview(text, mapping)
+        assertEquals(5, result.columnCount)
+        assertEquals(listOf(3), result.invalidLines)
+        assertEquals("Zug", result.words.single().de)
+        assertEquals("Der Zug kommt.", result.words.single().exampleDe)
+        assertEquals(result.words, preview(result.sourceRows.single(), mapping).words)
+        assertEquals(mapping, mapping.assign(1, 32))
+        assertEquals(3, mapping.assign(0, 4).example)
+    }
+
+    @Test
     fun mappedAnkiRowsKeepRawTextForRetryAndRejectMissingRequiredFields() {
         val preview = PreviewWordImportUseCase()
         val default = com.kazemieh.vajehban.domain.usecase.ImportColumns()

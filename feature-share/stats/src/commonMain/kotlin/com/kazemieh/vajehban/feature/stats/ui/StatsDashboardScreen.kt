@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
 import com.kazemieh.vajehban.domain.usecase.ActivityPeriod
 import com.kazemieh.vajehban.domain.usecase.activityBars
@@ -288,20 +290,32 @@ fun StatsDashboardScreen(
                                         textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                                 }
                             }
-                            val start = month.first().second.offset
-                            repeat((start + month.size + 6) / 7) { row ->
+                            val grid = androidx.compose.runtime.remember(month) {
+                                calendarMonth(kotlinx.datetime.LocalDate.parse(month.first().first.date))
+                            }
+                            val records = androidx.compose.runtime.remember(month) { month.associateBy { it.second.day } }
+                            repeat((grid.offset + grid.dayCount + 6) / 7) { row ->
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     repeat(7) { col ->
-                                        val pair = month.getOrNull(row * 7 + col - start)
-                                        if (pair == null) Spacer(Modifier.weight(1f))
-                                        else {
+                                        val number = row * 7 + col - grid.offset + 1
+                                        val pair = records[number]
+                                        if (number !in 1..grid.dayCount) Spacer(Modifier.weight(1f))
+                                        else if (pair == null) {
+                                            Box(Modifier.weight(1f).height(44.dp)
+                                                .background(colors.secondary, RoundedCornerShape(12.dp))
+                                                .semantics { disabled() }, contentAlignment = Alignment.Center) {
+                                                Text(number.toFa(), color = colors.muted)
+                                            }
+                                        } else {
                                             val record = pair.first
                                             val active = record.xp > 0 || record.reviewCount > 0 || record.readingWords > 0 || record.listeningSec > 0
                                             val shape = RoundedCornerShape(12.dp)
                                             Box(Modifier.weight(1f).height(44.dp).clip(shape)
                                                 .background(if (active) colors.primary else colors.lavender)
                                                 .then(if (record == day) Modifier.border(2.dp, colors.ink, shape) else Modifier)
-                                                .clickable { viewModel.onIntent(StatsIntent.Day(record.date)) },
+                                                .selectable(record == day, role = Role.RadioButton) {
+                                                    viewModel.onIntent(StatsIntent.Day(record.date))
+                                                },
                                                 contentAlignment = Alignment.Center) {
                                                 Text(pair.second.day.toFa(), color = if (active) colors.inverse else colors.ink)
                                             }
@@ -465,13 +479,21 @@ fun StatsDashboardScreen(
                         }
                         if (state.communityPosts.isNotEmpty()) VajehbanTextField(state.postQuery,
                             { viewModel.onIntent(StatsIntent.Search(it)) }, stringResource(Res.string.z125_find), search = true)
-                        state.communityPosts.filter {
-                            it.originalDe.contains(state.postQuery, true) || it.correctedDe.contains(state.postQuery, true) || it.noteFa.contains(state.postQuery)
-                        }.forEach { post ->
+                        val query = state.postQuery.trim()
+                        val matches = state.communityPosts.filter {
+                            it.originalDe.contains(query, true) || it.correctedDe.contains(query, true) || it.noteFa.contains(query)
+                        }
+                        if (matches.isEmpty() && query.isNotEmpty()) {
+                            Text(stringResource(Res.string.dict_empty, query), color = colors.muted)
+                        }
+                        matches.forEach { post ->
                             VajehbanCard(Modifier.fillMaxWidth(), onClick = { onReadDraft(post.id) }) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(post.author, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                    Text("👍 ${post.likes.toFa()}", color = colors.textSecondary, fontSize = 12.sp, modifier = Modifier.clickable { viewModel.onIntent(StatsIntent.LikePost(post.id)) })
+                                    Text(stringResource(Res.string.z134_me), color = colors.brand,
+                                        fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterVertically))
+                                    androidx.compose.material3.TextButton({ viewModel.onIntent(StatsIntent.LikePost(post.id)) }) {
+                                        Text(stringResource(if (post.liked) Res.string.z134_unlike else Res.string.z134_like))
+                                    }
                                 }
                                 Spacer(Modifier.height(6.dp))
                                 BidiText(post.originalDe, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 16.sp)

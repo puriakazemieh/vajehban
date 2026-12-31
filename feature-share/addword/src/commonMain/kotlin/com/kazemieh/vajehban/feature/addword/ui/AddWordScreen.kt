@@ -103,9 +103,14 @@ fun AddWordScreen(
                 if (importOnly) {
                     Text(stringResource(Res.string.wid_file_help), color = colors.muted)
                     com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                        val sources = listOf(Res.string.z109_front, Res.string.z109_back, Res.string.z109_extra)
+                        val defaults = listOf(Res.string.z109_front, Res.string.z109_back, Res.string.z109_extra)
                         val targets = listOf(Res.string.b36_de, Res.string.b36_fa, Res.string.b36_sentence)
                         val order = listOf(state.columns.german, state.columns.persian, state.columns.example)
+                        val count = maxOf(defaults.size, state.preview.columnCount, order.max() + 1)
+                        val sources = (0 until count).map { index ->
+                            if (index < defaults.size) stringResource(defaults[index])
+                            else stringResource(Res.string.z134_column, (index + 1).toFa())
+                        }
                         targets.forEachIndexed { target, label ->
                             val menu = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                             Box {
@@ -116,13 +121,13 @@ fun AddWordScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     Text(stringResource(label), Modifier.weight(1f), color = colors.brand)
-                                    BidiText(stringResource(sources[order[target]]), color = colors.ink, fontWeight = FontWeight.Bold)
+                                    BidiText(sources[order[target]], color = colors.ink, fontWeight = FontWeight.Bold)
                                     androidx.compose.material3.Icon(VajehbanIcons.Next, null, tint = colors.muted)
                                 }
                                 androidx.compose.material3.DropdownMenu(menu.value, { menu.value = false }) {
                                     sources.forEachIndexed { source, name ->
                                         androidx.compose.material3.DropdownMenuItem(
-                                            text = { BidiText(stringResource(name), color = colors.ink) },
+                                            text = { BidiText(name, color = colors.ink) },
                                             enabled = source != order[target],
                                             onClick = {
                                                 menu.value = false

@@ -2,15 +2,20 @@ package com.kazemieh.vajehban.domain.usecase
 
 import com.kazemieh.vajehban.common.model.Word
 
-/** The first three Anki text fields are a permutation. Selecting an occupied field swaps it. */
+/** Selecting an occupied field swaps it. Bound the menu size for untrusted input. */
 data class ImportColumns(val german: Int = 0, val persian: Int = 1, val example: Int = 2) {
-    init { require(setOf(german, persian, example) == setOf(0, 1, 2)) }
+    companion object { const val MAX_COLUMNS = 32 }
+
+    init {
+        val fields = setOf(german, persian, example)
+        require(fields.size == 3 && fields.all { it in 0 until MAX_COLUMNS })
+    }
 
     fun assign(target: Int, source: Int): ImportColumns {
-        if (target !in 0..2 || source !in 0..2) return this
+        if (target !in 0..2 || source !in 0 until MAX_COLUMNS) return this
         val order = mutableListOf(german, persian, example)
         val oldTarget = order.indexOf(source)
-        order[oldTarget] = order[target]
+        if (oldTarget >= 0) order[oldTarget] = order[target]
         order[target] = source
         return ImportColumns(order[0], order[1], order[2])
     }
@@ -21,6 +26,7 @@ data class WordImportPreview(
     val invalidLines: List<Int> = emptyList(),
     val duplicateLines: List<Int> = emptyList(),
     val sourceRows: List<String> = emptyList(),
+    val columnCount: Int = 0,
 )
 
 /** Recognise a noun with a leading article without stripping the subject from a sentence. */
@@ -37,6 +43,7 @@ fun splitGermanNoun(text: String, allowExplicitPhrase: Boolean = false): Pair<St
 /** Pasted pairs only. Preserve commas within the translation and German noun case. */
 class PreviewWordImportUseCase {
     operator fun invoke(text: String, mapping: ImportColumns = ImportColumns()): WordImportPreview {
+        var columnCount = 0
         val words = linkedMapOf<String, Word>()
         val sourceRows = mutableListOf<String>()
         val invalid = mutableListOf<Int>()
@@ -49,6 +56,7 @@ class PreviewWordImportUseCase {
                 invalid.add(index + 1)
                 return@forEachIndexed
             }
+            columnCount = maxOf(columnCount, parts.size)
             val (article, de) = splitGermanNoun(parts.getOrNull(mapping.german).orEmpty(), allowExplicitPhrase = true)
             val fa = parts.getOrNull(mapping.persian)?.trim().orEmpty()
             when {
@@ -60,7 +68,7 @@ class PreviewWordImportUseCase {
                 ).also { sourceRows.add(line) }
             }
         }
-        return WordImportPreview(words.values.toList(), invalid, duplicates, sourceRows)
+        return WordImportPreview(words.values.toList(), invalid, duplicates, sourceRows, columnCount.coerceAtMost(ImportColumns.MAX_COLUMNS))
     }
 
     private val quotedColumn = Regex("[,،] *\"")
@@ -97,7 +105,8 @@ class PreviewWordImportUseCase {
                 result += line.substring(start, i)
             }
             if (i == line.length) return result
-            if (result.size == 3) return if (tabSeparated) result else null
+            if (tabSeparated && result.size == ImportColumns.MAX_COLUMNS) return result
+            if (!tabSeparated && result.size == 3) return null
             i++
         }
     }

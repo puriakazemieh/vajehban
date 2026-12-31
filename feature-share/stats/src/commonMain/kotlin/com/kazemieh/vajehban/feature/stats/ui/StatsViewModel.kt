@@ -28,11 +28,10 @@ enum class StatsTab { OVERVIEW, SKILLS, LEAGUE, QUESTS, SHOP, CALENDAR, WEEK, CO
 
 data class PeerPostUi(
     val id: Long,
-    val author: String,
     val originalDe: String,
     val correctedDe: String,
     val noteFa: String,
-    val likes: Int,
+    val liked: Boolean = false,
 )
 
 data class ChallengeDraft(val name: String = "", val goal: String = "", val days: Int = 7) {
@@ -162,7 +161,7 @@ class StatsViewModel(
             is StatsIntent.NewPostChanged -> _state.update { it.copy(newPostInput = intent.value) }
             StatsIntent.SubmitCommunityPost -> submitPost()
             is StatsIntent.LikePost -> _state.update { s ->
-                s.copy(communityPosts = s.communityPosts.map { if (it.id == intent.id) it.copy(likes = it.likes + 1) else it })
+                s.copy(communityPosts = s.communityPosts.map { if (it.id == intent.id) it.copy(liked = !it.liked) else it })
             }
             StatsIntent.Close -> viewModelScope.launch { _effect.send(StatsEffect.NavigateBack) }
         }
@@ -193,11 +192,9 @@ class StatsViewModel(
         if (text.isEmpty()) return
         val next = PeerPostUi(
             id = 100L + _state.value.communityPosts.size,
-            author = "شما",
             originalDe = text,
             correctedDe = state.value.correction.trim().ifEmpty { text },
             noteFa = state.value.explanation.trim(),
-            likes = 0,
         )
         _state.update { it.copy(communityPosts = listOf(next) + it.communityPosts, newPostInput = "", correction = "", explanation = "", postQuery = "") }
 

@@ -121,37 +121,38 @@ fun HomeScreen(
                 .padding(start = spacing.pagePadding, end = spacing.pagePadding, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stacked = maxWidth < 340.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
-                val greeting: @Composable (Modifier) -> Unit = { modifier ->
+            androidx.compose.ui.layout.Layout(
+                modifier = Modifier.fillMaxWidth(),
+                content = {
                     Text(
                         stringResource(Res.string.home_greeting, state.userName),
-                        modifier.semantics { heading() }, color = colors.ink, fontSize = 25.sp,
+                        Modifier.semantics { heading() }, color = colors.ink, fontSize = 25.sp,
                         fontWeight = FontWeight(850), lineHeight = 35.sp,
                     )
-                }
-                val actions: @Composable () -> Unit = {
-                    Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
-                    Text(stringResource(Res.string.home_streak_days, state.streak.toFa()),
-                        Modifier.padding(horizontal = 10.dp), color = colors.orange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenExplore) }, Modifier.size(48.dp)) {
-                        Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), Modifier.size(23.dp), tint = colors.brand)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(VajehbanIcons.Streak, null, Modifier.size(23.dp), tint = colors.orange)
+                        Text(stringResource(Res.string.home_streak_days, state.streak.toFa()),
+                            Modifier.padding(horizontal = 10.dp), color = colors.orange, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenExplore) }, Modifier.size(48.dp)) {
+                            Icon(VajehbanIcons.Compass, stringResource(Res.string.home_explore), Modifier.size(23.dp), tint = colors.brand)
+                        }
+                        androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenSettings) }, Modifier.size(48.dp)) {
+                            Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
+                        }
                     }
-                    androidx.compose.material3.IconButton({ viewModel.onIntent(HomeIntent.OpenSettings) }, Modifier.size(48.dp)) {
-                        Icon(VajehbanIcons.Adjust, stringResource(Res.string.settings_title), Modifier.size(23.dp), tint = colors.ink)
-                    }
-                }
-                if (stacked) {
-                    Column {
-                        greeting(Modifier.fillMaxWidth())
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically) { actions() }
-                    }
-                } else {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        greeting(Modifier.weight(1f))
-                        actions()
-                    }
+                },
+            ) { (heading, controls), constraints ->
+                val width = constraints.maxWidth
+                val loose = constraints.copy(minWidth = 0, minHeight = 0)
+                val actions = controls.measure(loose)
+                val available = width - actions.width
+                val stacked = width < 340.dp.roundToPx() || fontScale > 1.25f ||
+                    available <= 0 || heading.minIntrinsicHeight(available) > 70.sp.roundToPx() + 1
+                val title = heading.measure(loose.copy(maxWidth = if (stacked) width else available))
+                val height = if (stacked) title.height + actions.height else maxOf(title.height, actions.height)
+                layout(width, height) {
+                    title.placeRelative(0, if (stacked) 0 else (height - title.height) / 2)
+                    actions.placeRelative(width - actions.width, if (stacked) title.height else (height - actions.height) / 2)
                 }
             }
             Column(

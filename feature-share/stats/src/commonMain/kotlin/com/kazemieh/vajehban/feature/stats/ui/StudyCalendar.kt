@@ -26,3 +26,14 @@ internal fun calendarCell(date: LocalDate): CalendarCell {
         else -> CalendarCell(year, (day - 186) / 30 + 7, (day - 186) % 30 + 1, offset)
     }
 }
+
+internal data class CalendarMonth(val offset: Int, val dayCount: Int)
+
+internal fun calendarMonth(date: LocalDate): CalendarMonth {
+    val first = date.toEpochDays() - calendarCell(date).day + 1
+    val offset = calendarCell(LocalDate.fromEpochDays(first)).offset
+    val count = (28..30).firstOrNull { days ->
+        calendarCell(LocalDate.fromEpochDays(first + days)).day == 1
+    } ?: 31
+    return CalendarMonth(offset, count)
+}

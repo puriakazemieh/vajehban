@@ -1162,4 +1162,8 @@
     <string name="context_card">ساخت کارت از مثال</string>
     <string name="context_done">کارت مثال در لایتنر است</string>
     <string name="context_retry">ذخیره نشد. تلاش دوباره</string>
+    <string name="z134_column">ستون %1$s</string>
+    <string name="z134_me">شما</string>
+    <string name="z134_like">پسندیدن</string>
+    <string name="z134_unlike">لغو پسند</string>
 </resources>
