@@ -25,7 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -136,6 +138,13 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
                             else -> AudioCard(s, send, stop, this@BoxWithConstraints.maxHeight)
                         }
                     }
+                }
+                if (voice && s.recordingFailed) {
+                    Text(
+                        stringResource(Res.string.drill_failed),
+                        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                        color = c.error, textAlign = TextAlign.Center, fontSize = 14.sp,
+                    )
                 }
                 when {
                     pairs -> VajehbanPrimaryButton(stringResource(Res.string.p40_restart), retry, Modifier.fillMaxWidth())
@@ -277,7 +286,6 @@ private fun RecordingControls(s: PracticeDrillState, send: Send, stop: () -> Uni
         BidiText(s.timerText(), color = if (challenge) c.brand else c.muted, fontSize = if (challenge) 32.sp else 14.sp)
         Text(stringResource(if (challenge) Res.string.z88_limit else Res.string.drill_limit), color = c.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
     } else Text(stringResource(Res.string.recording_unavailable), color = c.muted)
-    if (s.recordingFailed) Text(stringResource(Res.string.drill_failed), color = c.error)
     if (!s.isRecording) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (s.lastClip != null) VajehbanSecondaryButton(stringResource(Res.string.drill_clip),
             { stop(); send(PracticeIntent.PlayRecordedClip) }, Modifier.weight(1f))

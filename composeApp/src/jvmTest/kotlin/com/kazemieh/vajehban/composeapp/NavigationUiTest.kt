@@ -526,6 +526,8 @@ class NavigationUiTest {
                     microphone.set(false)
                     onNodeWithText("شروع ضبط").performClick()
                     awaitText("ضبط نشد")
+                    onNodeWithText("ضبط نشد", substring = true).assertIsDisplayed()
+                    onNodeWithText("شروع ضبط").assertIsDisplayed()
                     assertTrue(!recorder.active)
                     microphone.set(true)
                     onNodeWithText("شروع ضبط").performClick()

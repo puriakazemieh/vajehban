@@ -4,6 +4,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.window.ComposeUIViewController
+import com.kazemieh.vajehban.audio.prepareIosMicrophone
 import com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES
 import com.kazemieh.vajehban.common.decodeTextImport
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
@@ -33,7 +34,10 @@ fun MainViewController(): UIViewController {
         val message = stringResource(Res.string.import_text_failed)
         // UIKit retains the presented controller, but its delegate is weak.
         val picker = remember(host, scope, close) { TextPicker(host, scope, close) }
-        App(onPickWords = { callback -> picker.open(message, callback) })
+        App(
+            prepareMicrophone = ::prepareIosMicrophone,
+            onPickWords = { callback -> picker.open(message, callback) },
+        )
     }
 }
 
