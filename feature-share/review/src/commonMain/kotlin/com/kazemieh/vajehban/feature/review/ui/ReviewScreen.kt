@@ -34,6 +34,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -235,7 +241,7 @@ fun ReviewScreen(
 
                     val item = state.currentItem
                     if (item != null) {
-                        key(item.word.id) {
+                        key(item.word.id, state.direction, state.isFlipped) {
                             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                                 val cardHeight = maxHeight
                                 VajehbanCard(
@@ -244,7 +250,7 @@ fun ReviewScreen(
                                     borderColor = colors.surface,
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .clickable(role = Role.Button, onClickLabel = stringResource(Res.string.flip_card)) { viewModel.onIntent(ReviewIntent.Flip) },
+                                        .clickable(enabled = !state.isSaving && !state.writeFailed, role = Role.Button, onClickLabel = stringResource(Res.string.flip_card)) { viewModel.onIntent(ReviewIntent.Flip) },
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -254,7 +260,7 @@ fun ReviewScreen(
                                         when (state.direction) {
                                             ReviewDirection.DE_TO_FA -> {
                                                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                                                val illustrationHeight = (cardHeight - 220.dp * fontScale).coerceIn(72.dp, 186.dp)
+                                                val illustrationHeight = (cardHeight - 220.dp * fontScale).coerceIn(72.dp, 185.dp)
                                                 WordIllustration(item.word.de, illustrationHeight)
                                                 Spacer(Modifier.height(18.dp))
                                                 BidiText(
@@ -283,6 +289,13 @@ fun ReviewScreen(
                                         }
 
                                         if (state.isFlipped) {
+                                            val answer = androidx.compose.runtime.remember { BringIntoViewRequester() }
+                                            // Reveal the answer, not the end of a potentially long example.
+                                            val placed = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                                            if (placed.value) LaunchedEffect(answer) { answer.bringIntoView() }
+                                            val answerModifier = Modifier.bringIntoViewRequester(answer)
+                                                .onGloballyPositioned { placed.value = true }
+                                                .semantics { liveRegion = LiveRegionMode.Polite }
                                             Spacer(Modifier.height(10.dp))
                                             Box(
                                                 modifier = Modifier
@@ -294,10 +307,10 @@ fun ReviewScreen(
                                             ) {
                                                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                                     if (state.direction == ReviewDirection.DE_TO_FA) {
-                                                        Text(item.word.fa, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                                        Text(item.word.fa, answerModifier, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                                                     } else {
                                                         val fullDe = listOfNotNull(item.word.article, item.word.de).joinToString(" ")
-                                                        BidiText(fullDe, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
+                                                        BidiText(fullDe, answerModifier, color = colors.brand, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                                                         if (state.direction == ReviewDirection.AUDIO_ONLY) {
                                                             Text(item.word.fa, color = colors.textPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                                         }

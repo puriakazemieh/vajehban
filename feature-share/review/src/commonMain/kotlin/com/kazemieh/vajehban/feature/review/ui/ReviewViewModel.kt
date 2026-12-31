@@ -117,7 +117,9 @@ class ReviewViewModel(
             ReviewIntent.ToggleGrade -> _state.update { it.copy(automaticGrade = !it.automaticGrade) }
             is ReviewIntent.Guess -> _state.update { if (it.reverseChecked) it else it.copy(reverseChoice = intent.german) }
             ReviewIntent.Check -> _state.update { if (it.reverseChoice == null) it else it.copy(reverseChecked = true, isFlipped = true) }
-            ReviewIntent.Flip -> _state.update { it.copy(isFlipped = !it.isFlipped) }
+            ReviewIntent.Flip -> _state.update {
+                if (it.isSaving || it.writeFailed || it.currentItem == null) it else it.copy(isFlipped = !it.isFlipped)
+            }
             is ReviewIntent.Grade -> gradeCurrent(intent.rating)
             is ReviewIntent.SetDirection -> _state.update { it.copy(direction = intent.direction, isFlipped = false, optionsOpen = false) }
             ReviewIntent.StopPlayback -> {

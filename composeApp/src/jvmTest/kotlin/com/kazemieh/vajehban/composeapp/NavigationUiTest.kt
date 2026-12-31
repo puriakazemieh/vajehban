@@ -294,6 +294,24 @@ class NavigationUiTest {
                             }
                         }
                         val before = persisted()
+                        onNodeWithText("Das Haus ist groß und hell.", substring = true).performClick()
+                        awaitText("نمایش معنی")
+                        runOnIdle {
+                            narrow.value = true
+                            prefs.update { it.copy(fontScale = 1.5f) }
+                        }
+                        onNodeWithText("نمایش معنی").performClick()
+                        awaitText("یادم نبود")
+                        mainClock.advanceTimeBy(1000)
+                        onNodeWithText("خانه", useUnmergedTree = true).assertIsDisplayed()
+                        snapshot("$theme-smallReviewAnswer")
+                        onNodeWithText("Das Haus ist groß und hell.", substring = true, useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+                        runOnIdle {
+                            narrow.value = false
+                            prefs.update { it.copy(fontScale = normalScale) }
+                        }
+                        onNodeWithText("یادم نبود").assertIsDisplayed()
+                        assertEquals(before, persisted())
                         sql.execute("CREATE TRIGGER fail_grade BEFORE INSERT ON gamification_state BEGIN SELECT RAISE(ABORT, 'test'); END")
                         try {
                             onNodeWithText("یادم نبود").performClick()
@@ -1296,6 +1314,45 @@ class NavigationUiTest {
                 snapshot("$theme-smallExplore")
                 escape()
             }
+            // These four cards live only in the test's private database.
+            val study = GlobalContext.get().get<com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup>()
+            val fresh = compounds.takeLast(1) + listOf("Arbeitsunfähigkeitsbescheinigung" to "گواهی ناتوانی موقت برای کار", "Luftverschmutzung" to "آلودگی هوا", "Buchhandlung" to "کتاب‌فروشی")
+            val fixtureIds = fresh.map { (de, fa) -> study.addWord(Word(de = de, fa = fa), false, 1000L) }
+            for (theme in listOf(ThemeMode.Light, ThemeMode.Dark)) {
+                runOnIdle { prefs.update { it.copy(themeMode = theme) } }
+                open(Screen.ReviewSession("manage", selectedIds = fixtureIds.take(1)), "نمایش معنی")
+                onNodeWithText(compounds.last().first, substring = true).assertExists()
+                onNodeWithText("نمایش معنی").performClick()
+                awaitText("یادم نبود")
+                mainClock.advanceTimeBy(1000)
+                snapshot("$theme-longReview")
+                onNodeWithText(compounds.last().second, useUnmergedTree = true).assertIsDisplayed()
+                escape()
+            }
+            runOnIdle {
+                narrow.value = false
+                prefs.update { it.copy(fontScale = normalScale) }
+            }
+            open(Screen.ReviewSession("smart"), "نمایش معنی")
+            val ratings = listOf("دوباره" to "AGAIN", "سخت" to "HARD", "خوب" to "GOOD", "عالی" to "EASY")
+            fun recordedGrades() = DriverManager.getConnection("jdbc:sqlite:${File(home, ".vajehban/vajehban_user.db").absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    sql.executeQuery("SELECT rating FROM review_log ORDER BY id").use { rows ->
+                        buildList { while (rows.next()) add(rows.getString(1)) }
+                    }
+                }
+            }
+            val baseline = recordedGrades()
+            ratings.forEachIndexed { index, (label, _) ->
+                awaitText("نمایش معنی")
+                onNodeWithText("نمایش معنی").performClick()
+                awaitText("دوباره")
+                onNodeWithText(label, substring = true).assertIsDisplayed().performClick()
+                awaitText(if (index == ratings.lastIndex) "مرور تمام شد" else "نمایش معنی")
+                assertEquals(baseline + ratings.take(index + 1).map { it.second }, recordedGrades())
+            }
+            awaitText("۳ پاسخ درست · ۱ نیاز به تکرار")
+            captureThemes("gradedReport")
         }
         // Reference and largeText have the same image dimensions.
         File(home, "viewport.txt").writeText(viewport)
