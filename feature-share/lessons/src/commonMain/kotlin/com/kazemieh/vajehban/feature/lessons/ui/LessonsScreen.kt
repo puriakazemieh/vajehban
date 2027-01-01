@@ -617,7 +617,7 @@ private fun ExamText(prompt: String) {
 private fun TrackSelector(state: LessonsState, onIntent: (LessonsIntent) -> Unit) {
     val colors = VajehbanTheme.colors
     Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        modifier = Modifier.testTag("lesson-tracks").horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         LessonsTrackTab.entries.forEach { tab ->

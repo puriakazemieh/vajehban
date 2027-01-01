@@ -173,21 +173,37 @@ fun HomeScreen(
             VajehbanCard(contentPadding = PaddingValues(10.dp), borderColor = colors.surface) {
                 SceneImage(Res.drawable.vb_scene_01, 148.dp)
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(192f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(lessonTitle ?: stringResource(Res.string.home_continue_learning),
-                            color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                        if (lessonLevel != null && lessonNumber != null) {
-                            Text(stringResource(Res.string.home_lesson_meta, lessonLevel, lessonNumber.toFa()),
-                                color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        } else BidiText(state.userLevel, color = colors.muted, fontSize = 13.sp)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val stacked = maxWidth < 280.dp || androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f
+                    val lessonInfo: @Composable (Modifier) -> Unit = { modifier ->
+                        Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(lessonTitle ?: stringResource(Res.string.home_continue_learning),
+                                color = colors.ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                            if (lessonLevel != null && lessonNumber != null) {
+                                Text(stringResource(Res.string.home_lesson_meta, lessonLevel, lessonNumber.toFa()),
+                                    color = colors.muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            } else BidiText(state.userLevel, color = colors.muted, fontSize = 13.sp)
+                        }
                     }
-                    VajehbanPrimaryButton(
-                        text = stringResource(Res.string.home_continue_lesson),
-                        onClick = { viewModel.onIntent(HomeIntent.OpenCurrentLesson) },
-                        modifier = Modifier.weight(132f),
-                    )
+                    val continueButton: @Composable (Modifier) -> Unit = { modifier ->
+                        VajehbanPrimaryButton(
+                            text = stringResource(Res.string.home_continue_lesson),
+                            onClick = { viewModel.onIntent(HomeIntent.OpenCurrentLesson) },
+                            modifier = modifier,
+                        )
+                    }
+                    if (stacked) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            lessonInfo(Modifier.fillMaxWidth())
+                            continueButton(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            lessonInfo(Modifier.weight(192f))
+                            continueButton(Modifier.weight(132f))
+                        }
+                    }
                 }
             }
             HomeHeading(stringResource(Res.string.home_words), stringResource(Res.string.stats_overview)) {

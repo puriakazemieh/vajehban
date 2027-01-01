@@ -255,6 +255,10 @@ class NavigationUiTest {
                 assertTrue(screens.trySend(Screen.LeitnerHome).isSuccess)
                 awaitText("۱۵ واژه")
                 onNodeWithText("۹ واژه").assertIsDisplayed()
+                for (box in 1..5) {
+                    onNodeWithContentDescription("جعبه ${"۰۱۲۳۴۵"[box]}").performScrollTo().assertIsDisplayed()
+                }
+                onNodeWithText("۹ واژه").performScrollTo()
                 snapshot("$theme-leitner")
                 onNodeWithContentDescription("گزینه‌های جعبه").performClick()
                 val scheduler = GlobalContext.get().get<com.kazemieh.vajehban.leitner.LeitnerScheduler>()
@@ -1448,7 +1452,18 @@ class NavigationUiTest {
                 onNodeWithText("سلام،", substring = true).performScrollTo().assertIsDisplayed()
                 onNodeWithContentDescription("تنظیمات").assertIsDisplayed()
                 onNodeWithContentDescription("کاوش در واژه‌بان").assertIsDisplayed()
+                for (tab in MainTab.entries) {
+                    val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                    onNodeWithTag("main-tab-${tab.name}").performSemanticsAction(
+                        androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult,
+                    ) { it(layouts) }
+                    assertTrue(layouts.all { it.lineCount == 1 && !it.didOverflowWidth && !it.didOverflowHeight })
+                    assertTrue(layouts.isNotEmpty())
+                }
                 snapshot("$theme-smallHome")
+                onNodeWithText("ادامه درس").performScrollTo().assertIsDisplayed()
+                val continueBounds = onNodeWithText("ادامه درس").fetchSemanticsNode().boundsInRoot
+                assertTrue(continueBounds.width > 180f)
                 tab(MainTab.DICTIONARY).performClick()
                 onNodeWithContentDescription("پخش تلفظ der Bahnsteig").performScrollTo().assertIsDisplayed()
                 snapshot("$theme-smallDictionary")
@@ -2122,7 +2137,13 @@ class NavigationUiTest {
         onNodeWithText("انتقال همه به لایتنر").performClick()
         waitFor("کیف خالی")
         capture("emptyBag")
-        onNodeWithText("آزمون با واژه‌های نمونه").performClick()
+        onNodeWithContentDescription("مدیریت واژه‌ها").performClick()
+        onNodeWithText("تمرین سریع").assertIsDisplayed()
+        onNodeWithText("افزودن واژه").performClick()
+        waitFor("افزودن واژه")
+        back()
+        waitFor("کیف خالی")
+        onNodeWithText("تمرین با واژه‌های نمونه").performClick()
         waitFor("معنی واژه چیست؟")
         back()
         waitFor("کیف خالی")
@@ -2234,7 +2255,8 @@ class NavigationUiTest {
         capture("letters")
         back()
         onNodeWithTag("main-tab-LESSONS").assertIsSelected()
-        onNodeWithText("آزمون‌های رسمی").performScrollTo().performClick()
+        onNodeWithTag("lesson-tracks").performScrollTo()
+        onNodeWithText("آزمون‌های رسمی").performScrollTo().assertIsDisplayed().performClick()
         waitFor("تمرین ترکیبی")
         onNodeWithTag("main-tab-LESSONS").assertDoesNotExist()
         capture("exams")

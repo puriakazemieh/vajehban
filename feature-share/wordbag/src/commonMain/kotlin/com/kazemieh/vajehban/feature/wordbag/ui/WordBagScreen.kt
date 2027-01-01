@@ -145,31 +145,47 @@ fun WordBagScreen(
                 return@Column
             }
             val empty = state.items.isEmpty()
-            DetailHeading(
-                stringResource(if (empty && !state.isLoading) Res.string.b36_empty else Res.string.home_wordbag_title),
-                { send(if (state.editing) WordBagIntent.ToggleEdit else WordBagIntent.Close) },
-                stringResource(if (empty) Res.string.b36_new else if (state.editing) Res.string.b36_close else Res.string.b36_actions),
-                { send(if (empty) WordBagIntent.OpenAddToBag else WordBagIntent.ToggleEdit) },
-                if (empty) VajehbanIcons.Add else if (state.editing) VajehbanIcons.Checked else VajehbanIcons.More,
-            )
+            Box(Modifier.fillMaxWidth()) {
+                val menu = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                DetailHeading(
+                    stringResource(if (empty && !state.isLoading) Res.string.b36_empty else Res.string.home_wordbag_title),
+                    { send(if (state.editing) WordBagIntent.ToggleEdit else WordBagIntent.Close) },
+                    stringResource(if (state.editing && !empty) Res.string.b36_close else Res.string.b36_actions),
+                    { if (empty) menu.value = true else send(WordBagIntent.ToggleEdit) },
+                    if (!empty && state.editing) VajehbanIcons.Checked else VajehbanIcons.More,
+                )
+                Box(Modifier.align(Alignment.BottomEnd)) {
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = empty && menu.value,
+                        onDismissRequest = { menu.value = false },
+                    ) {
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.b36_new)) },
+                            onClick = { menu.value = false; send(WordBagIntent.OpenAddToBag) },
+                        )
+                        androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.bag_drill)) },
+                            onClick = { menu.value = false; onOpenPracticeHub() },
+                        )
+                    }
+                }
+            }
             if (state.isLoading) {
                 androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
                 return@Column
             }
             if (empty) {
-                Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp),
+                Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     VajehbanCard(Modifier.weight(1f).fillMaxWidth(), borderColor = colors.surface, contentPadding = PaddingValues(20.dp)) {
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
                             SceneImage(Res.drawable.vb_scene_06, 216.dp)
-                            Text(stringResource(Res.string.bag_empty), color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                            Text(stringResource(Res.string.bag_tip), color = colors.muted, fontSize = 16.sp,
+                            Text(stringResource(Res.string.bag_empty), color = colors.ink, fontSize = 24.sp,
+                                fontWeight = FontWeight.SemiBold, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            Text(stringResource(Res.string.bag_tip), color = colors.muted, fontSize = 16.sp, lineHeight = 24.sp,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                            androidx.compose.material3.TextButton(onOpenPracticeHub) {
-                                Text(stringResource(Res.string.bag_drill), color = colors.brand)
-                            }
                         }
                     }
                     VajehbanSecondaryButton(stringResource(Res.string.bag_sample),

@@ -979,7 +979,7 @@ fun VajehbanNavigationBar(
                         .onFocusChanged { focused = it.isFocused }
                         .then(if (focused) Modifier.border(2.dp, colors.brand, RoundedCornerShape(17.dp)) else Modifier)
                         .selectable(selected, role = androidx.compose.ui.semantics.Role.Tab) { onSelectTab(tab) }
-                        .padding(5.dp),
+                        .padding(horizontal = 2.dp, vertical = 5.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
@@ -989,12 +989,16 @@ fun VajehbanNavigationBar(
                         tint = tint,
                         modifier = Modifier.size(22.dp),
                     )
-                    Text(
+                    androidx.compose.foundation.text.BasicText(
                         text = label,
-                        color = tint,
-                        fontSize = 11.sp,
-                        lineHeight = 17.sp,
-                        fontWeight = FontWeight.Bold,
+                        style = androidx.compose.material3.MaterialTheme.typography.labelSmall.copy(
+                            color = tint, fontSize = 11.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        ),
+                        maxLines = 1,
+                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(
+                            minFontSize = 8.5.sp, maxFontSize = 11.sp, stepSize = 0.5.sp,
+                        ),
                     )
                 }
             }

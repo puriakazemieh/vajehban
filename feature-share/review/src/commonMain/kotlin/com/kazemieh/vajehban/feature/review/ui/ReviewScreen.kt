@@ -39,6 +39,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -129,7 +130,11 @@ fun ReviewScreen(
         drawContent()
         drawRect(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.20f))
     } else Modifier
-    Box(modifier = Modifier.fillMaxSize().then(shade).background(colors.background)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        modifier = Modifier.fillMaxSize().then(shade).background(colors.background),
+    ) {
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val bottom = if (maxHeight >= 748.dp && fontScale <= 1.25f) 28.dp else 8.dp
         Column(modifier = Modifier.fillMaxSize()) {
             val standard = mode == "leitner"
             val canChoose = !state.isDone && !state.writeFailed && !state.isSaving && state.currentItem != null &&
@@ -148,7 +153,7 @@ fun ReviewScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 18.dp, vertical = 8.dp),
+                    .padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = bottom),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 if (state.isLoading) {
@@ -180,6 +185,7 @@ fun ReviewScreen(
                                     standard -> Res.string.review_completed
                                     else -> Res.string.rv_session_done
                                 }),
+                                modifier = Modifier.semantics { heading() },
                                 color = colors.ink, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
                             )
                             if (!empty) Text(

@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
 import com.kazemieh.vajehban.designsystem.generated.resources.*
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -151,22 +149,31 @@ fun LeitnerScreen(
                         fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val cell = ((maxWidth - 40.dp) / 5).coerceAtLeast(60.dp)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        colors.leitnerBoxStyles.forEachIndexed { index, style ->
-                            val box = index + 1
-                            Column(
-                                Modifier.widthIn(min = cell).clip(RoundedCornerShape(20.dp)).background(style.background)
-                                    .clickable(role = Role.Button) { viewModel.onIntent(LeitnerIntent.ReviewBox(box)) }
-                                    .padding(horizontal = 4.dp, vertical = 14.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Icon(VajehbanIcons.Folder, stringResource(Res.string.leitner_box_number, box.toFa()),
-                                    Modifier.size(26.dp), style.content)
-                                Text((state.boxCounts[box] ?: 0).toFa(), color = colors.ink, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                                Text(if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5) stringResource(Res.string.leitner_box_number, box.toFa())
-                                    else style.frequencyLabel, color = colors.ink, fontSize = 11.sp)
+                    val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                    val slots = if (maxWidth < 330.dp || fontScale > 1.25f) 3 else 5
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        colors.leitnerBoxStyles.withIndex().chunked(slots).forEach { group ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                group.forEach { (index, style) ->
+                                    val box = index + 1
+                                    val label = stringResource(Res.string.leitner_box_number, box.toFa())
+                                    Column(
+                                        Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(style.background)
+                                            .clickable(role = Role.Button, onClickLabel = label) {
+                                                viewModel.onIntent(LeitnerIntent.ReviewBox(box))
+                                            }.padding(horizontal = 4.dp, vertical = 14.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        Icon(VajehbanIcons.Folder, label, Modifier.size(29.dp), style.content)
+                                        Text((state.boxCounts[box] ?: 0).toFa(), color = colors.ink,
+                                            fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+                                        Text(if (state.srsAlgorithm == SrsAlgorithm.FSRS_V5) label else style.frequencyLabel,
+                                            color = colors.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                    }
+                                }
+                                repeat(slots - group.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
                     }

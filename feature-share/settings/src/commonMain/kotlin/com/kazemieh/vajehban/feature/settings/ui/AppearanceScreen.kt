@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,7 +48,10 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 SceneImage(Res.drawable.vb_scene_09, 158.dp)
-                Text(stringResource(Res.string.appearance_select), style = MaterialTheme.typography.titleLarge, color = colors.ink)
+                Text(stringResource(Res.string.appearance_select),
+                    Modifier.semantics { heading() },
+                    fontSize = 18.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+                    color = colors.ink)
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ThemeMode.entries.forEach { mode ->
                         val selected = !state.night.enabled && mode == state.preview
@@ -120,7 +124,7 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
             VajehbanPrimaryButton(
                 text = stringResource(Res.string.appearance_save),
                 onClick = { viewModel.onIntent(SettingsIntent.SaveAppearance) },
-                modifier = Modifier.fillMaxWidth().padding(18.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 28.dp),
             )
         }
     }

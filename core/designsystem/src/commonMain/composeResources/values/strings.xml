@@ -538,8 +538,8 @@
     <string name="wid_failed">ذخیره انجام نشد. پیش از تلاش دوباره، فهرست را بررسی کن.</string>
     <string name="wid_welcome">خوش‌آمدگویی و حساب</string>
     <string name="bag_empty">هنوز واژه‌ای نداری</string>
-    <string name="bag_tip">واژه‌ای به کیف اضافه کن یا با واژه‌های نمونه تمرین کن.</string>
-    <string name="bag_sample">آزمون با واژه‌های نمونه</string>
+    <string name="bag_tip">از دیکشنری یک واژه به کیف اضافه کن یا با واژه‌های نمونه تمرین کن.</string>
+    <string name="bag_sample">تمرین با واژه‌های نمونه</string>
     <string name="bag_dict">جست‌وجو در دیکشنری</string>
     <string name="bag_drill">تمرین سریع</string>
     <string name="companion_title">همراه کتاب درسی</string>
