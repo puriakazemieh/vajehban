@@ -234,6 +234,9 @@ fun DictionaryScreen(
                                 Text(stringResource(Res.string.dict_pack_retry), color = colors.brand)
                             }
                         }
+                        if (state.hits.firstOrNull()?.isSpellingSuggestion == true) {
+                            Text(stringResource(Res.string.dict_spelling_suggestions), color = colors.muted)
+                        }
                         val recent = remember(state.recentEntries, state.hits) {
                             state.recentEntries.filterNot { entry -> state.hits.any { it.entry.id == entry.id } }
                         }

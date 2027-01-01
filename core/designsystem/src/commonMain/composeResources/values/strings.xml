@@ -621,6 +621,7 @@
     <string name="dict_more">اطلاعات بیشتر</string>
     <string name="dict_less">بستن جزئیات</string>
     <string name="dict_speech">پخش واژه</string>
+    <string name="dict_spelling_suggestions">پیشنهادهای املایی</string>
     <string name="dict_pack_loading">در حال آماده‌سازی واژه‌نامهٔ آفلاین</string>
     <string name="dict_pack_retry">بارگذاری واژه‌نامه کامل نشد. تلاش دوباره</string>
     <string name="dict_previous_page">صفحهٔ قبلی</string>

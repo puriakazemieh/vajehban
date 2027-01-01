@@ -32,5 +32,12 @@ class BundledDictionaryTest {
         assertEquals(sunflower.id, dictionary.search("گل آفتاب گردان").first().entry.id)
         assertTrue(dictionary.search("Sonnenblume", "A1").none { it.entry.id == sunflower.id })
         assertEquals("gehen", dictionary.lookupExactOrInflected("ging")?.entry?.lemma)
+        assertEquals(sunflower.id, dictionary.search("die Sonnenblume").first().entry.id)
+        assertTrue(dictionary.search("das Sonnenblume").isEmpty())
+        val helmet = dictionary.search("Fahradhelm").first()
+        assertEquals("Fahrradhelm", helmet.entry.lemma)
+        assertTrue(helmet.isSpellingSuggestion)
+        assertTrue(dictionary.search("Fahrradhelm").none { it.isSpellingSuggestion })
+        assertEquals("Wohngebiet", dictionary.search("منطقهٔ مسکونی").first().entry.lemma)
     }
 }

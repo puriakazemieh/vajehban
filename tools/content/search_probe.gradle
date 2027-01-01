@@ -14,3 +14,20 @@ allprojects { p ->
         }
     }
 }
+
+allprojects { p ->
+    if (p.path == ':composeApp') {
+        p.afterEvaluate {
+            def tests = p.tasks.named('jvmTest', Test)
+            p.tasks.register('probeBundledDictionary', Exec) {
+                dependsOn tests.get().classpath
+                doFirst {
+                    commandLine new File(System.getProperty('java.home'), 'bin/java'),
+                        '--class-path', tests.get().classpath.asPath,
+                        p.rootProject.file('tools/content/BundledDictionaryProbe.java'),
+                        p.rootProject.file('tools/content/dictionary-queries.tsv')
+                }
+            }
+        }
+    }
+}

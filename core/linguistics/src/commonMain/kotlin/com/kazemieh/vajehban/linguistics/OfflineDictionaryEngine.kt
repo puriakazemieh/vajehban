@@ -59,6 +59,7 @@ data class DictEntryModel(
 data class DictionarySearchHit(
     val entry: DictEntryModel,
     val matchedInflectionTag: String? = null,
+    val isSpellingSuggestion: Boolean = false,
 )
 
 object OfflineDictionaryEngine {
