@@ -66,6 +66,7 @@ fun WordBagScreen(
     onOpenPracticeHub: () -> Unit,
     onShowToast: (String) -> Unit,
     notes: List<com.kazemieh.vajehban.common.model.UserNote>,
+    onEditSource: (com.kazemieh.vajehban.common.model.UserNote) -> Unit,
     viewModel: WordBagViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -120,7 +121,7 @@ fun WordBagScreen(
                                     color = if (state.studyFlipped) colors.brand else colors.muted,
                                     fontSize = if (state.studyFlipped) 20.sp else 16.sp, fontWeight = FontWeight.SemiBold,
                                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                                if (state.studyFlipped) com.kazemieh.vajehban.designsystem.components.NoteLinks(current.word, notes)
+                                if (state.studyFlipped) com.kazemieh.vajehban.designsystem.components.NoteLinks(current.word, notes, onEditSource)
                             }
                         }
                     }
@@ -226,7 +227,7 @@ fun WordBagScreen(
                                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.speak_term, term), Modifier.size(20.dp), tint = colors.brand)
                             }
                         }
-                        com.kazemieh.vajehban.designsystem.components.NoteLinks(item.word, notes)
+                        com.kazemieh.vajehban.designsystem.components.NoteLinks(item.word, notes, onEditSource)
                     }
                 }
             }

@@ -1186,8 +1186,10 @@ class NavigationUiTest {
                         onNodeWithText("نمایش معنی").performClick()
                         awaitText("یادداشت مبدأ")
                         onNodeWithText("یادداشت مبدأ").performScrollTo().performClick()
-                        awaitText("Wo ist der Bahnhof?\nFahrkarte :: بلیت قطار")
+                        awaitText("Wo ist der Bahnhof?")
+                        awaitText("Fahrkarte :: بلیت قطار")
                         captureThemes("sourceNote")
+                        checkSourceEditor()
                         escape()
                     }
                 }
@@ -1594,6 +1596,22 @@ class NavigationUiTest {
         File(home, "viewport.txt").writeText(viewport)
     }
 
+    private fun ComposeUiTest.checkSourceEditor() {
+        onNodeWithText("ویرایش یادداشت مبدأ", substring = true).performScrollTo().performClick()
+        waitUntil(timeoutMillis = 8000) {
+            onAllNodesWithText("ویرایش یادداشت").fetchSemanticsNodes().isNotEmpty()
+        }
+        onNode(hasSetTextAction() and hasText("Wo ist der Bahnhof?", substring = true)).assertExists()
+        onNodeWithText("انصراف").performClick()
+        waitUntil(timeoutMillis = 8000) {
+            onAllNodesWithText("ویرایش یادداشت").fetchSemanticsNodes().isEmpty()
+        }
+        val body = onNodeWithText("Wo ist der Bahnhof?", substring = true)
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        body.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        assertEquals(androidx.compose.ui.text.style.ResolvedTextDirection.Ltr, layouts.first().getParagraphDirection(0))
+    }
+
     private fun ComposeUiTest.verifyCoachAndReview(screens: Channel<Screen>, capture: (String) -> Unit) {
         fun waitFor(text: String) {
             waitUntil(text, timeoutMillis = 6000) {
@@ -1782,6 +1800,7 @@ class NavigationUiTest {
         waitFor("Wo ist der Bahnhof?")
         onNodeWithText("Wo ist der Bahnhof?", substring = true).performScrollTo()
         capture("bagSource")
+        checkSourceEditor()
         back()
         open(Screen.AiStudio("ROLEPLAY", "cafe"), "Hallo und herzlich willkommen")
         capture("chat")

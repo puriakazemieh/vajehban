@@ -286,10 +286,13 @@ fun App(
     val onboardingState by onboarding.state.collectAsStateWithLifecycle()
     val notes = org.koin.compose.viewmodel.koinViewModel<NotesViewModel>()
     val noteState by notes.state.collectAsStateWithLifecycle()
+    val editingSource = noteState.isEditing &&
+        (activeOverlay == Screen.WordBag || activeOverlay is Screen.ReviewSession)
     val shouldHandleBack = popupWordToken != null || overlayStack.isNotEmpty() || currentTab != MainTab.HOME
     val showTabs = activeOverlay == null && !inWord && !inLibrary && !inLesson && !inCourse
     val navigateBack: () -> Unit = {
         when {
+            editingSource -> notes.onIntent(NotesIntent.CancelEdit)
             popupWordToken != null -> popupWordToken = null
             overlayStack.lastOrNull() == Screen.Notes && noteState.preview != null -> notes.onIntent(NotesIntent.CancelCards)
             overlayStack.lastOrNull() == Screen.Notes && noteState.isEditing -> notes.onIntent(NotesIntent.CancelEdit)
@@ -522,6 +525,7 @@ fun App(
                     )
                     is Screen.WordBag -> WordBagScreen(
                         notes = noteState.notes,
+                        onEditSource = { notes.onIntent(NotesIntent.Edit(it)) },
                         viewModel = bag, onSpeak = { tts.speak(it) },
                         onDictionary = {
                             bagReturn = currentTab to overlayStack
@@ -570,6 +574,7 @@ fun App(
                     )
                     is Screen.ReviewSession -> ReviewScreen(
                         notes = noteState.notes,
+                        onEditSource = { notes.onIntent(NotesIntent.Edit(it)) },
                         autoSpeak = overlay.autoSpeak,
                         dimNight = overlay.dimNight,
                         timedNight = overlay.timedNight,
@@ -835,6 +840,24 @@ fun App(
                             clearOverlays()
                         }
                     }
+                }
+            }
+
+            // Keep the card composed so returning from the editor does not reload the review queue.
+            if (editingSource) {
+                val dismiss = { notes.onIntent(NotesIntent.CancelEdit) }
+                androidx.compose.ui.window.Dialog(
+                    onDismissRequest = dismiss,
+                    properties = androidx.compose.ui.window.DialogProperties(
+                        usePlatformDefaultWidth = false,
+                        dismissOnClickOutside = false,
+                    ),
+                ) {
+                    NotesScreen(
+                        viewModel = notes,
+                        onNavigateBack = dismiss,
+                        onShowToast = { toastMessage = it },
+                    )
                 }
             }
 

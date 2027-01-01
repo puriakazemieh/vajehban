@@ -79,6 +79,7 @@ fun ReviewScreen(
     onHome: () -> Unit,
     onSpeakGerman: (String) -> Unit,
     notes: List<com.kazemieh.vajehban.common.model.UserNote>,
+    onEditSource: (com.kazemieh.vajehban.common.model.UserNote) -> Unit,
     viewModel: ReviewViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -327,7 +328,11 @@ fun ReviewScreen(
                                                     sentence?.second?.let { example ->
                                                         Text(example, color = colors.muted, fontSize = 15.sp, textAlign = TextAlign.Center)
                                                     }
-                                                    com.kazemieh.vajehban.designsystem.components.NoteLinks(item.word, notes)
+                                                    com.kazemieh.vajehban.designsystem.components.NoteLinks(item.word, notes) { note ->
+                                                        viewModel.onIntent(ReviewIntent.StopPlayback)
+                                                        onStopSpeech()
+                                                        onEditSource(note)
+                                                    }
                                                     item.word.mnemonic?.let { mn ->
                                                         Text("🧠 $mn", color = colors.aiViolet, fontSize = 12.sp, textAlign = TextAlign.Center)
                                                     }

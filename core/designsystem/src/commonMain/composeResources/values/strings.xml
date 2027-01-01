@@ -1198,4 +1198,5 @@
     <string name="scan_no_results">واژه‌ای پیدا نشد. متن آلمانی را بررسی کن.</string>
     <string name="scan_limit">از ۲۰۰ واژهٔ متفاوت اول، تا ۲۰ مورد نمایش داده می‌شود.</string>
     <string name="web_db_error">پایگاه دادهٔ مرورگر باز نشد. اجازهٔ ذخیره‌سازی این سایت را بررسی کن و دوباره تلاش کن.</string>
+    <string name="nt_open_source">ویرایش یادداشت مبدأ · %1$s</string>
 </resources>
