@@ -48,6 +48,22 @@ class SignedPackStoreTest {
         assertEquals("خصوصی", user.readText())
     }
 
+    @Test fun unreadableIndexRecoversTheLastAuthenticatedVersionAcrossRestart() {
+        store().install(signed(1, "pack1")) { "pack1".byteInputStream() }
+        store().install(signed(2, "pack2")) { "pack2".byteInputStream() }
+        assertTrue(store().canRollback())
+        File(root, "de-fa.A1/versions").writeBytes(byteArrayOf(0, 0))
+        assertEquals("pack1", store().active()?.readText())
+        assertFalse(store().canRollback())
+        store().install(signed(3, "pack3")) { "pack3".byteInputStream() }
+        assertEquals("pack3", store().active()?.readText())
+        assertTrue(store().rollback())
+        assertEquals("pack1", store().active()?.readText())
+        assertFailsWith<IllegalArgumentException> {
+            store().install(signed(2, "pack2")) { error("older than the retained update") }
+        }
+    }
+
     @Test fun oversizedResponseCannotActivateAndRetriesFromStart() {
         val store = store()
         store.install(signed(1, "pack1")) { "pack1".byteInputStream() }

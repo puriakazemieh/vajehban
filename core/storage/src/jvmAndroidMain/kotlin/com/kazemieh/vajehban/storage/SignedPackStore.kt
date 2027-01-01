@@ -35,6 +35,7 @@ class SignedPackStore(
 ) {
     private val dir = File(root, key)
     private val index = File(dir, "versions")
+    private val recoveryIndex = File(dir, "versions.backup")
     init {
         require(key.matches(Regex("de-fa[.][A-Za-z0-9_-]{1,64}")) && quota > 0)
         if (!dir.isDirectory && !dir.mkdirs()) throw IOException("pack directory unavailable")
@@ -69,22 +70,28 @@ class SignedPackStore(
         }
     }
 
-    private fun versions(): List<SignedHeader> {
-        if (!index.exists()) return emptyList()
-        return DataInputStream(index.inputStream().buffered()).use { input ->
-            List(input.readInt().also { require(it in 1..2) }) {
+    private fun readIndex(file: File): List<SignedHeader> = try {
+        DataInputStream(file.inputStream().buffered()).use { input ->
+            val entries = List(input.readInt().also { require(it in 1..2) }) {
                 val h = PackHeader(key, input.readInt(), input.readInt(), input.readLong(), input.readUTF())
                 SignedHeader(h, ByteArray(input.readUnsignedShort()).also { input.readFully(it) })
-            }.filter(::trusted)
+            }
+            if (input.read() == -1 && entries.all(::trusted)) entries else emptyList()
         }
+    } catch (_: IOException) {
+        emptyList()
+    } catch (_: IllegalArgumentException) {
+        emptyList()
     }
 
-    private fun switch(next: List<SignedHeader>) {
-        val tmp = File(dir, "versions.tmp")
+    private fun versions(): List<SignedHeader> = readIndex(index).ifEmpty { readIndex(recoveryIndex) }
+
+    private fun writeIndex(target: File, entries: List<SignedHeader>) {
+        val tmp = File(dir, "${target.name}.tmp")
         tmp.outputStream().use { stream ->
             val out = DataOutputStream(stream)
-            out.writeInt(next.size)
-            for ((h, signature) in next) {
+            out.writeInt(entries.size)
+            for ((h, signature) in entries) {
                 out.writeInt(h.version)
                 out.writeInt(h.minApp)
                 out.writeLong(h.bytes)
@@ -95,17 +102,33 @@ class SignedPackStore(
             out.flush()
             stream.fd.sync()
         }
-        if (!tmp.renameTo(index)) throw IOException("could not publish pack index")
+        if (!tmp.renameTo(target)) throw IOException("could not publish pack index")
     }
+
+    private fun switch(next: List<SignedHeader>) {
+        val current = readIndex(index)
+        if (current.isNotEmpty()) writeIndex(recoveryIndex, current)
+        writeIndex(index, next)
+    }
+
+    fun accepts(header: SignedHeader): Boolean = header.signature.size in 1..65535 && trusted(header)
+
+    @Synchronized
+    fun latestVersion(): Int = versions().maxOfOrNull { it.header.version } ?: 0
 
     @Synchronized
     fun active(): File? = versions().firstOrNull { valid(it.header, file(it.header)) }?.let { file(it.header) }
 
     @Synchronized
+    fun canRollback(): Boolean = versions().let { candidates ->
+        candidates.size == 2 && candidates.all { valid(it.header, file(it.header)) }
+    }
+
+    @Synchronized
     fun rollback(): Boolean {
         val old = versions()
         val previous = old.getOrNull(1) ?: return false
-        if (!valid(previous.header, file(previous.header))) return false
+        if (!old.all { valid(it.header, file(it.header)) }) return false
         switch(old.reversed())
         return true
     }
@@ -124,10 +147,10 @@ class SignedPackStore(
     @Synchronized
     fun install(manifest: SignedHeader, open: (Long) -> InputStream) {
         val signed = manifest.copy(signature = manifest.signature.copyOf())
-        require(signed.signature.size in 1..65535 && trusted(signed))
+        require(accepts(signed))
         val h = signed.header
         val old = versions()
-        require(h.version > (old.firstOrNull()?.header?.version ?: 0))
+        require(h.version > (old.maxOfOrNull { it.header.version } ?: 0))
         discardSupersededStaging(h.sha256)
         val keep = old.firstOrNull { valid(it.header, file(it.header)) }
         val part = File(dir, h.sha256 + ".part")
