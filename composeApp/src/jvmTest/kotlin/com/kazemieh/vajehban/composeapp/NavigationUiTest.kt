@@ -20,6 +20,7 @@ import com.kazemieh.vajehban.common.model.BagWordItem
 import com.kazemieh.vajehban.common.model.Word
 import com.kazemieh.vajehban.common.study.a1GrammarDrillId
 import com.kazemieh.vajehban.common.study.a2GrammarDrillId
+import com.kazemieh.vajehban.common.study.b1GrammarDrillId
 import com.kazemieh.vajehban.designsystem.components.isolateLtr
 import com.kazemieh.vajehban.drill.grammarPractice
 import org.koin.core.module.dsl.viewModel
@@ -1163,6 +1164,24 @@ class NavigationUiTest {
             val reasonA2 = onNodeWithText(a2Question.explanationFa)
             reasonA2.performScrollTo().assertIsDisplayed()
             captureThemes("a2GrammarFeedback")
+            onNodeWithText("بعدی").performClick()
+            awaitText("۲ از ۲۰")
+            escape()
+            libraryList("grammar")
+            open(Screen.GrammarDetail(14207), "مجهول فرایندی با werden")
+            onNodeWithText("تمرین این مبحث").assertIsDisplayed().performClick()
+            awaitText("بررسی پاسخ")
+            onNodeWithText("۱ از ۲۰").assertIsDisplayed()
+            val b1Question = grammarPractice.getValue(b1GrammarDrillId(14207)).single {
+                onAllNodesWithText(it.prompt, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            val incorrectB1 = b1Question.options.first { it != b1Question.options[b1Question.correctIndex] }
+            onNode(isSelectable() and (hasText(incorrectB1) or hasText(isolateLtr(incorrectB1))))
+                .performScrollTo().performClick()
+            onNodeWithText("بررسی پاسخ").performClick()
+            onNodeWithText(b1Question.germanKey, substring = true).performScrollTo().assertIsDisplayed()
+            onNodeWithText(b1Question.explanationFa).performScrollTo().assertIsDisplayed()
+            captureThemes("b1GrammarFeedback")
             onNodeWithText("بعدی").performClick()
             awaitText("۲ از ۲۰")
             escape()

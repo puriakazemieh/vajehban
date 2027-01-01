@@ -18,6 +18,7 @@
     "questions": 24,
     "timed_cues": 96
   },
+  "b1_grammar_questions": 600,
   "b1_pack": {
     "authored_exchanges": 48,
     "exchange_exercises": 240,
@@ -62,7 +63,7 @@
   "grammar_levels": {
     "A1": 30,
     "A2": 30,
-    "B1": 11,
+    "B1": 30,
     "B2": 6,
     "C1": 3,
     "C2": 2
@@ -74,7 +75,7 @@
   },
   "library": {
     "AudioSongOrPodcastUi": 52,
-    "GrammarTopicUi": 82,
+    "GrammarTopicUi": 101,
     "ReadingStoryUi": 48,
     "VideoLessonUi": 30
   },

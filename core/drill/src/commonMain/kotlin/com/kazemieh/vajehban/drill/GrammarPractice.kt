@@ -98,4 +98,4 @@ val grammarPractice: Map<String, List<MultipleChoiceDrillItem>> = linkedMapOf(
         gap("Mach bitte das Fenster ….", "zu", "mit", "an", "لطفاً پنجره را ببند."),
         gap("Ich bringe einen Kuchen ….", "mit", "an", "aus", "یک کیک همراه می‌آورم."),
     ),
-) + a1GrammarPractice + a2GrammarPractice
+) + a1GrammarPractice + a2GrammarPractice + b1GrammarPractice

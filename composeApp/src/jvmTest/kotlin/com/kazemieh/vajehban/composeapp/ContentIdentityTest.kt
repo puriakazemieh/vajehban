@@ -10,6 +10,7 @@ import com.kazemieh.vajehban.common.model.StudyResourceType
 import com.kazemieh.vajehban.composeapp.navigation.Screen
 import com.kazemieh.vajehban.common.study.a1GrammarDrillId
 import com.kazemieh.vajehban.common.study.a2GrammarDrillId
+import com.kazemieh.vajehban.common.study.b1GrammarDrillId
 import com.kazemieh.vajehban.drill.DrillEngine
 import kotlin.random.Random
 import com.kazemieh.vajehban.drill.grammarPractice
@@ -134,19 +135,32 @@ class ContentIdentityTest {
 
     @Test
     fun everyA2GrammarScreenHasTwentyNewGradableQuestions() {
-        val topics = LibraryCatalog.grammarTopics.filter { it.level == "A2" }
+        assertGrammarBank("A2", ::a2GrammarDrillId, listOf("a1-grammar-"))
+    }
+
+    @Test
+    fun everyB1GrammarScreenHasTwentyNewGradableQuestions() {
+        assertGrammarBank("B1", ::b1GrammarDrillId, listOf("a1-grammar-", "a2-grammar-"))
+    }
+
+    private fun assertGrammarBank(level: String, drillId: (Long) -> String, earlierPrefixes: List<String>) {
+        val topics = LibraryCatalog.grammarTopics.filter { it.level == level }
         assertEquals(30, topics.size)
-        val a1Prompts = grammarPractice.filterKeys { it.startsWith("a1-grammar-") }
+        val earlierPrompts = grammarPractice.filterKeys { key -> earlierPrefixes.any(key::startsWith) }
             .values.flatten().map { it.prompt }.toSet()
         val prompts = mutableSetOf<String>()
+        val solutions = mutableSetOf<String>()
         for (topic in topics) {
-            val pool = grammarPractice.getValue(a2GrammarDrillId(topic.id))
+            val pool = grammarPractice.getValue(drillId(topic.id))
             assertEquals(20, pool.size, topic.title)
             val shuffled = DrillEngine.practiceSet(pool, Random(topic.id))
             assertEquals(pool.map { it.prompt }.toSet(), shuffled.map { it.prompt }.toSet())
             for (item in shuffled) {
                 assertEquals(true, prompts.add(item.prompt), item.prompt)
-                assertEquals(false, item.prompt in a1Prompts, item.prompt)
+                assertEquals(false, item.prompt in earlierPrompts, item.prompt)
+                if (level == "B1") {
+                    assertEquals(true, solutions.add(item.germanKey), item.germanKey)
+                }
                 assertEquals(3, item.options.map { it.trim().lowercase() }.distinct().size)
                 assertEquals(item.germanKey, item.prompt.replace("…", item.options[item.correctIndex]))
                 assertEquals(true, item.persianHint.any { it in '؀'..'ۿ' }, item.prompt)
