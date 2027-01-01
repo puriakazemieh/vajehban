@@ -12,8 +12,8 @@ import kotlin.test.*
 class SignedPackStoreTest {
     private val publisher = KeyPairGenerator.getInstance("EC").apply { initialize(256) }.generateKeyPair()
     private val root = createTempDirectory().toFile()
-    private fun store(quota: Long = 1000000) =
-        SignedPackStore(root, "de-fa.A1", 2, publisher.public, quota) { _, f -> f.readText().startsWith("pack") }
+    private fun store(quota: Long = 1000000, content: (File) -> Boolean = { it.readText().startsWith("pack") }) =
+        SignedPackStore(root, "de-fa.A1", 2, publisher.public, quota) { _, file -> content(file) }
 
     private fun signed(version: Int, body: String, minApp: Int = 1): SignedHeader {
         val hash = MessageDigest.getInstance("SHA-256").digest(body.toByteArray())
@@ -46,6 +46,32 @@ class SignedPackStoreTest {
         store().active()!!.writeText("wrong")
         assertEquals("pack1", store().active()?.readText())
         assertEquals("خصوصی", user.readText())
+    }
+
+    @Test fun oversizedResponseCannotActivateAndRetriesFromStart() {
+        val store = store()
+        store.install(signed(1, "pack1")) { "pack1".byteInputStream() }
+        val next = signed(2, "pack2")
+        assertFailsWith<IOException> { store.install(next) { "pack2trailing".byteInputStream() } }
+        assertEquals("pack1", store.active()?.readText())
+        store.install(next) { offset ->
+            assertEquals(0L, offset)
+            "pack2".byteInputStream()
+        }
+        assertEquals("pack2", store.active()?.readText())
+    }
+
+    @Test fun contentReadFailureFallsBackToPreviousVersion() {
+        var unreadable = false
+        val store = store { file ->
+            val body = file.readText()
+            if (unreadable && body == "pack2") throw IOException("I/O")
+            body.startsWith("pack")
+        }
+        store.install(signed(1, "pack1")) { "pack1".byteInputStream() }
+        store.install(signed(2, "pack2")) { "pack2".byteInputStream() }
+        unreadable = true
+        assertEquals("pack1", store.active()?.readText())
     }
 
     @Test fun quotaIntegrityAndCompatibilityKeepLastVersion() {

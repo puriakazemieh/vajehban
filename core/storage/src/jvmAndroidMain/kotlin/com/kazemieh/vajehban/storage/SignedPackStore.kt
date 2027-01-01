@@ -53,16 +53,20 @@ class SignedPackStore(
 
     private fun valid(h: PackHeader, f: File): Boolean {
         if (!f.isFile || f.length() != h.bytes) return false
-        val digest = MessageDigest.getInstance("SHA-256")
-        f.inputStream().buffered().use { input ->
-            val buffer = ByteArray(65536)
-            while (true) {
-                val n = input.read(buffer)
-                if (n < 0) break
-                digest.update(buffer, 0, n)
+        return try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            f.inputStream().buffered().use { input ->
+                val buffer = ByteArray(65536)
+                while (true) {
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    digest.update(buffer, 0, n)
+                }
             }
+            digest.digest().joinToString("") { "%02x".format(Locale.ROOT, it) } == h.sha256 && checkContent(h, f)
+        } catch (_: IOException) {
+            false
         }
-        return digest.digest().joinToString("") { "%02x".format(Locale.ROOT, it) } == h.sha256 && checkContent(h, f)
     }
 
     private fun versions(): List<SignedHeader> {
@@ -131,6 +135,11 @@ class SignedPackStore(
                         if (count <= 0) throw IOException("interrupted pack")
                         sink.write(buffer, 0, count)
                         left -= count
+                    }
+                    if (source.read() >= 0) {
+                        // Discard the staging bytes once the response exceeds the signed length.
+                        sink.channel.truncate(0)
+                        throw IOException("pack is larger than its manifest")
                     }
                     sink.fd.sync()
                 }
