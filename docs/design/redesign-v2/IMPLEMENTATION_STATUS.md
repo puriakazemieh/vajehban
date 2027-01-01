@@ -14,6 +14,10 @@
 
 شش واحد پایانی به آموزش اضافه شدند و فهرست B1 به ده واحد رسید. خواندنی «صورت‌جلسهٔ هماهنگی» از واحد دهم باز شد و بازگشت به فیلتر B1 در آزمون JVM بررسی شد. [روشن](../../content/evidence/Light-b1PlanningReading.png) · [تیره](../../content/evidence/Dark-b1PlanningReading.png)
 
+### مسیر C2 در ردیف‌های ۲ و ۳۳
+
+مسیر C2 به ۵۰ درس در ده واحد رسید. آزمون رابط، ورود به خواندنی پروندهٔ نهایی و بازگشت به فیلتر C2 را در هر دو تم بررسی کرد. [روشن](../../content/evidence/Light-c2FinalReportReading.png) · [تیره](../../content/evidence/Dark-c2FinalReportReading.png)
+
 ### مسیر C1 در ردیف‌های ۲ و ۳۳
 
 با ۱۰ واحد C1، خواندنی «یک یافته برای اسلاید پایانی» از واحد سمینار در مسیر آموزش باز می‌شود. بازگشت به همان فیلتر سطح در آزمون رابط تأیید شد. [روشن](../../content/evidence/Light-c1SeminarReading.png) · [تیره](../../content/evidence/Dark-c1SeminarReading.png)

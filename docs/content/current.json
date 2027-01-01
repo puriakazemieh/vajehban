@@ -38,9 +38,9 @@
   },
   "c2_grammar_questions": 600,
   "c2_pack": {
-    "authored_exchanges": 24,
-    "exchange_exercises": 120,
-    "units": 2
+    "authored_exchanges": 120,
+    "exchange_exercises": 600,
+    "units": 10
   },
   "chapter_readings": {
     "chapters": 36,
@@ -75,14 +75,14 @@
     "C2": 30
   },
   "lessons": {
-    "LearningUnitUi": 55,
-    "LessonNodeUi": 265,
-    "LessonStepUi": 3130
+    "LearningUnitUi": 63,
+    "LessonNodeUi": 305,
+    "LessonStepUi": 3610
   },
   "library": {
-    "AudioSongOrPodcastUi": 74,
+    "AudioSongOrPodcastUi": 82,
     "GrammarTopicUi": 180,
-    "ReadingStoryUi": 70,
+    "ReadingStoryUi": 78,
     "VideoLessonUi": 30
   },
   "phonetics": 12,
