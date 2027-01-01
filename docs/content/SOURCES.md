@@ -24,7 +24,7 @@
 
 |کلید و منبع|کار پیشنهادی|تصمیم و کنترل|
 |---|---|---|
-|E01 [دانلود Tatoeba](https://tatoeba.org/en/downloads)، [زبان‌ها](https://tatoeba.org/en/stats/sentences_by_language) و [جفت‌های فارسی](https://downloads.tatoeba.org/exports/per_language/pes/)|فقط پیوند مستقیم deu ↔ pes، متن تفصیلی، مالک هر طرف، شناسه و وضعیت|آزمایش. خروجی عمومی متنی CC BY 2.0 FR و زیرمجموعهٔ CC0 را جدا نگه دار. فایل pes-deu_links.tsv.bz2 در نمایه بود. دریافت کامل دو آرشیو پیوند در این بررسی به مهلت شبکه خورد، تعداد جفت قابل استفاده اعلام نمی‌شود.|
+|E01 [دانلود Tatoeba](https://tatoeba.org/en/downloads)، [زبان‌ها](https://tatoeba.org/en/stats/sentences_by_language) و [جفت‌های فارسی](https://downloads.tatoeba.org/exports/per_language/pes/)|فقط پیوند مستقیم deu ↔ pes، متن تفصیلی، مالک هر طرف، شناسه و وضعیت|آزمایش. خروجی عمومی متنی CC BY 2.0 FR و زیرمجموعهٔ CC0 را جدا نگه دار. فایل pes-deu_links.tsv.bz2 در نمایه بود. [رسید نسخهٔ ۲۰۲۶-۱۲-۲۶](evidence/sources/receipt.json) ۱۰٬۳۲۸ جفت شناسهٔ یکتا را در آرشیو فارسی به آلمانی ثبت می‌کند. مالکیت و متن دو طرف هنوز ارزیابی نشده‌اند.|
 |E02 [صوت Tatoeba](https://tatoeba.org/en/downloads)|اتصال جمله به شناسهٔ ضبط، صاحب، مجوز و URL انتساب|مشروط به تک‌ضبط. ردیف بدون مجوز حذف شود. مجوز متن به فایل صوتی سرایت داده نشود.|
 |E03 [OPUS Tatoeba](https://opus.nlpl.eu/datasets/Tatoeba/v2)|کنترل تعداد و مقایسهٔ هم‌ترازی|مرجع، تکرار E01 را دوباره نشمار. سایر پیکره‌های OPUS مجوز جدا دارند. زیرنویس تجاری وارد نشود.|
 |E04 [Lingua Libre در Commons، نمونهٔ آلمانی](https://commons.wikimedia.org/wiki/File:LL-Q188_%28deu%29-Frank_C._M%C3%BCller-AW.wav)|تلفظ مدخل، شناسهٔ گوینده و منطقه در صورت تصریح|مشروط به مجوز هر فایل، تطبیق واژه، صحت صدا و سطح نویز. دادهٔ نامعلوم با برچسب تلفظ انسانی نمایش داده نشود.|
