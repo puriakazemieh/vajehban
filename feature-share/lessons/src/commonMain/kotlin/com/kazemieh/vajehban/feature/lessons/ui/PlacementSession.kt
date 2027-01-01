@@ -56,7 +56,26 @@ internal val placementBank by lazy {
         item(PlacementSkill.Listening, "A2", "Wann fährt der nächste Zug?", "um Viertel nach zehn|um Viertel vor zehn|um halb zehn|um genau zehn", "Der Zug um zehn fällt aus. Der nächste fährt um Viertel nach zehn."),
         item(PlacementSkill.Listening, "B1", "Wie sollen die Unterlagen eingereicht werden?", "über das Onlineformular|persönlich am Schalter|per Post|telefonisch", "Bitte schicken Sie keine Briefe. Laden Sie Ihre Unterlagen direkt über das Onlineformular hoch."),
         item(PlacementSkill.Listening, "B2", "Unter welcher Bedingung bleibt der Termin bestehen?", "wenn genügend Personen teilnehmen|wenn der Raum gewechselt wird|wenn die Gebühren steigen|wenn alle online teilnehmen", "Der Termin kann wie geplant stattfinden, sofern sich bis Mittwoch mindestens acht Personen anmelden."),
-    )
+    ) + placementA1 + placementA2 + placementB1 + placementB2
+}
+
+// Each section contains independently authored prompts. Listening adds a transcript after the four options.
+internal fun placementItems(level: String, source: String): List<LessonStepUi> = buildList {
+    var skill: PlacementSkill? = null
+    source.lineSequence().filter { it.isNotBlank() }.forEach { line ->
+        if (line.startsWith('[')) {
+            require(line.endsWith(']'))
+            skill = PlacementSkill.valueOf(line.substring(1, line.lastIndex))
+        } else {
+            val currentSkill = checkNotNull(skill) { "Placement skill missing for $level" }
+            val fields = line.split('|')
+            val expected = if (currentSkill == PlacementSkill.Listening) 6 else 5
+            require(fields.size == expected && fields.none { it.isBlank() }) {
+                "Invalid $level $currentSkill question: ${fields.first()}"
+            }
+            add(LessonStepUi(fields.first(), level, fields.subList(1, 5), 0, level, fields.getOrNull(5), currentSkill))
+        }
+    }
 }
 
 // Keep confirmed answers stable. Only the next slot changes difficulty.

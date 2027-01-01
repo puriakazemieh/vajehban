@@ -47,6 +47,10 @@ def inventory():
         raise ValueError("check advanced exchanges")
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
+    placement_extension = sum(
+        sum(line.count("|") in (4, 5) for line in read(lessons, f"Placement{level}").splitlines())
+        for level in ("A1", "A2", "B1", "B2")
+    )
     practice = read("core/drill", "GrammarPractice")
     dictionary = "\n".join(read("core/linguistics", name) for name in
                            ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries"))
@@ -76,7 +80,7 @@ def inventory():
         "phonetics": catalog.count("PhoneticRuleUi("),
         "textbook_chapters": catalog.count("TextbookChapterUi("),
         "placement": catalog.split("val placementQuestions")[1].count("LessonStepUi(")
-                     + placement.count("item(PlacementSkill."),
+                     + placement.count("item(PlacementSkill.") + placement_extension,
         "exam_items": catalog.count("OfficialExamItemUi(")
                       + read(lessons, "ReadingPractice").count("OfficialExamItemUi("),
         "library": {name: library.count(name + "(") for name in

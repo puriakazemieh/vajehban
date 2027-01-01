@@ -4,23 +4,12 @@ import kotlinx.datetime.LocalDate
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class PlacementSessionTest {
     @Test
     fun placementKeepsTheCorrectTextAndBalancesPositions() {
         val originals = placementBank.associateBy { it.prompt }
-        assertEquals(44, originals.size)
-        assertEquals(44, placementBank.size)
-        for (level in listOf("A1", "A2", "B1", "B2")) {
-            for (skill in PlacementSkill.entries) {
-                val questions = placementBank.filter { it.tipFa == level && it.skill == skill }
-                assertEquals(true, questions.size >= 2)
-                for (question in questions) {
-                    assertEquals(4, question.options.distinct().size)
-                    assertEquals(skill == PlacementSkill.Listening, !question.audioDe.isNullOrBlank())
-                }
-            }
-        }
         repeat(1 shl skillOrder.size) { mask ->
             val random = Random(mask)
             var pool = placementSession(random)
@@ -39,6 +28,26 @@ class PlacementSessionTest {
             }
             assertEquals(setOf(0, 1, 2, 3), pool.map { it.correctIndex }.toSet())
             assertEquals(10, pool.distinctBy { it.prompt }.size)
+        }
+    }
+
+    @Test
+    fun everyLevelHasTwentyDistinctQuestionsPerSkill() {
+        assertEquals(320, placementBank.size)
+        assertEquals(320, placementBank.map { it.prompt.trim().lowercase() }.distinct().size)
+        val listening = placementBank.mapNotNull { it.audioDe }
+        assertEquals(80, listening.size)
+        assertEquals(80, listening.map { it.trim().lowercase() }.distinct().size)
+        for (level in listOf("A1", "A2", "B1", "B2")) {
+            for (skill in PlacementSkill.entries) {
+                val questions = placementBank.filter { it.tipFa == level && it.skill == skill }
+                assertEquals(20, questions.size, "$level $skill")
+                for (question in questions) {
+                    assertEquals(4, question.options.map { it.trim().lowercase() }.distinct().size)
+                    assertEquals(skill == PlacementSkill.Listening, !question.audioDe.isNullOrBlank())
+                    assertTrue(question.correctIndex in question.options.indices)
+                }
+            }
         }
     }
 
