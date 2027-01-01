@@ -60,6 +60,18 @@ internal val workshopGrammar = listOf(
         "Ich suche eine Stelle, die zu meiner Ausbildung passt." to "دنبال کاری هستم که با آموزش حرفه‌ای من جور باشد.",
         "Ein guter Lebenslauf zeigt wichtige Erfahrungen zuerst." to "یک رزومهٔ خوب اول تجربه‌های مهم را نشان می‌دهد.",
     ), "sentenceBuild"),
+    GrammarTopicUi(14205L, "B1", "هدف در معرفی شغلی با zu و damit", "um … zu هدف را با فاعل ضمنی همان جمله بیان می‌کند. با damit جملهٔ فرعی دارای فاعل و فعل صرف‌شده می‌سازیم و می‌توانیم فاعل دیگری داشته باشیم. در فعل جداشدنی مانند mitbringen، zu میان پیشوند و بن می‌آید.", listOf(
+        "Ich habe das Praktikum gemacht, um Erfahrung zu sammeln." to "دورهٔ کارآموزی را گذراندم تا تجربه کسب کنم.",
+        "Ich bringe ein Projekt mit, damit das Team meine Arbeit sehen kann." to "یک پروژه همراه می‌آورم تا تیم بتواند کارم را ببیند.",
+        "Die Firma hat mich gebeten, eine Arbeitsprobe mitzubringen." to "شرکت از من خواسته یک نمونهٔ کار همراه بیاورم.",
+        "Wir haben vereinbart, die Rückmeldung schriftlich festzuhalten." to "توافق کردیم نتیجه را کتبی ثبت کنیم.",
+    ), "sentenceBuild"),
+    GrammarTopicUi(14206L, "B1", "مخالفت سازنده با obwohl، trotzdem و würde", "obwohl بند فرعی با فعل پایانی می‌سازد. trotzdem در جایگاه اول جملهٔ اصلی پیش از فعل صرف‌شده می‌آید. würde با مصدر پایانی به پیشنهاد لحن مؤدبانه‌تری می‌دهد.", listOf(
+        "Obwohl wir den Plan kennen, haben wir einander missverstanden." to "با اینکه برنامه را می‌شناسیم، منظور هم را اشتباه فهمیدیم.",
+        "Es ist spät. Trotzdem möchte ich die Sache heute klären." to "دیر شده است. بااین‌حال می‌خواهم امروز موضوع را روشن کنم.",
+        "Ich würde zuerst über die Ruhezeit sprechen." to "ترجیح می‌دهم اول دربارهٔ ساعت سکوت صحبت کنم.",
+        "Was würdet ihr für die nächste Woche vorschlagen?" to "برای هفتهٔ آینده چه پیشنهادی می‌دهید؟",
+    ), "sentenceBuild"),
     GrammarTopicUi(14304L, "B2", "مجهول فرایندی و حالتی",
         "werden و Partizip II یک روند را بیان می‌کنند. sein و Partizip II حاصل را نشان می‌دهند. با فعل وجهی، عبارت مجهول فرایندی «Partizip II + werden» در پایان می‌آید.", listOf(
         "Das Gehäuse wird gerade geprüft." to "همین حالا بدنه در حال بررسی است.",
@@ -138,6 +150,18 @@ internal val workshopReadings = listOf(
         "Samira ergänzt ihren Lebenslauf um ein Beispiel aus der Zeit im Laden." to "سمیرا مثالی از زمان کارش در فروشگاه به رزومه اضافه می‌کند.",
         "In ihrer Nachricht fragt sie nach den genauen Arbeitszeiten. Die Anzeige nennt nur die Zahl der Wochenstunden." to "در پیامش دربارهٔ ساعت دقیق کار می‌پرسد. آگهی فقط تعداد ساعت‌های هفتگی را آورده است.",
     )),
+    ReadingStoryUi(12205L, "B1", "Eine Minute im Vorstellungsgespräch", "یک دقیقه در مصاحبهٔ شغلی", listOf(
+        "Im Gespräch soll Mina in einer Minute erklären, welche Erfahrung sie für die Stelle mitbringt. Sie beginnt mit einer konkreten Aufgabe aus ihrem Praktikum." to "در مصاحبه قرار است مینا در یک دقیقه توضیح دهد چه تجربه‌ای برای این موقعیت دارد. کارش را با یک وظیفهٔ مشخص از کارآموزی آغاز می‌کند.",
+        "Sie berichtet, dass sie einen Ablaufplan geschrieben hat, damit die neuen Kolleginnen sich schneller zurechtfinden konnten." to "می‌گوید جدول مراحل را نوشته تا همکاران تازه بتوانند زودتر راهشان را پیدا کنند.",
+        "Ein Mitarbeiter fragt nach ihrer Rolle. Mina sagt, dass sie den Plan mit dem Team getestet und danach zwei Schritte vereinfacht hat." to "یکی از کارکنان دربارهٔ نقش او می‌پرسد. مینا می‌گوید برنامه را با تیم امتحان کرده و بعد دو مرحله را ساده کرده است.",
+        "Am Ende bittet sie um ein Beispiel für eine Aufgabe aus der neuen Stelle, um den Arbeitsalltag besser einzuschätzen." to "در پایان یک نمونه از وظایف شغل تازه می‌خواهد تا بتواند روال کاری را بهتر بسنجد.",
+    )),
+    ReadingStoryUi(12206L, "B1", "Zwei Vorschläge für die WG", "دو پیشنهاد برای خانهٔ اشتراکی", listOf(
+        "Jona muss früh zur Arbeit. Obwohl er den anderen nichts verbieten möchte, spricht er die laute Musik in der Küche an." to "یونا باید صبح زود به محل کار برود. با اینکه نمی‌خواهد چیزی را برای دیگران ممنوع کند، موضوع موسیقی بلند در آشپزخانه را مطرح می‌کند.",
+        "Mara schlägt vor, ab zehn Kopfhörer zu benutzen. Alex würde lieber an Arbeitstagen schon um neun leiser sein." to "مارا پیشنهاد می‌دهد از ساعت ده هدفون بزنند. الکس ترجیح می‌دهد در روزهای کاری از ساعت نه صدا را کم کنند.",
+        "Jona findet beide Ideen hilfreich. Trotzdem möchte er den Freitag separat besprechen, weil er dann später anfängt." to "یونا هر دو پیشنهاد را مناسب می‌داند. بااین‌حال می‌خواهد جمعه را جداگانه مطرح کند چون آن روز دیرتر کارش را شروع می‌کند.",
+        "Sie vereinbaren eine Woche auf Probe und wollen am Sonntag prüfen, ob die Regel für alle funktioniert." to "توافق می‌کنند یک هفته آزمایشی اجرا کنند و یکشنبه بررسی کنند قانون برای همه جواب می‌دهد یا نه.",
+    )),
     ReadingStoryUi(12303L, "B2", "Vom Wareneingang bis zur Freigabe", "از ورود کالا تا تأیید نهایی", listOf(
         "Jede Lieferung wird zuerst am Tor registriert. Danach vergleicht ein Mitarbeiter Stückzahl und Lieferschein." to "هر محموله ابتدا در ورودی ثبت می‌شود. سپس کارمندی تعداد قطعات را با برگهٔ تحویل مقایسه می‌کند.",
         "Bauteile mit sichtbaren Schäden werden vom Rest getrennt und gekennzeichnet." to "قطعات دارای آسیب قابل مشاهده از بقیه جدا و علامت‌گذاری می‌شوند.",
@@ -213,6 +237,18 @@ internal val workshopListening = listOf(
         "Füge die Unterlagen bei, die ausdrücklich verlangt werden." to "مدارکی را پیوست کن که صریحاً خواسته شده‌اند.",
         "Dann kann ich die Zeugnisse zum Gespräch mitbringen." to "پس می‌توانم گواهی‌نامه‌ها را برای مصاحبه بیاورم.",
     ), lyricsBlankWord = "Anschreiben", titleFa = "چه چیزی در درخواست کار می‌آید؟"),
+    AudioSongOrPodcastUi(13204L, "گفت‌وگو", "B1", "Warum bewerben Sie sich?", "واژه‌بان · TTS", listOf(
+        "Welche Erfahrung bringen Sie für die Stelle mit?" to "برای این موقعیت چه تجربه‌ای دارید؟",
+        "Ich habe im Kundenservice gearbeitet, um zu lernen, wie man Anfragen schnell beantwortet." to "در خدمات مشتریان کار کرده‌ام تا یاد بگیرم چطور به درخواست‌ها سریع جواب بدهم.",
+        "Können Sie uns ein Beispiel nennen?" to "می‌توانید یک نمونه بگویید؟",
+        "Ja. Ich habe häufige Fragen gesammelt, damit das Team sie leichter finden konnte." to "بله. سؤال‌های رایج را جمع کردم تا تیم بتواند راحت‌تر آن‌ها را پیدا کند.",
+    ), lyricsBlankWord = "Anfragen", titleFa = "چرا برای این شغل درخواست داده‌اید؟"),
+    AudioSongOrPodcastUi(13205L, "گفت‌وگو", "B1", "Können wir eine Woche testen?", "واژه‌بان · TTS", listOf(
+        "Ich würde nach zehn Uhr Kopfhörer benutzen. Wäre das für dich in Ordnung?" to "ترجیح می‌دهم بعد از ساعت ده از هدفون استفاده کنم. برایت قابل قبول است؟",
+        "Unter der Woche schlafe ich schon um halb zehn, obwohl ich freitags länger wach bleibe." to "روزهای وسط هفته نه و نیم می‌خوابم، هرچند جمعه‌ها بیشتر بیدار می‌مانم.",
+        "Dann machen wir es von Montag bis Donnerstag ab halb zehn ruhig. Freitag besprechen wir extra." to "پس دوشنبه تا پنج‌شنبه از نه و نیم سکوت را رعایت می‌کنیم. جمعه را جداگانه بررسی می‌کنیم.",
+        "Einverstanden. Wir testen die Lösung eine Woche und sprechen dann noch einmal darüber." to "موافقم. راه‌حل را یک هفته امتحان می‌کنیم و بعد دوباره درباره‌اش حرف می‌زنیم.",
+    ), lyricsBlankWord = "Kopfhörer", titleFa = "می‌توانیم یک هفته امتحان کنیم؟"),
     AudioSongOrPodcastUi(13303L, "گفت‌وگو", "B2", "Die Palette vor der Endfreigabe", "واژه‌بان · TTS", listOf(
         "Ist die Palette schon für den Versand freigegeben?" to "پالت برای ارسال تأیید شده است؟",
         "Noch nicht. Die Etiketten sind gedruckt, aber das Protokoll fehlt." to "هنوز نه. برچسب‌ها چاپ شده‌اند، اما گزارش آزمون آماده نیست.",

@@ -42,7 +42,7 @@ def inventory():
     workshop_sources = {
         "a2": ("Weekend", "MovingDay", "Registration", "ClinicAppointment", "ClothingComparison", "TransitDisruption",
                "SharedMeal", "MissedClass", "HotelChange", "BuildingRequest"),
-        "b1": ("Biography", "JobSearch"),
+        "b1": ("Biography", "JobSearch", "JobInterview", "RoommateConflict"),
         "b2": ("TeamMeeting", "Production"),
         "c1": ("SourceReview", "PolicyBrief"),
         "c2": ("Irony", "AppliedTranslation"),

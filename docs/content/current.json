@@ -18,9 +18,9 @@
     "timed_cues": 96
   },
   "b1_pack": {
-    "authored_exchanges": 24,
-    "exchange_exercises": 120,
-    "units": 2
+    "authored_exchanges": 48,
+    "exchange_exercises": 240,
+    "units": 4
   },
   "b2_pack": {
     "authored_exchanges": 24,
@@ -61,20 +61,20 @@
   "grammar_levels": {
     "A1": 30,
     "A2": 22,
-    "B1": 9,
+    "B1": 11,
     "B2": 6,
     "C1": 3,
     "C2": 2
   },
   "lessons": {
-    "LearningUnitUi": 31,
-    "LessonNodeUi": 145,
-    "LessonStepUi": 1690
+    "LearningUnitUi": 33,
+    "LessonNodeUi": 155,
+    "LessonStepUi": 1810
   },
   "library": {
-    "AudioSongOrPodcastUi": 50,
-    "GrammarTopicUi": 72,
-    "ReadingStoryUi": 46,
+    "AudioSongOrPodcastUi": 52,
+    "GrammarTopicUi": 74,
+    "ReadingStoryUi": 48,
     "VideoLessonUi": 30
   },
   "phonetics": 12,
