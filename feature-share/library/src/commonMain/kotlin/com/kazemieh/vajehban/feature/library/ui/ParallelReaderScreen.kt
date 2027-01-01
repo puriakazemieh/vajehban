@@ -41,6 +41,8 @@ internal fun ParallelReaderScreen(
     val lines = story.paragraphs
     val index = state.currentLine.coerceIn(0, lines.lastIndex.coerceAtLeast(0))
     val current = lines.getOrNull(index)
+    val chapter = story.chapterStarts.indexOfLast { it <= index }.coerceAtLeast(0)
+    val chapterRange = story.chapterRange(chapter)
     val words = remember(story) { localWords(lines) }
     val links = remember(current) { localWords(listOfNotNull(current)) }
     val scroll = key(story.id, index) { rememberScrollState() }
@@ -58,7 +60,11 @@ internal fun ParallelReaderScreen(
                         Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read), tint = c.brand)
                     }
                 }
-                ExamProgressBar((index + 1f) / lines.size.coerceAtLeast(1))
+                if (story.chapterCount > 1) ChapterNavigation(chapter, story.chapterCount) {
+                    stop()
+                    send(LibraryIntent.ReadChapter(it))
+                }
+                ExamProgressBar((index - chapterRange.first + 1f) / chapterRange.count().coerceAtLeast(1))
                 lines.getOrNull(index - 1)?.let { previous ->
                     BidiText(previous.first, Modifier.fillMaxWidth(), color = c.ink, fontSize = 19.sp, textAlign = TextAlign.Left)
                 }
@@ -133,5 +139,19 @@ internal fun ParallelReaderScreen(
             }
         }
         state.wordIndex?.let { WordDialog(words, it, state.wordRevealed, send, play) }
+    }
+}
+
+@Composable
+internal fun ChapterNavigation(chapter: Int, count: Int, select: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.lib_story_chapter, (chapter + 1).toFa(), count.toFa()),
+            color = VajehbanTheme.colors.ink, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            VajehbanSecondaryButton(stringResource(Res.string.lib_chapter_previous),
+                { select(chapter - 1) }, Modifier.weight(1f), enabled = chapter > 0)
+            VajehbanSecondaryButton(stringResource(Res.string.lib_chapter_next),
+                { select(chapter + 1) }, Modifier.weight(1f), enabled = chapter + 1 < count)
+        }
     }
 }

@@ -1233,4 +1233,7 @@
     <string name="pack_bank_title">بانک</string>
     <string name="pack_bank_hint">افتتاح حساب</string>
     <string name="pack_browse_all">جست‌وجو در همهٔ موقعیت‌ها</string>
+    <string name="lib_story_chapter">فصل %1$s از %2$s</string>
+    <string name="lib_chapter_previous">فصل قبل</string>
+    <string name="lib_chapter_next">فصل بعد</string>
 </resources>

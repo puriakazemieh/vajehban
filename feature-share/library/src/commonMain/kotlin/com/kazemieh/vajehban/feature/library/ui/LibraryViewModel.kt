@@ -101,6 +101,7 @@ data class LibraryState(
     val selectedGrammar: GrammarTopicUi? = null,
     val stories: List<ReadingStoryUi> = LibraryCatalog.stories,
     val readerOffset: Int = 0,
+    val readerChapter: Int = 0,
     val selectedStory: ReadingStoryUi? = null,
     val videoTranslation: Boolean = true,
     val bilingualParallel: Boolean = true,
@@ -145,7 +146,8 @@ sealed interface LibraryIntent {
     data class OpenGrammar(val topic: GrammarTopicUi) : ResourceDetail
     data object CloseDetail : LibraryIntent
     data class ReadSection(val index: Int) : LibraryIntent
-    data class SavePosition(val id: Long, val offset: Int) : LibraryIntent
+    data class ReadChapter(val index: Int) : LibraryIntent
+    data class SavePosition(val id: Long, val offset: Int, val chapter: Int? = null) : LibraryIntent
     data class OpenStory(val story: ReadingStoryUi) : ResourceDetail
     data object ToggleBilingual : LibraryIntent
     data class SaveTerm(val entry: DictEntryModel) : LibraryIntent
@@ -285,9 +287,33 @@ class LibraryViewModel(
                 }
                 _state.update { it.copy(currentLine = intent.index, readerOffset = 0, wordIndex = null) }
             }
-            is LibraryIntent.SavePosition -> preferences.saveReaderPosition(intent.id, intent.offset)
+            is LibraryIntent.ReadChapter -> {
+                val current = state.value
+                val story = current.selectedStory ?: return
+                if (story.id < 0 || story.chapterCount == 1 || intent.index !in 0 until story.chapterCount) return
+                if (current.fromMedia) {
+                    onIntent(LibraryIntent.Line(story.chapterRange(intent.index).first))
+                } else if (intent.index != current.readerChapter) {
+                    preferences.saveReaderChapter(story.id, intent.index)
+                    val position = preferences.readerChapterPosition(story.id, intent.index)
+                    _state.update {
+                        it.copy(readerChapter = intent.index, readerOffset = position, currentLine = -1,
+                            wordIndex = null, wordRevealed = false)
+                    }
+                }
+            }
+            is LibraryIntent.SavePosition -> {
+                val chapter = intent.chapter
+                if (chapter == null) preferences.saveReaderPosition(intent.id, intent.offset)
+                else preferences.saveReaderChapterPosition(intent.id, chapter, intent.offset)
+            }
             is LibraryIntent.OpenStory -> {
-                val position = preferences.readerPosition(intent.story.id)
+                val chapter = if (intent.story.chapterCount > 1 && !state.value.fromMedia)
+                    preferences.readerChapter(intent.story.id).coerceIn(0, intent.story.chapterCount - 1)
+                else 0
+                val position = if (intent.story.chapterCount > 1 && !state.value.fromMedia)
+                    preferences.readerChapterPosition(intent.story.id, chapter)
+                else preferences.readerPosition(intent.story.id)
                 val section = when {
                     intent.story.id < 0 -> preferences.readerSection(intent.story.id)
                         .coerceIn(0, intent.story.sections().lastIndex.coerceAtLeast(0))
@@ -295,7 +321,10 @@ class LibraryViewModel(
                         .coerceIn(0, intent.story.paragraphs.lastIndex.coerceAtLeast(0))
                     else -> 0
                 }
-                _state.update { it.copy(selectedStory = intent.story, masteryFailed = false, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = section) }
+                _state.update {
+                    it.copy(selectedStory = intent.story, masteryFailed = false, wordIndex = null, wordRevealed = false,
+                        readerOffset = position, readerChapter = chapter, currentLine = section)
+                }
             }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }
             LibraryIntent.TogglePersonal -> _state.update { it.copy(personalOnly = !it.personalOnly, level = null, listQuery = "") }

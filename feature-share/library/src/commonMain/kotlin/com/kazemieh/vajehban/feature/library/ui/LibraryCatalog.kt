@@ -17,7 +17,24 @@ data class ReadingStoryUi(
     val titleFa: String,
     val paragraphs: List<Pair<String, String>>,
     val detectChapters: Boolean = false,
-)
+    val chapterStarts: List<Int> = emptyList(),
+) {
+    init {
+        require(chapterStarts.isEmpty() || (
+            chapterStarts.first() == 0 &&
+                chapterStarts.last() in paragraphs.indices &&
+                chapterStarts.zipWithNext().all { (start, end) -> start < end }
+            ))
+    }
+
+    internal val chapterCount get() = chapterStarts.size.coerceAtLeast(1)
+
+    internal fun chapterRange(chapter: Int): IntRange {
+        require(chapter in 0 until chapterCount)
+        return (chapterStarts.getOrNull(chapter) ?: 0) until
+            (chapterStarts.getOrNull(chapter + 1) ?: paragraphs.size)
+    }
+}
 
 data class AudioSongOrPodcastUi(
     val id: Long,
@@ -240,7 +257,7 @@ object LibraryCatalog {
                 "Sie spricht schon gut Deutsch und bereitet sich auf das Vorstellungsgespräch vor." to "او همین الان هم خوب آلمانی صحبت می‌کند و برای مصاحبه‌ی کاری آماده می‌شود.",
             ),
         ),
-    ) + a1Readings + a2WeekendReadings + a2MovingReadings + b1BiographyReadings + b2MeetingReadings + advancedReadings
+    ) + a1Readings + a2WeekendReadings + a2MovingReadings + b1BiographyReadings + b2MeetingReadings + advancedReadings + chapterReadings
 
     val audioItems = listOf(
         AudioSongOrPodcastUi(

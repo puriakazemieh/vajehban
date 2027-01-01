@@ -96,7 +96,7 @@ fun LibraryScreen(
 
             state.selectedStory != null -> {
                 val story = state.selectedStory!!
-                androidx.compose.runtime.DisposableEffect(story.id) { onDispose { onStopTts() } }
+                androidx.compose.runtime.DisposableEffect(story.id, state.readerChapter) { onDispose { onStopTts() } }
                 if (state.fromMedia && story.id >= 0) {
                     ParallelReaderScreen(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
                 } else if (story.id < 0) {
@@ -105,13 +105,17 @@ fun LibraryScreen(
                     DetailHeading(story.titleFa.ifBlank { story.titleDe }, { viewModel.onIntent(LibraryIntent.CloseDetail) },
                         stringResource(if (state.bilingualParallel) Res.string.l42_on else Res.string.l42_off),
                         { viewModel.onIntent(LibraryIntent.ToggleBilingual) })
-                    val entries = remember(story) { localWords(story.paragraphs) }
+                    val chapter = state.readerChapter.takeIf { story.chapterCount > 1 }
+                    val passage = remember(story, chapter) {
+                        story.paragraphs.slice(story.chapterRange(chapter ?: 0))
+                    }
+                    val entries = remember(passage) { localWords(passage) }
                     val readerScroll = androidx.compose.runtime.saveable.rememberSaveable(
-                        story.id, saver = androidx.compose.foundation.ScrollState.Saver,
+                        story.id, chapter, saver = androidx.compose.foundation.ScrollState.Saver,
                     ) { androidx.compose.foundation.ScrollState(state.readerOffset) }
-                    androidx.compose.runtime.DisposableEffect(story.id, readerScroll) {
+                    androidx.compose.runtime.DisposableEffect(story.id, chapter, readerScroll) {
                         onDispose {
-                            viewModel.onIntent(LibraryIntent.SavePosition(story.id, readerScroll.value))
+                            viewModel.onIntent(LibraryIntent.SavePosition(story.id, readerScroll.value, chapter))
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(readerScroll).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,18 +130,21 @@ fun LibraryScreen(
                             Text(story.level, color = colors.brand, fontWeight = FontWeight.Bold)
                             BidiText(story.titleDe, Modifier.weight(1f), color = colors.ink, fontSize = 25.sp,
                                 fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
-                            androidx.compose.material3.IconButton({ onPlayTts(story.paragraphs.joinToString(" ") { it.first }, 0.9f) }) {
+                            androidx.compose.material3.IconButton({ onPlayTts(passage.joinToString(" ") { it.first }, 0.9f) }) {
                                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read), tint = colors.brand)
                             }
                         }
-                        story.paragraphs.forEachIndexed { index, (de, fa) ->
+                        if (chapter != null) ChapterNavigation(chapter, story.chapterCount) {
+                            viewModel.onIntent(LibraryIntent.ReadChapter(it))
+                        }
+                        passage.forEachIndexed { index, (de, fa) ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                                 androidx.compose.material3.IconButton({
                                     viewModel.onIntent(LibraryIntent.Line(index))
                                     onPlayTts(de, 0.9f)
                                 }) {
                                     Icon(VajehbanIcons.Speaker,
-                                        stringResource(Res.string.lib_progress, (index + 1).toFa(), story.paragraphs.size.toFa()),
+                                        stringResource(Res.string.lib_progress, (index + 1).toFa(), passage.size.toFa()),
                                         tint = if (index == state.currentLine) colors.brand else colors.muted)
                                 }
                                 Column(Modifier.weight(1f)) {

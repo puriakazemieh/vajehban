@@ -30,6 +30,10 @@
     "exchange_exercises": 60,
     "units": 1
   },
+  "chapter_readings": {
+    "chapters": 9,
+    "stories": 3
+  },
   "dictionary": {
     "entries": 137,
     "examples": 278,
@@ -63,7 +67,7 @@
   "library": {
     "AudioSongOrPodcastUi": 38,
     "GrammarTopicUi": 60,
-    "ReadingStoryUi": 22,
+    "ReadingStoryUi": 25,
     "VideoLessonUi": 6
   },
   "phonetics": 12,
