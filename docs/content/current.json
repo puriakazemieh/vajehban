@@ -21,7 +21,7 @@
   "exam_items": 45,
   "gap_questions": 66,
   "grammar_levels": {
-    "A1": 8,
+    "A1": 30,
     "A2": 8,
     "B1": 5,
     "B2": 2,
@@ -34,7 +34,7 @@
   },
   "library": {
     "AudioSongOrPodcastUi": 26,
-    "GrammarTopicUi": 24,
+    "GrammarTopicUi": 46,
     "ReadingStoryUi": 16,
     "VideoLessonUi": 6
   },

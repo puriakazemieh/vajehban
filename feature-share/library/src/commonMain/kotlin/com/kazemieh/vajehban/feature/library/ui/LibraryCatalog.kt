@@ -42,7 +42,7 @@ data class VideoLessonUi(
 object LibraryCatalog {
     // A compact foundation path. IDs remain stable for saved references and search.
     val foundations = listOf(1L, 2L, 7L, 11L)
-    val grammarTopics = listOf(
+    val grammarTopics = (listOf(
         GrammarTopicUi(
             1, "A1", "حروف تعریف و جنسیت اسم‌ها (der / die / das)",
             "در آلمانی هر اسم یکی از سه جنسیت مذکر (der)، مؤنث (die) یا خنثی (das) را دارد. پایانه‌های -ung/-heit/-keit همیشه die و -chen/-lein همیشه das هستند.",
@@ -190,7 +190,7 @@ object LibraryCatalog {
             listOf("Ich habe Brot gekauft." to "نان خریدم.", "Wir haben viel gelesen." to "زیاد مطالعه کردیم."),
             "participle",
         ),
-    ).sortedBy { topic -> foundations.indexOf(topic.id).takeIf { it >= 0 } ?: foundations.size }
+    ) + a1Grammar).sortedBy { topic -> foundations.indexOf(topic.id).takeIf { it >= 0 } ?: foundations.size }
 
     val stories = listOf(
         ReadingStoryUi(

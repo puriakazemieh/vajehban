@@ -104,7 +104,13 @@ class LibraryFilterTest {
     @Test
     fun grammarAndReadingCatalogsPreserveIdsAndSearch() {
         val topics = LibraryCatalog.grammarTopics
-        assertEquals(24, topics.map { it.id }.distinct().size)
+        assertEquals(46, topics.map { it.id }.distinct().size)
+        assertEquals(30, topics.count { it.level == "A1" })
+        assertEquals(88, a1Grammar.flatMap { it.examples }.distinctBy { it.first }.size)
+        assertTrue(a1Grammar.all { topic ->
+            topic.examples.size == 4 && topic.examples.all { it.second.isNotBlank() }
+        })
+        assertEquals(14014L, topics.single { it.matches("A1", "mit deinem Bruder", "") }.id)
         assertEquals(LibraryCatalog.foundations, topics.take(4).map { it.id })
         assertEquals("separable", topics.single { it.id == 7L }.relatedDrillId)
         assertEquals("pluralForm", topics.single { it.id == 9L }.relatedDrillId)

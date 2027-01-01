@@ -1,0 +1,246 @@
+package com.kazemieh.vajehban.feature.library.ui
+
+internal val a1Grammar = listOf(
+    GrammarTopicUi(
+        14001, "A1", "ضمایر فاعلی (Personalpronomen)",
+        "وقتی اسم را می‌دانی، برای پرهیز از تکرار به جای آن ضمیر بیاور. برای اسم مفرد به جنس دستوری دقت کن. برای جمع از sie استفاده کن. شکل فعل نشان می‌دهد sie مفرد است یا جمع.",
+        listOf(
+            "Das ist Max. Er singt." to "این ماکس است. او آواز می‌خواند.",
+            "Die Uhr ist neu. Sie geht nicht." to "ساعت نو است. کار نمی‌کند.",
+            "Wo ist das Buch? Ist es hier?" to "کتاب کجاست؟ اینجاست؟",
+            "Meine Kinder sind klein. Sie spielen hier." to "بچه‌هایم کوچک‌اند. اینجا بازی می‌کنند.",
+        ),
+        "pronouns",
+    ),
+    GrammarTopicUi(
+        14002, "A1", "معرفی با فعل بودن (sein)",
+        "برای معرفی خود یا بیان حالت، شکل مناسب sein را در جایگاه فعل بگذار. برای ich از bin، برای du از bist و برای سوم شخص مفرد از ist استفاده کن. در آلمانی فعل را مثل بعضی جمله‌های محاوره‌ای فارسی حذف نکن.",
+        listOf(
+            "Ich bin Sara." to "من سارا هستم.",
+            "Du bist nicht allein." to "تو تنها نیستی.",
+            "Ist Amir schon da?" to "امیر رسیده است؟",
+            "Heute sind wir zu Hause." to "امروز در خانه هستیم.",
+        ),
+        "presentVerb",
+    ),
+    GrammarTopicUi(
+        14003, "A1", "بیان مالکیت (haben)",
+        "برای بیان داشتن، صاحب را فاعل و چیزی را که دارد مفعول قرار بده. در du hast و er hat حرف b حذف می‌شود. برای گرسنگی هم در آلمانی می‌توان از haben استفاده کرد.",
+        listOf(
+            "Ich habe ein Fahrrad." to "دوچرخه دارم.",
+            "Er hat kein Auto." to "او ماشین ندارد.",
+            "Hast du Hunger?" to "گرسنه‌ای؟",
+            "Im Hotel haben wir ein Zimmer." to "در هتل یک اتاق داریم.",
+        ),
+        "presentVerb",
+    ),
+    GrammarTopicUi(
+        14004, "A1", "خطاب رسمی و دوستانه (du / ihr / Sie)",
+        "برای یک دوست du و برای چند دوست ihr به کار ببر. در گفت‌وگوی رسمی با یک یا چند نفر از Sie و شکل جمع فعل استفاده کن. Sie رسمی حتی در وسط جمله با حرف بزرگ آغاز می‌شود.",
+        listOf(
+            "Du wohnst in Köln." to "تو در کلن زندگی می‌کنی.",
+            "Ihr seid nicht zu spät." to "دیر نرسیده‌اید.",
+            "Wo wohnen Sie?" to "کجا زندگی می‌کنید؟",
+            "Frau Roth, kommen Sie bitte herein!" to "خانم روت، لطفاً داخل بیایید!",
+        ),
+        "pronouns",
+    ),
+    GrammarTopicUi(
+        14005, "A1", "معرفی اسم تازه (ein / eine)",
+        "وقتی یک مورد نامشخص را معرفی می‌کنی، در حالت فاعلی برای مذکر و خنثی ein و برای مؤنث eine بیاور. برای جمع نامعین از ein استفاده نکن.",
+        listOf(
+            "Da ist ein Hund." to "آنجا سگی هست.",
+            "Das ist keine Lampe." to "این چراغ نیست.",
+            "Ist das eine Tasche?" to "این یک کیف است؟",
+            "Auf dem Tisch liegen Bücher." to "روی میز چند کتاب هست.",
+        ),
+        "gender",
+    ),
+    GrammarTopicUi(
+        14006, "A1", "مفعول مستقیم (Akkusativ)",
+        "برای گفتن اینکه چه کسی یا چه چیزی را می‌بینی، بعد از sehen مفعول مستقیم بیاور. در حرف تعریف معین فقط مذکر مفرد از der به den تغییر می‌کند. بعد از sein چنین تغییری نمی‌دهیم.",
+        listOf(
+            "Ich sehe den Bus." to "اتوبوس را می‌بینم.",
+            "Wir kaufen den Stuhl nicht." to "صندلی را نمی‌خریم.",
+            "Kennst du die Frau?" to "آن خانم را می‌شناسی؟",
+            "Am Abend lese ich das Buch." to "عصر کتاب را می‌خوانم.",
+        ),
+        "cases",
+    ),
+    GrammarTopicUi(
+        14007, "A1", "یک اسم مذکر در نقش مفعول (einen)",
+        "اگر اسم مذکر مفرد نامعین مفعول مستقیم باشد، ein به einen تبدیل می‌شود. برای مؤنث و خنثی همان eine و ein می‌ماند. شکل منفی مذکر هم keinen است.",
+        listOf(
+            "Ich brauche einen Stift." to "یک خودکار لازم دارم.",
+            "Sie hat keinen Bruder." to "او برادر ندارد.",
+            "Suchst du eine Wohnung?" to "دنبال یک آپارتمان می‌گردی؟",
+            "Im Café bestelle ich ein Wasser." to "در کافه یک آب سفارش می‌دهم.",
+        ),
+        "cases",
+    ),
+    GrammarTopicUi(
+        14008, "A1", "منفی کردن جمله (nicht)",
+        "برای رد یک ویژگی، nicht را پیش از صفت بیاور. در نفی کل جملهٔ ساده معمولاً بعد از مفعول معین قرار می‌گیرد. با فعل مدال، مصدر هنوز در پایان می‌ماند. برای اسم نامعین معمولاً kein مناسب است.",
+        listOf(
+            "Das Zimmer ist hell." to "اتاق روشن است.",
+            "Das Zimmer ist nicht hell." to "اتاق روشن نیست.",
+            "Kennst du ihn nicht?" to "او را نمی‌شناسی؟",
+            "Heute kann ich nicht kommen." to "امروز نمی‌توانم بیایم.",
+        ),
+        "negativeForm",
+    ),
+    GrammarTopicUi(
+        14009, "A1", "پرسش با پاسخ بله یا خیر (Ja-Nein-Frage)",
+        "وقتی پاسخ بله یا خیر می‌خواهی، فعل صرف‌شده را اول و فاعل را پس از آن بگذار. در سؤال دارای فعل مدال، مصدر را جابه‌جا نکن. این ترتیب با سؤال دارای واژهٔ پرسشی فرق دارد.",
+        listOf(
+            "Du hast Zeit." to "وقت داری.",
+            "Ich habe heute keine Zeit." to "امروز وقت ندارم.",
+            "Hast du morgen Zeit?" to "فردا وقت داری؟",
+            "Können wir uns am Freitag treffen?" to "می‌توانیم جمعه همدیگر را ببینیم؟",
+        ),
+        "sentenceBuild",
+    ),
+    GrammarTopicUi(
+        14010, "A1", "پرسش دربارهٔ فرد یا چیز (wer / wen / was)",
+        "برای پرسیدن فاعل انسانی از wer و برای مفعول مستقیم انسانی از wen استفاده کن. برای چیزها و کارها در هر دو نقش از was استفاده می‌شود. بعد از wer فعل معمولاً مفرد می‌آید.",
+        listOf(
+            "Mina besucht Paul." to "مینا به دیدن پاول می‌رود.",
+            "Paul besucht Mina nicht." to "پاول به دیدن مینا نمی‌رود.",
+            "Wen besucht Mina?" to "مینا به دیدن چه کسی می‌رود؟",
+            "Wer kommt heute und was kochen wir?" to "امروز چه کسی می‌آید و چه می‌پزیم؟",
+        ),
+        "questionWord",
+    ),
+    GrammarTopicUi(
+        14011, "A1", "آغاز جمله با زمان (Zeitangabe)",
+        "برای برجسته کردن زمان، عبارت زمانی را اول بیاور. کل عبارت یک جایگاه می‌گیرد. فعل صرف‌شده بلافاصله بعد از آن و فاعل پس از فعل می‌آید. جملهٔ خبری را با ترتیب سؤال نساز.",
+        listOf(
+            "Am Montag arbeite ich." to "دوشنبه کار می‌کنم.",
+            "Morgen arbeite ich nicht." to "فردا کار نمی‌کنم.",
+            "Arbeitest du heute?" to "امروز کار می‌کنی؟",
+            "Um acht Uhr fährt mein Zug ab." to "قطارم ساعت هشت حرکت می‌کند.",
+        ),
+        "sentenceBuild",
+    ),
+    GrammarTopicUi(
+        14012, "A1", "ساعت، روز و ماه (um / am / im)",
+        "برای ساعت دقیق um، برای روزهای هفته و بیشتر بخش‌های روز am و برای ماه و فصل im به کار ببر. برای شب تعبیر in der Nacht رایج است. قبل از heute حرف اضافه نگذار.",
+        listOf(
+            "Der Kurs beginnt um neun Uhr." to "کلاس ساعت نه شروع می‌شود.",
+            "Am Sonntag ist der Laden nicht offen." to "یکشنبه مغازه باز نیست.",
+            "Hast du im Juni Urlaub?" to "ژوئن مرخصی داری؟",
+            "In der Nacht ist es hier ruhig." to "شب اینجا آرام است.",
+        ),
+        "prep",
+    ),
+    GrammarTopicUi(
+        14013, "A1", "مبدأ و مقصد سفر (aus / nach)",
+        "برای مبدأ سفر از aus و برای مقصد شهرها و کشورهایی که بدون حرف تعریف می‌آیند از nach استفاده کن. کشور دارای حرف تعریف مثل die Schweiz برای مقصد به in نیاز دارد.",
+        listOf(
+            "Wir kommen aus Berlin." to "از برلین می‌آییم.",
+            "Ich fahre nicht nach Wien." to "به وین نمی‌روم.",
+            "Fliegst du nach Italien?" to "با هواپیما به ایتالیا می‌روی؟",
+            "Im Mai fahren wir in die Schweiz." to "ماه مه به سوئیس می‌رویم.",
+        ),
+        "prep",
+    ),
+    GrammarTopicUi(
+        14014, "A1", "همراهی و وسیله (mit)",
+        "برای گفتن با چه کسی یا با چه وسیله‌ای می‌روی از mit و داتیو استفاده کن. حرف تعریف مذکر و خنثی dem و مؤنث der می‌شود. برای پیاده رفتن عبارت ثابت zu Fuß را به کار ببر.",
+        listOf(
+            "Ich fahre mit dem Zug." to "با قطار می‌روم.",
+            "Sie fährt nicht mit der Bahn." to "او با قطار نمی‌رود.",
+            "Kommst du mit deinem Bruder?" to "با برادرت می‌آیی؟",
+            "Am Freitag gehe ich mit Freunden ins Kino." to "جمعه با دوستانم به سینما می‌روم.",
+        ),
+        "prep",
+    ),
+    GrammarTopicUi(
+        14015, "A1", "گیرندهٔ کمک (helfen / danken)",
+        "برای گفتن به چه کسی کمک می‌کنی یا از چه کسی تشکر می‌کنی از داتیو استفاده کن. برای ich شکل mir و برای du شکل dir می‌آید. این الگو را به همهٔ فعل‌ها تعمیم نده.",
+        listOf(
+            "Ich helfe dir." to "به تو کمک می‌کنم.",
+            "Das hilft mir nicht." to "این کمکی به من نمی‌کند.",
+            "Hilfst du dem Kind?" to "به کودک کمک می‌کنی؟",
+            "Nach dem Kurs danke ich der Lehrerin." to "بعد از کلاس از معلم تشکر می‌کنم.",
+        ),
+        "cases",
+    ),
+    GrammarTopicUi(
+        14016, "A1", "بیان تعلق (mein / dein)",
+        "برای نشان دادن صاحب، ابتدا بین mein برای من و dein برای تو انتخاب کن. سپس پایان واژه را با اسم بعدی هماهنگ کن. در حالت فاعلی برای مؤنث و جمع یک e اضافه می‌شود.",
+        listOf(
+            "Mein Vater kocht." to "پدرم آشپزی می‌کند.",
+            "Meine Mutter ist nicht da." to "مادرم اینجا نیست.",
+            "Ist das dein Fahrrad?" to "این دوچرخهٔ توست؟",
+            "Hier sind deine Schlüssel." to "کلیدهایت اینجاست.",
+        ),
+        "pronouns",
+    ),
+    GrammarTopicUi(
+        14017, "A1", "درخواست مؤدبانه (möchten)",
+        "برای بیان خواسته در فروشگاه از möchte همراه اسم یا مصدر استفاده کن. شکل du برابر möchtest است. اگر فعل دوم داری مصدر را آخر بگذار. برای خطاب رسمی از möchten Sie استفاده کن.",
+        listOf(
+            "Ich möchte einen Tee." to "یک چای می‌خواهم.",
+            "Wir möchten nichts essen." to "نمی‌خواهیم چیزی بخوریم.",
+            "Möchten Sie bezahlen?" to "میل دارید حساب کنید؟",
+            "Im Zug möchte ich schlafen." to "در قطار می‌خواهم بخوابم.",
+        ),
+        "modalVerb",
+    ),
+    GrammarTopicUi(
+        14018, "A1", "اجازه و ممنوعیت (dürfen)",
+        "برای اجازه گرفتن از dürfen و مصدر استفاده کن. در مفرد ich darf و du darfst می‌گوییم. nicht dürfen یعنی اجازه نداشتن. برای بیان لازم نبودن از nicht müssen استفاده کن.",
+        listOf(
+            "Hier darf man sitzen." to "اینجا می‌شود نشست.",
+            "Du darfst hier nicht parken." to "اجازه نداری اینجا پارک کنی.",
+            "Darf ich das Fenster öffnen?" to "اجازه دارم پنجره را باز کنم؟",
+            "Im Museum dürfen wir Fotos machen." to "در موزه اجازه داریم عکس بگیریم.",
+        ),
+        "modalVerb",
+    ),
+    GrammarTopicUi(
+        14019, "A1", "توانایی و امکان (können)",
+        "برای بیان مهارت یا امکان، können را صرف کن و فعل اصلی را به صورت مصدر در پایان بگذار. در مفرد واکه تغییر می‌کند. بین فعل مدال و مصدر از zu استفاده نکن.",
+        listOf(
+            "Ich kann tanzen." to "بلدم برقصم.",
+            "Er kann heute nicht bleiben." to "او امروز نمی‌تواند بماند.",
+            "Kannst du Rad fahren?" to "دوچرخه‌سواری بلدی؟",
+            "Am Samstag können wir zusammen lernen." to "شنبه می‌توانیم با هم درس بخوانیم.",
+        ),
+        "modalVerb",
+    ),
+    GrammarTopicUi(
+        14020, "A1", "دستور و درخواست رسمی (Imperativ mit Sie)",
+        "برای راهنمایی محترمانه فعل را در آغاز و Sie را درست پس از آن بگذار. bitte لحن را نرم می‌کند. بخش جداشدنی فعل در انتها می‌ماند. در این ساختار Sie را حذف نکن.",
+        listOf(
+            "Bitte warten Sie hier!" to "لطفاً اینجا صبر کنید!",
+            "Öffnen Sie die Tür nicht!" to "در را باز نکنید!",
+            "Können Sie kurz warten?" to "می‌توانید کمی صبر کنید؟",
+            "Steigen Sie am Markt aus!" to "در ایستگاه بازار پیاده شوید!",
+        ),
+        "sentenceBuild",
+    ),
+    GrammarTopicUi(
+        14021, "A1", "پیوند دو جمله (und / aber / oder)",
+        "برای افزودن اطلاعات از und، برای بیان تضاد از aber و برای انتخاب از oder استفاده کن. این پیوندها جایگاه اول جملهٔ دوم را نمی‌گیرند. پیش از aber میان دو جمله ویرگول بگذار.",
+        listOf(
+            "Ich lese und du schreibst." to "من می‌خوانم و تو می‌نویسی.",
+            "Ich bin müde, aber ich schlafe nicht." to "خسته‌ام، اما نمی‌خوابم.",
+            "Kommst du oder bleibst du hier?" to "می‌آیی یا اینجا می‌مانی؟",
+            "Es regnet, aber heute gehen wir spazieren." to "باران می‌بارد، اما امروز به پیاده‌روی می‌رویم.",
+        ),
+        "sentenceBuild",
+    ),
+    GrammarTopicUi(
+        14022, "A1", "تغییر واکه در حال (Vokalwechsel)",
+        "در برخی فعل‌ها واکهٔ ریشه برای du و er یا sie مفرد تغییر می‌کند. برای lesen شکل liest و برای fahren شکل fährt را یاد بگیر. همین تغییر را برای wir و ihr تکرار نکن.",
+        listOf(
+            "Du liest die Zeitung." to "تو روزنامه می‌خوانی.",
+            "Er fährt nicht gern Auto." to "او رانندگی را دوست ندارد.",
+            "Sprecht ihr Deutsch?" to "آلمانی صحبت می‌کنید؟",
+            "Beim Frühstück isst sie ein Ei." to "موقع صبحانه او یک تخم‌مرغ می‌خورد.",
+        ),
+        "presentVerb",
+    ),
+)
