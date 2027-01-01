@@ -1,0 +1,30 @@
+{
+  "iosSimulatorArm64Test": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": 1,
+    "tests": 1
+  },
+  "jsBrowserTest": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": 1,
+    "tests": 1
+  },
+  "jvmTest": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": 54,
+    "tests": 174
+  },
+  "test": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": 1,
+    "tests": 2
+  }
+}

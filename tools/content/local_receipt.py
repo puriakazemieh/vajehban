@@ -1,0 +1,27 @@
+"""Pin the authored and mixed source files without inferring distribution rights."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def receipt():
+    paths = subprocess.check_output(["git", "ls-files", "*.kt"], cwd=ROOT, text=True).splitlines()
+    for name in ("A1Workshop", "CafeUnit", "Introduction", "ContrastEntries", "A1Media", "A1Grammar",
+                 "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog"):
+        path, = (p for p in paths if p.endswith("/" + name + ".kt"))
+        data = (ROOT / path).read_bytes()
+        version = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", path],
+                                          cwd=ROOT, text=True).strip()
+        if subprocess.check_output(["git", "show", version + ":" + path], cwd=ROOT) != data:
+            raise ValueError("commit content changes before recording " + path)
+        yield dict(path=path, commit=version, sha256=hashlib.sha256(data).hexdigest(),
+                   origin="mixed" if name in ("CafeEntries", "TransportEntries", "OfflineDictionaryEngine",
+                                               "LibraryCatalog") else "project_ai_assisted",
+                   independent_review="pending", distribution_approval="pending")
+
+
+if __name__ == "__main__":
+    print(json.dumps(list(receipt()), indent=2))

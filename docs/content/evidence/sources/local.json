@@ -1,0 +1,82 @@
+[
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/A1Workshop.kt",
+    "commit": "7797cc6131a735d2c616684e4be51d9d59b47072",
+    "sha256": "941faf581370341dbf827c7e4b6478b8b803c41591cf7fbe2f63b1ccb037fad4",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/CafeUnit.kt",
+    "commit": "7797cc6131a735d2c616684e4be51d9d59b47072",
+    "sha256": "8edecff31b37250f8df5642c923729e4d879da1be15458b6188e54d7ce37a56b",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/Introduction.kt",
+    "commit": "7797cc6131a735d2c616684e4be51d9d59b47072",
+    "sha256": "387bdce4debdcb520ef1f5e1d165398df07150392f3091c611c7f32dc329053c",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/ContrastEntries.kt",
+    "commit": "59a6cb31bfb545393b7f6310d761fd68c0e15a8a",
+    "sha256": "d18678fcbd6e69a33d671ac19c0768ab03ef4abc50965bf395efd4d1c620baf3",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/A1Media.kt",
+    "commit": "2c809de913d7ff6b45ec21ecd69181853d87ed93",
+    "sha256": "fc7608105d56a5bf8899cf094a43e8425bc9507351d128a41f5786cdf8bcc8bd",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/A1Grammar.kt",
+    "commit": "0a4c1e54da8e3ce48b451ec84e9396914616cc0d",
+    "sha256": "5dd59368846fd820c37eaf44d6c18a2b1df37c553ac94fd75c3ef76a8770ab50",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/CafeEntries.kt",
+    "commit": "0251ea997fdac12aa9903d55ac0fd04e838f2696",
+    "sha256": "9986ce6b12e8b3b5873e1d02e67d25f98d78a24605de9517d1a0ed36393f0245",
+    "origin": "mixed",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/TransportEntries.kt",
+    "commit": "d7010de9297ec60b618f62e8094a922a88fdcc59",
+    "sha256": "8f0c84101587966d2b5e490047215ad72e1654a6e37203e8202b77066b0109d6",
+    "origin": "mixed",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/OfflineDictionaryEngine.kt",
+    "commit": "0251ea997fdac12aa9903d55ac0fd04e838f2696",
+    "sha256": "ef5c9d583a6320cf99b6e565fb7c402863dc7421632b6862477bd3d9e16bcacd",
+    "origin": "mixed",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryCatalog.kt",
+    "commit": "0a4c1e54da8e3ce48b451ec84e9396914616cc0d",
+    "sha256": "78e86ab493d68c02a9f3353d085d48bab428574a39aaa2997a8151c4ac58d4ad",
+    "origin": "mixed",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  }
+]
