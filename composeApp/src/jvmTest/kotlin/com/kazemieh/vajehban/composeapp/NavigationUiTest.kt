@@ -1542,6 +1542,54 @@ class NavigationUiTest {
                 }
             }
         }
+        // A separate session keeps workshop XP and progress out of the review fixtures.
+        runDesktopComposeUiTest(width = width, height = height) {
+            setContent { App() }
+            onNodeWithTag("main-tab-LESSONS").performClick()
+            fun mediaItem(title: String) = onNodeWithText(title).performScrollTo().performClick()
+            fun snapshot(name: String) {
+                waitForIdle()
+                val file = File(home, "$name.png")
+                Image.makeFromBitmap(captureToImage().asSkiaBitmap()).use { image ->
+                    file.writeBytes(checkNotNull(image.encodeToData()).use { it.bytes })
+                }
+            }
+            fun awaitText(value: String) {
+                waitUntil(timeoutMillis = 8000) {
+                    onAllNodesWithText(value, substring = true).fetchSemanticsNodes().isNotEmpty()
+                }
+            }
+            fun escape() = onRoot().performKeyInput { pressKey(Key.Escape) }
+            val radio = SemanticsMatcher.expectValue(
+                SemanticsProperties.Role, androidx.compose.ui.semantics.Role.RadioButton,
+            )
+            mediaItem("اولین سفارش در کافه")
+            mediaItem("شروع تمرین‌های درس")
+            val cafeAnswers = listOf(
+                "چه میل دارید؟", "چای و آب", "قهوه", "آب", "möchte", "möchten",
+                "bitte", "bestellen", "und", "Ein Wasser, bitte.", "Für mich einen Tee.", "Nein, danke.",
+            )
+            cafeAnswers.forEachIndexed { index, answer ->
+                if (index == 3) {
+                    for (theme in listOf(ThemeMode.Light, ThemeMode.Dark)) {
+                        runOnIdle { prefs.update { it.copy(themeMode = theme) } }
+                        snapshot("$theme-cafeListening")
+                    }
+                }
+                onNode(radio and SemanticsMatcher("exact cafe answer") { node ->
+                    node.config.getOrNull(SemanticsProperties.Text)?.any {
+                        it.text.trim { c -> c in '\u2066'..'\u2069' } == answer
+                    } == true
+                }).performScrollTo().performClick()
+                mediaItem("مرحلهٔ بعد")
+            }
+            awaitText("۱۲ پاسخ درست از ۱۲ سؤال")
+            assertTrue(10001L in prefs.completedLessons())
+            mediaItem("بازگشت به مسیر")
+            mediaItem("یک چای یا یک تکه کیک؟")
+            awaitText("شروع تمرین‌های درس")
+            escape()
+        }
         // Reference and largeText have the same image dimensions.
         File(home, "viewport.txt").writeText(viewport)
     }

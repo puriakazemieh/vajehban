@@ -7,6 +7,18 @@ import kotlin.test.assertEquals
 
 class ContentIdentityTest {
     @Test
+    fun cafeWorkshopHasUniqueLessonsAndCompleteChoices() {
+        val cafe = LessonsCatalog.initialUnits.single { it.id == 10005L }
+        assertEquals((10001L..10005L).toList(), cafe.lessons.map { it.id })
+        val steps = cafe.lessons.flatMap { it.steps }
+        assertEquals(60, steps.size)
+        assertEquals(60, steps.distinctBy { it.prompt to it.subtitle }.size)
+        assertEquals(true, cafe.lessons.all { it.steps.size == 12 })
+        assertEquals(true, steps.all { it.tipFa.isNotBlank() && it.options.distinct().size == 3 && it.correctIndex in it.options.indices })
+        assertEquals(true, steps.mapNotNull { it.audioDe }.distinct().size >= 2)
+    }
+
+    @Test
     fun oldBookmarksStillResolveAfterCatalogExpansion() {
         val expected = listOf(
             "gehen", "Haus", "sprechen", "Arbeit", "Schmetterling", "essen",
