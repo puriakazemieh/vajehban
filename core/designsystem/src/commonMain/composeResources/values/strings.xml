@@ -1205,4 +1205,15 @@
     <string name="path_reading_resource">خواندنی مرتبط</string>
     <string name="path_listening_resource">شنیدنی مرتبط</string>
     <string name="path_resource_for_unit">%1$s · %2$s</string>
+    <string name="syllabus_intro">سطح‌ها و پیشرفت درس‌های موجود را ببین.</string>
+    <string name="syllabus_level_title">⁦%1$s⁩ · %2$s</string>
+    <string name="syllabus_a1">مقدماتی</string>
+    <string name="syllabus_a2">پایه</string>
+    <string name="syllabus_b1">متوسط</string>
+    <string name="syllabus_b2">بالاتر از متوسط</string>
+    <string name="syllabus_unavailable">درس این سطح هنوز موجود نیست</string>
+    <string name="syllabus_progress">%1$s واحد · %2$s از %3$s درس کامل</string>
+    <string name="syllabus_expanded">فهرست باز است</string>
+    <string name="syllabus_collapsed">فهرست بسته است</string>
+    <string name="syllabus_continue">ادامهٔ سطح ⁦%1$s⁩</string>
 </resources>

@@ -50,6 +50,7 @@ data class LessonsState(
     val vocabSaving: Boolean = false,
     val chapterSaveError: String? = null,
     val onlySaved: Boolean = false,
+    val expandedSyllabusLevel: String? = null,
     val pathLevel: String? = null,
     val saved: Set<Long> = emptySet(),
     val studyGoal: StudyGoal? = null,
@@ -145,6 +146,7 @@ sealed interface LessonsIntent {
     data class AddLessonVocabToLeitner(val lesson: LessonNodeUi) : LessonsIntent
     data class AddChapterToBag(val chapter: TextbookChapterUi) : LessonsIntent
     data object ShowSyllabus : LessonsIntent
+    data class ToggleSyllabusLevel(val level: String) : LessonsIntent
     data class PickSoundGroup(val index: Int) : LessonsIntent
     data class PickSound(val index: Int) : LessonsIntent
     data object StartAlphabet : LessonsIntent
@@ -336,7 +338,11 @@ class LessonsViewModel(
             LessonsIntent.CloseLesson -> _state.update { it.copy(activeLesson = null) }
             is LessonsIntent.AddLessonVocabToLeitner -> saveVocab(intent.lesson.vocabToSave, false, "واژگان درس به جعبه لایتنر اضافه شد")
             is LessonsIntent.AddChapterToBag -> saveVocab(intent.chapter.words, true, "واژگان «${intent.chapter.bookTitle}» به کیف لغت اضافه شد")
-            LessonsIntent.ShowSyllabus -> _state.update { it.copy(showSyllabus = !it.showSyllabus) }
+            LessonsIntent.ShowSyllabus -> _state.update { it.copy(showSyllabus = !it.showSyllabus, expandedSyllabusLevel = null) }
+            is LessonsIntent.ToggleSyllabusLevel -> _state.update { state ->
+                if (!state.showSyllabus || state.units.none { unit -> unit.lessons.any { it.level == intent.level } }) state
+                else state.copy(expandedSyllabusLevel = intent.level.takeUnless { it == state.expandedSyllabusLevel })
+            }
             is LessonsIntent.PickSoundGroup -> _state.update { it.copy(soundGroup = intent.index, soundIndex = 0) }
             is LessonsIntent.PickSound -> _state.update { it.copy(soundIndex = intent.index) }
             LessonsIntent.StartAlphabet -> _state.update {

@@ -1,6 +1,12 @@
 package com.kazemieh.vajehban.feature.lessons.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,39 +27,102 @@ import com.kazemieh.vajehban.designsystem.generated.resources.*
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.jetbrains.compose.resources.stringResource
 
+private val syllabusLevels = listOf("A1", "A2", "B1", "B2")
+
 @Composable
 internal fun SyllabusScreen(state: LessonsState, send: (LessonsIntent) -> Unit) {
-    val c = VajehbanTheme.colors
-    Box(Modifier.fillMaxSize().background(c.background)) {
-        Column {
+    val colors = VajehbanTheme.colors
+    Box(Modifier.fillMaxSize().background(colors.background)) {
+        Column(Modifier.fillMaxSize()) {
             DetailHeading(stringResource(Res.string.lesson_syllabus), { send(LessonsIntent.ShowSyllabus) })
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SceneImage(Res.drawable.vb_scene_02, 161.dp)
-                state.units.forEach { unit ->
-                    Text(unit.title, color = c.ink, fontWeight = FontWeight.Bold)
-                    Text(unit.subtitle, color = c.muted, fontSize = 13.sp)
-                    unit.lessons.forEach { lesson ->
-                        val locked = lesson.status == LessonStatus.LOCKED
-                        val icon = when (lesson.status) {
-                            LessonStatus.LOCKED -> VajehbanIcons.Lock
-                            LessonStatus.DONE -> VajehbanIcons.Check
-                            LessonStatus.CURRENT -> VajehbanIcons.Play
+                Text(stringResource(Res.string.syllabus_intro), color = colors.muted, fontSize = 15.sp,
+                    lineHeight = 24.sp)
+                val levels = syllabusLevels + state.units.flatMap { unit -> unit.lessons.map { it.level } }
+                    .filterNot { it in syllabusLevels }.distinct().sorted()
+                levels.forEachIndexed { index, level ->
+                    val units = state.units.filter { unit -> unit.lessons.any { it.level == level } }
+                    val lessons = units.flatMap { it.lessons }.filter { it.level == level }
+                    val done = lessons.count { it.status == LessonStatus.DONE }
+                    val complete = lessons.isNotEmpty() && done == lessons.size
+                    val locked = lessons.all { it.status == LessonStatus.LOCKED }
+                    val expanded = state.expandedSyllabusLevel == level
+                    val status = stringResource(when {
+                        lessons.isEmpty() -> Res.string.syllabus_unavailable
+                        complete -> Res.string.path_done
+                        locked -> Res.string.lesson_lock
+                        else -> Res.string.lesson_continue
+                    })
+                    val disclosure = stringResource(if (expanded) Res.string.syllabus_expanded else Res.string.syllabus_collapsed)
+                    val (background, foreground) = when (index % 4) {
+                        0 -> colors.lavender to colors.brand
+                        1 -> colors.mint to colors.success
+                        2 -> colors.amber to colors.orange
+                        else -> colors.rose to colors.pink
+                    }
+                    val title = when (level) {
+                        "A1" -> Res.string.syllabus_a1
+                        "A2" -> Res.string.syllabus_a2
+                        "B1" -> Res.string.syllabus_b1
+                        "B2" -> Res.string.syllabus_b2
+                        else -> Res.string.lesson_syllabus
+                    }
+                    VajehbanCard(
+                        Modifier.fillMaxWidth().testTag("syllabus-level-$level")
+                            .semantics { stateDescription = if (lessons.isEmpty()) status else "$status · $disclosure" },
+                        radius = 18.dp, borderColor = colors.surface, contentPadding = PaddingValues(12.dp),
+                        onClick = if (lessons.isEmpty()) null else ({ send(LessonsIntent.ToggleSyllabusLevel(level)) }),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(background),
+                                contentAlignment = Alignment.Center) {
+                                Icon(when {
+                                    complete -> VajehbanIcons.Checked
+                                    locked -> VajehbanIcons.Lock
+                                    else -> VajehbanIcons.Play
+                                }, null, Modifier.size(23.dp), foreground)
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(stringResource(Res.string.syllabus_level_title, level, stringResource(title)),
+                                    color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                Text(if (lessons.isEmpty()) status else stringResource(Res.string.syllabus_progress,
+                                    units.size.toFa(), done.toFa(), lessons.size.toFa()), color = colors.muted,
+                                    fontSize = 13.sp, lineHeight = 19.sp)
+                            }
+                            if (lessons.isNotEmpty()) Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
                         }
-                        VajehbanCard(Modifier.fillMaxWidth(),
-                            onClick = if (locked) null else ({ send(LessonsIntent.OpenLesson(lesson)) })) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Icon(icon, if (locked) stringResource(Res.string.lesson_lock) else null, tint = if (locked) c.muted else c.brand)
-                                Text(lesson.title, Modifier.weight(1f), color = c.ink)
-                                BidiText(lesson.level, color = c.brand)
+                    }
+                    if (expanded) {
+                        units.forEach { unit ->
+                            Text(unit.title, Modifier.semantics { heading() }, color = colors.ink, fontWeight = FontWeight.Bold)
+                            unit.lessons.filter { it.level == level }.forEach { lesson ->
+                                val isLocked = lesson.status == LessonStatus.LOCKED
+                                VajehbanCard(Modifier.fillMaxWidth().testTag("syllabus-lesson-${lesson.id}"),
+                                    onClick = if (isLocked) null else ({ send(LessonsIntent.OpenLesson(lesson)) })) {
+                                    Row(verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        val icon = when (lesson.status) {
+                                            LessonStatus.LOCKED -> VajehbanIcons.Lock
+                                            LessonStatus.DONE -> VajehbanIcons.Checked
+                                            LessonStatus.CURRENT -> VajehbanIcons.Play
+                                        }
+                                        Icon(icon, if (isLocked) stringResource(Res.string.lesson_lock) else null,
+                                            tint = if (isLocked) colors.muted else colors.brand)
+                                        Text(lesson.title, Modifier.weight(1f), color = colors.ink)
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
             state.currentLesson?.takeIf { it.status != LessonStatus.LOCKED }?.let { next ->
-                VajehbanPrimaryButton(stringResource(Res.string.lesson_continue) + " · " + next.level,
-                    { send(LessonsIntent.OpenLesson(next)) }, Modifier.fillMaxWidth().padding(18.dp))
+                VajehbanPrimaryButton(stringResource(Res.string.syllabus_continue, next.level),
+                    { send(LessonsIntent.OpenLesson(next)) },
+                    Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 28.dp))
             }
         }
     }
