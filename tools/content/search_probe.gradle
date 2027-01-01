@@ -1,0 +1,16 @@
+// Use the same jars as the JVM test suite. Java source-file mode needs JDK 17+.
+allprojects { p ->
+    if (p.path == ':core:linguistics') {
+        p.afterEvaluate {
+            def tests = p.tasks.named('jvmTest', Test)
+            p.tasks.register('probeSearch', Exec) {
+                dependsOn tests.get().classpath
+                doFirst {
+                    commandLine new File(System.getProperty('java.home'), 'bin/java'),
+                        '--class-path', tests.get().classpath.asPath,
+                        p.rootProject.file('tools/content/SearchProbe.java')
+                }
+            }
+        }
+    }
+}
