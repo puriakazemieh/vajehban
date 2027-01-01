@@ -177,13 +177,29 @@ class LessonsViewModel(
     private val leitnerUseCases: LeitnerUseCaseGroup,
     private val statsRepository: StatsRepository,
     private val preferences: VajehbanPreferences,
+    loadStudyPack: com.kazemieh.vajehban.domain.usecase.LoadStudyPack,
 ) : ViewModel() {
+
+    private val workshops = loadStudyPack().units.map { unit ->
+        LearningUnitUi(unit.id, unit.level, unit.title, unit.subtitle, unit.lessons.mapIndexed { index, lesson ->
+            LessonNodeUi(
+                lesson.id, lesson.title, lesson.level, lesson.grammarTipFa,
+                if (index == 0) LessonStatus.CURRENT else LessonStatus.LOCKED,
+                lesson.vocabToSave, lesson.steps.map { question ->
+                    LessonStepUi(
+                        question.prompt, question.subtitle, question.options, question.correctIndex,
+                        question.tipFa, question.audioDe, PlacementSkill.valueOf(question.skill.name),
+                    )
+                },
+            )
+        })
+    }
 
     private fun restoredUnits(): List<LearningUnitUi> {
         val completed = preferences.completedLessons()
         val placement = preferences.passedPlacement
         var previousDone = false
-        return LessonsCatalog.initialUnits.map { unit ->
+        return (LessonsCatalog.initialUnits + workshops).map { unit ->
             unit.copy(lessons = unit.lessons.map { lesson ->
                 val status = when {
                     lesson.id in completed -> LessonStatus.DONE

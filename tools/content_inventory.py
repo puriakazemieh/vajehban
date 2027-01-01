@@ -16,7 +16,7 @@ def inventory():
     lessons = "feature-share/lessons"
     library = read("feature-share/library", "LibraryCatalog").split("object LibraryCatalog {")[1]
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
-    workshop = read(lessons, "CafeUnit")
+    workshop = read("core/data", "CafeUnit")
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
     practice = read("core/drill", "GrammarPractice")
@@ -29,7 +29,7 @@ def inventory():
     levels = [re.search(r'cefrLevel\s*=\s*"([^"]+)"', entry)[1] for entry in entries]
     return {
         "lessons": {
-            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("LearningUnitUi("),
+            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit("),
             "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson("),
             "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)),
         },

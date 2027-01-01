@@ -261,6 +261,7 @@ class LeitnerUseCaseGroup(
 )
 
 val domainModule = module {
+    single { LoadStudyPack(get()) }
     single<LeitnerScheduler> { FiveBoxLeitnerScheduler() }
     single { ObserveLeitnerBoxesUseCase(get()) }
     single { BuildTodayReviewQueueUseCase(get()) }

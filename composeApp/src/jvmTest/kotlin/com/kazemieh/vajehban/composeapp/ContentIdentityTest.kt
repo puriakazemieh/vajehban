@@ -2,13 +2,20 @@ package com.kazemieh.vajehban.composeapp
 
 import com.kazemieh.vajehban.feature.lessons.ui.LessonsCatalog
 import com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine
+import com.kazemieh.vajehban.data.dataModule
+import com.kazemieh.vajehban.domain.usecase.LoadStudyPack
+import com.kazemieh.vajehban.domain.usecase.domainModule
+import org.koin.dsl.koinApplication
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ContentIdentityTest {
     @Test
     fun cafeWorkshopHasUniqueLessonsAndCompleteChoices() {
-        val cafe = LessonsCatalog.initialUnits.single { it.id == 10005L }
+        val app = koinApplication { modules(dataModule, domainModule) }
+        val pack = try { app.koin.get<LoadStudyPack>()() } finally { app.close() }
+        assertEquals("de-fa.A1.05", pack.key)
+        val cafe = pack.units.single { it.id == 10005L }
         assertEquals((10001L..10005L).toList(), cafe.lessons.map { it.id })
         val steps = cafe.lessons.flatMap { it.steps }
         assertEquals(60, steps.size)

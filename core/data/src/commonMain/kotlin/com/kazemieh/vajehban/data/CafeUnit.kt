@@ -1,25 +1,37 @@
-package com.kazemieh.vajehban.feature.lessons.ui
+package com.kazemieh.vajehban.data
+
+import com.kazemieh.vajehban.common.model.StudyLesson
+import com.kazemieh.vajehban.common.model.StudyPack
+import com.kazemieh.vajehban.common.model.StudyQuestion
+import com.kazemieh.vajehban.common.model.StudySkill
+import com.kazemieh.vajehban.common.model.StudyUnit
+import com.kazemieh.vajehban.datacontract.StudyPackSource
+
+internal class BundledStudySource : StudyPackSource {
+    private val pack by lazy { StudyPack("de-fa.A1.05", 1, listOf(cafeUnit())) }
+    override fun read() = pack
+}
 
 // Authored content. IDs are independent of ordering in the main path.
 private fun question(
     prompt: String, instruction: String, answer: String, distractor: String, alternative: String,
-    tip: String, audio: String? = null, skill: PlacementSkill = PlacementSkill.Grammar,
-) = LessonStepUi(prompt, instruction, listOf(answer, distractor, alternative), 0, tip, audio, skill)
+    tip: String, audio: String? = null, skill: StudySkill = StudySkill.Grammar,
+) = StudyQuestion(prompt, instruction, listOf(answer, distractor, alternative), 0, tip, audio, skill)
 
 private fun lesson(
     id: Long, title: String, guide: String, words: List<Triple<String, String, String?>>,
-    vararg questions: LessonStepUi,
-) = LessonNodeUi(
-    id, title, "A1", guide, if (id == 10001L) LessonStatus.CURRENT else LessonStatus.LOCKED, words,
+    vararg questions: StudyQuestion,
+) = StudyLesson(
+    id, title, "A1", guide, words,
     questions.mapIndexed { index, q ->
         val order = q.options.indices.shuffled(kotlin.random.Random(id + index))
         q.copy(options = order.map { q.options[it] }, correctIndex = order.indexOf(q.correctIndex))
     },
 )
 
-private val listening = PlacementSkill.Listening
-private val reading = PlacementSkill.Reading
-private val vocabulary = PlacementSkill.Vocabulary
+private val listening = StudySkill.Listening
+private val reading = StudySkill.Reading
+private val vocabulary = StudySkill.Vocabulary
 
 private fun ordering() = lesson(
     10001, "اولین سفارش در کافه",
@@ -135,7 +147,7 @@ private fun paying() = lesson(
     question("Sie möchten zahlen.", "برای پرسیدن قیمت کل کدام جمله مناسب است؟", "Was kostet das zusammen?", "Wann öffnen Sie?", "Haben Sie Tee?", "با was kostet قیمت را می‌پرسیم. حالا یک سفارش تازه و یک اصلاح را با صدای خودت تمرین کن."),
 )
 
-internal fun cafeUnit() = LearningUnitUi(
+internal fun cafeUnit() = StudyUnit(
     10005L, "A1", "کارگاه کافه و خرید", "سفارش، تغییر خواسته و پرداخت",
     listOf(ordering(), objects(), changes(), negatives(), paying()),
 )

@@ -135,7 +135,6 @@ object LessonsCatalog {
                 ),
             ),
         ),
-        cafeUnit(),
     )
 
     val phonetics = listOf(
