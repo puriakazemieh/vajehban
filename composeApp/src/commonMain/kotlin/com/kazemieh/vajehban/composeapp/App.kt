@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.audio.audioModule
+import com.kazemieh.vajehban.common.model.StudyResourceType
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
 import com.kazemieh.vajehban.composeapp.navigation.PlatformBackHandler
@@ -462,6 +463,14 @@ fun App(
                         )
                         MainTab.LESSONS -> LessonsScreen(
                             onCloseBooks = { currentTab = MainTab.LIBRARY },
+                            onOpenResource = { resource ->
+                                val destination = when (resource.type) {
+                                    StudyResourceType.Grammar -> Screen.GrammarDetail(resource.id)
+                                    StudyResourceType.Reading -> Screen.ReadingDetail(resource.id, bilingual = true)
+                                    StudyResourceType.Listening -> Screen.PodcastDetail(resource.id)
+                                }
+                                pushOverlay(destination)
+                            },
                             viewModel = lessons,
                             onOpenDrill = { pushOverlay(Screen.Drill(it)) },
                             onPlayTts = { tts.speak(it) },

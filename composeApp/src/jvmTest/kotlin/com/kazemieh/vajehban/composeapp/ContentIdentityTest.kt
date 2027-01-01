@@ -6,6 +6,9 @@ import com.kazemieh.vajehban.data.dataModule
 import com.kazemieh.vajehban.domain.usecase.LoadStudyPack
 import com.kazemieh.vajehban.domain.usecase.domainModule
 import org.koin.dsl.koinApplication
+import com.kazemieh.vajehban.common.model.StudyResourceType
+import com.kazemieh.vajehban.composeapp.navigation.Screen
+import kotlin.test.assertNotNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,7 +17,25 @@ class ContentIdentityTest {
     fun cafeWorkshopHasUniqueLessonsAndCompleteChoices() {
         val app = koinApplication { modules(dataModule, domainModule) }
         val pack = try { app.koin.get<LoadStudyPack>()() } finally { app.close() }
-        assertEquals("de-fa.A1", pack.key)
+        assertEquals("de-fa.core", pack.key)
+        val weekend = pack.units.single { it.id == 10101L }
+        assertEquals(3, weekend.resources.size)
+        for (resource in weekend.resources) {
+            val screen = when (resource.type) {
+                StudyResourceType.Grammar -> Screen.GrammarDetail(resource.id)
+                StudyResourceType.Reading -> Screen.ReadingDetail(resource.id)
+                StudyResourceType.Listening -> Screen.PodcastDetail(resource.id)
+            }
+            assertNotNull(screen.libraryResource().detail)
+        }
+        val vocabulary = weekend.lessons.first().vocabToSave
+        assertEquals((114L..125L).toList(), vocabulary.map { (term, _, article) ->
+            val entry = checkNotNull(OfflineDictionaryEngine.lookupExactOrInflected(term)).entry
+            assertEquals(article, entry.article)
+            assertEquals("A2", entry.cefrLevel)
+            assertEquals(2, entry.examples.size)
+            entry.id
+        })
         val cafe = pack.units.single { it.id == 10005L }
         assertEquals((10001L..10005L).toList(), cafe.lessons.map { it.id })
         val steps = cafe.lessons.flatMap { it.steps }

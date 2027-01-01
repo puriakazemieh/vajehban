@@ -1,6 +1,7 @@
 package com.kazemieh.vajehban.feature.lessons.ui
 
 import com.kazemieh.vajehban.designsystem.components.AnswerChoice
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
@@ -58,6 +59,7 @@ import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.koin.compose.viewmodel.koinViewModel
+import com.kazemieh.vajehban.common.model.StudyResourceType
 
 @Composable
 fun LessonsScreen(
@@ -66,6 +68,7 @@ fun LessonsScreen(
     onShowToast: (String) -> Unit,
     viewModel: LessonsViewModel = koinViewModel(),
     onCloseBooks: (() -> Unit)? = null,
+    onOpenResource: (com.kazemieh.vajehban.common.model.StudyResource) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
@@ -115,7 +118,33 @@ fun LessonsScreen(
                             if (state.onlySaved && state.saved.isEmpty()) {
                                 Text(stringResource(Res.string.path_empty), color = colors.muted)
                             }
+                            val availableLevels = state.units.map { it.level }.distinct().sorted()
+                            Row(
+                                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                androidx.compose.material3.FilterChip(
+                                    selected = state.pathLevel == null,
+                                    onClick = { viewModel.onIntent(LessonsIntent.SelectPathLevel(null)) },
+                                    label = { Text(stringResource(Res.string.path_all_levels)) },
+                                )
+                                availableLevels.forEach { level ->
+                                    androidx.compose.material3.FilterChip(
+                                        selected = state.pathLevel == level,
+                                        onClick = { viewModel.onIntent(LessonsIntent.SelectPathLevel(level)) },
+                                        label = { BidiText(level) },
+                                        modifier = Modifier.testTag("learning-level-$level"),
+                                    )
+                                }
+                            }
+                            if (state.onlySaved && state.saved.isNotEmpty() && state.units.none { unit ->
+                                (state.pathLevel == null || unit.level == state.pathLevel) &&
+                                    unit.lessons.any { it.id in state.saved }
+                            }) {
+                                Text(stringResource(Res.string.path_no_saved_level), color = colors.muted)
+                            }
                             state.units.forEachIndexed { index, unit ->
+                                if (state.pathLevel != null && state.pathLevel != unit.level) return@forEachIndexed
                                 val lessons = unit.lessons.filter { !state.onlySaved || it.id in state.saved }
                                 if (lessons.isEmpty()) return@forEachIndexed
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -159,6 +188,14 @@ fun LessonsScreen(
                                             Icon(VajehbanIcons.Next, null, Modifier.size(17.dp), colors.muted)
                                         }
                                     }
+                                }
+                                if (!state.onlySaved) unit.resources.forEach { resource ->
+                                    val label = when (resource.type) {
+                                        StudyResourceType.Grammar -> Res.string.path_grammar_resource
+                                        StudyResourceType.Reading -> Res.string.path_reading_resource
+                                        StudyResourceType.Listening -> Res.string.path_listening_resource
+                                    }
+                                    VajehbanSecondaryButton(stringResource(label), { onOpenResource(resource) }, Modifier.fillMaxWidth())
                                 }
                                 if (index == 0 && !state.onlySaved) {
                                     TrackSelector(state, viewModel::onIntent)

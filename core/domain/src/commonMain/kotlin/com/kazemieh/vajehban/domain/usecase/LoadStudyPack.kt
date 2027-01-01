@@ -10,6 +10,7 @@ class LoadStudyPack(private val repository: StudyPackRepository) {
         val lessons = mutableSetOf<Long>()
         for (unit in pack.units) {
             require(unit.id >= 10000 && units.add(unit.id) && unit.lessons.isNotEmpty())
+            require(unit.resources.all { it.id > 0 } && unit.resources.distinct().size == unit.resources.size)
             for (lesson in unit.lessons) {
                 require(lesson.id >= 10000 && lessons.add(lesson.id) && lesson.steps.isNotEmpty())
                 for (step in lesson.steps) {

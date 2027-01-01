@@ -23,7 +23,7 @@ private class Exchange(line: String) {
     }
 }
 
-internal fun workshop(number: Int, title: String, grammar: String, goal: String, content: String): StudyUnit {
+internal fun workshop(number: Int, title: String, grammar: String, goal: String, content: String, level: String = "A1"): StudyUnit {
     val exchanges = content.trimIndent().lines().map(::Exchange)
     require(exchanges.size == 12)
     val labels = listOf("واژگان", "جمله‌سازی", "شنیدن", "خواندن", "گفت‌وگو")
@@ -48,12 +48,12 @@ internal fun workshop(number: Int, title: String, grammar: String, goal: String,
                 2 -> choices("Hören Sie zu.", "کدام جمله را شنیدی؟", item.sentence, exchanges.map { it.sentence },
                     item.translation, StudySkill.Listening, item.sentence)
                 3 -> choices(item.sentence + "\n" + item.reply, "معنی جملهٔ دوم چیست؟",
-                    item.replyFa, exchanges.map { it.replyFa }, item.translation, StudySkill.Reading)
+                    item.replyFa, exchanges.map { it.replyFa }, item.replyFa, StudySkill.Reading)
                 else -> choices(item.sentence, item.replyFa, item.reply, exchanges.map { it.reply },
                     item.replyFa, StudySkill.Vocabulary, item.sentence)
             }
         }.shuffled(random)
-        StudyLesson(id, "$label · $title", "A1", when (mode) {
+        StudyLesson(id, "$label · $title", level, when (mode) {
             0 -> "واژه‌ها را با صدای بلند بخوان و اسم‌ها را همراه حرف تعریف به خاطر بسپار. $goal"
             1 -> grammar
             2 -> "یک بار جمله را کامل گوش کن. بار دوم روی فعل و واژهٔ کلیدی تمرکز کن. $grammar"
@@ -61,7 +61,7 @@ internal fun workshop(number: Int, title: String, grammar: String, goal: String,
             else -> "پیش از دیدن گزینه‌ها پاسخ خودت را بگو. بعد پاسخی را که با راهنمای فارسی هماهنگ است پیدا کن. $goal"
         }, exchanges.map { it.word }, tasks)
     }
-    return StudyUnit(10000L + number, "A1", title, goal, lessons)
+    return StudyUnit(10000L + number, level, title, goal, lessons)
 }
 
 internal fun introductoryUnits() = listOf(

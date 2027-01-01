@@ -50,6 +50,7 @@ data class LessonsState(
     val vocabSaving: Boolean = false,
     val chapterSaveError: String? = null,
     val onlySaved: Boolean = false,
+    val pathLevel: String? = null,
     val saved: Set<Long> = emptySet(),
     val studyGoal: StudyGoal? = null,
     val choosingGoal: Boolean = false,
@@ -115,6 +116,7 @@ internal fun LessonsState.reviewPool() = examPool.filter { it.id in examFlags ||
 
 sealed interface LessonsIntent {
     data object RetryExamReview : LessonsIntent
+    data class SelectPathLevel(val level: String?) : LessonsIntent
     data object ToggleSaved : LessonsIntent
     data object SaveCurrent : LessonsIntent
     data object ChooseGoal : LessonsIntent
@@ -192,7 +194,7 @@ class LessonsViewModel(
                     )
                 },
             )
-        })
+        }, unit.resources)
     }
 
     private fun restoredUnits(): List<LearningUnitUi> {
@@ -232,6 +234,9 @@ class LessonsViewModel(
 
     fun onIntent(intent: LessonsIntent) {
         when (intent) {
+            is LessonsIntent.SelectPathLevel -> _state.update { state ->
+                if (intent.level == null || state.units.any { it.level == intent.level }) state.copy(pathLevel = intent.level) else state
+            }
             LessonsIntent.ToggleSaved -> _state.update { it.copy(onlySaved = !it.onlySaved, activeTab = LessonsTrackTab.PATH, companionMode = false) }
             LessonsIntent.SaveCurrent -> _state.value.activeLesson?.let { lesson ->
                 val saved = preferences.toggleSavedLesson(lesson.id)

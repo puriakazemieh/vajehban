@@ -12,7 +12,12 @@ data class StudyUnit(
     val title: String,
     val subtitle: String,
     val lessons: List<StudyLesson>,
+    val resources: List<StudyResource> = emptyList(),
 )
+
+enum class StudyResourceType { Grammar, Reading, Listening }
+
+data class StudyResource(val type: StudyResourceType, val id: Long)
 
 data class StudyLesson(
     val id: Long,

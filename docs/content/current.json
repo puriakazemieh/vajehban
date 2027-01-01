@@ -5,37 +5,42 @@
     "exchange_exercises": 540,
     "units": 10
   },
+  "a2_pack": {
+    "authored_exchanges": 12,
+    "exchange_exercises": 60,
+    "units": 1
+  },
   "dictionary": {
-    "entries": 113,
-    "examples": 230,
+    "entries": 125,
+    "examples": 254,
     "frequency_rank": 65,
     "levels": {
       "A1": 94,
-      "A2": 14,
+      "A2": 26,
       "B1": 5
     },
     "noun_tables": 6,
-    "unique_lemmas": 110,
+    "unique_lemmas": 122,
     "verb_tables": 8
   },
   "exam_items": 45,
   "gap_questions": 66,
   "grammar_levels": {
     "A1": 30,
-    "A2": 8,
+    "A2": 11,
     "B1": 5,
     "B2": 2,
     "C1": 1
   },
   "lessons": {
-    "LearningUnitUi": 13,
-    "LessonNodeUi": 55,
-    "LessonStepUi": 610
+    "LearningUnitUi": 14,
+    "LessonNodeUi": 60,
+    "LessonStepUi": 670
   },
   "library": {
-    "AudioSongOrPodcastUi": 26,
-    "GrammarTopicUi": 46,
-    "ReadingStoryUi": 16,
+    "AudioSongOrPodcastUi": 28,
+    "GrammarTopicUi": 49,
+    "ReadingStoryUi": 17,
     "VideoLessonUi": 6
   },
   "phonetics": 12,

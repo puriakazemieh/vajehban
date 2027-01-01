@@ -28,6 +28,7 @@ data class LearningUnitUi(
     val title: String,
     val subtitle: String,
     val lessons: List<LessonNodeUi>,
+    val resources: List<com.kazemieh.vajehban.common.model.StudyResource> = emptyList(),
 )
 
 data class PhoneticRuleUi(

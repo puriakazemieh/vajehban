@@ -1199,4 +1199,9 @@
     <string name="scan_limit">از ۲۰۰ واژهٔ متفاوت اول، تا ۲۰ مورد نمایش داده می‌شود.</string>
     <string name="web_db_error">پایگاه دادهٔ مرورگر باز نشد. اجازهٔ ذخیره‌سازی این سایت را بررسی کن و دوباره تلاش کن.</string>
     <string name="nt_open_source">ویرایش یادداشت مبدأ · %1$s</string>
+    <string name="path_all_levels">همهٔ سطح‌ها</string>
+    <string name="path_no_saved_level">در این سطح درس نشان‌شده‌ای وجود ندارد.</string>
+    <string name="path_grammar_resource">گرامر مرتبط</string>
+    <string name="path_reading_resource">خواندنی مرتبط</string>
+    <string name="path_listening_resource">شنیدنی مرتبط</string>
 </resources>
