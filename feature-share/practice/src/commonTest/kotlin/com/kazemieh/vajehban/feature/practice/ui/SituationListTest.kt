@@ -6,6 +6,19 @@ import kotlin.test.assertTrue
 
 class SituationListTest {
     @Test
+    fun regionalPacksCoverBothCountriesAndSearchBothForms() {
+        assertEquals(10, regionalPacks.size)
+        assertEquals(50, regionalPacks.filter { it.id.startsWith("regional_at_") }.sumOf { it.words.size })
+        assertEquals(50, regionalPacks.filter { it.id.startsWith("regional_ch_") }.sumOf { it.words.size })
+        assertEquals(100, regionalPacks.flatMap { it.comparisonForms.keys }.distinct().size)
+        assertEquals("das Fahrrad", situationList(false, null, "Fahrrad", regional = true)
+            .single().comparisonForms["Velo"])
+        assertEquals("اتریش · میوه و سبزی", situationList(false, null, "زردآلو", regional = true).single().title)
+        assertEquals("der Januar", situationList(false, null, "Jaenner", regional = true)
+            .single().comparisonForms["Jänner"])
+    }
+
+    @Test
     fun searchNormalizesBothTheTermAndTheTopic() {
         assertEquals("sp_hotel", situationList(true, "A1", "SCHLUESSEL").single().id)
         assertEquals("sp_cafe", situationList(true, "A1", "در كافه").single().id)

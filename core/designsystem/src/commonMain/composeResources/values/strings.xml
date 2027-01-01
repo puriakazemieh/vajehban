@@ -1236,4 +1236,7 @@
     <string name="lib_story_chapter">فصل %1$s از %2$s</string>
     <string name="lib_chapter_previous">فصل قبل</string>
     <string name="lib_chapter_next">فصل بعد</string>
+    <string name="regional_packs">آلمانی در اتریش و سوئیس</string>
+    <string name="regional_packs_hint">صورت منطقه‌ای، معنی فارسی و یک صورت قابل مقایسه در آلمان را کنار هم ببین. کاربرد بعضی واژه‌ها در چند منطقه مشترک است.</string>
+    <string name="regional_comparison">صورت مقایسه‌ای</string>
 </resources>

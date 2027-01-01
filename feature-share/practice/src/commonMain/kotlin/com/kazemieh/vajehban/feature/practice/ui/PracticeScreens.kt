@@ -289,7 +289,8 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
     Column(modifier = Modifier.fillMaxSize()) {
         val migration = state.drillType == "situations"
         val workplace = state.drillType == "workpacks"
-        val packsVisible = migration || workplace || state.drillType == "everyday"
+        val regional = state.drillType == "regional"
+        val packsVisible = migration || workplace || regional || state.drillType == "everyday"
         if (packsVisible) {
             val menu = androidx.compose.runtime.remember(state.drillType) { androidx.compose.runtime.mutableStateOf(false) }
             Box(Modifier.fillMaxWidth()) {
@@ -297,6 +298,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                     stringResource(when {
                         migration -> Res.string.dr9_migration
                         workplace -> Res.string.work_packs
+                        regional -> Res.string.regional_packs
                         else -> Res.string.dr9_situations
                     }),
                     { viewModel.onIntent(PracticeIntent.Close) },
@@ -314,7 +316,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                             },
                         )
                         listOf("situations" to Res.string.dr9_migration, "everyday" to Res.string.dr9_situations,
-                            "workpacks" to Res.string.work_packs).filterNot { it.first == state.drillType }.forEach { (type, label) ->
+                            "workpacks" to Res.string.work_packs, "regional" to Res.string.regional_packs).filterNot { it.first == state.drillType }.forEach { (type, label) ->
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text(stringResource(label)) },
                                 onClick = {
@@ -353,9 +355,9 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 when (state.drillType) {
-                    "situations", "everyday", "workpacks" -> {
+                    "situations", "everyday", "workpacks", "regional" -> {
                         val daily = state.drillType == "everyday"
-                        if (daily || workplace || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
+                        if (daily || workplace || regional || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
                             stringResource(Res.string.dr9_find), Modifier.fillMaxWidth(), search = true, clearLabel = stringResource(Res.string.dict_clear))
                         if (daily) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -372,9 +374,13 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                             }
                         }
                         SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 193.dp else 161.dp)
-                        if (!daily) Text(stringResource(if (workplace) Res.string.work_packs_hint else Res.string.p48_migration), color = colors.muted, fontSize = 15.sp)
+                        if (!daily) Text(stringResource(when {
+                            workplace -> Res.string.work_packs_hint
+                            regional -> Res.string.regional_packs_hint
+                            else -> Res.string.p48_migration
+                        }), color = colors.muted, fontSize = 15.sp)
                         val packs = situationList(daily, state.packLevel, state.search, workplace,
-                            migrationOnly = migration && !state.packSearch)
+                            migrationOnly = migration && !state.packSearch, regional = regional)
                         if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
                         val prompt = stringResource(Res.string.dr9_meaning)
                         packs.forEachIndexed { index, pack ->
@@ -422,12 +428,21 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                             val german = listOfNotNull(article, de).joinToString(" ")
-                                            if (workplace) {
+                                            if (workplace || regional) {
                                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                                     BidiText(german, Modifier.fillMaxWidth(), color = colors.ink,
                                                         fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
                                                     Text(fa, color = colors.muted, modifier = Modifier.fillMaxWidth(),
                                                         textAlign = TextAlign.Right)
+                                                    pack.comparisonForms[de]?.let { comparable ->
+                                                        Row(verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                            Text(stringResource(Res.string.regional_comparison), color = colors.muted,
+                                                                fontSize = 12.sp)
+                                                            BidiText(comparable, Modifier.weight(1f), color = colors.ink,
+                                                                fontSize = 14.sp, textAlign = TextAlign.Left)
+                                                        }
+                                                    }
                                                 }
                                             } else {
                                                 Text(fa, color = colors.muted, modifier = Modifier.weight(1f))

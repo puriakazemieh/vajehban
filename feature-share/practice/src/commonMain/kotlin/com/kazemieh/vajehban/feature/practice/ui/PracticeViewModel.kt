@@ -383,7 +383,7 @@ class PracticeViewModel(
                 val sentence = pool[date.toString().hashCode().mod(pool.size)]
                 _state.value = base.copy(arrangeItems = listOf(sentence))
             }
-            "everyday", "situations", "workpacks" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
+            "everyday", "situations", "workpacks", "regional" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
             "wordday" -> {
                 _state.value = base.copy(dailyLoading = true)
                 wordJob = viewModelScope.launch {

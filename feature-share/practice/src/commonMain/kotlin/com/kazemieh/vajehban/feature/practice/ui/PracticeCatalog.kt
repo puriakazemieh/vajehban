@@ -25,6 +25,7 @@ data class SituationPack(
     val icon: String,
     val words: List<Triple<String, String, String?>>,
     val summary: String? = null,
+    val comparisonForms: Map<String, String> = emptyMap(),
 )
 
 // Suggested practice bands for these sets, not official CEFR classifications.
@@ -64,9 +65,11 @@ internal fun situationList(
     search: String,
     workplace: Boolean = false,
     migrationOnly: Boolean = false,
+    regional: Boolean = false,
 ): List<SituationPack> {
     val all = PracticeCatalog.situationPacks
     val pool = when {
+        regional -> regionalPacks
         workplace -> workplacePacks
         daily -> dailyBands.keys.mapNotNull { id -> all.find { it.id == id } }
         migrationOnly -> migrationPackIds.mapNotNull { id -> all.find { it.id == id } }
@@ -80,7 +83,8 @@ internal fun situationList(
         (!daily || level == null || dailyBands[pack.id] == level) &&
             (query.isEmpty() || matches(pack.title) || pack.summary?.let(::matches) == true ||
                 (daily && dailyTopics[pack.id]?.let { (title, topic) -> matches(title) || matches(topic) } == true) ||
-                pack.words.any { matches(it.first) || matches(it.second) })
+                pack.words.any { matches(it.first) || matches(it.second) } ||
+                pack.comparisonForms.values.any(::matches))
     }
 }
 

@@ -25,6 +25,7 @@ def inventory():
     library += chapter_readings
     library += read("feature-share/library", "WorkshopCompanions")
     workplace = read("feature-share/practice", "WorkplacePacks")
+    regional = read("feature-share/practice", "RegionalPacks").split('"""')[1]
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
     companion = read("core/data", "Introduction")
@@ -90,6 +91,7 @@ def inventory():
                              "chapters": sum(len(starts.split(",")) for starts in
                                              re.findall(r"chapterStarts = listOf\(([^)]+)\)", chapter_readings))},
         "grammar_levels": Counter(re.findall(r'GrammarTopicUi\(\s*\d+L?,\s*"([^"]+)"', library)),
+        "regional": {"packs": regional.count("@"), "terms": sum(line.count("|") == 2 for line in regional.splitlines())},
         "workplace": {"packs": workplace.count("SituationPack("), "terms": workplace.count("Triple(")},
         "a1_grammar_questions": a1_grammar_questions,
         "gap_questions": len(re.findall(r"(?m)^\s+gap\(", practice)),

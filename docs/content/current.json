@@ -73,6 +73,10 @@
   },
   "phonetics": 12,
   "placement": 320,
+  "regional": {
+    "packs": 10,
+    "terms": 100
+  },
   "textbook_chapters": 8,
   "workplace": {
     "packs": 8,
