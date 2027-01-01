@@ -34,7 +34,7 @@ class ContentIdentityTest {
         assertEquals(3, sources.resources.size)
         assertEquals(3, irony.resources.size)
         val unitsWithResources = pack.units.filter { it.level != "A1" }
-        assertEquals(12, unitsWithResources.size)
+        assertEquals(14, unitsWithResources.size)
         assertEquals(true, unitsWithResources.all { it.resources.size == 3 })
         for (resource in unitsWithResources.flatMap { it.resources }) {
             val screen = when (resource.type) {

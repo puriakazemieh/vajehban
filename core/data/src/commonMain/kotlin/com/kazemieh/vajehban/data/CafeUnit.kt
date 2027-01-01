@@ -9,8 +9,8 @@ import com.kazemieh.vajehban.datacontract.StudyPackSource
 
 internal class BundledStudySource : StudyPackSource {
     private val pack by lazy {
-        StudyPack("de-fa.core", 9, introductoryUnits() + listOf(
-            weekend(), movingDay(), registration(), clinicAppointment(),
+        StudyPack("de-fa.core", 10, introductoryUnits() + listOf(
+            weekend(), movingDay(), registration(), clinicAppointment(), clothingComparison(), transitDisruption(),
             biography(), jobSearch(),
             teamMeeting(), production(),
             sourceReview(), policyBrief(),

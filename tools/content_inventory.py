@@ -40,7 +40,7 @@ def inventory():
     if len(exchanges) != a1_units * 12:
         raise ValueError("check A1 exchanges")
     workshop_sources = {
-        "a2": ("Weekend", "MovingDay", "Registration", "ClinicAppointment"),
+        "a2": ("Weekend", "MovingDay", "Registration", "ClinicAppointment", "ClothingComparison", "TransitDisruption"),
         "b1": ("Biography", "JobSearch"),
         "b2": ("TeamMeeting", "Production"),
         "c1": ("SourceReview", "PolicyBrief"),
