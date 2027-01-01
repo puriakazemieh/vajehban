@@ -59,3 +59,55 @@ internal val a2WeekendListening = listOf(
         "Fast. Wir sind die letzten fünf Minuten im Regen gefahren." to "تقریباً. پنج دقیقهٔ آخر در باران رکاب زدیم.",
     ), lyricsBlankWord = "Umweg", titleFa = "یک مسیر دیگر برای برگشت"),
 )
+
+internal val a2MovingGrammar = listOf(
+    GrammarTopicUi(14104, "A2", "محل وسیله و مقصد آن (wo / wohin)",
+        "برای مکان ثابت بپرس wo و برای مقصد حرکت بپرس wohin. با حروف اضافهٔ دوحالته، حالت مکان داتیو و حالت مقصد آکوزاتیو است. حرکت درون یک مکان، مثل قدم زدن در پارک، همچنان می‌تواند داتیو بگیرد.",
+        listOf(
+            "Wo steht der Schrank? Neben der Tür." to "کمد کجاست؟ کنار در.",
+            "Wohin stellst du ihn? Neben die Tür." to "کمد را کجا می‌گذاری؟ کنار در.",
+            "Die Kinder laufen im Garten." to "بچه‌ها در باغ می‌دوند.",
+            "Die Kinder laufen in den Garten." to "بچه‌ها به داخل باغ می‌دوند.",
+        ), "cases"),
+    GrammarTopicUi(14105, "A2", "گذاشتن و قرار داشتن (legen / liegen)",
+        "legen عمل گذاشتن را توصیف می‌کند و مفعول دارد. liegen وضعیت چیزی را که قرار دارد بیان می‌کند. اگر مکان جدید را با حرف اضافهٔ دوحالته بگویی، جملهٔ اول مقصد و جملهٔ دوم مکان ثابت دارد.",
+        listOf(
+            "Ich lege die Schlüssel auf die Kommode." to "کلیدها را روی دراور می‌گذارم.",
+            "Die Schlüssel liegen auf der Kommode." to "کلیدها روی دراورند.",
+            "Leg die Schere nicht auf den Boden." to "قیچی را کف اتاق نگذار.",
+            "Wo liegt das Lineal?" to "خط‌کش کجاست؟",
+        ), "prep"),
+    GrammarTopicUi(14106, "A2", "ایستادن و گذاشتن (stehen / stellen)",
+        "stellen برای گذاشتن و stehen برای قرار داشتن چیزی در وضعیت قائم به کار می‌رود. دستور Stell … برای خطاب دوستانه به یک نفر است. برای چند نفر Stellt … و برای خطاب رسمی Stellen Sie … بگو.",
+        listOf(
+            "Stell die Leiter hinter die Kommode." to "نردبان را پشت دراور بگذار.",
+            "Die Leiter steht hinter der Kommode." to "نردبان پشت دراور است.",
+            "Stellt die Kartons bitte in den Flur." to "لطفاً جعبه‌ها را در راهرو بگذارید.",
+            "Steht das Regal schon an der Wand?" to "قفسه حالا کنار دیوار است؟",
+        ), "sentenceBuild"),
+)
+
+internal val a2MovingReadings = listOf(
+    ReadingStoryUi(12102L, "A2", "Platz für zwei", "جا برای دو نفر", listOf(
+        "Nima und Nora ziehen in eine kleine Wohnung. Im Flur stehen schon sechs Kartons." to "نیما و نورا به آپارتمانی کوچک اسباب‌کشی می‌کنند. شش جعبه از قبل در راهروست.",
+        "Nima möchte das Regal neben das Fenster stellen. Nora misst den Platz und merkt, dass es dort nicht passt." to "نیما می‌خواهد قفسه را کنار پنجره بگذارد. نورا جا را اندازه می‌گیرد و می‌بیند قفسه آنجا جا نمی‌شود.",
+        "Sie stellen das Regal deshalb an die Wand neben der Tür." to "برای همین قفسه را به دیوار کنار در تکیه می‌دهند.",
+        "Nora legt den Teppich unter den Tisch. Die leeren Kartons bringen beide in den Abstellraum." to "نورا قالی را زیر میز می‌اندازد. هر دو جعبه‌های خالی را به انباری می‌برند.",
+        "Am Abend sitzen sie am Fenster. Auf der Kommode liegt ein Zettel mit den Aufgaben für morgen." to "عصر کنار پنجره می‌نشینند. روی دراور برگه‌ای با کارهای فردا قرار دارد.",
+    )),
+)
+
+internal val a2MovingListening = listOf(
+    AudioSongOrPodcastUi(13103L, "گفت‌وگو", "A2", "Alles an seinem Platz", "واژه‌بان · TTS", listOf(
+        "Wohin soll ich den kleinen Tisch stellen?" to "میز کوچک را کجا بگذارم؟",
+        "Bitte neben das Sofa. Das Regal bleibt an der Wand." to "لطفاً کنار کاناپه. قفسه کنار دیوار می‌ماند.",
+        "Und wo ist die Lampe?" to "چراغ کجاست؟",
+        "Sie steht noch im Flur." to "هنوز در راهروست.",
+    ), lyricsBlankWord = "Sofa", titleFa = "هر وسیله سر جایش"),
+    AudioSongOrPodcastUi(13104L, "گفت‌وگو", "A2", "Der Schlüssel zum Keller", "واژه‌بان · TTS", listOf(
+        "Hast du den Schlüssel zum Keller gesehen?" to "کلید زیرزمین را دیده‌ای؟",
+        "Ja. Ich habe ihn auf die Kommode gelegt." to "بله. آن را روی دراور گذاشتم.",
+        "Da liegt nur die Schere." to "آنجا فقط قیچی است.",
+        "Dann schau bitte in der oberen Schublade nach." to "پس لطفاً کشوی بالا را نگاه کن.",
+    ), lyricsBlankWord = "Schublade", titleFa = "کلید زیرزمین"),
+)

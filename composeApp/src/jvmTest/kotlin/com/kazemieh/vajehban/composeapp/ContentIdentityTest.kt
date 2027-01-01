@@ -19,8 +19,10 @@ class ContentIdentityTest {
         val pack = try { app.koin.get<LoadStudyPack>()() } finally { app.close() }
         assertEquals("de-fa.core", pack.key)
         val weekend = pack.units.single { it.id == 10101L }
+        val moving = pack.units.single { it.id == 10102L }
         assertEquals(3, weekend.resources.size)
-        for (resource in weekend.resources) {
+        assertEquals(3, moving.resources.size)
+        for (resource in weekend.resources + moving.resources) {
             val screen = when (resource.type) {
                 StudyResourceType.Grammar -> Screen.GrammarDetail(resource.id)
                 StudyResourceType.Reading -> Screen.ReadingDetail(resource.id)

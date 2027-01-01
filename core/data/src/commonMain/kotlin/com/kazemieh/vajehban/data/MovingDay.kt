@@ -1,4 +1,7 @@
 package com.kazemieh.vajehban.data
+import com.kazemieh.vajehban.common.model.StudyResource
+import com.kazemieh.vajehban.common.model.StudyResourceType
+
 internal fun movingDay() = workshop(
     number = 102,
     title = "اسباب‌کشی",
@@ -19,4 +22,8 @@ internal fun movingDay() = workshop(
         der Abstellraum|انباری|Die Putzmittel stehen schon [im] Abstellraum.|مواد نظافت از قبل در انباری‌اند.|in den|in die|Ich brauche jetzt nur noch einen Eimer.|حالا فقط یک سطل لازم دارم.
     """,
     level = "A2",
-)
+).copy(resources = listOf(
+    StudyResource(StudyResourceType.Grammar, 14104L),
+    StudyResource(StudyResourceType.Reading, 12102L),
+    StudyResource(StudyResourceType.Listening, 13103L),
+))

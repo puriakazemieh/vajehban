@@ -3,6 +3,7 @@ package com.kazemieh.vajehban.feature.lessons.ui
 import com.kazemieh.vajehban.designsystem.components.AnswerChoice
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
@@ -195,7 +196,11 @@ fun LessonsScreen(
                                         StudyResourceType.Reading -> Res.string.path_reading_resource
                                         StudyResourceType.Listening -> Res.string.path_listening_resource
                                     }
-                                    VajehbanSecondaryButton(stringResource(label), { onOpenResource(resource) }, Modifier.fillMaxWidth())
+                                    val title = stringResource(label)
+                                    val description = stringResource(Res.string.path_resource_for_unit, title, unit.title)
+                                    VajehbanSecondaryButton(title, { onOpenResource(resource) }, Modifier.fillMaxWidth().semantics {
+                                        contentDescription = description
+                                    })
                                 }
                                 if (index == 0 && !state.onlySaved) {
                                     TrackSelector(state, viewModel::onIntent)

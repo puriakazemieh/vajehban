@@ -27,7 +27,7 @@
   "gap_questions": 66,
   "grammar_levels": {
     "A1": 30,
-    "A2": 11,
+    "A2": 14,
     "B1": 5,
     "B2": 2,
     "C1": 1
@@ -38,9 +38,9 @@
     "LessonStepUi": 730
   },
   "library": {
-    "AudioSongOrPodcastUi": 28,
-    "GrammarTopicUi": 49,
-    "ReadingStoryUi": 17,
+    "AudioSongOrPodcastUi": 30,
+    "GrammarTopicUi": 52,
+    "ReadingStoryUi": 18,
     "VideoLessonUi": 6
   },
   "phonetics": 12,

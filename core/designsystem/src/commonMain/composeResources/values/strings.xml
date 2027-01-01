@@ -1204,4 +1204,5 @@
     <string name="path_grammar_resource">گرامر مرتبط</string>
     <string name="path_reading_resource">خواندنی مرتبط</string>
     <string name="path_listening_resource">شنیدنی مرتبط</string>
+    <string name="path_resource_for_unit">%1$s · %2$s</string>
 </resources>

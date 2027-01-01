@@ -78,7 +78,7 @@ class LibraryFilterTest {
     @Test
     fun spokenLessonsHaveSearchablePromptsAndStableIds() {
         val audio = LibraryCatalog.audioItems
-        assertEquals((1L..6L).toList() + (13001L..13020L).toList() + listOf(13101L, 13102L), audio.map { it.id }.sorted())
+        assertEquals((1L..6L).toList() + (13001L..13020L).toList() + listOf(13101L, 13102L, 13103L, 13104L), audio.map { it.id }.sorted())
         assertTrue(a1Listening.all { it.lines.size == 4 && it.lines.all { pair -> pair.second.isNotBlank() } })
         val call = audio.single { it.matches("A1", "پشت تلفن", "") }
         assertTrue(call.passage(0, 3, false).contains("Klein"))
@@ -104,10 +104,13 @@ class LibraryFilterTest {
     @Test
     fun grammarAndReadingCatalogsPreserveIdsAndSearch() {
         val topics = LibraryCatalog.grammarTopics
+        assertEquals(14106L, topics.single { it.matches("A2", "Leiter hinter die Kommode", "") }.id)
+        assertEquals(12102L, LibraryCatalog.stories.single { it.matches("A2", "sechs Kartons") }.id)
+        assertEquals(13104L, LibraryCatalog.audioItems.single { it.matches("A2", "oberen Schublade", "") }.id)
         assertEquals(14102L, topics.single { it.matches("A2", "Ufer gelaufen", "") }.id)
         assertEquals(12101L, LibraryCatalog.stories.single { it.matches("A2", "Frühstück eingepackt") }.id)
         assertEquals(13102L, LibraryCatalog.audioItems.single { it.matches("A2", "Brücke war gesperrt", "") }.id)
-        assertEquals(49, topics.map { it.id }.distinct().size)
+        assertEquals(52, topics.map { it.id }.distinct().size)
         assertEquals(30, topics.count { it.level == "A1" })
         assertEquals(88, a1Grammar.flatMap { it.examples }.distinctBy { it.first }.size)
         assertTrue(a1Grammar.all { topic ->
@@ -119,7 +122,7 @@ class LibraryFilterTest {
         assertEquals("pluralForm", topics.single { it.id == 9L }.relatedDrillId)
         assertTrue(topics.all { it.studyMinutes() > 0 })
         val stories = LibraryCatalog.stories
-        assertEquals((1L..6L).toList() + (12001L..12010L).toList() + 12101L, stories.map { it.id }.sorted())
+        assertEquals((1L..6L).toList() + (12001L..12010L).toList() + listOf(12101L, 12102L), stories.map { it.id }.sorted())
         assertTrue(a1Readings.all { it.paragraphs.size == 5 && it.paragraphs.all { pair -> pair.second.isNotBlank() } })
         assertEquals(12009L, stories.single { it.matches("A1", "Schlüssel steckt") }.id)
         val train = stories.single { it.matches("A2", "Gleis drei") }
