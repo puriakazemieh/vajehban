@@ -24,7 +24,9 @@ class ContentIdentityTest {
         assertEquals(3, moving.resources.size)
         val biography = pack.units.single { it.id == 10201L }
         assertEquals(3, biography.resources.size)
-        for (resource in weekend.resources + moving.resources + biography.resources) {
+        val meeting = pack.units.single { it.id == 10301L }
+        assertEquals(3, meeting.resources.size)
+        for (resource in weekend.resources + moving.resources + biography.resources + meeting.resources) {
             val screen = when (resource.type) {
                 StudyResourceType.Grammar -> Screen.GrammarDetail(resource.id)
                 StudyResourceType.Reading -> Screen.ReadingDetail(resource.id)

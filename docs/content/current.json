@@ -15,6 +15,11 @@
     "exchange_exercises": 60,
     "units": 1
   },
+  "b2_pack": {
+    "authored_exchanges": 12,
+    "exchange_exercises": 60,
+    "units": 1
+  },
   "dictionary": {
     "entries": 125,
     "examples": 254,
@@ -34,18 +39,18 @@
     "A1": 30,
     "A2": 14,
     "B1": 8,
-    "B2": 2,
+    "B2": 5,
     "C1": 1
   },
   "lessons": {
-    "LearningUnitUi": 16,
-    "LessonNodeUi": 70,
-    "LessonStepUi": 790
+    "LearningUnitUi": 17,
+    "LessonNodeUi": 75,
+    "LessonStepUi": 850
   },
   "library": {
-    "AudioSongOrPodcastUi": 32,
-    "GrammarTopicUi": 55,
-    "ReadingStoryUi": 19,
+    "AudioSongOrPodcastUi": 34,
+    "GrammarTopicUi": 58,
+    "ReadingStoryUi": 20,
     "VideoLessonUi": 6
   },
   "phonetics": 12,

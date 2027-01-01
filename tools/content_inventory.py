@@ -19,6 +19,7 @@ def inventory():
     library += read("feature-share/library", "A1Grammar")
     library += read("feature-share/library", "A2Media")
     library += read("feature-share/library", "B1Media")
+    library += read("feature-share/library", "B2Media")
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
     companion = read("core/data", "Introduction")
@@ -33,6 +34,9 @@ def inventory():
     b1_exchanges = [line for line in read("core/data", "Biography").splitlines() if line.count("|") == 7]
     if len(b1_exchanges) != 12:
         raise ValueError("check B1 biography exchanges")
+    b2_exchanges = [line for line in read("core/data", "TeamMeeting").splitlines() if line.count("|") == 7]
+    if len(b2_exchanges) != 12:
+        raise ValueError("check B2 meeting exchanges")
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
     practice = read("core/drill", "GrammarPractice")
@@ -53,10 +57,11 @@ def inventory():
                     "exchange_exercises": len(exchanges) * 5, "cafe_questions": workshop.count("    question(")},
         "a2_pack": {"units": len(a2_sources), "authored_exchanges": len(a2_exchanges), "exchange_exercises": len(a2_exchanges) * 5},
         "b1_pack": {"units": 1, "authored_exchanges": len(b1_exchanges), "exchange_exercises": len(b1_exchanges) * 5},
+        "b2_pack": {"units": 1, "authored_exchanges": len(b2_exchanges), "exchange_exercises": len(b2_exchanges) * 5},
         "lessons": {
-            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units + len(a2_sources) + 1,
-            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson(") + (a1_units + len(a2_sources) + 1) * 5,
-            "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)) + (len(exchanges) + len(a2_exchanges) + len(b1_exchanges)) * 5,
+            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units + len(a2_sources) + 2,
+            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson(") + (a1_units + len(a2_sources) + 2) * 5,
+            "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)) + (len(exchanges) + len(a2_exchanges) + len(b1_exchanges) + len(b2_exchanges)) * 5,
         },
         "phonetics": catalog.count("PhoneticRuleUi("),
         "textbook_chapters": catalog.count("TextbookChapterUi("),
