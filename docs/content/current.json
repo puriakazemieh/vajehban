@@ -24,6 +24,7 @@
     "exchange_exercises": 240,
     "units": 4
   },
+  "b2_grammar_questions": 600,
   "b2_pack": {
     "authored_exchanges": 24,
     "exchange_exercises": 120,
@@ -64,7 +65,7 @@
     "A1": 30,
     "A2": 30,
     "B1": 30,
-    "B2": 6,
+    "B2": 30,
     "C1": 3,
     "C2": 2
   },
@@ -75,7 +76,7 @@
   },
   "library": {
     "AudioSongOrPodcastUi": 52,
-    "GrammarTopicUi": 101,
+    "GrammarTopicUi": 125,
     "ReadingStoryUi": 48,
     "VideoLessonUi": 30
   },
