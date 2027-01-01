@@ -1,6 +1,7 @@
 """Render one row per acceptance decision using the project backlog and evidence notes."""
 import argparse
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -44,6 +45,32 @@ def render():
         if any(not field.strip() or "|" in field for field in fields):
             raise ValueError(f"Invalid table cell for {item['id']}")
         output.append("|" + "|".join(fields) + "|")
+    inventory = json.loads((FOLDER / "current.json").read_text(encoding="utf-8"))
+    output.extend([
+        "", "## پوشش بسته‌های آموزشی آفلاین", "",
+        "شمار درس‌ها از بسته‌های تألیفی می‌آید. هر واحد پنج درس دارد. "
+        "فعالیت‌های ساخته‌شده از یک موقعیت و سؤال‌های مستقل در شمارش جدا هستند.",
+        "", "|سطح|واحد از ۱۰|درس از ۵۰|موقعیت تألیفی|فعالیت بستهٔ آموزشی|موضوع دستور|",
+        "|---|---:|---:|---:|---:|---:|",
+    ])
+    for level in ("A1", "A2", "B1", "B2", "C1", "C2"):
+        pack = inventory[level.lower() + "_pack"]
+        units = pack["units"]
+        exercises = pack["exchange_exercises"] + pack.get("cafe_questions", 0)
+        grammar = inventory["grammar_levels"].get(level, 0)
+        output.append(f"|{level}|{units}|{units * 5}|{pack['authored_exchanges']}|{exercises}|{grammar}|")
+
+    output.extend([
+        "",
+        f"{inventory['a1_grammar_questions']} سؤال مستقل دستور A1 و "
+        f"{inventory['placement']} سؤال تعیین سطح جداگانه در دسترس‌اند. "
+        "این تعداد به‌جای سنجش آموزشی یا تأیید مستقل استفاده نمی‌شود.",
+        "", "## شواهد آزمون و انتشار", "",
+        "خلاصهٔ [آزمون‌های JVM، سرور، iOS و مرورگر](evidence/gradle.json)، "
+        "[حقوق و انتساب](SOURCES.md#کنترل-پیش-از-انتشار)، "
+        "[نصب و بازگشت نسخه](evidence/INSTALL.md) و "
+        "[بررسی رابط و دسترس‌پذیری](../design/redesign-v2/IMPLEMENTATION_STATUS.md) قابل بررسی‌اند.",
+    ])
     return "\n".join(output) + "\n"
 
 

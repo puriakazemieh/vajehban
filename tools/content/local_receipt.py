@@ -17,7 +17,10 @@ def receipt():
                  "WorkplacePacks", "ChapterReadings", "Registration", "JobSearch", "Production",
                  "PolicyBrief", "AppliedTranslation", "WorkshopCompanions", "WorkshopEntries",
                  "A1GrammarPractice", "PlacementA1", "PlacementA2", "PlacementB1", "PlacementB2"):
-        path, = (p for p in paths if p.endswith("/" + name + ".kt"))
+        candidates = [p for p in paths if p.endswith("/" + name + ".kt")]
+        if name == "A1Grammar":
+            candidates = [p for p in candidates if p.startswith("feature-share/library/")]
+        path, = candidates
         data = (ROOT / path).read_bytes()
         version = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", path],
                                           cwd=ROOT, text=True).strip()

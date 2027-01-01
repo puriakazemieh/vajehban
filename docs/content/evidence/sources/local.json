@@ -9,8 +9,8 @@
   },
   {
     "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/CafeUnit.kt",
-    "commit": "3bf02d5385c302eaf9b1554fa8845cae7a1fff64",
-    "sha256": "af964457fcbb29389997b3068e7ffcec1db362f8b08c4e552f6521df75826433",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "166a82090e33cc3c38d5adf9ed89474b699bc1c80df927ae26bc13468a0d3683",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -81,8 +81,8 @@
   },
   {
     "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/PlacementSession.kt",
-    "commit": "7d12919ede3c6b82a285f8ade8bdb9d475f2a1ed",
-    "sha256": "816c3cb74c20b2833140276acb62dd443bb92fb64fb18b87fc39c21b6fd94fb6",
+    "commit": "1c3175c3089a9bdc2543d2c0bdbb734820aa9e65",
+    "sha256": "150c7a57700bb80616bc932e9a4a0e75f7f3f95da9074ca6f1d3d522648927e9",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -169,16 +169,16 @@
   },
   {
     "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/OfflineDictionaryEngine.kt",
-    "commit": "2e5e85d4f832c884d44d515f3e5449a161de43b6",
-    "sha256": "2571c496546915461fc9f0c8c2fc188c9c94e9b0b3e206efb5935d28f1a9a466",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "49c36582a83c141c460e8fdd11fed9c12964efb67f811ada1e6c8673d5272dd6",
     "origin": "mixed",
     "independent_review": "pending",
     "distribution_approval": "pending"
   },
   {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryCatalog.kt",
-    "commit": "3f06250adf3199e2f2132419c5358125e88d237f",
-    "sha256": "3a2c5c221d7e0081c19c84de0ad36a81ef1914c44107ea3693be78d4a033ee69",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "0eca8f74fb234e77b2274e9d4debb06c49abda0f89615944072f702dcf986343",
     "origin": "mixed",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -195,6 +195,102 @@
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/ChapterReadings.kt",
     "commit": "3f06250adf3199e2f2132419c5358125e88d237f",
     "sha256": "d08ed3f04c342a825277dfc8f945cf4f0cd97a3dc66a82413353721d446bee0e",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/Registration.kt",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "8775dccafb5f67384d8331d42704c2582180e2792610c980c917181e21f85288",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/JobSearch.kt",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "e632328d587138e59edfc25ba4a054fc062979986cec16b65518eebd2507bb51",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/Production.kt",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "521565c9b57e532880fcd74ded331f6591e523fbd7c6accd9468f880a2b616be",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/PolicyBrief.kt",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "de46b07ba86d2a9efd6670772a2c37a9735cb10bbc75678c23f587369bd9de78",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/AppliedTranslation.kt",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "cdc9b1a738a6eed6a64f35ca944577bc23456ee02680e8b1bee4d57b229a8df2",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/WorkshopCompanions.kt",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "754aaf4e3a201cc735aae613dc7ed45b198fcc98eb1389aa4690003eae9229c6",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/WorkshopEntries.kt",
+    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
+    "sha256": "1fa63f63ce08f153c82bb6ed5cbcbff91e302f04be854df80ac9b289214f1f6c",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A1GrammarPractice.kt",
+    "commit": "66e9c9b277b6ac0992fef00e69cadf72fc15408c",
+    "sha256": "b232a410c256d894e3f9709b3a81343f28c1516725ead667857a679a7f5aa8fc",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/PlacementA1.kt",
+    "commit": "1c3175c3089a9bdc2543d2c0bdbb734820aa9e65",
+    "sha256": "336dc4eeae115a06d8adb21ec987a46c0d61ce1381a59ccc0b1fdc233a558438",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/PlacementA2.kt",
+    "commit": "1c3175c3089a9bdc2543d2c0bdbb734820aa9e65",
+    "sha256": "d2b5d8f5486242e5167100ae0faad6a90fc1e654c110c99e7421454d4be72d47",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/PlacementB1.kt",
+    "commit": "1c3175c3089a9bdc2543d2c0bdbb734820aa9e65",
+    "sha256": "5784105d86ba5d8c2bdbd797bdc4fba4a3a14c69d61ee3f2f75228f64cfb5afa",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/PlacementB2.kt",
+    "commit": "1c3175c3089a9bdc2543d2c0bdbb734820aa9e65",
+    "sha256": "17516c650d39f6608581b2e8426e1b3857a33e9c218ffdcf962ccacac9b080e7",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
