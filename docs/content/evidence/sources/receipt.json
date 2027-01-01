@@ -1,0 +1,41 @@
+[
+  {
+    "id": "D03",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/L2957.json",
+    "version": 2469296485,
+    "sha256": "dd90cdbb1d9f79f87b00525ac0725b94ed57d5e8a6260ef9d4cc2a2faf50db14",
+    "size": 21076,
+    "forms": 10,
+    "senses": 4,
+    "terms": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+    "license": "CC0-1.0",
+    "author": "Wikidata contributors",
+    "distributed": false
+  },
+  {
+    "id": "D01",
+    "url": "https://kaikki.org/dictionary/downloads/de/de-extract.jsonl",
+    "sample": "First four complete JSONL rows only, including LF",
+    "version": "2026-10-30",
+    "sha256": "18e475c4c4a125bc552f61ac29e41e2a8411e6b9c35251866e7dcd37a670b6f0",
+    "size": 10637,
+    "german_rows": 1,
+    "terms": "https://foundation.wikimedia.org/wiki/Terms_of_Use",
+    "license": "pending",
+    "author": "German Wiktionary contributors, extraction by Wiktextract",
+    "distributed": false
+  },
+  {
+    "id": "E01",
+    "url": "https://downloads.tatoeba.org/exports/per_language/pes/pes-deu_links.tsv.bz2",
+    "version": "2026-12-26",
+    "sha256": "e5e2db2b5664449c4002323d0fd63daac882bca7fb6c32b4953ddc6e845d9791",
+    "size": 68648,
+    "pairs": 10328,
+    "unique_pairs": 10328,
+    "terms": "https://tatoeba.org/en/downloads",
+    "license": "CC-BY-2.0-FR",
+    "author": "Tatoeba contributors",
+    "distributed": false
+  }
+]
