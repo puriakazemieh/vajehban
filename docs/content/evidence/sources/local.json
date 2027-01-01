@@ -72,6 +72,14 @@
     "distribution_approval": "pending"
   },
   {
+    "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/A2Grammar.kt",
+    "commit": "12fc7250b519afa034ba7f31196dd7cdf9bd1d62",
+    "sha256": "3c342e6a971d37474819d1a0fcaffef11c6f08d1b71cabeb6d35621245e1ebd2",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
     "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/MovingDay.kt",
     "commit": "43f169c56ca549097e021a44827d99262657dc6a",
     "sha256": "e89fb445488f4657eba922a99b3841e54eaab83a26ae2c02bdad80613ab869ab",
@@ -177,8 +185,8 @@
   },
   {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryCatalog.kt",
-    "commit": "7a85ba9e88c6c75f6b99451000734e6ed089ecc7",
-    "sha256": "4df401aba91bd3136882844ad283beb480c417ed3ab105fe1d0b966247fb4527",
+    "commit": "12fc7250b519afa034ba7f31196dd7cdf9bd1d62",
+    "sha256": "f8e4d1cd431de9073cb5ab9c209493f290274163457d8ee816d56308b85512e7",
     "origin": "mixed",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -355,6 +363,38 @@
     "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A1GrammarPractice.kt",
     "commit": "51174790311fbe6118f569345c7d50e906517b5e",
     "sha256": "6979c7af07b7eb357698fb62962d240f1e5d4370f59dde9c012836aef6f05d5a",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A2GrammarPractice.kt",
+    "commit": "12fc7250b519afa034ba7f31196dd7cdf9bd1d62",
+    "sha256": "3f2d9de3fabf8b4627ffeaa10873f30f596bbcc6ba6d669225093bee58500928",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A2GrammarBank1.kt",
+    "commit": "12fc7250b519afa034ba7f31196dd7cdf9bd1d62",
+    "sha256": "2a7cea08c0ce11409f72fe461a71554e945d92d7c4de48fed3fa601fe4018ecb",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A2GrammarBank2.kt",
+    "commit": "12fc7250b519afa034ba7f31196dd7cdf9bd1d62",
+    "sha256": "75d533562ed46985be78de882da82380d2ac0dac88af9288e7d6d17dc5437a8a",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A2GrammarBank3.kt",
+    "commit": "12fc7250b519afa034ba7f31196dd7cdf9bd1d62",
+    "sha256": "4e8c2b0b58dfb5f6fc127f7f67600b0ddf367bc033a6335d602e57db2eedf99a",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
