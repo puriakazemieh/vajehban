@@ -573,8 +573,13 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                                 .padding(12.dp),
                                         ) {
                                             if (state.drillType in grammarPractice) {
-                                                BidiText(item.explanationFa, Modifier.fillMaxWidth(), color = colors.brand,
-                                                    textAlign = TextAlign.Left, fontSize = 17.sp)
+                                                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                                    BidiText(item.germanKey, Modifier.fillMaxWidth(), color = colors.brand,
+                                                        textAlign = TextAlign.Left, fontSize = 17.sp)
+                                                    if (item.explanationFa != item.germanKey) {
+                                                        Text(item.explanationFa, color = colors.textPrimary, fontSize = 13.sp)
+                                                    }
+                                                }
                                             } else Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)
                                         }
                                         if (!confirm) VajehbanDarkButton(text = stringResource(Res.string.rv_next),

@@ -173,7 +173,7 @@ private val a1GapSource = """
     Er hat … Handy dabei.|kein|keinen|keine|او گوشی همراهش ندارد.
     [14001]
     Das ist meine Oma. … lebt in Ulm.|Sie|Er|Es|این مادربزرگم است. او در اولم زندگی می‌کند.
-    Wo ist das Handy? … liegt hier.|Es|Er|Sie|گوشی کجاست؟ اینجا روی میز است.
+    Wo ist das Handy? … liegt hier.|Es|Er|Sie|گوشی کجاست؟ همین‌جاست.
     Lea und ich sind müde. … gehen nach Hause.|Wir|Ihr|Du|لئا و من خسته‌ایم. به خانه می‌رویم.
     Das ist der Kursleiter. … heißt Herr Hess.|Er|Sie|Es|این مدرس دوره است. نامش آقای هس است.
     Lukas und ich kochen gern. … machen heute Pizza.|Wir|Ihr|Sie|لوکاس و من آشپزی دوست داریم. امروز پیتزا درست می‌کنیم.
@@ -450,7 +450,7 @@ private val a1GapSource = """
     Wir essen mit … Gabel.|einer|eine|einen|با چنگال غذا می‌خوریم.
     Gehst du mit … Kindern zum Spielplatz?|den|die|das|با بچه‌ها به زمین بازی می‌روی؟
     Wir fahren mit … Zug nach Hause.|dem|den|das|با قطار به خانه می‌رویم.
-    Tina spricht mit … Lehrerin.|der|die|den|تینا با معلمش حرف می‌زند.
+    Tina spricht mit … Lehrerin.|der|die|den|تینا با معلم حرف می‌زند.
     Eva spielt mit … Nachbarn Karten.|den|die|das|اوا با همسایه‌ها ورق بازی می‌کند.
     Ich gehe mit … Vater einkaufen.|meinem|meinen|mein|با پدرم برای خرید می‌روم.
     Er schneidet das Papier mit … Schere.|einer|eine|ein|کاغذ را با یک قیچی می‌برد.
@@ -467,7 +467,7 @@ private val a1GapSource = """
     Wir öffnen das Paket mit … Schere.|der|die|den|بسته را با قیچی باز می‌کنیم.
     [14015]
     Der Mann hilft … Kind.|dem|das|den|مرد به بچه کمک می‌کند.
-    Ich danke … Lehrerin.|der|die|den|از معلمم تشکر می‌کنم.
+    Ich danke … Lehrerin.|der|die|den|از معلم تشکر می‌کنم.
     Kannst du … beim Lesen helfen?|mir|mich|ich|می‌توانی در خواندن به من کمک کنی؟
     Wir danken … für deine Hilfe.|dir|dich|du|از تو برای کمکت متشکریم.
     Nina hilft … Fahrer beim Tragen.|dem|den|das|نینا در حمل وسایل به راننده کمک می‌کند.
@@ -493,9 +493,9 @@ private val a1GapSource = """
     Du hast zwei Brüder. Wie heißen … Brüder?|deine|dein|deinen|دو برادر داری. نام برادرانت چیست؟
     Ich arbeite hier. Das ist … Büro.|mein|meinen|meine|من اینجا کار می‌کنم. این دفتر من است.
     Du fährst morgen ab. Wo ist … Fahrkarte?|deine|dein|deinen|فردا راه می‌افتی. بلیت سفرت کجاست؟
-    Eva hat einen Sohn. … Kinderärztin heißt Frau Roth.|ihre|sein|ihr|اوا یک پسر دارد. نام متخصص کودکش خانم روت است.
+    Das ist Evas Sohn. … Kinderärztin heißt Frau Roth.|Seine|Sein|Seinen|این پسر اواست. نام پزشک کودکانش خانم روت است.
     Jonas hat ein Fahrrad. Das ist … Fahrrad.|sein|seine|seinen|یوناس دوچرخه دارد. این دوچرخهٔ اوست.
-    Wir haben eine Katze. … Katze heißt Mimi.|unsere|unser|unseren|ما گربه داریم. اسم گربه‌مان میمی است.
+    Wir haben eine Katze. … Katze heißt Mimi.|Unsere|Unser|Unseren|ما گربه داریم. اسم گربه‌مان میمی است.
     Kinder, hier ist … Zimmer.|euer|eure|euren|بچه‌ها، این اتاق شماست.
     Die Gäste nehmen … Jacken mit.|ihre|ihr|ihren|مهمان‌ها کاپشن‌هایشان را با خود می‌برند.
     Herr Wolf, zeigen Sie bitte … Pass.|Ihren|Ihre|Ihr|آقای ولف، لطفاً گذرنامه‌تان را نشان دهید.
@@ -596,19 +596,19 @@ private val a1GapSource = """
     Ich esse gern Fisch, … heute gibt es keinen.|aber|oder|und zwar|ماهی دوست دارم، اما امروز ماهی نداریم.
     Möchtest du Tee … Wasser? Wähle eins.|oder|aber|denn|چای می‌خواهی یا آب؟ یکی را انتخاب کن.
     Ich lese ein Buch … höre gleichzeitig Musik.|und|denn|weil|کتاب می‌خوانم و هم‌زمان موسیقی گوش می‌کنم.
-    Wir brauchen sowohl Milch … auch Wasser.|und|aber|oder|هم شیر لازم داریم هم آب.
+    Wir brauchen Milch … Wasser. Bitte bring beides mit.|und|aber|oder|شیر و آب لازم داریم. لطفاً هر دو را همراه بیاور.
     Das Café ist klein, … sehr gemütlich.|aber|und|oder|کافه کوچک است، اما خیلی دنج است.
     Was nimmst du: ein Glas … eine Tasse?|oder|und|aber|کدام را برمی‌داری، یک لیوان یا یک فنجان؟
-    Sowohl Paul … auch Sara können heute kommen.|und|aber|oder|هم پاول و هم سارا می‌توانند امروز بیایند.
+    Paul … Sara kommen heute zu zweit.|und|aber|oder|پاول و سارا امروز دونفری می‌آیند.
     Er ist schon am Bahnhof, … der Zug ist noch nicht da.|aber|und|oder|او به ایستگاه رسیده است، اما قطار هنوز نرسیده.
     Möchtest du bar … mit Karte zahlen? Du kannst nur eins wählen.|oder|und|aber|نقدی می‌خواهی پرداخت کنی یا با کارت؟ فقط می‌توانی یکی را انتخاب کنی.
-    Wir besuchen sowohl Opa … auch Oma.|und|aber|oder|هم به دیدن پدربزرگ می‌رویم و هم مادربزرگ.
+    Wir besuchen Opa … Oma. Beide freuen sich schon.|und|aber|oder|به دیدن پدربزرگ و مادربزرگ می‌رویم. هر دو از حالا خوشحال‌اند.
     Ich habe Zeit, … ich bin heute zu müde.|aber|und|oder|وقت دارم، اما امروز خیلی خسته‌ام.
     Treffen wir uns um acht … um neun? Entscheide du.|oder|und|aber|ساعت هشت همدیگر را ببینیم یا نه؟ تو انتخاب کن.
-    Zum Frühstück gibt es sowohl Brot … auch Käse.|und|aber|oder|برای صبحانه هم نان هست و هم پنیر.
+    Auf dem Frühstückstisch stehen Brot … Käse. Ich nehme von beidem etwas.|und|aber|oder|روی میز صبحانه نان و پنیر هست. از هر دو کمی برمی‌دارم.
     Die Schuhe gefallen mir, … sie sind zu klein.|aber|und|oder|از کفش‌ها خوشم می‌آید، اما خیلی کوچک‌اند.
     Entweder wir gehen zu Fuß … wir nehmen den Bus.|oder|und|aber|یا پیاده می‌رویم یا با اتوبوس.
-    Nina spricht sowohl Deutsch … auch Englisch.|und|aber|oder|نینا هم آلمانی صحبت می‌کند و هم انگلیسی.
+    Nina spricht Deutsch … Englisch. Beide Sprachen hat sie in der Schule gelernt.|und|aber|oder|نینا آلمانی و انگلیسی حرف می‌زند. هر دو زبان را در مدرسه یاد گرفته است.
     Das Fahrrad ist alt, … es fährt noch gut.|aber|und|oder|دوچرخه کهنه است، اما هنوز خوب کار می‌کند.
     Entweder du kommst jetzt … wir warten bis morgen.|oder|und|aber|یا الان می‌آیی یا تا فردا صبر می‌کنیم.
     Heute scheint die Sonne, … es ist kalt.|aber|und|oder|امروز آفتاب می‌تابد، اما هوا سرد است.
@@ -623,7 +623,7 @@ private val a1GapSource = """
     Der Bus … zum Flughafen.|fährt|fahre|fahren|اتوبوس به فرودگاه می‌رود.
     Warum … du den Vogel nicht?|siehst|sehe|sehen|چرا پرنده را نمی‌بینی؟
     Nora … die Nachricht auf dem Handy.|liest|lese|lesen|نورا پیام را روی گوشی می‌خواند.
-    Du … schon gut Deutsch.|sprichst|spreche|sprecht|از حالا آلمانی را خوب حرف می‌زنی.
+    Du … schon gut Deutsch.|sprichst|spreche|sprecht|از حالا به‌خوبی آلمانی حرف می‌زنی.
     Das Mädchen … nach Hause.|läuft|laufe|laufen|دختر به خانه می‌دود.
     Meine Nachbarin … uns beim Packen.|hilft|helfen|helft|همسایه‌ام در بسته‌بندی به ما کمک می‌کند.
     Du … heute einen roten Mantel.|trägst|tragst|tragt|امروز پالتوی قرمز پوشیده‌ای.
@@ -634,6 +634,39 @@ private val a1GapSource = """
     Mara … das Obst.|wäscht|wascht|waschen|مارا میوه‌ها را می‌شوید.
     Du … am Sonntag oft bis neun.|schläfst|schlafe|schlafen|یکشنبه اغلب تا ساعت نه می‌خوابی.
 """.trimIndent()
+
+private val a1RuleFeedback = mapOf(
+    1L to "حرف تعریف را با جنس اسم هماهنگ کن. گروه اسمی در این جمله فاعل است.",
+    2L to "در جملهٔ خبری و پرسشِ دارای واژهٔ پرسشی، فعل صرف‌شده در جایگاه دوم می‌آید.",
+    6L to "پایان فعل در زمان حال با شخص و شمار فاعل عوض می‌شود.",
+    7L to "بخش جداشدنیِ فعل صرف‌شده در پایان جملهٔ اصلی می‌آید. معنی جمله نشان می‌دهد کدام فعل درست است.",
+    8L to "فعل مدال را با فاعل هماهنگ کن و فعل اصلی را به‌صورت مصدر در پایان بگذار.",
+    9L to "پس از عددِ بیشتر از یک، صورت جمع اسم لازم است. املای جمع را همراه با تغییرهای احتمالی ریشه یاد بگیر.",
+    21L to "برای مکان ثابت «Wo»، برای مقصد «Wohin» و برای زمان «Wann» بپرس. پاسخِ جمله راهنمای انتخاب است.",
+    22L to "برای منفی کردن اسم بدون حرف تعریف معین از «kein» استفاده کن. پایان آن را با جنس، شمار و حالت اسم هماهنگ کن.",
+    14001L to "ضمیر فاعلی باید با شخص، شمار و در سوم‌شخص مفرد با جنس دستوری اسم هماهنگ باشد.",
+    14002L to "برای فعل «sein» شکل مناسب فاعل را انتخاب کن. شکل جمعِ خطاب رسمی نیز «sind» است.",
+    14003L to "شکل فعل «haben» تابع فاعل است. برای «du» از «hast» و برای سوم‌شخص مفرد از «hat» استفاده کن.",
+    14004L to "برای یک مخاطب خودمانی «du»، برای چند مخاطب خودمانی «ihr» و برای خطاب رسمی «Sie» به کار می‌رود.",
+    14005L to "در حالت فاعلی، حرف تعریف نکرهٔ مذکر و خنثی «ein» و حرف تعریف نکرهٔ مؤنث «eine» است.",
+    14006L to "حرف تعریف معین در مفعول مستقیم فقط برای مذکر مفرد از «der» به «den» تغییر می‌کند.",
+    14007L to "در مفعول مستقیم، شکل نکرهٔ مذکر مفرد «einen» و شکل منفی آن «keinen» است. پایان مؤنث و خنثی را جداگانه بررسی کن.",
+    14008L to "برای منفی کردن ویژگی، فعل یا جمله حاوی اسم معین از «nicht» استفاده کن. جای آن به بخشی بستگی دارد که منفی می‌شود.",
+    14009L to "در پرسش بله یا خیر، فعل صرف‌شده پیش از فاعل می‌آید.",
+    14010L to "«Wer» دربارهٔ فاعل انسانی و «Wen» دربارهٔ مفعول مستقیم انسانی می‌پرسد. برای اشیا و کارها معمولاً «Was» می‌آید.",
+    14011L to "عبارت زمان یا مکان می‌تواند آغاز جمله باشد. در این حالت فعل صرف‌شده جایگاه دوم و فاعل بعد از آن است.",
+    14012L to "برای ساعت از «um»، برای روز و تاریخ از «am» و برای ماه و فصل از «im» استفاده کن.",
+    14013L to "«aus» مبدأ یا خروج از داخل را نشان می‌دهد. «nach» پیش از نام شهر و بیشتر کشورهایی که حرف تعریف ندارند، مقصد را نشان می‌دهد.",
+    14014L to "حرف اضافهٔ «mit» همیشه داتیو می‌گیرد. حرف تعریف یا صفت ملکی را با جنس و شمار اسم هماهنگ کن.",
+    14015L to "شخصی که به او کمک می‌کنی یا از او تشکر می‌کنی، بعد از «helfen» و «danken» در حالت داتیو می‌آید.",
+    14016L to "ریشهٔ صفت ملکی از صاحب می‌آید. پایان آن به جنس، شمار و حالت اسمِ بعد از جای خالی بستگی دارد.",
+    14017L to "برای بیان خواستهٔ مؤدبانه صورت «möchte» و صرف مناسبِ فاعل را به کار ببر.",
+    14018L to "برای اجازه و منع از «dürfen» استفاده کن. صورت فعل را با فاعل هماهنگ کن.",
+    14019L to "برای بیان توانایی یا امکان از «können» استفاده کن. مصدرِ فعل اصلی بدون «zu» در انتها می‌آید.",
+    14020L to "در دستور رسمی فعل را پیش از «Sie» بگذار. در فعل جداشدنی، بخش جداشدنی در پایان می‌آید.",
+    14021L to "«und» دو مورد را جمع می‌کند، «aber» تضاد را نشان می‌دهد و «oder» بین گزینه‌ها انتخاب می‌گذارد.",
+    14022L to "در برخی فعل‌ها واکهٔ ریشه برای «du» و سوم‌شخص مفرد تغییر می‌کند. صورت مناسب را با فاعل جمله تطبیق بده.",
+)
 
 internal val a1GrammarPractice: Map<String, List<MultipleChoiceDrillItem>> = buildMap {
     var topic: Long? = null
@@ -648,7 +681,9 @@ internal val a1GrammarPractice: Map<String, List<MultipleChoiceDrillItem>> = bui
             require(fields.size == 5 && fields.none { it.isBlank() })
             val (prompt, answer, first, second, meaning) = fields
             require(prompt.count { it == '…' } == 1 && setOf(answer, first, second).size == 3)
-            sections.getValue(checkNotNull(topic)).add(gap(prompt, answer, first, second, meaning))
+            val id = checkNotNull(topic)
+            val question = gap(prompt, answer, first, second, meaning)
+            sections.getValue(id).add(question.copy(explanationFa = a1RuleFeedback.getValue(id)))
         }
     }
     sections.forEach { (topicId, questions) -> put(a1GrammarDrillId(topicId), questions.toList()) }

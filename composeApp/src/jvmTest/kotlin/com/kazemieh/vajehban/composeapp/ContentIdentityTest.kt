@@ -116,9 +116,15 @@ class ContentIdentityTest {
             val exercise = grammarPractice.getValue(a1GrammarDrillId(topic.id))
             assertEquals(20, exercise.size)
             for (question in exercise) {
-                assertEquals(3, question.options.distinct().size)
-                assertEquals(question.germanKey, question.prompt.replace("…", question.options[question.correctIndex]))
+                assertEquals(3, question.options.map { it.trim().lowercase() }.distinct().size)
+                val answer = question.options[question.correctIndex]
+                assertEquals(question.germanKey, question.prompt.replace("…", answer))
+                val prefix = question.prompt.substringBefore('…').trimEnd()
+                if (prefix.isBlank() || prefix.last() in ".?!") {
+                    assertEquals(true, answer.first().isUpperCase(), question.prompt)
+                }
                 assertEquals(true, question.persianHint.isNotBlank())
+                assertEquals(true, question.explanationFa.any { it in '؀'..'ۿ' }, question.prompt)
             }
         }
     }

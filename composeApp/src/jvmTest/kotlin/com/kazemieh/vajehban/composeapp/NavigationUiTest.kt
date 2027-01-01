@@ -1130,10 +1130,19 @@ class NavigationUiTest {
             smallPreview("smallArticles", "تمرین حرف تعریف")
             onNodeWithText("تمرین حرف تعریف").performClick()
             awaitText("بررسی پاسخ")
-            val articlePrompts = grammarPractice.getValue(a1GrammarDrillId(1)).map { it.prompt }
-            val displayedPrompt = articlePrompts.map { hasText(it, substring = true) }.reduce { a, b -> a or b }
-            onNode(displayedPrompt).assertIsDisplayed()
+            val articleQuestions = grammarPractice.getValue(a1GrammarDrillId(1))
+            val articleQuestion = articleQuestions.single {
+                onAllNodesWithText(it.prompt, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            onNodeWithText(articleQuestion.prompt, substring = true).assertIsDisplayed()
+            onNodeWithText("۱ از ۲۰").assertIsDisplayed()
             captureThemes("dedicatedA1Grammar")
+            val wrongArticle = articleQuestion.options.first { it != articleQuestion.options[articleQuestion.correctIndex] }
+            onNode(isSelectable() and hasText(wrongArticle, substring = true)).performScrollTo().performClick()
+            onNodeWithText("بررسی پاسخ").performClick()
+            onNodeWithText(articleQuestion.germanKey, substring = true).performScrollTo().assertIsDisplayed()
+            onNodeWithText(articleQuestion.explanationFa).performScrollTo().assertIsDisplayed()
+            captureThemes("a1GrammarFeedback")
             escape()
             libraryList("grammar")
             open(Screen.ReadingDetail(1, bilingual = true), "Ein Tag in Berlin")

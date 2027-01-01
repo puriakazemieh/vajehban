@@ -83,6 +83,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 {link("../../design/redesign-v2/evidence/a2-building-paired.jpg","خواندنی همسایه و ساختمان در دو تم")}
 {link("../../design/redesign-v2/evidence/b1-roommate-paired.jpg","خواندنی حل اختلاف هم‌خانه در دو تم")}
 {link("../../design/redesign-v2/evidence/a1-grammar-bank-paired.jpg","بانک دستور A1 در دو تم")}
+{link("../../design/redesign-v2/evidence/a1-grammar-feedback-paired.jpg","بازخورد دستور A1 در دو تم")}
 {link("../../design/redesign-v2/evidence/regional-packs-paired.jpg","مقایسهٔ منطقه‌ای در دو تم")}
 {link("../../design/redesign-v2/evidence/short-a1-exam-report.jpg","کارنامهٔ فرم کوتاه")}
 {link("../../design/redesign-v2/evidence/advanced-c2-listening.jpg","تمرین شنیداری C2")}
