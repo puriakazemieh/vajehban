@@ -11,7 +11,7 @@ class OfflinePackTest {
         val source = BundledStudySource()
         val load = LoadStudyPack(StudyPackRepository { source.read() })
         val pack = load()
-        assertEquals((10001L..10010L).toList() + 10101L, pack.units.map { it.id })
+        assertEquals((10001L..10010L).toList() + listOf(10101L, 10102L), pack.units.map { it.id })
         val weekend = pack.units.single { it.id == 10101L }
         assertEquals("A2", weekend.level)
         assertEquals((12010L..12014L).toList(), weekend.lessons.map { it.id })
@@ -20,9 +20,14 @@ class OfflinePackTest {
         for (step in weekend.lessons[3].steps) {
             assertEquals(step.options[step.correctIndex], step.tipFa)
         }
+        val moving = pack.units.single { it.id == 10102L }
+        assertEquals("A2", moving.level)
+        assertEquals((12020L..12024L).toList(), moving.lessons.map { it.id })
+        assertEquals(12, moving.lessons.first().vocabToSave.distinct().size)
+        assertEquals(60, moving.lessons.sumOf { it.steps.size })
         val all = pack.units.flatMap { it.lessons }
-        assertEquals(55, all.size)
-        assertEquals(660, all.sumOf { it.steps.size })
+        assertEquals(60, all.size)
+        assertEquals(720, all.sumOf { it.steps.size })
         for (lesson in all) {
             assertEquals(12, lesson.steps.distinctBy { Triple(it.prompt, it.subtitle, it.audioDe) }.size)
             for (step in lesson.steps) {

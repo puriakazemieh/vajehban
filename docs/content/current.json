@@ -6,9 +6,9 @@
     "units": 10
   },
   "a2_pack": {
-    "authored_exchanges": 12,
-    "exchange_exercises": 60,
-    "units": 1
+    "authored_exchanges": 24,
+    "exchange_exercises": 120,
+    "units": 2
   },
   "dictionary": {
     "entries": 125,
@@ -33,9 +33,9 @@
     "C1": 1
   },
   "lessons": {
-    "LearningUnitUi": 14,
-    "LessonNodeUi": 60,
-    "LessonStepUi": 670
+    "LearningUnitUi": 15,
+    "LessonNodeUi": 65,
+    "LessonStepUi": 730
   },
   "library": {
     "AudioSongOrPodcastUi": 28,

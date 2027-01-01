@@ -25,9 +25,10 @@ def inventory():
     exchanges = [line for line in companion.splitlines() if line.count("|") == 7]
     if len(exchanges) != a1_units * 12:
         raise ValueError("check A1 exchanges")
-    a2_exchanges = [line for line in read("core/data", "Weekend").splitlines() if line.count("|") == 7]
-    if len(a2_exchanges) != 12:
-        raise ValueError("check A2 weekend exchanges")
+    a2_sources = ("Weekend", "MovingDay")
+    a2_exchanges = [line for name in a2_sources for line in read("core/data", name).splitlines() if line.count("|") == 7]
+    if len(a2_exchanges) != len(a2_sources) * 12:
+        raise ValueError("check A2 exchanges")
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
     practice = read("core/drill", "GrammarPractice")
@@ -46,10 +47,10 @@ def inventory():
     return {
         "a1_pack": {"units": a1_units + 1, "authored_exchanges": len(exchanges),
                     "exchange_exercises": len(exchanges) * 5, "cafe_questions": workshop.count("    question(")},
-        "a2_pack": {"units": 1, "authored_exchanges": len(a2_exchanges), "exchange_exercises": len(a2_exchanges) * 5},
+        "a2_pack": {"units": len(a2_sources), "authored_exchanges": len(a2_exchanges), "exchange_exercises": len(a2_exchanges) * 5},
         "lessons": {
-            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units + 1,
-            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson(") + a1_units * 5 + 5,
+            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units + len(a2_sources),
+            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson(") + (a1_units + len(a2_sources)) * 5,
             "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)) + (len(exchanges) + len(a2_exchanges)) * 5,
         },
         "phonetics": catalog.count("PhoneticRuleUi("),
