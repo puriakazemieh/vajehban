@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.widget.RemoteViews
 import android.widget.Toast
+import androidx.core.content.edit
 import com.kazemieh.vajehban.domain.usecase.DailyWordUseCase
 import kotlinx.coroutines.*
 import org.koin.core.context.GlobalContext
@@ -41,9 +42,10 @@ class WordWidget : AppWidgetProvider() {
         val manager = AppWidgetManager.getInstance(context)
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (id !in manager.getAppWidgetIds(ComponentName(context, WordWidget::class.java))) return
-        context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit()
-            .putString("kind$id", intent.getStringExtra("kind"))
-            .putBoolean("meaning$id", intent.getBooleanExtra("meaning", false)).apply()
+        context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit {
+            putString("kind$id", intent.getStringExtra("kind"))
+            putBoolean("meaning$id", intent.getBooleanExtra("meaning", false))
+        }
         onUpdate(context, manager, intArrayOf(id))
     }
 
@@ -54,9 +56,9 @@ class WordWidget : AppWidgetProvider() {
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
-        val prefs = context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit()
-        appWidgetIds.forEach { prefs.remove("kind$it").remove("meaning$it") }
-        prefs.apply()
+        context.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE).edit {
+            appWidgetIds.forEach { remove("kind$it").remove("meaning$it") }
+        }
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {

@@ -1290,6 +1290,18 @@ class NavigationUiTest {
             }
             escape()
             escape()
+            awaitText("der Bahnsteig")
+            onAllNodesWithText("der Bahnsteig", substring = true).onFirst().performScrollTo().performClick()
+            awaitText("واژه در لایتنر است")
+            onNodeWithText("واژه در لایتنر است").assertIsNotEnabled()
+            onNodeWithContentDescription("گزینه‌های واژه").performClick()
+            onNodeWithText("واژه در کیف است").assertIsNotEnabled()
+            onNodeWithText("معنی در بافت").performClick()
+            awaitText("کارت مثال در لایتنر است")
+            onNodeWithText("کارت مثال در لایتنر است").assertIsNotEnabled()
+            captureThemes("restoredDictionary")
+            escape()
+            escape()
             tab(MainTab.HOME).performClick()
             DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
                 db.createStatement().use { sql ->

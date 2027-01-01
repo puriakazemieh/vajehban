@@ -14,6 +14,10 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -130,6 +134,25 @@ class DictionaryViewModel(
     private val _effect = Channel<DictionaryEffect>(Channel.BUFFERED)
     val effect = _effect.receiveAsFlow()
 
+    init {
+        viewModelScope.launch {
+            state.map { it.selectedEntry }.distinctUntilChanged().collectLatest { entry ->
+                if (entry == null) return@collectLatest
+                leitnerUseCases.observeDestinations(entry.lemma, entry.examples.map { it.de })
+                    .catch { if (it !is Exception) throw it /* Keep offline lookup available on read failure. */ }
+                    .collect { saved ->
+                        _state.update {
+                            if (it.selectedEntry?.id != entry.id) it else it.copy(
+                                savedToLeitner = saved.inLeitner,
+                                savedToBag = saved.inBag,
+                                savedExamples = saved.savedExamples,
+                            )
+                        }
+                    }
+            }
+        }
+    }
+
     fun onIntent(intent: DictionaryIntent) {
         when (intent) {
             DictionaryIntent.ToggleDetails -> _state.update { it.copy(expandedDetails = !it.expandedDetails) }
@@ -244,14 +267,14 @@ class DictionaryViewModel(
                     nowMillis = Clock.System.now().toEpochMilliseconds(),
                 )
                 _state.update {
-                    if (it.selectedEntry?.id == current.selectedEntry?.id) it.copy(savedExamples = it.savedExamples + example.de)
+                    if (it.selectedEntry?.id == current.selectedEntry.id) it.copy(savedExamples = it.savedExamples + example.de)
                     else it
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 _state.update {
-                    if (it.selectedEntry?.id == current.selectedEntry?.id) it.copy(failedExample = example.de)
+                    if (it.selectedEntry?.id == current.selectedEntry.id) it.copy(failedExample = example.de)
                     else it
                 }
             } finally {

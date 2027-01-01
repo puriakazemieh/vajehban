@@ -17,6 +17,7 @@ import com.kazemieh.vajehban.leitner.FiveBoxLeitnerScheduler
 import com.kazemieh.vajehban.leitner.LeitnerScheduler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.datetime.LocalDate
@@ -222,12 +223,40 @@ class AddWordToDestinationUseCase(
     }
 }
 
+data class WordDestinations(val inBag: Boolean, val inLeitner: Boolean, val savedExamples: Set<String>)
+
+class ObserveWordDestinationsUseCase(
+    private val leitner: LeitnerRepository,
+    private val bag: WordBagRepository,
+) {
+    // Match SQLite LOWER in Word.selectByGerman, which folds ASCII letters only.
+    private fun key(text: String) = buildString(text.length) {
+        for (letter in text) append(if (letter in 'A'..'Z') letter.lowercaseChar() else letter)
+    }
+
+    operator fun invoke(lemma: String, examples: List<String>): Flow<WordDestinations> {
+        val word = key(lemma)
+        val sentences = examples.groupBy(::key)
+        return combine(leitner.observeAllCards(), bag.observeBagWords()) { cards, items ->
+            var inLeitner = false
+            val saved = mutableSetOf<String>()
+            for (card in cards) {
+                val de = key(card.word.de)
+                if (de == word) inLeitner = true
+                sentences[de]?.let { saved.addAll(it) }
+            }
+            WordDestinations(items.any { key(it.word.de) == word }, inLeitner, saved)
+        }.distinctUntilChanged()
+    }
+}
+
 class LeitnerUseCaseGroup(
     val observeBoxes: ObserveLeitnerBoxesUseCase,
     val buildTodayQueue: BuildTodayReviewQueueUseCase,
     val gradeCard: GradeLeitnerCardUseCase,
     val addWord: AddWordToDestinationUseCase,
     val dailyWord: DailyWordUseCase,
+    val observeDestinations: ObserveWordDestinationsUseCase,
     val previewImport: PreviewWordImportUseCase = PreviewWordImportUseCase(),
 )
 
@@ -239,7 +268,8 @@ val domainModule = module {
     single { AddNoteCardUseCase(get(), get()) }
     single { AddWordToDestinationUseCase(get(), get(), get()) }
     single { DailyWordUseCase(get()) }
-    single { LeitnerUseCaseGroup(get(), get(), get(), get(), get()) }
+    single { ObserveWordDestinationsUseCase(get(), get()) }
+    single { LeitnerUseCaseGroup(get(), get(), get(), get(), get(), get()) }
 }
 
 class AddNoteCardUseCase(
