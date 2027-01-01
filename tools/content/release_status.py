@@ -62,7 +62,8 @@ def render():
 
     output.extend([
         "",
-        f"{inventory['a1_grammar_questions']} سؤال مستقل دستور A1 و "
+        f"{inventory['a1_grammar_questions']} سؤال مستقل دستور A1، "
+        f"{inventory['a2_grammar_questions']} سؤال مستقل دستور A2 و "
         f"{inventory['placement']} سؤال تعیین سطح A1 تا B2 جداگانه در دسترس‌اند. "
         f"شبیه‌ساز {inventory['short_reading_forms']['forms']} فرم کوتاه خواندن با "
         f"{inventory['short_reading_forms']['questions']} سؤال و بانک جداگانهٔ "

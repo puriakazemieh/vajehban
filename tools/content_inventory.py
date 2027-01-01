@@ -18,6 +18,7 @@ def inventory():
     library += read("feature-share/library", "A1Media")
     library += read("feature-share/library", "A1Grammar")
     library += read("feature-share/library", "A2Media")
+    library += read("feature-share/library", "A2Grammar")
     library += read("feature-share/library", "B1Media")
     library += read("feature-share/library", "B2Media")
     library += read("feature-share/library", "AdvancedMedia")
@@ -65,6 +66,10 @@ def inventory():
     practice = read("core/drill", "GrammarPractice")
     short_forms = read(lessons, "ShortReadingForms").split('"""')[1]
     a1_grammar_questions = sum(line.count("|") == 4 for line in read("core/drill", "A1GrammarPractice").splitlines())
+    a2_grammar_questions = sum(
+        sum(line.count("|") == 4 for line in read("core/drill", f"A2GrammarBank{index}").splitlines())
+        for index in range(1, 4)
+    )
     dictionary = "\n".join(read("core/linguistics", name) for name in
                            ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries", "ClinicEntries"))
     contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
@@ -109,6 +114,7 @@ def inventory():
         "regional": {"packs": regional.count("@"), "terms": sum(line.count("|") == 2 for line in regional.splitlines())},
         "workplace": {"packs": workplace.count("SituationPack("), "terms": workplace.count("Triple(")},
         "a1_grammar_questions": a1_grammar_questions,
+        "a2_grammar_questions": a2_grammar_questions,
         "gap_questions": len(re.findall(r"(?m)^\s+gap\(", practice)),
         "dictionary": {
             "entries": len(lemmas), "unique_lemmas": len(set(lemmas)),

@@ -19,6 +19,8 @@ import com.kazemieh.vajehban.feature.exam.ui.BagExamViewModel
 import com.kazemieh.vajehban.common.model.BagWordItem
 import com.kazemieh.vajehban.common.model.Word
 import com.kazemieh.vajehban.common.study.a1GrammarDrillId
+import com.kazemieh.vajehban.common.study.a2GrammarDrillId
+import com.kazemieh.vajehban.designsystem.components.isolateLtr
 import com.kazemieh.vajehban.drill.grammarPractice
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -1143,6 +1145,26 @@ class NavigationUiTest {
             onNodeWithText(articleQuestion.germanKey, substring = true).performScrollTo().assertIsDisplayed()
             onNodeWithText(articleQuestion.explanationFa).performScrollTo().assertIsDisplayed()
             captureThemes("a1GrammarFeedback")
+            escape()
+            libraryList("grammar")
+            open(Screen.GrammarDetail(14115), "نقل خبر و نظر با dass")
+            val practiceA2 = onNodeWithText("تمرین این مبحث")
+            practiceA2.assertIsDisplayed().performClick()
+            awaitText("بررسی پاسخ")
+            onNodeWithText("۱ از ۲۰").assertIsDisplayed()
+            val a2Question = grammarPractice.getValue(a2GrammarDrillId(14115)).single {
+                onAllNodesWithText(it.prompt, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            val correctA2 = a2Question.options[a2Question.correctIndex]
+            onNode(isSelectable() and (hasText(correctA2) or hasText(isolateLtr(correctA2))))
+                .performScrollTo().performClick()
+            onNodeWithText("بررسی پاسخ").performClick()
+            onNodeWithText(a2Question.germanKey, substring = true).performScrollTo().assertIsDisplayed()
+            val reasonA2 = onNodeWithText(a2Question.explanationFa)
+            reasonA2.performScrollTo().assertIsDisplayed()
+            captureThemes("a2GrammarFeedback")
+            onNodeWithText("بعدی").performClick()
+            awaitText("۲ از ۲۰")
             escape()
             libraryList("grammar")
             open(Screen.ReadingDetail(1, bilingual = true), "Ein Tag in Berlin")

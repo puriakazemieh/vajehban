@@ -6,6 +6,7 @@
     "exchange_exercises": 540,
     "units": 10
   },
+  "a2_grammar_questions": 600,
   "a2_pack": {
     "authored_exchanges": 120,
     "exchange_exercises": 600,
@@ -60,7 +61,7 @@
   "gap_questions": 66,
   "grammar_levels": {
     "A1": 30,
-    "A2": 22,
+    "A2": 30,
     "B1": 11,
     "B2": 6,
     "C1": 3,
@@ -73,7 +74,7 @@
   },
   "library": {
     "AudioSongOrPodcastUi": 52,
-    "GrammarTopicUi": 74,
+    "GrammarTopicUi": 82,
     "ReadingStoryUi": 48,
     "VideoLessonUi": 30
   },
