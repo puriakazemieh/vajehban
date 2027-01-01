@@ -1,6 +1,6 @@
 # منابع و مجوزهای آزاد (Open Data Attribution)
 
-واژه‌بان برای ارائه‌ی دیکشنری آفلاین آلمانی↔فارسی، جملات مثال و تلفظ انسانی، صرفاً از داده‌های آزاد و با مجوز قانونی استفاده می‌کند:
+این فهرست اولیه برای بررسی منابع است. برای وضعیت هر منبع به [دفتر منابع محتوا](content/SOURCES.md) رجوع کنید. انتساب نسخهٔ انتشار باید از داده‌های واقعاً توزیع‌شده و مجوز همان نسخه یا فایل استخراج شود. برای مثال، مجوز ضبط‌های Tatoeba جدا از متن است.
 
 - **Wiktionary & Kaikki.org (Wiktextract):** CC BY-SA 4.0 / GFDL — https://kaikki.org/dictionary/German/
 - **Wikidata Lexemes:** CC0 1.0 Universal (Public Domain) — https://www.wikidata.org
