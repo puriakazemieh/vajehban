@@ -23,6 +23,7 @@ interface WordRepository {
     fun observeActiveWords(): Flow<List<Word>>
     suspend fun getWordById(id: Long): Word?
     suspend fun findByGerman(de: String): Word?
+    suspend fun findForDestination(de: String, senseRef: String?): Word?
     suspend fun saveWord(word: Word): Long
     suspend fun deleteWord(id: Long, nowMillis: Long)
 }

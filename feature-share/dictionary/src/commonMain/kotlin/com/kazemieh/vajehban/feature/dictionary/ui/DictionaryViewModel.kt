@@ -119,6 +119,8 @@ sealed interface DictionaryEffect {
     data class ShowToast(val message: String) : DictionaryEffect
 }
 
+internal fun DictEntryModel.senseRef() = if (separateSense) "dict-sense:$id" else null
+
 class DictionaryViewModel(
     private val leitnerUseCases: LeitnerUseCaseGroup,
     private val preferences: com.kazemieh.vajehban.preferences.VajehbanPreferences,
@@ -138,7 +140,9 @@ class DictionaryViewModel(
         viewModelScope.launch {
             state.map { it.selectedEntry }.distinctUntilChanged().collectLatest { entry ->
                 if (entry == null) return@collectLatest
-                leitnerUseCases.observeDestinations(entry.lemma, entry.examples.map { it.de })
+                leitnerUseCases.observeDestinations(
+                    entry.lemma, entry.examples.map { it.de }, entry.senseRef(),
+                )
                     .catch { if (it !is Exception) throw it /* Keep offline lookup available on read failure. */ }
                     .collect { saved ->
                         _state.update {
@@ -303,7 +307,7 @@ class DictionaryViewModel(
                         exampleDe = firstExample?.de,
                         exampleFa = firstExample?.fa,
                         tags = listOf(entry.cefrLevel, "دیکشنری"),
-                        sourceRef = "dict:${entry.id}",
+                        sourceRef = entry.senseRef() ?: "dict:${entry.id}",
                     ),
                     toBag = toBag,
                     nowMillis = now,

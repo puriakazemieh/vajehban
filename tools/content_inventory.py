@@ -22,11 +22,16 @@ def inventory():
     practice = read("core/drill", "GrammarPractice")
     dictionary = "\n".join(read("core/linguistics", name) for name in
                            ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries"))
+    contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
+    noun_senses = re.findall(r'nounSense\(\d+, "[^"]+", "([^"]+)"', contrasts)
+    dictionary += "\n" + contrasts
     entries = re.split(r"(?m)^\s+DictEntryModel\(", dictionary)[1:]
     if not entries or not path.count("LessonNodeUi(") or not library.count("GrammarTopicUi("):
         raise ValueError("Catalogue structure changed, review the literal counters")
     lemmas = [re.search(r'lemma\s*=\s*"([^"]+)"', entry)[1] for entry in entries]
     levels = [re.search(r'cefrLevel\s*=\s*"([^"]+)"', entry)[1] for entry in entries]
+    lemmas.extend(noun_senses)
+    levels.extend(["A2"] * len(noun_senses))
     return {
         "lessons": {
             "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit("),
@@ -44,9 +49,9 @@ def inventory():
         "grammar_levels": Counter(re.findall(r'GrammarTopicUi\(\s*\d+,\s*"([^"]+)"', library)),
         "gap_questions": len(re.findall(r"(?m)^\s+gap\(", practice)),
         "dictionary": {
-            "entries": len(entries), "unique_lemmas": len(set(lemmas)),
+            "entries": len(lemmas), "unique_lemmas": len(set(lemmas)),
             "levels": Counter(levels),
-            "examples": sum(e.count("DictExampleSentence(") for e in entries),
+            "examples": len(noun_senses) + sum(e.count("DictExampleSentence(") for e in entries),
             "verb_tables": sum(e.count("VerbConjugationTable(") for e in entries),
             "noun_tables": sum(e.count("NounDeclensionTable(") for e in entries),
             "frequency_rank": sum(bool(re.search(r"freqRank\s*=\s*\d+", e)) for e in entries),

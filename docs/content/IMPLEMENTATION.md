@@ -29,3 +29,7 @@
 ### B09 · partial
 
 کارگاه نسخهٔ ۱ از StudyPackSource و مخزن مشترک با LoadStudyPack وارد ViewModel می‌شود. کلیدها، گزینه‌ها و پاسخ‌ها کنترل شدند. تست JVM آفلاین و بیلد Android و کامپایل iOS و JS موفق بود. اجرای کارگاه در سه محیط غیر JVM هنوز تأیید نشده است.
+
+### B10 · done
+
+هفت مدخل و انتخاب معنی در پاپ‌آپ اضافه شد. Bank، See، Schloss، Straße، fährt و ورودی فارسی با کاف و یای عربی و نیم‌فاصله بررسی شدند. ذخیرهٔ دو معنی و حفظ کارت شخصی قدیمی در آزمون دامنه و SQLDelight گذشت. ۱۷۳ تست، assembleDebug، compileKotlinJs و compileKotlinIosSimulatorArm64 موفق بودند. سنجش ۵۰۰ جست‌وجو در B14 باز است.

@@ -1,5 +1,8 @@
 package com.kazemieh.vajehban.feature.dictionary.ui
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,11 +41,13 @@ fun WordPopupSheet(
     token: String,
     onDismiss: () -> Unit,
     onSpeak: (String) -> Unit,
-    onAddToLeitner: (de: String, fa: String, article: String?) -> Unit,
-    onAddToBag: (de: String, fa: String, article: String?) -> Unit,
+    onAddToLeitner: (de: String, fa: String, article: String?, sourceRef: String?) -> Unit,
+    onAddToBag: (de: String, fa: String, article: String?, sourceRef: String?) -> Unit,
 ) {
     val colors = VajehbanTheme.colors
-    val hit = OfflineDictionaryEngine.lookupExactOrInflected(token)
+    val choices = remember(token) { OfflineDictionaryEngine.lookupCandidates(token) }
+    val chosen = remember(token) { mutableIntStateOf(0) }
+    val hit = choices.getOrNull(chosen.intValue)
     val compound = if (hit == null) GermanLinguistics.splitCompound(token) else null
     val displayDe = hit?.entry?.lemma ?: token.trim('.', ',', '!', '?')
     val displayFa = hit?.entry?.meaningsFa?.joinToString("، ")
@@ -80,6 +85,17 @@ fun WordPopupSheet(
                     Text("×", color = colors.textSecondary, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clickable(onClick = onDismiss))
                 }
             }
+            if (choices.size > 1) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    choices.forEachIndexed { index, candidate ->
+                        FilterChip(
+                            selected = chosen.intValue == index,
+                            onClick = { chosen.intValue = index },
+                            label = { Text(candidate.entry.meaningsFa.first()) },
+                        )
+                    }
+                }
+            }
             hit?.entry?.ipa?.let { ipa ->
                 BidiText("/$ipa/ · ${hit.entry.cefrLevel}", color = colors.textSecondary, fontSize = 12.sp)
             }
@@ -96,7 +112,7 @@ fun WordPopupSheet(
                 VajehbanPrimaryButton(
                     text = "＋ لایتنر",
                     onClick = {
-                        onAddToLeitner(displayDe, displayFa, article)
+                        onAddToLeitner(displayDe, displayFa, article, hit?.entry?.senseRef())
                         onDismiss()
                     },
                     height = 44.dp,
@@ -106,7 +122,7 @@ fun WordPopupSheet(
                 VajehbanSecondaryButton(
                     text = "🎒 کیف لغت",
                     onClick = {
-                        onAddToBag(displayDe, displayFa, article)
+                        onAddToBag(displayDe, displayFa, article, hit?.entry?.senseRef())
                         onDismiss()
                     },
                     height = 44.dp,

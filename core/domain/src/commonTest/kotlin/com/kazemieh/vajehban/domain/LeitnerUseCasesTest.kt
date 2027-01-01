@@ -106,6 +106,9 @@ class LeitnerUseCasesTest {
         override fun observeActiveWords() = wordsFlow
         override suspend fun getWordById(id: Long) = wordsFlow.value.firstOrNull { it.id == id }
         override suspend fun findByGerman(de: String) = wordsFlow.value.firstOrNull { it.de.equals(de, true) }
+        override suspend fun findForDestination(de: String, senseRef: String?) = wordsFlow.value.firstOrNull {
+            it.de.equals(de, true) && it.sourceRef?.takeIf { ref -> ref.startsWith("dict-sense:") } == senseRef
+        }
         override suspend fun saveWord(word: Word): Long {
             val id = if (word.id > 0) word.id else nextId++
             wordsFlow.value = wordsFlow.value.filterNot { it.id == id } + word.copy(id = id)
@@ -162,6 +165,22 @@ class LeitnerUseCasesTest {
         override suspend fun saveSkillProfile(profile: SkillProfile) {}
         override fun observeKnownLexemes() = MutableStateFlow<Map<String, LexemeStatus>>(emptyMap())
         override suspend fun setLexemeStatus(lexeme: KnownLexeme) {}
+    }
+
+    @Test
+    fun dictionarySensesDoNotMergeWithPersonalCards() = runTest {
+        val save = AddWordToDestinationUseCase(fakeWordRepo, fakeLeitnerRepo, fakeBagRepo)
+        val personal = Word(de = "Bank", fa = "یادداشت من")
+        val bank = personal.copy(fa = "بانک", sourceRef = "dict-sense:10001")
+        val bench = personal.copy(fa = "نیمکت", sourceRef = "dict-sense:10002")
+        val old = save(personal, false, 1)
+        val first = save(bank, false, 2)
+        val second = save(bench, false, 3)
+        assertEquals(3, setOf(old, first, second).size)
+        assertEquals(first, save(bank, true, 4))
+        assertEquals(old, save(personal, true, 5))
+        assertEquals("یادداشت من", fakeWordRepo.getWordById(old)?.fa)
+        assertEquals(3, cardsFlow.value.size)
     }
 
     @Test

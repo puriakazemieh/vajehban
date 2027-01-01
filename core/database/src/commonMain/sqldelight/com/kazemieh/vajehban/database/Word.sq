@@ -27,6 +27,13 @@ SELECT * FROM word WHERE id = ?;
 selectByGerman:
 SELECT * FROM word WHERE LOWER(de) = LOWER(?) AND deleted_at IS NULL LIMIT 1;
 
+selectUnscoped:
+SELECT * FROM word WHERE LOWER(de) = LOWER(?) AND deleted_at IS NULL
+AND (source_ref IS NULL OR source_ref NOT LIKE 'dict-sense:%') ORDER BY id LIMIT 1;
+
+selectSense:
+SELECT * FROM word WHERE LOWER(de) = LOWER(?) AND source_ref = ? AND deleted_at IS NULL ORDER BY id LIMIT 1;
+
 insertWord:
 INSERT INTO word(
     de, fa, article, plural, ipa, example_de, example_fa, mnemonic, audio_uri,

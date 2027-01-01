@@ -67,6 +67,10 @@ class WordLocalDataSourceImpl(
     override suspend fun findByGerman(de: String): Word? =
         db.wordQueries.selectByGerman(de).awaitAsOneOrNull()?.toDomain()
 
+    override suspend fun findForDestination(de: String, senseRef: String?): Word? =
+        (if (senseRef == null) db.wordQueries.selectUnscoped(de)
+         else db.wordQueries.selectSense(de, senseRef)).awaitAsOneOrNull()?.toDomain()
+
     override suspend fun upsertWord(word: Word): Long {
         val tagsJson = dbJson.encodeToString(word.tags)
         return if (word.id > 0L) {

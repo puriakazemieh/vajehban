@@ -1,0 +1,38 @@
+{
+  "dictionary": {
+    "entries": 113,
+    "examples": 219,
+    "frequency_rank": 65,
+    "levels": {
+      "A1": 94,
+      "A2": 14,
+      "B1": 5
+    },
+    "noun_tables": 6,
+    "unique_lemmas": 110,
+    "verb_tables": 8
+  },
+  "exam_items": 45,
+  "gap_questions": 66,
+  "grammar_levels": {
+    "A1": 8,
+    "A2": 8,
+    "B1": 5,
+    "B2": 2,
+    "C1": 1
+  },
+  "lessons": {
+    "LearningUnitUi": 4,
+    "LessonNodeUi": 10,
+    "LessonStepUi": 70
+  },
+  "library": {
+    "AudioSongOrPodcastUi": 6,
+    "GrammarTopicUi": 24,
+    "ReadingStoryUi": 6,
+    "VideoLessonUi": 6
+  },
+  "phonetics": 12,
+  "placement": 24,
+  "textbook_chapters": 8
+}

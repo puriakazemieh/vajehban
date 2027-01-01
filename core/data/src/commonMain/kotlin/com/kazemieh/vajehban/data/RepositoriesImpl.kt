@@ -40,6 +40,7 @@ class WordRepositoryImpl(
     override fun observeActiveWords(): Flow<List<Word>> = local.observeActiveWords()
     override suspend fun getWordById(id: Long): Word? = local.getWordById(id)
     override suspend fun findByGerman(de: String): Word? = local.findByGerman(de)
+    override suspend fun findForDestination(de: String, senseRef: String?) = local.findForDestination(de, senseRef)
     override suspend fun saveWord(word: Word): Long = local.upsertWord(word)
     override suspend fun deleteWord(id: Long, nowMillis: Long) = local.softDeleteWord(id, nowMillis)
 }

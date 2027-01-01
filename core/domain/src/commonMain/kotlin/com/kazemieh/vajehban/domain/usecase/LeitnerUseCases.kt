@@ -209,7 +209,8 @@ class AddWordToDestinationUseCase(
     }
 
     private suspend fun saveToDestination(word: Word, toBag: Boolean, nowMillis: Long): Long {
-        val existing = wordRepository.findByGerman(word.de)
+        val sense = word.sourceRef?.takeIf { it.startsWith("dict-sense:") }
+        val existing = wordRepository.findForDestination(word.de, sense)
         val wordId = existing?.id ?: wordRepository.saveWord(
             word.copy(createdAt = nowMillis, updatedAt = nowMillis)
         )
@@ -234,18 +235,20 @@ class ObserveWordDestinationsUseCase(
         for (letter in text) append(if (letter in 'A'..'Z') letter.lowercaseChar() else letter)
     }
 
-    operator fun invoke(lemma: String, examples: List<String>): Flow<WordDestinations> {
+    operator fun invoke(lemma: String, examples: List<String>, senseRef: String? = null): Flow<WordDestinations> {
         val word = key(lemma)
+        fun matches(item: Word) = key(item.de) == word &&
+            item.sourceRef?.takeIf { it.startsWith("dict-sense:") } == senseRef
         val sentences = examples.groupBy(::key)
         return combine(leitner.observeAllCards(), bag.observeBagWords()) { cards, items ->
             var inLeitner = false
             val saved = mutableSetOf<String>()
             for (card in cards) {
                 val de = key(card.word.de)
-                if (de == word) inLeitner = true
+                if (matches(card.word)) inLeitner = true
                 sentences[de]?.let { saved.addAll(it) }
             }
-            WordDestinations(items.any { key(it.word.de) == word }, inLeitner, saved)
+            WordDestinations(items.any { matches(it.word) }, inLeitner, saved)
         }.distinctUntilChanged()
     }
 }

@@ -20,6 +20,20 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class VajehbanDatabaseTest {
+    @Test fun resolvedMeaningsAndPersonalWordsStaySeparate() = runTest {
+        val source = WordLocalDataSourceImpl(createInMemoryDb())
+        val bank = source.upsertWord(Word(de = "Bank", fa = "بانک", sourceRef = "dict-sense:10001"))
+        val bench = source.upsertWord(Word(de = "Bank", fa = "نیمکت", sourceRef = "dict-sense:10002"))
+        assertEquals(null, source.findForDestination("Bank", null))
+        val personal = source.upsertWord(Word(de = "Bank", fa = "شخصی"))
+        assertEquals(personal, source.findForDestination("bank", null)?.id)
+        assertEquals(bank, source.findForDestination("Bank", "dict-sense:10001")?.id)
+        assertEquals(bench, source.findForDestination("Bank", "dict-sense:10002")?.id)
+        source.softDeleteWord(bank, 100L)
+        assertEquals(null, source.findForDestination("Bank", "dict-sense:10001"))
+        assertEquals(bench, source.findForDestination("Bank", "dict-sense:10002")?.id)
+    }
+
     @Test fun noteCardWritesRollbackAndDeduplicate() = runTest {
         val db = createInMemoryDb()
         val notes = NoteLocalDataSourceImpl(db)

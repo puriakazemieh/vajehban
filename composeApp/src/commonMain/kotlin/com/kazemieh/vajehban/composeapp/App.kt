@@ -844,20 +844,20 @@ fun App(
                     token = popup,
                     onDismiss = { popupWordToken = null },
                     onSpeak = { tts.speak(it) },
-                    onAddToLeitner = { de, fa, art ->
+                    onAddToLeitner = { de, fa, art, sourceRef ->
                         appScope.launch {
                             leitnerUseCases.addWord(
-                                com.kazemieh.vajehban.common.model.Word(de = de, fa = fa, article = art, tags = listOf("پاپ‌آپ")),
+                                com.kazemieh.vajehban.common.model.Word(de = de, fa = fa, article = art, sourceRef = sourceRef, tags = listOf("پاپ‌آپ")),
                                 toBag = false,
                                 nowMillis = Clock.System.now().toEpochMilliseconds(),
                             )
                             toastMessage = "«$de» به جعبه ۱ لایتنر اضافه شد"
                         }
                     },
-                    onAddToBag = { de, fa, art ->
+                    onAddToBag = { de, fa, art, sourceRef ->
                         appScope.launch {
                             leitnerUseCases.addWord(
-                                com.kazemieh.vajehban.common.model.Word(de = de, fa = fa, article = art, tags = listOf("پاپ‌آپ")),
+                                com.kazemieh.vajehban.common.model.Word(de = de, fa = fa, article = art, sourceRef = sourceRef, tags = listOf("پاپ‌آپ")),
                                 toBag = true,
                                 nowMillis = Clock.System.now().toEpochMilliseconds(),
                             )

@@ -41,7 +41,8 @@ data class DictEntryModel(
     val ipa: String,
     val cefrLevel: String,
     val freqRank: Int?,
-    val accentTag: String = "DE · Lingua Libre",
+    val accentTag: String = "DE",
+    val separateSense: Boolean = false,
     val meaningsFa: List<String>,
     val etymologyFa: String? = null,
     val synonyms: List<String> = emptyList(),
@@ -873,7 +874,7 @@ object OfflineDictionaryEngine {
                 DictExampleSentence("Heute kocht mein Bruder.", "امروز برادرم آشپزی می‌کند.", "A1"),
             ),
         ),
-    ) + transportEntries + cafeEntries
+    ) + transportEntries + cafeEntries + contrastEntries
 
     fun relatedTo(entry: DictEntryModel): List<DictEntryModel> =
         (entry.relatedLemmas + entry.synonyms + entry.antonyms)
@@ -881,6 +882,9 @@ object OfflineDictionaryEngine {
             .filterNot { it.id == entry.id }
             .distinctBy { it.id }
             .take(3)
+
+    private fun persianSearchKey(text: String) =
+        GermanLinguistics.normalizePersian(text).filterNot { it == '\u200C' || it.isWhitespace() }
 
     fun search(
         query: String,
@@ -895,12 +899,13 @@ object OfflineDictionaryEngine {
         if (trimmed.isEmpty()) return base.sortedBy { it.freqRank ?: Int.MAX_VALUE }.map { DictionarySearchHit(it) }
 
         val normQuery = GermanLinguistics.normalizeSearchQuery(trimmed)
-        val normPersian = GermanLinguistics.normalizePersian(trimmed)
+        val normPersian = persianSearchKey(trimmed)
+        if (normQuery.isBlank() || normPersian.isBlank()) return emptyList()
 
         val hits = mutableListOf<DictionarySearchHit>()
         for (entry in base) {
             val lemmaFolded = GermanLinguistics.foldGermanUmlauts(entry.lemma)
-            val faMatch = entry.meaningsFa.any { GermanLinguistics.normalizePersian(it).contains(normPersian) }
+            val faMatch = entry.meaningsFa.any { persianSearchKey(it).contains(normPersian) }
             if (lemmaFolded.contains(normQuery) || faMatch) {
                 hits += DictionarySearchHit(entry)
                 continue
@@ -917,6 +922,8 @@ object OfflineDictionaryEngine {
             compareBy<DictionarySearchHit> {
                 val f = GermanLinguistics.foldGermanUmlauts(it.entry.lemma)
                 when {
+                    it.entry.lemma.equals(trimmed, true) -> -2
+                    it.entry.meaningsFa.any { meaning -> persianSearchKey(meaning) == normPersian } -> -1
                     f == normQuery -> 0
                     f.startsWith(normQuery) -> 1
                     it.matchedInflectionTag != null -> 2
@@ -926,18 +933,23 @@ object OfflineDictionaryEngine {
         )
     }
 
-    fun lookupExactOrInflected(token: String): DictionarySearchHit? {
+    fun lookupExactOrInflected(token: String): DictionarySearchHit? =
+        lookupCandidates(token).singleOrNull()
+
+    fun lookupCandidates(token: String): List<DictionarySearchHit> {
         val clean = token.trim().trim('.', ',', '!', '?', ';', ':', '"', '«', '»', '(', ')')
-        if (clean.isEmpty()) return null
+        if (clean.isEmpty()) return emptyList()
+        val exact = entries.filter { it.lemma.equals(clean, true) }
+        if (exact.isNotEmpty()) return exact.map { DictionarySearchHit(it) }
         val norm = GermanLinguistics.foldGermanUmlauts(clean)
-        entries.firstOrNull { GermanLinguistics.foldGermanUmlauts(it.lemma) == norm }?.let {
-            return DictionarySearchHit(it)
+        val folded = entries.filter { GermanLinguistics.foldGermanUmlauts(it.lemma) == norm }
+        if (folded.isNotEmpty()) return folded.map { DictionarySearchHit(it) }
+        return entries.mapNotNull { entry ->
+            val form = entry.inflections.entries.firstOrNull {
+                GermanLinguistics.foldGermanUmlauts(it.key) == norm
+            } ?: return@mapNotNull null
+            DictionarySearchHit(entry, "${form.key} (${form.value})")
         }
-        for (entry in entries) {
-            val infl = entry.inflections.entries.firstOrNull { GermanLinguistics.foldGermanUmlauts(it.key) == norm }
-            if (infl != null) return DictionarySearchHit(entry, "${infl.key} (${infl.value})")
-        }
-        return null
     }
 
     fun searchParallelExamples(query: String): List<DictExampleSentence> {

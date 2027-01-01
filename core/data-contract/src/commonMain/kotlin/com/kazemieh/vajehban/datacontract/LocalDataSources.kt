@@ -23,6 +23,7 @@ interface WordLocalDataSource {
     fun observeActiveWords(): Flow<List<Word>>
     suspend fun getWordById(id: Long): Word?
     suspend fun findByGerman(de: String): Word?
+    suspend fun findForDestination(de: String, senseRef: String?): Word?
     suspend fun upsertWord(word: Word): Long
     suspend fun softDeleteWord(id: Long, deletedAt: Long)
 }

@@ -7,6 +7,23 @@ import kotlin.test.assertTrue
 
 class OfflineDictionaryEngineTest {
     @Test
+    fun distinctSensesAndPersianSearch() {
+        val engine = OfflineDictionaryEngine
+        assertEquals(setOf("بانک", "نیمکت"), engine.search("Bank")
+            .filter { it.entry.lemma == "Bank" }.map { it.entry.meaningsFa.first() }.toSet())
+        assertEquals(null, engine.lookupExactOrInflected("Bank"))
+        assertEquals(2, engine.lookupCandidates("Schlösser").size)
+        assertEquals(10002L, engine.search("نيم‌كت").first().entry.id)
+        assertEquals(10002L, engine.search("Baenke").first().entry.id)
+        assertEquals(10001L, engine.search("Banken").first().entry.id)
+        assertEquals("Straße", engine.search("Strasse").first().entry.lemma)
+        assertEquals("fahren", engine.search("fährt").first().entry.lemma)
+        assertEquals(setOf("der", "die"), engine.search("See")
+            .filter { it.entry.lemma == "See" }.map { it.entry.article }.toSet())
+        assertTrue(engine.search("َ").isEmpty())
+    }
+
+    @Test
     fun cafeNounsResolveFromSubtitlesAndPluralForms() {
         val engine = OfflineDictionaryEngine
         for (entry in cafeEntries) {
