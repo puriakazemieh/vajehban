@@ -95,14 +95,21 @@ class LibraryFilterTest {
     fun spokenLessonsHaveSearchablePromptsAndStableIds() {
         val audio = LibraryCatalog.audioItems
         assertEquals((1L..6L) + (13001L..13020L) + (13101L..13112L) + (13201L..13205L) +
-            (13208L..13213L) + (13301L..13311L) + (13401L..13411L) + (13501L..13511L),
+            (13208L..13213L) + (13301L..13311L) + (13401L..13411L) + (13501L..13511L) +
+            (13601L..13608L) + (13701L..13709L) + (13801L..13809L) + (13901L..13909L) + (13921L..13929L),
             audio.map { it.id }.sorted())
         assertTrue(a1Listening.all { it.lines.size == 4 && it.lines.all { pair -> pair.second.isNotBlank() } })
         val call = audio.single { it.matches("A1", "پشت تلفن", "") }
         assertTrue(call.passage(0, 3, false).contains("Klein"))
         assertEquals((1L..6L).toList(), LibraryCatalog.videos.filter { it.timedClip == null }.map { it.id }.sorted())
         assertTrue(audio.all { item -> item.lines.any { it.first.contains(item.lyricsBlankWord, true) } })
-        val room = audio.single { it.matches("A2", "frühstück", "") }
+        val room = audio.single { it.id == 5L }
+        assertTrue(room.matches("A2", "frühstück", ""))
+        val authored = audio.filter { it.artistOrSource == "واژه‌بان · TTS" }
+        assertEquals(listOf("A1", "A2", "B1", "B2", "C1", "C2").associateWith { 20 },
+            authored.groupingBy { it.level }.eachCount())
+        assertEquals(44, listeningSupplement.size)
+        assertTrue(listeningSupplement.all { it.lines.size == 4 && it.lines.all { pair -> pair.second.isNotBlank() } })
         assertTrue(room.matches(null, "صبحانه", ""))
         assertTrue(room.matches(null, "رزرو", ""))
         assertFalse(room.matches("B1", "رزرو", ""))

@@ -18,6 +18,14 @@
     "questions": 24,
     "timed_cues": 96
   },
+  "authored_listening_levels": {
+    "A1": 20,
+    "A2": 20,
+    "B1": 20,
+    "B2": 20,
+    "C1": 20,
+    "C2": 20
+  },
   "b1_grammar_questions": 600,
   "b1_pack": {
     "authored_exchanges": 120,
@@ -80,7 +88,7 @@
     "LessonStepUi": 3610
   },
   "library": {
-    "AudioSongOrPodcastUi": 82,
+    "AudioSongOrPodcastUi": 126,
     "GrammarTopicUi": 180,
     "ReadingStoryUi": 78,
     "VideoLessonUi": 30

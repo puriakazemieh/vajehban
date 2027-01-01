@@ -416,7 +416,9 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                             ?: pack.title.substringBefore(" (")
                                         val summary = topic?.second ?: migrationTopic?.second?.let { stringResource(it) } ?: pack.summary
                                         Text(title, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                                        val count = stringResource(Res.string.p48_count, pack.words.size.toFa())
+                                        val count = if (pack.id == state.expanded && state.showPackPhrases) {
+                                            stringResource(Res.string.work_phrase_count, pack.phrases.size.toFa())
+                                        } else stringResource(Res.string.p48_count, pack.words.size.toFa())
                                         Text(if (summary != null && pack.id != state.expanded) summary else if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
                                             color = colors.muted, fontSize = 13.sp)
                                     }

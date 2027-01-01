@@ -45,6 +45,8 @@ def inventory():
     library += read("feature-share/library", "C1ContinuationMedia")
     library += read("feature-share/library", "C2Grammar")
     library += read("feature-share/library", "C2ContinuationMedia")
+    listening_supplement = read("feature-share/library", "ListeningSupplement")
+    supplement_levels = re.findall(r'(?m)^    spoken\(\d+L, "([A-C][12])"', listening_supplement)
     library += read("feature-share/library", "AdvancedMedia")
     chapter_readings = read("feature-share/library", "ChapterReadings")
     library += chapter_readings
@@ -140,9 +142,14 @@ def inventory():
                       + read(lessons, "ReadingPractice").count("OfficialExamItemUi("),
         "library": {
             **{name: library.count(name + "(") for name in
-               ("GrammarTopicUi", "ReadingStoryUi", "AudioSongOrPodcastUi")},
+               ("GrammarTopicUi", "ReadingStoryUi")},
+            "AudioSongOrPodcastUi": library.count("AudioSongOrPodcastUi(") + len(supplement_levels),
             "VideoLessonUi": library.count("VideoLessonUi(") + clip_count,
         },
+        "authored_listening_levels": Counter(
+            re.findall(r'AudioSongOrPodcastUi\(1[3]\d{3}L, "گفت‌وگو", "([A-C][12])"', library)
+            + supplement_levels
+        ),
         "animated_dialogues": {"clips": clip_count, "timed_cues": clip_cues, "questions": clip_practice},
         "chapter_readings": {"stories": chapter_readings.count("ReadingStoryUi("),
                              "chapters": sum(len(starts.split(",")) for starts in

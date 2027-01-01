@@ -1395,6 +1395,13 @@ class NavigationUiTest {
             onAllNodes(isSelected()).assertCountEquals(0)
             escape()
             libraryList("books")
+            open(Screen.SongDetail(13929L), "ثبت یک موضوع حل‌نشده")
+            captureThemes("supplementalListening")
+            val dialogueStart = spoken.size
+            onNodeWithContentDescription("خوانش متن با صدای دستگاه").performClick()
+            waitUntil(timeoutMillis = 5000) { spoken.size > dialogueStart }
+            assertTrue(spoken.last().startsWith("Beide Gruppen sagen"))
+            escape()
             open(Screen.VideoPlayer(3), "زیرنویس")
             captureThemes("cafeVideo")
             val teaStart = spoken.size

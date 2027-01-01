@@ -319,7 +319,7 @@ object LibraryCatalog {
             ),
             lyricsBlankWord = "Ticket",
         ),
-    ) + a1Listening + a2WeekendListening + a2MovingListening + b1BiographyListening + b1ContinuationListening + b2MeetingListening + b2ContinuationListening + advancedListening + c1ContinuationListening + c2ContinuationListening + workshopListening
+    ) + a1Listening + a2WeekendListening + a2MovingListening + b1BiographyListening + b1ContinuationListening + b2MeetingListening + b2ContinuationListening + advancedListening + c1ContinuationListening + c2ContinuationListening + workshopListening + listeningSupplement
 
     val videos = listOf(
         VideoLessonUi(

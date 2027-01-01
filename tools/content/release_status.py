@@ -4,6 +4,7 @@ import csv
 import json
 import sys
 from pathlib import Path
+from collections import Counter
 
 from check_design_map import ROOT, read_csv
 
@@ -21,9 +22,12 @@ def render():
     )):
         raise ValueError("Expected a note and design mapping for each stage")
     statuses = {item["id"]: item["status"] for item in backlog}
+    counts = Counter(statuses.values())
     labels = {"done": "تکمیل‌شده", "partial": "بخشی اجرا شده", "planned": "در صف"}
     output = [
         "# وضعیت پذیرش ۲۶ مرحلهٔ محتوا", "",
+        f"از ۲۶ ردیف، **{counts['done']} ردیف تکمیل شده** و "
+        f"**{counts['partial']} ردیف بخشی اجرا شده** است. ردیف‌های در صف {counts['planned']} موردند.", "",
         "معیارهای اصلی در [جدول کارها](BACKLOG.csv) و وضعیت طراحی در "
         "[گزارش ۱۳۲ ردیف](../design/redesign-v2/IMPLEMENTATION_STATUS.md) آمده‌اند.",
         "جزئیات و روش تکرار آزمون‌ها در [گزارش اجرا](IMPLEMENTATION.md) و "
@@ -50,15 +54,16 @@ def render():
         "", "## پوشش بسته‌های آموزشی آفلاین", "",
         "شمار درس‌ها از بسته‌های تألیفی می‌آید. هر واحد پنج درس دارد. "
         "فعالیت‌های ساخته‌شده از یک موقعیت و سؤال‌های مستقل در شمارش جدا هستند.",
-        "", "|سطح|واحد از ۱۰|درس از ۵۰|موقعیت تألیفی|فعالیت بستهٔ آموزشی|موضوع دستور|",
-        "|---|---:|---:|---:|---:|---:|",
+        "", "|سطح|واحد از ۱۰|درس از ۵۰|موقعیت تألیفی|فعالیت بستهٔ آموزشی|موضوع دستور|شنیدنی تألیفی|",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ])
     for level in ("A1", "A2", "B1", "B2", "C1", "C2"):
         pack = inventory[level.lower() + "_pack"]
         units = pack["units"]
         exercises = pack["exchange_exercises"] + pack.get("cafe_questions", 0)
         grammar = inventory["grammar_levels"].get(level, 0)
-        output.append(f"|{level}|{units}|{units * 5}|{pack['authored_exchanges']}|{exercises}|{grammar}|")
+        spoken = inventory["authored_listening_levels"].get(level, 0)
+        output.append(f"|{level}|{units}|{units * 5}|{pack['authored_exchanges']}|{exercises}|{grammar}|{spoken}|")
 
     output.extend([
         "",
