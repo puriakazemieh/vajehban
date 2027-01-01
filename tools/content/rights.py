@@ -19,14 +19,15 @@ def validate(register, records):
     sources = {}
     for row in register:
         require_text(row, ("id", "version", "title", "url", "author", "license", "evidence",
-                           "attribution", "changes", "reviewer", "sha256"))
+                           "attribution", "changes", "reviewer", "sha256", "evidence_sha256"))
         if row["id"] in sources or row.get("decision") != "approved":
             raise ValueError(f"duplicate or unapproved source {row['id']}")
         if row.get("offline") is not True or row.get("commercial") is not True:
             raise ValueError("missing distribution approval")
         if row.get("modified") is not False and row.get("adaptation") is not True:
             raise ValueError("missing adaptation approval")
-        if row["license"].lower() in {"unknown", "pending"} or "-NC" in row["license"].upper():
+        license_id = row["license"].strip().upper()
+        if license_id in {"UNKNOWN", "PENDING"} or "-NC" in license_id or " NC" in license_id:
             raise ValueError("ineligible license")
         sources[row["id"]] = row
 
@@ -52,14 +53,17 @@ def validate(register, records):
 def audit(folder):
     register = json.loads((folder / "sources.json").read_text())
     for source in register:
-        for field in ("file", "evidence"):
+        require_text(source, ("file", "evidence", "sha256", "evidence_sha256"))
+        if (folder / source["file"]).resolve() == (folder / source["evidence"]).resolve():
+            raise ValueError("separate evidence required")
+        for field, digest_key in (("file", "sha256"), ("evidence", "evidence_sha256")):
             path = (folder / source[field]).resolve()
             if not path.is_relative_to(folder.resolve()) or not path.is_file() or not path.stat().st_size:
                 raise ValueError(f"missing local evidence or input {path.name}")
-        with (folder / source["file"]).open("rb") as stream:
-            checksum = hashlib.file_digest(stream, "sha256").hexdigest()
-        if checksum != source["sha256"]:
-            raise ValueError("source digest mismatch")
+            with path.open("rb") as stream:
+                checksum = hashlib.file_digest(stream, "sha256").hexdigest()
+            if checksum != source[digest_key]:
+                raise ValueError(f"{field} digest mismatch")
     data = (folder / "records.jsonl").read_bytes()
     count = validate(register, (json.loads(line) for line in data.splitlines()))
     return {"count": count, "records_sha256": digest(data),
