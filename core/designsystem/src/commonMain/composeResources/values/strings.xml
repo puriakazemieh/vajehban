@@ -1216,4 +1216,6 @@
     <string name="syllabus_expanded">فهرست باز است</string>
     <string name="syllabus_collapsed">فهرست بسته است</string>
     <string name="syllabus_continue">ادامهٔ سطح ⁦%1$s⁩</string>
+    <string name="syllabus_c1">پیشرفته</string>
+    <string name="syllabus_c2">تسلط پیشرفته</string>
 </resources>

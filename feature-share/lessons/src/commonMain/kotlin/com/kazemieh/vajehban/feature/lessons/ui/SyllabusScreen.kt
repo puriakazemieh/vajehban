@@ -67,6 +67,8 @@ internal fun SyllabusScreen(state: LessonsState, send: (LessonsIntent) -> Unit) 
                         "A2" -> Res.string.syllabus_a2
                         "B1" -> Res.string.syllabus_b1
                         "B2" -> Res.string.syllabus_b2
+                        "C1" -> Res.string.syllabus_c1
+                        "C2" -> Res.string.syllabus_c2
                         else -> Res.string.lesson_syllabus
                     }
                     VajehbanCard(

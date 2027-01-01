@@ -20,6 +20,16 @@
     "exchange_exercises": 60,
     "units": 1
   },
+  "c1_pack": {
+    "authored_exchanges": 12,
+    "exchange_exercises": 60,
+    "units": 1
+  },
+  "c2_pack": {
+    "authored_exchanges": 12,
+    "exchange_exercises": 60,
+    "units": 1
+  },
   "dictionary": {
     "entries": 125,
     "examples": 254,
@@ -43,9 +53,9 @@
     "C1": 1
   },
   "lessons": {
-    "LearningUnitUi": 17,
-    "LessonNodeUi": 75,
-    "LessonStepUi": 850
+    "LearningUnitUi": 19,
+    "LessonNodeUi": 85,
+    "LessonStepUi": 970
   },
   "library": {
     "AudioSongOrPodcastUi": 34,
