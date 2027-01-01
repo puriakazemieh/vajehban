@@ -33,7 +33,7 @@
   "grammar_levels": {
     "A1": 30,
     "A2": 14,
-    "B1": 5,
+    "B1": 8,
     "B2": 2,
     "C1": 1
   },
@@ -43,9 +43,9 @@
     "LessonStepUi": 790
   },
   "library": {
-    "AudioSongOrPodcastUi": 30,
-    "GrammarTopicUi": 52,
-    "ReadingStoryUi": 18,
+    "AudioSongOrPodcastUi": 32,
+    "GrammarTopicUi": 55,
+    "ReadingStoryUi": 19,
     "VideoLessonUi": 6
   },
   "phonetics": 12,
