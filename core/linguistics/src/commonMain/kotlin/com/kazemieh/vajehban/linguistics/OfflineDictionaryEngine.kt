@@ -73,6 +73,7 @@ object OfflineDictionaryEngine {
             collocations = listOf("zu Fuß gehen" to "پیاده رفتن", "ins Kino gehen" to "به سینما رفتن", "es geht mir gut" to "حالم خوب است"),
             examples = listOf(
                 DictExampleSentence("Ich gehe heute in die Schule.", "امروز به مدرسه می‌روم.", "A1"),
+                DictExampleSentence("Wir gehen zu Fuß zum Markt.", "پیاده به بازار می‌رویم.", "A1"),
                 DictExampleSentence("Wie geht es dir?", "حالت چطور است؟", "A1"),
                 DictExampleSentence("Wir sind gestern spazieren gegangen.", "دیروز پیاده‌روی رفتیم.", "A2"),
                 DictExampleSentence("Es geht um eine wichtige Entscheidung.", "موضوع بر سر یک تصمیم مهم است.", "B1"),
@@ -95,7 +96,7 @@ object OfflineDictionaryEngine {
             collocations = listOf("zu Hause sein" to "در خانه بودن", "nach Hause gehen" to "به خانه رفتن", "ein Haus bauen" to "خانه ساختن"),
             examples = listOf(
                 DictExampleSentence("Das Haus ist groß und hell.", "خانه بزرگ و روشن است.", "A1"),
-                DictExampleSentence("Ich bleibe heute zu Hause.", "امروز در خانه می‌مانم.", "A1"),
+                DictExampleSentence("Vor unserem Haus steht ein Baum.", "جلوی خانهٔ ما درختی هست.", "A1"),
                 DictExampleSentence("Nach der Arbeit fahre ich direkt nach Hause.", "بعد از کار مستقیم به خانه می‌روم.", "A2"),
             ),
             inflections = mapOf("häuser" to "Plural", "hauses" to "Genitiv Sg", "häusern" to "Dativ Pl"),
@@ -175,7 +176,7 @@ object OfflineDictionaryEngine {
             collocations = listOf("zu Mittag essen" to "ناهار خوردن", "zu Abend essen" to "شام خوردن"),
             examples = listOf(
                 DictExampleSentence("Am Morgen esse ich Brot und Käse.", "صبح نان و پنیر می‌خورم.", "A1"),
-                DictExampleSentence("Hast du schon gegessen?", "آیا قبلاً غذا خورده‌ای؟", "A2"),
+                DictExampleSentence("Hast du schon gegessen?", "غذا خورده‌ای؟", "A2"),
             ),
             inflections = mapOf("isst" to "Präsens 2/3.Sg", "aß" to "Präteritum", "gegessen" to "Partizip II"),
             conjugation = VerbConjugationTable(
@@ -232,6 +233,8 @@ object OfflineDictionaryEngine {
             antonyms = listOf("hässlich", "schlecht"),
             collocations = listOf("schönes Wetter" to "هوای خوب", "Danke schön" to "خیلی ممنون"),
             examples = listOf(
+                DictExampleSentence("Das ist ein schönes Bild.", "این تصویر زیبایی است.", "A1"),
+                DictExampleSentence("Die Blumen sind schön.", "گل‌ها زیبا هستند.", "A1"),
                 DictExampleSentence("Das Wetter ist heute sehr schön.", "هوا امروز خیلی خوب است.", "A1"),
                 DictExampleSentence("Ich wünsche dir einen schönen Tag!", "روز خوبی برایت آرزو می‌کنم!", "A1"),
             ),
@@ -353,6 +356,8 @@ object OfflineDictionaryEngine {
             antonyms = listOf("gehen", "bleiben"),
             collocations = listOf("aus dem Iran kommen" to "اهل ایران بودن", "nach Hause kommen" to "به خانه آمدن"),
             examples = listOf(
+                DictExampleSentence("Meine Eltern kommen morgen.", "پدر و مادرم فردا می‌آیند.", "A1"),
+                DictExampleSentence("Wann kommst du zu uns?", "کی پیش ما می‌آیی؟", "A1"),
                 DictExampleSentence("Ich komme aus dem Iran.", "من اهل ایران هستم.", "A1"),
                 DictExampleSentence("Der Zug kommt pünktlich an.", "قطار سر وقت می‌رسد.", "A2"),
             ),
@@ -418,7 +423,7 @@ object OfflineDictionaryEngine {
             synonyms = listOf("Fahrt", "Ausflug", "Urlaub"),
             collocations = listOf("eine Reise machen" to "سفر رفتن", "Gute Reise!" to "سفر بخیر!"),
             examples = listOf(
-                DictExampleSentence("Wir planen eine Reise nach München.", "ما یک سفر به مونیخ برنامه‌ریزی می‌کنیم.", "A2"),
+                DictExampleSentence("Wir planen eine Reise nach München.", "برای سفر به مونیخ برنامه‌ریزی می‌کنیم.", "A2"),
                 DictExampleSentence("Wie lange dauert die Reise?", "سفر چقدر طول می‌کشد؟", "A1"),
             ),
             inflections = mapOf("reisen" to "Plural / Verb"),
@@ -473,7 +478,7 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("انجام دادن", "ساختن، درست کردن"),
             synonyms = listOf("tun", "herstellen"),
             examples = listOf(
-                DictExampleSentence("Was machst du am Wochenende?", "آخر هفته چیکار می‌کنی؟", "A1"),
+                DictExampleSentence("Was machst du am Wochenende?", "آخر هفته چه کار می‌کنی؟", "A1"),
                 DictExampleSentence("Wir machen eine kurze Pause.", "کمی استراحت می‌کنیم.", "A1"),
             ),
             inflections = mapOf("mache" to "Präsens 1.Sg", "machst" to "Präsens 2.Sg", "macht" to "Präsens 3.Sg", "machte" to "Präteritum", "gemacht" to "Partizip II"),
@@ -543,6 +548,8 @@ object OfflineDictionaryEngine {
             ipa = "ˈfaːʁən", cefrLevel = "A1", freqRank = 84,
             meaningsFa = listOf("رانندگی کردن", "رفتن با وسیله نقلیه"),
             examples = listOf(
+                DictExampleSentence("Wer fährt heute den Bus?", "امروز چه کسی اتوبوس را می‌راند؟", "A1"),
+                DictExampleSentence("Ich fahre das Auto selbst.", "خودم ماشین را می‌رانم.", "A1"),
                 DictExampleSentence("Ich fahre mit dem Bus zur Arbeit.", "با اتوبوس سر کار می‌روم.", "A1"),
                 DictExampleSentence("Morgen fahren wir ans Meer.", "فردا به کنار دریا می‌رویم.", "A1"),
             ),
@@ -633,7 +640,7 @@ object OfflineDictionaryEngine {
             relatedLemmas = listOf("Zug", "Gleis"),
             examples = listOf(
                 DictExampleSentence("Wo ist der Bahnhof?", "ایستگاه قطار کجاست؟", "A1"),
-                DictExampleSentence("Wo ist der Hauptbahnhof?", "ایستگاه مرکزی قطار کجاست؟", "A1"),
+                DictExampleSentence("Der Bahnhof liegt am Fluss.", "ایستگاه قطار کنار رودخانه است.", "A1"),
             ),
             inflections = mapOf("bahnhöfe" to "Plural"),
         ),
@@ -642,7 +649,7 @@ object OfflineDictionaryEngine {
             ipa = "ˈfluːkˌhaːfn̩", cefrLevel = "A1", freqRank = 580,
             meaningsFa = listOf("فرودگاه"),
             examples = listOf(
-                DictExampleSentence("Der Flug startet vom Flughafen Frankfurt.", "پرواز از فرودگاه فرانکفورت بلند می‌شود.", "A2"),
+                DictExampleSentence("Unser Flugzeug startet am Flughafen Frankfurt.", "هواپیمای ما از فرودگاه فرانکفورت بلند می‌شود.", "A2"),
                 DictExampleSentence("Der Bus fährt direkt zum Flughafen.", "اتوبوس مستقیم به فرودگاه می‌رود.", "A1"),
             ),
             inflections = mapOf("flughäfen" to "Plural"),
@@ -695,7 +702,7 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("پول، وجه"),
             collocations = listOf("Geld abheben" to "پول برداشت کردن", "Geld sparen" to "پس‌انداز کردن"),
             examples = listOf(
-                DictExampleSentence("Ich muss noch Geld abheben.", "باید هنوز پول برداشت کنم.", "A2"),
+                DictExampleSentence("Ich muss noch Geld abheben.", "هنوز باید پول برداشت کنم.", "A2"),
                 DictExampleSentence("Das Geld liegt auf dem Tisch.", "پول روی میز است.", "A1"),
             ),
         ),
@@ -798,6 +805,8 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("پیر", "قدیمی، کهنه"),
             antonyms = listOf("jung", "neu"),
             examples = listOf(
+                DictExampleSentence("Der alte Mann liest ein Buch.", "پیرمرد کتاب می‌خواند.", "A1"),
+                DictExampleSentence("Unser Hund ist schon sehr alt.", "سگمان خیلی پیر شده است.", "A1"),
                 DictExampleSentence("Wie alt bist du?", "چند سالت است؟", "A1"),
                 DictExampleSentence("Das Haus ist fast hundert Jahre alt.", "این خانه نزدیک به صد سال قدمت دارد.", "A1"),
             ),
@@ -809,7 +818,7 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("سریع، تند"),
             antonyms = listOf("langsam"),
             examples = listOf(
-                DictExampleSentence("Bitte sprechen Sie nicht so schnell.", "لطفاً اینقدر سریع صحبت نکنید.", "A1"),
+                DictExampleSentence("Bitte sprechen Sie nicht so schnell.", "لطفاً این‌قدر تند صحبت نکنید.", "A1"),
                 DictExampleSentence("Der Zug ist schneller als der Bus.", "قطار از اتوبوس سریع‌تر است.", "A1"),
             ),
             inflections = mapOf("schneller" to "Komparativ"),
@@ -832,7 +841,7 @@ object OfflineDictionaryEngine {
             antonyms = listOf("schwer", "kompliziert"),
             examples = listOf(
                 DictExampleSentence("Die Übung ist ganz einfach.", "این تمرین خیلی ساده است.", "A1"),
-                DictExampleSentence("Diese Frage ist einfach.", "این سؤال آسان است.", "A1"),
+                DictExampleSentence("Der Weg zum Park ist einfach zu finden.", "پیدا کردن راه پارک آسان است.", "A1"),
             ),
         ),
         DictEntryModel(
@@ -841,6 +850,8 @@ object OfflineDictionaryEngine {
             meaningsFa = listOf("سخت، دشوار", "سنگین"),
             antonyms = listOf("einfach", "leicht"),
             examples = listOf(
+                DictExampleSentence("Der Text ist zu schwer für mich.", "این متن برایم بیش از حد دشوار است.", "A1"),
+                DictExampleSentence("Die Aufgabe ist sehr schwer.", "تمرین خیلی سخت است.", "A1"),
                 DictExampleSentence("Der Koffer ist sehr schwer.", "چمدان خیلی سنگین است.", "A1"),
                 DictExampleSentence("Die Tasche ist zu schwer für mich.", "کیف برای من زیادی سنگین است.", "A1"),
             ),

@@ -150,7 +150,7 @@ internal val cafeEntries = listOf(
         meaningsFa = listOf("آب‌میوه"), relatedLemmas = listOf("Glas"),
         examples = listOf(
             DictExampleSentence("Wir pressen frischen Saft aus Orangen.", "از پرتقال‌ها آب‌میوهٔ تازه می‌گیریم.", "A1"),
-            DictExampleSentence("Der Saft ist heute im Angebot.", "آبمیوه امروز تخفیف دارد.", "A1"),
+            DictExampleSentence("Der Saft ist heute im Angebot.", "آب‌میوه امروز تخفیف دارد.", "A1"),
         ),
         inflections = mapOf("säfte" to "Plural"),
     ),
@@ -160,7 +160,7 @@ internal val cafeEntries = listOf(
         meaningsFa = listOf("لیموترش"), relatedLemmas = listOf("Tee"),
         examples = listOf(
             DictExampleSentence("Ich nehme eine Scheibe Zitrone zum Tee.", "با چای یک برش لیمو می‌خورم.", "A1"),
-            DictExampleSentence("Ich nehme meinen Tee mit Zitrone.", "چایم را با لیمو می‌خورم.", "A1"),
+            DictExampleSentence("Für den Salat brauchen wir eine Zitrone.", "برای سالاد یک لیموترش لازم داریم.", "A1"),
         ),
         inflections = mapOf("zitronen" to "Plural"),
     ),
@@ -199,7 +199,7 @@ internal val cafeEntries = listOf(
         meaningsFa = listOf("انعام"), relatedLemmas = listOf("Rechnung"),
         examples = listOf(
             DictExampleSentence("Wir geben zwei Euro Trinkgeld.", "دو یورو انعام می‌دهیم.", "A1"),
-            DictExampleSentence("Wir geben fünf Euro Trinkgeld.", "پنج یورو انعام می‌دهیم.", "A1"),
+            DictExampleSentence("Ist das Trinkgeld schon dabei?", "انعام هم حساب شده است؟", "A1"),
         ),
         inflections = mapOf("trinkgelder" to "Plural"),
     ),
@@ -219,7 +219,7 @@ internal val cafeEntries = listOf(
         meaningsFa = listOf("میز"), relatedLemmas = listOf("Stuhl"),
         examples = listOf(
             DictExampleSentence("Der Tisch am Fenster ist frei.", "میز کنار پنجره خالی است.", "A1"),
-            DictExampleSentence("Am Fenster ist noch ein Tisch frei.", "کنار پنجره هنوز یک میز خالی است.", "A1"),
+            DictExampleSentence("Bitte deck den Tisch!", "لطفاً میز را بچین!", "A1"),
         ),
         inflections = mapOf("tische" to "Plural"),
     ),

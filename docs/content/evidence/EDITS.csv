@@ -1,0 +1,25 @@
+sense,before_de,after_de,after_fa,reason
+de-fa.lex.1.01,Wie geht es dir?,Wir gehen zu Fuß zum Markt.,پیاده به بازار می‌رویم.,احوال‌پرسی کاربرد دیگری از gehen است.
+de-fa.lex.2.01,Ich bleibe heute zu Hause.,Vor unserem Haus steht ein Baum.,جلوی خانهٔ ما درختی هست.,جملهٔ تکراری با bleiben حذف شد.
+de-fa.lex.6.01,Hast du schon gegessen?,Hast du schon gegessen?,غذا خورده‌ای؟,منظور خوردن وعده تا این لحظه است.
+de-fa.lex.9.01,Ich wünsche dir einen schönen Tag!,Das ist ein schönes Bild.,این تصویر زیبایی است.,تطبیق صفت با اسم خنثی
+de-fa.lex.9.01,Das Wetter ist heute sehr schön.,Die Blumen sind schön.,گل‌ها زیبا هستند.,تطبیق با زیبایی ظاهری
+de-fa.lex.18.01,Der Zug kommt pünktlich an.,Meine Eltern kommen morgen.,پدر و مادرم فردا می‌آیند.,فعل جداشدنی ankommen مدخل مستقلی است.
+de-fa.lex.18.01,Ich komme aus dem Iran.,Wann kommst du zu uns?,کی پیش ما می‌آیی؟,بیان مبدأ به معنی اهل جایی بودن است.
+de-fa.lex.23.01,Wir planen eine Reise nach München.,Wir planen eine Reise nach München.,برای سفر به مونیخ برنامه‌ریزی می‌کنیم.,ترتیب طبیعی فارسی
+de-fa.lex.27.01,Was machst du am Wochenende?,Was machst du am Wochenende?,آخر هفته چه کار می‌کنی؟,یکدست‌سازی لحن
+de-fa.lex.34.01,Morgen fahren wir ans Meer.,Wer fährt heute den Bus?,امروز چه کسی اتوبوس را می‌راند؟,کاربرد متعدی رانندگی
+de-fa.lex.34.01,Ich fahre mit dem Bus zur Arbeit.,Ich fahre das Auto selbst.,خودم ماشین را می‌رانم.,مسافر اتوبوس لزوماً راننده نیست.
+de-fa.lex.42.01,Wo ist der Hauptbahnhof?,Der Bahnhof liegt am Fluss.,ایستگاه قطار کنار رودخانه است.,کاربرد خود واژه به جای ترکیب Hauptbahnhof
+de-fa.lex.43.01,Der Flug startet vom Flughafen Frankfurt.,Unser Flugzeug startet am Flughafen Frankfurt.,هواپیمای ما از فرودگاه فرانکفورت بلند می‌شود.,هماهنگی فاعل با بلند شدن
+de-fa.lex.48.01,Ich muss noch Geld abheben.,Ich muss noch Geld abheben.,هنوز باید پول برداشت کنم.,جایگاه قید
+de-fa.lex.58.01,Das Haus ist fast hundert Jahre alt.,Der alte Mann liest ein Buch.,پیرمرد کتاب می‌خواند.,قدمت خانه مربوط به معنی دیگر است.
+de-fa.lex.58.01,Wie alt bist du?,Unser Hund ist schon sehr alt.,سگمان خیلی پیر شده است.,بیان سن با پیری تفاوت دارد.
+de-fa.lex.59.01,Bitte sprechen Sie nicht so schnell.,Bitte sprechen Sie nicht so schnell.,لطفاً این‌قدر تند صحبت نکنید.,رسم‌الخط
+de-fa.lex.61.01,Diese Frage ist einfach.,Der Weg zum Park ist einfach zu finden.,پیدا کردن راه پارک آسان است.,تنوع ساختار جمله
+de-fa.lex.62.01,Die Tasche ist zu schwer für mich.,Der Text ist zu schwer für mich.,این متن برایم بیش از حد دشوار است.,تمایز دشواری با وزن
+de-fa.lex.62.01,Der Koffer ist sehr schwer.,Die Aufgabe ist sehr schwer.,تمرین خیلی سخت است.,تمایز دشواری با وزن
+de-fa.lex.93.01,Der Saft ist heute im Angebot.,Der Saft ist heute im Angebot.,آب‌میوه امروز تخفیف دارد.,رسم‌الخط
+de-fa.lex.94.01,Ich nehme meinen Tee mit Zitrone.,Für den Salat brauchen wir eine Zitrone.,برای سالاد یک لیموترش لازم داریم.,تنوع بافت
+de-fa.lex.98.01,Wir geben fünf Euro Trinkgeld.,Ist das Trinkgeld schon dabei?,انعام هم حساب شده است؟,مثال قبلی تنها در مبلغ تفاوت داشت.
+de-fa.lex.100.01,Am Fenster ist noch ein Tisch frei.,Bitte deck den Tisch!,لطفاً میز را بچین!,افزودن هم‌نشینی رایج
