@@ -3,6 +3,41 @@
   "examples": 200,
   "reviewed": 0,
   "pending": 200,
+  "accepted": 0,
+  "revise": 0,
+  "rejected": 0,
   "minutes": null,
-  "rejection_rate": null
+  "rejection_rate": null,
+  "catalogues": {
+    "CafeEntries": {
+      "examples": 58,
+      "reviewed": 0,
+      "pending": 58,
+      "accepted": 0,
+      "revise": 0,
+      "rejected": 0,
+      "minutes": null,
+      "rejection_rate": null
+    },
+    "OfflineDictionaryEngine": {
+      "examples": 122,
+      "reviewed": 0,
+      "pending": 122,
+      "accepted": 0,
+      "revise": 0,
+      "rejected": 0,
+      "minutes": null,
+      "rejection_rate": null
+    },
+    "TransportEntries": {
+      "examples": 20,
+      "reviewed": 0,
+      "pending": 20,
+      "accepted": 0,
+      "revise": 0,
+      "rejected": 0,
+      "minutes": null,
+      "rejection_rate": null
+    }
+  }
 }
