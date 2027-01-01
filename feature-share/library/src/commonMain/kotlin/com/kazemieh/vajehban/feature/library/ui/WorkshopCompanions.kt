@@ -29,6 +29,30 @@ internal val workshopGrammar = listOf(
         "Sie bleibt hier, weil ihr Zug von diesem Gleis abfährt." to "او اینجا می‌ماند چون قطارش از این خط حرکت می‌کند.",
         "Der Bus kommt gleich. Deshalb müssen wir nicht lange warten." to "اتوبوس به‌زودی می‌آید. پس لازم نیست زیاد منتظر بمانیم.",
     ), "sentenceBuild"),
+    GrammarTopicUi(14111L, "A2", "دستور جمع و ترتیب مراحل", "برای حرف زدن با چند دوست در دستور مستقیم، فعل صورت ihr را بدون خود ضمیر می‌آوریم. بعضی فعل‌ها در این صورت با حالت مفرد فرق دارند، مانند Gebt! و Gib! ابتدا مرحله را با zuerst و مرحلهٔ بعد را با danach مشخص کن.", listOf(
+        "Schneidet zuerst die Tomaten klein." to "اول گوجه‌ها را ریز کنید.",
+        "Gebt danach zwei Esslöffel Öl dazu." to "بعد دو قاشق غذاخوری روغن اضافه کنید.",
+        "Nehmt für das Wasser einen großen Krug." to "برای آب یک پارچ بزرگ بردارید.",
+        "Räumt die Küche nach dem Essen auf." to "بعد از غذا آشپزخانه را مرتب کنید.",
+    ), "sentenceBuild"),
+    GrammarTopicUi(14112L, "A2", "غیبت با konnte و بندهای weil و dass", "فعل مدال در گذشتهٔ ساده می‌تواند با مصدر پایانی بیاید. در بند با dass، wenn و weil، فعل صرف‌شده در پایان است. اگر بند فرعی اول بیاید، جملهٔ اصلی پس از ویرگول با فعل صرف‌شده شروع می‌شود.", listOf(
+        "Ich konnte am Dienstag nicht kommen." to "سه‌شنبه نتوانستم بیایم.",
+        "Sie sagt, dass der Kurs am Freitag stattfindet." to "او می‌گوید کلاس جمعه برگزار می‌شود.",
+        "Wenn ich die Datei bekomme, öffne ich sie sofort." to "اگر فایل را بگیرم، فوری بازش می‌کنم.",
+        "Ich musste früher gehen, weil ich einen Termin hatte." to "مجبور شدم زودتر بروم چون قرار داشتم.",
+    ), "sentenceBuild"),
+    GrammarTopicUi(14113L, "A2", "درخواست رزرو و تاریخ ترتیبی", "برای درخواست مؤدبانه از Könnte ich … یا Könnten Sie … استفاده کن. بعد از حرف اضافهٔ am، عدد ترتیبی تاریخ با en می‌آید. برای درخواست اتاق، پسوند صفت به جنس، حرف تعریف و حالت دستوری وابسته است.", listOf(
+        "Könnte ich einen Tag länger bleiben?" to "می‌توانم یک روز بیشتر بمانم؟",
+        "Könnten Sie mir die neue Bestätigung schicken?" to "ممکن است تأییدیهٔ تازه را برایم بفرستید؟",
+        "Ich reise am fünften Juni an." to "پنجم ژوئن می‌رسم.",
+        "Wir suchen ein ruhiges Zimmer und einen kleinen Balkon." to "دنبال یک اتاق آرام و یک بالکن کوچک هستیم.",
+    ), "sentenceBuild"),
+    GrammarTopicUi(14114L, "A2", "زمان با seit و vor در پیام ساختمان", "seit وضعیتی را بیان می‌کند که از زمان مشخصی تا حالا ادامه دارد. vor زمان رخدادی پایان‌یافته را نشان می‌دهد. اسم پس از هر دو داتیو است. حرف اضافهٔ فعل را با خود فعل یاد بگیر، مثل auf etwas warten یا um etwas bitten.", listOf(
+        "Seit gestern läutet die Klingel nicht mehr." to "از دیروز زنگ ساختمان دیگر صدا نمی‌دهد.",
+        "Vor einer Stunde hat mich der Hausmeister angerufen." to "یک ساعت پیش سرایدار به من زنگ زد.",
+        "Wir warten auf eine Antwort von der Hausverwaltung." to "منتظر پاسخ مدیریت ساختمان هستیم.",
+        "Ich spreche nachher mit meiner Nachbarin." to "بعدتر با همسایه‌ام حرف می‌زنم.",
+    ), "cases"),
     GrammarTopicUi(14204L, "B1", "بند موصولی در آگهی کار",
         "جنس و شمار ضمیر موصولی از اسم مرجع می‌آید، اما حالت آن تابع نقش در بند موصولی است. در «die Kollegin, die anruft» ضمیر فاعل است و در «den Kollegen, den ich anrufe» مفعول.", listOf(
         "Der Kollege, der hier arbeitet, hilft uns." to "همکاری که اینجا کار می‌کند کمکمان می‌کند.",
@@ -84,6 +108,30 @@ internal val workshopReadings = listOf(
         "Der Bus fährt um zehn Uhr vor dem Bahnhof ab. Deshalb geht Amir sofort zum Ausgang und sucht die Haltestelle." to "اتوبوس ساعت ده از جلوی ایستگاه قطار حرکت می‌کند. برای همین امیر فوراً به خروجی می‌رود و دنبال ایستگاه اتوبوس می‌گردد.",
         "Er schreibt an seine Freundin: Ich komme über Brühl, weil mein Zug zu spät ist. Ich bin voraussichtlich kurz vor elf in Bonn." to "به دوستش می‌نویسد: از راه برول می‌آیم چون قطارم تأخیر دارد. احتمالاً کمی پیش از یازده در بن هستم.",
     )),
+    ReadingStoryUi(12109L, "A2", "Salat für sechs Gäste", "سالاد برای شش مهمان", listOf(
+        "Für die Feier kommen sechs Freunde. Nils und Ada schreiben auf, was sie einkaufen müssen." to "شش دوست به مهمانی می‌آیند. نیلس و آدا چیزهایی را که باید بخرند یادداشت می‌کنند.",
+        "Zuerst waschen sie das Gemüse. Ada schneidet die Gurke und Nils teilt die Tomaten in kleine Stücke." to "اول سبزیجات را می‌شویند. آدا خیار را می‌برد و نیلس گوجه‌ها را به تکه‌های کوچک تقسیم می‌کند.",
+        "Danach mischen sie zwei Esslöffel Öl, Zitronensaft und eine Prise Salz. Die Mischung kommt über den Salat." to "بعد دو قاشق غذاخوری روغن، آب‌لیمو و کمی نمک را مخلوط می‌کنند. مخلوط را روی سالاد می‌ریزند.",
+        "Die Gäste stellen vor dem Essen Gläser und Teller auf den Tisch. Für das Wasser steht ein Krug bereit." to "مهمان‌ها قبل از غذا لیوان‌ها و بشقاب‌ها را روی میز می‌گذارند. یک پارچ برای آب آماده است.",
+    )),
+    ReadingStoryUi(12110L, "A2", "Eine Stunde zum Nachholen", "یک جلسهٔ جبرانی", listOf(
+        "Nora konnte am Dienstag nicht zum Kurs kommen. Sie schreibt der Lehrerin eine Nachricht und fragt nach den Aufgaben." to "نورا نتوانست سه‌شنبه به کلاس بیاید. به معلم پیام می‌دهد و دربارهٔ تکلیف‌ها می‌پرسد.",
+        "Die Lehrerin antwortet, dass der Kurs am Freitag eine Aufgabe gemeinsam bearbeitet. Nora soll das Blatt vorher lesen." to "معلم پاسخ می‌دهد که کلاس جمعه یک تمرین را گروهی انجام می‌دهد. نورا باید از قبل کاربرگ را بخواند.",
+        "Wenn Nora Fragen hat, kann sie am Donnerstag für eine halbe Stunde in die Schule kommen." to "اگر نورا سؤالی دارد، می‌تواند پنج‌شنبه نیم ساعت به آموزشگاه بیاید.",
+        "Nora bestätigt den Termin und bittet um die Nummer des Kursraums. Den Raum kennt sie noch nicht." to "نورا قرار را تأیید می‌کند و شمارهٔ اتاق کلاس را می‌پرسد. هنوز آن اتاق را نمی‌شناسد.",
+    )),
+    ReadingStoryUi(12111L, "A2", "Ein Zimmer für eine Nacht mehr", "اتاقی برای یک شب بیشتر", listOf(
+        "Sina hat ein Zimmer von Freitag bis Sonntag gebucht. Am Sonntag fährt sein Zug wegen Bauarbeiten nicht." to "سینا از جمعه تا یکشنبه اتاق رزرو کرده است. قطار او یکشنبه به‌خاطر کارهای عمرانی حرکت نمی‌کند.",
+        "Er fragt an der Rezeption, ob er eine Nacht länger bleiben könnte. In seinem Zimmer bleibt am Sonntag Platz." to "از پذیرش می‌پرسد آیا می‌تواند یک شب بیشتر بماند. اتاق خودش برای یکشنبه هم آزاد است.",
+        "Für die zusätzliche Nacht bezahlt er sechzig Euro. Das Frühstück ist im Preis nicht enthalten." to "برای شب اضافه شصت یورو می‌پردازد. صبحانه در این مبلغ حساب نشده است.",
+        "Er bittet um eine neue Bestätigung und liest das Abreisedatum noch einmal: Montag, der zwölfte Juli." to "تأییدیهٔ تازه‌ای می‌خواهد و دوباره تاریخ رفتن را می‌خواند: دوشنبه دوازدهم ژوئیه.",
+    )),
+    ReadingStoryUi(12112L, "A2", "Eine Nachricht an die Hausverwaltung", "یک پیام به مدیریت ساختمان", listOf(
+        "Seit drei Tagen ist das Licht im Treppenhaus kaputt. Ada möchte die Hausverwaltung darüber informieren." to "چراغ راه‌پله سه روز است خراب است. آدا می‌خواهد مدیریت ساختمان را در جریان بگذارد.",
+        "Sie fragt zunächst ihren Nachbarn. Er sagt, dass nur die Lampe zwischen dem zweiten und dritten Stock nicht funktioniert." to "اول از همسایه‌اش می‌پرسد. او می‌گوید فقط چراغ بین طبقهٔ دوم و سوم کار نمی‌کند.",
+        "Ada nennt in ihrer E-Mail die Adresse und die genaue Stelle. Sie bittet um eine Rückmeldung, weil die Hausnummer auf dem Eingangsschild schlecht zu lesen ist." to "آدا در ایمیل نشانی و محل دقیق را می‌نویسد. چون شمارهٔ ساختمان روی تابلوی ورودی به‌سختی خوانده می‌شود، درخواست می‌کند به او خبر بدهند.",
+        "Am nächsten Morgen antwortet die Verwaltung, dass jemand am Donnerstag kommt. Ada informiert ihren Nachbarn." to "صبح بعد، مدیریت پاسخ می‌دهد که کسی پنج‌شنبه می‌آید. آدا به همسایه‌اش خبر می‌دهد.",
+    )),
     ReadingStoryUi(12203L, "B1", "Eine passende Stelle", "یک شغل مناسب", listOf(
         "Samira entdeckt eine Stelle, die sich mit ihrem Abendkurs vereinbaren lässt." to "سمیرا شغلی پیدا می‌کند که با کلاس عصرش هماهنگ می‌شود.",
         "Die Firma sucht jemanden, der schon mit Kunden gearbeitet hat." to "شرکت دنبال کسی است که قبلاً با مشتریان کار کرده باشد.",
@@ -135,6 +183,30 @@ internal val workshopListening = listOf(
         "Wann fährt er ab? Ich muss um zwölf in der Stadtbibliothek sein." to "چه ساعتی حرکت می‌کند؟ باید ساعت دوازده در کتابخانهٔ شهر باشم.",
         "Um Viertel nach elf. Steigen Sie am Rathaus aus, weil das näher an der Bibliothek ist." to "یازده و ربع. نزدیک شهرداری پیاده شوید چون به کتابخانه نزدیک‌تر است.",
     ), lyricsBlankWord = "Ausgang", titleFa = "اتوبوس جایگزین کجا می‌ایستد؟"),
+    AudioSongOrPodcastUi(13109L, "گفت‌وگو", "A2", "Was kommt zuerst in die Schüssel?", "واژه‌بان · TTS", listOf(
+        "Was kommt zuerst in die Schüssel?" to "اول چه چیزی در کاسه می‌ریزیم؟",
+        "Legt zuerst die Tomaten und die Gurke hinein." to "اول گوجه‌ها و خیار را داخلش بگذارید.",
+        "Und wann geben wir den Zitronensaft dazu?" to "و کی آب‌لیمو را اضافه می‌کنیم؟",
+        "Mischt ihn mit dem Öl und gebt die Mischung danach zum Gemüse." to "آن را با روغن مخلوط کنید و بعد مخلوط را به سبزیجات اضافه کنید.",
+    ), lyricsBlankWord = "Zitronensaft", titleFa = "اول چه چیزی در کاسه می‌ریزیم؟"),
+    AudioSongOrPodcastUi(13110L, "گفت‌وگو", "A2", "Wann kann ich die Stunde nachholen?", "واژه‌بان · TTS", listOf(
+        "Ich konnte gestern nicht zur Stunde kommen. Kann ich sie nachholen?" to "دیروز نتوانستم به کلاس بیایم. می‌توانم آن را جبران کنم؟",
+        "Ja, am Donnerstag gibt es um drei eine kurze Ersatzstunde." to "بله، پنج‌شنبه ساعت سه یک جلسهٔ کوتاه جبرانی برگزار می‌شود.",
+        "Soll ich das Arbeitsblatt mitbringen?" to "کاربرگ را همراه بیاورم؟",
+        "Ja. Lesen Sie bitte die erste Aufgabe, bevor Sie kommen." to "بله. لطفاً قبل از آمدن سؤال اول را بخوانید.",
+    ), lyricsBlankWord = "Donnerstag", titleFa = "چه زمانی می‌توانم جلسه را جبران کنم؟"),
+    AudioSongOrPodcastUi(13111L, "گفت‌وگو", "A2", "Ein Zimmer zum Hof", "واژه‌بان · TTS", listOf(
+        "Könnten Sie uns ein ruhigeres Zimmer geben?" to "ممکن است اتاق آرام‌تری به ما بدهید؟",
+        "Ab morgen ist ein Zimmer zum Innenhof frei." to "از فردا اتاقی رو به حیاط داخلی خالی است.",
+        "Bleibt der Preis für das Zimmer gleich?" to "آیا قیمت اتاق همان می‌ماند؟",
+        "Ja. Wir schreiben Ihnen die neue Zimmernummer auf." to "بله. شمارهٔ اتاق تازه را برایتان می‌نویسیم.",
+    ), lyricsBlankWord = "Innenhof", titleFa = "اتاقی رو به حیاط"),
+    AudioSongOrPodcastUi(13112L, "گفت‌وگو", "A2", "Es tropft in der Küche", "واژه‌بان · TTS", listOf(
+        "Guten Tag. Seit gestern tropft der Wasserhahn in meiner Küche." to "سلام. از دیروز شیر آب آشپزخانه‌ام چکه می‌کند.",
+        "Können Sie mir Ihre Hausnummer und die Etage nennen?" to "می‌توانید شمارهٔ ساختمان و طبقه را به من بگویید؟",
+        "Hausnummer fünfzehn, zweite Etage, Wohnung links." to "ساختمان شمارهٔ پانزده، طبقهٔ دوم، واحد سمت چپ.",
+        "Danke, der Hausmeister kann am Freitag um neun kommen." to "متشکرم. سرایدار می‌تواند جمعه ساعت نه بیاید.",
+    ), lyricsBlankWord = "Freitag", titleFa = "شیر آب آشپزخانه چکه می‌کند"),
     AudioSongOrPodcastUi(13203L, "گفت‌وگو", "B1", "Was gehört in die Bewerbung?", "واژه‌بان · TTS", listOf(
         "In der Anzeige steht, dass ein Anschreiben und ein Lebenslauf genügen." to "در آگهی نوشته یک نامهٔ درخواست و یک رزومه کافی است.",
         "Soll ich trotzdem Zeugnisse mitschicken?" to "با این حال گواهی‌نامه‌هایم را هم بفرستم؟",

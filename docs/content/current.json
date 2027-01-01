@@ -7,9 +7,9 @@
     "units": 10
   },
   "a2_pack": {
-    "authored_exchanges": 72,
-    "exchange_exercises": 360,
-    "units": 6
+    "authored_exchanges": 120,
+    "exchange_exercises": 600,
+    "units": 10
   },
   "advanced_practice_questions": 160,
   "animated_dialogues": {
@@ -60,21 +60,21 @@
   "gap_questions": 66,
   "grammar_levels": {
     "A1": 30,
-    "A2": 18,
+    "A2": 22,
     "B1": 9,
     "B2": 6,
     "C1": 3,
     "C2": 2
   },
   "lessons": {
-    "LearningUnitUi": 27,
-    "LessonNodeUi": 125,
-    "LessonStepUi": 1450
+    "LearningUnitUi": 31,
+    "LessonNodeUi": 145,
+    "LessonStepUi": 1690
   },
   "library": {
-    "AudioSongOrPodcastUi": 46,
-    "GrammarTopicUi": 68,
-    "ReadingStoryUi": 42,
+    "AudioSongOrPodcastUi": 50,
+    "GrammarTopicUi": 72,
+    "ReadingStoryUi": 46,
     "VideoLessonUi": 30
   },
   "phonetics": 12,

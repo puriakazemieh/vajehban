@@ -14,7 +14,8 @@ def receipt():
                  "Biography", "B1Media", "TeamMeeting", "B2Media",
                  "SourceReview", "Irony", "AdvancedMedia", "AdvancedEntries",
                  "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog",
-                 "WorkplacePacks", "RegionalPacks", "ChapterReadings", "AnimatedDialogues", "Registration", "ClinicAppointment", "ClothingComparison", "TransitDisruption", "JobSearch", "Production",
+                 "WorkplacePacks", "RegionalPacks", "ChapterReadings", "AnimatedDialogues", "Registration", "ClinicAppointment", "ClothingComparison", "TransitDisruption",
+                 "SharedMeal", "MissedClass", "HotelChange", "BuildingRequest", "JobSearch", "Production",
                  "PolicyBrief", "AppliedTranslation", "WorkshopCompanions", "WorkshopEntries", "ClinicEntries",
                  "A1GrammarPractice", "ShortReadingForms", "AdvancedPracticeC1", "AdvancedPracticeC2", "PlacementA1", "PlacementA2", "PlacementB1", "PlacementB2"):
         candidates = [p for p in paths if p.endswith("/" + name + ".kt")]
