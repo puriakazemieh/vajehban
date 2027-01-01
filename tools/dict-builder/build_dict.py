@@ -1,23 +1,12 @@
 #!/usr/bin/env python3
-"""
-Vajehban Offline German <-> Persian Dictionary ETL Builder.
-
-Ingests free, open-licensed datasets:
-  - Kaikki.org / Wiktextract German JSONL (CC BY-SA 4.0)
-  - Tatoeba deu <-> fas parallel sentences (CC BY 2.0 FR)
-  - OpenThesaurus German synonyms (LGPL)
-  - Goethe-Institut A1/A2/B1 CEFR CSV wordlists
-
-Produces a normalized SQLite database with FTS5 full-text search,
-inflection-to-lemma reverse index, and leveled example sentences:
-  - vajehban_dict_core.db (top ~25k A1-B2 entries bundled offline)
-  - vajehban_dict_full.db (full 120k+ entries optional download)
-"""
+"""Build a review database, not an approved content pack."""
 
 from __future__ import annotations
 
 import argparse
+import bz2
 import csv
+from dataclasses import dataclass
 import gzip
 import json
 import re
@@ -79,7 +68,12 @@ CREATE TABLE IF NOT EXISTS dict_example (
     entry_id INTEGER NOT NULL,
     de TEXT NOT NULL,
     fa TEXT NOT NULL,
-    level TEXT NOT NULL DEFAULT 'A2',
+    level TEXT,
+    de_source_id INTEGER,
+    fa_source_id INTEGER,
+    de_owner TEXT,
+    fa_owner TEXT,
+    review_status TEXT NOT NULL DEFAULT 'pending',
     audio_ref TEXT,
     FOREIGN KEY(entry_id) REFERENCES dict_entry(id)
 );
@@ -119,31 +113,55 @@ def load_cefr_map(cefr_csv: Optional[Path]) -> Dict[str, Tuple[str, int]]:
     return mapping
 
 
-def load_tatoeba_pairs(sentences_tsv: Optional[Path], links_tsv: Optional[Path]) -> List[Tuple[str, str]]:
-    if not sentences_tsv or not links_tsv or not sentences_tsv.exists() or not links_tsv.exists():
-        return []
-    deu: Dict[int, str] = {}
-    fas: Dict[int, str] = {}
-    with sentences_tsv.open("r", encoding="utf-8") as fh:
+@dataclass(frozen=True)
+class Sentence:
+    id: int
+    text: str
+    owner: Optional[str]
+
+
+def open_text(path: Path):
+    opener = {".bz2": bz2.open, ".gz": gzip.open}.get(path.suffix, open)
+    return opener(path, "rt", encoding="utf-8-sig")
+
+
+def linked_sentences(sentences_tsv, links_tsv):
+    if sentences_tsv is None and links_tsv is None:
+        return
+    if not sentences_tsv or not links_tsv:
+        raise ValueError("Both Tatoeba inputs are required")
+    de, fa = {}, {}
+    with open_text(sentences_tsv) as fh:
         for line in fh:
-            parts = line.rstrip("\n").split("\t")
-            if len(parts) < 3:
+            fields = line.rstrip("\r\n").split("\t")
+            if len(fields) < 3 or fields[1] not in {"deu", "pes", "fas"}:
                 continue
-            sid, lang, text = int(parts[0]), parts[1], parts[2]
-            if lang == "deu":
-                deu[sid] = text
-            elif lang == "fas":
-                fas[sid] = normalize_persian(text)
-    pairs: List[Tuple[str, str]] = []
-    with links_tsv.open("r", encoding="utf-8") as fh:
+            sid = int(fields[0])
+            text = fields[2].strip()
+            if not text or sid <= 0:
+                continue
+            owner = fields[3].strip() if len(fields) > 3 else ""
+            sentence = Sentence(sid, text, None if owner in {"", "\\N", "<unknown>"} else owner)
+            target = de if fields[1] == "deu" else fa
+            other = fa if target is de else de
+            if sid in other or target.setdefault(sid, sentence) != sentence:
+                raise ValueError(f"Conflicting sentence {sid}")
+    seen = set()
+    with open_text(links_tsv) as fh:
         for line in fh:
-            parts = line.rstrip("\n").split("\t")
-            if len(parts) < 2:
+            parts = line.split()
+            if len(parts) != 2:
                 continue
-            a, b = int(parts[0]), int(parts[1])
-            if a in deu and b in fas:
-                pairs.append((deu[a], fas[b]))
-    return pairs
+            a, b = map(int, parts)
+            if a in fa:
+                a, b = b, a
+            if a in de and b in fa and (a, b) not in seen:
+                seen.add((a, b))
+                yield de[a], fa[b]
+
+
+def load_tatoeba_pairs(sentences_tsv, links_tsv):
+    return [(de.text, normalize_persian(fa.text)) for de, fa in linked_sentences(sentences_tsv, links_tsv)]
 
 
 def load_openthesaurus(openthesaurus_txt: Optional[Path]) -> Dict[str, List[str]]:
@@ -215,12 +233,14 @@ def build_database(
     openthesaurus_txt: Optional[Path] = None,
     max_entries: Optional[int] = None,
 ) -> int:
+    tatoeba_pairs = list(linked_sentences(tatoeba_sentences, tatoeba_links))
+    if tatoeba_sentences and not tatoeba_pairs:
+        raise ValueError("No direct German-Persian pairs")
     if output_db.exists():
         output_db.unlink()
     conn = sqlite3.connect(output_db)
     conn.executescript(SCHEMA_SQL)
     cefr_map = load_cefr_map(cefr_csv)
-    tatoeba_pairs = load_tatoeba_pairs(tatoeba_sentences, tatoeba_links)
     thesaurus_map = load_openthesaurus(openthesaurus_txt)
 
     inserted = 0
@@ -297,15 +317,17 @@ def build_database(
     if tatoeba_pairs:
         conn.commit()
         rows = conn.execute("SELECT id, lemma FROM dict_entry").fetchall()
-        lemma_index = {lemma.lower(): eid for eid, lemma in rows}
-        for de_sent, fa_sent in tatoeba_pairs:
-            for token in re.findall(r"[A-Za-zÄÖÜäöüß]+", de_sent):
-                eid = lemma_index.get(token.lower())
-                if eid:
-                    level = "A1" if len(de_sent) < 35 else ("A2" if len(de_sent) < 60 else "B1")
+        lemma_index = {}
+        for eid, lemma in rows:
+            lemma_index.setdefault(lemma.lower(), []).append(eid)
+        for de, fa in tatoeba_pairs:
+            for token in re.findall(r"[A-Za-zÄÖÜäöüßẞ]+", de.text):
+                matches = lemma_index.get(token.lower(), [])
+                if len(matches) == 1:
                     conn.execute(
-                        "INSERT INTO dict_example(entry_id, de, fa, level) VALUES (?, ?, ?, ?)",
-                        (eid, de_sent, fa_sent, level),
+                        "INSERT INTO dict_example(entry_id, de, fa, de_source_id, fa_source_id, "
+                        "de_owner, fa_owner) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                        (matches[0], de.text, fa.text, de.id, fa.id, de.owner, fa.owner),
                     )
                     break
 
