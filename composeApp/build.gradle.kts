@@ -126,6 +126,7 @@ compose.desktop {
     application {
         mainClass = "com.kazemieh.vajehban.MainKt"
         nativeDistributions {
+            modules("java.sql", "jdk.crypto.ec")
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.kazemieh.vajehban"
             packageVersion = "1.0.0"
