@@ -177,9 +177,25 @@
   },
   {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryCatalog.kt",
-    "commit": "d0794c5ff9c7153c339a2297cff10a1f68d9d979",
-    "sha256": "7a80bf177aabeb7c85d6c96d94906ed7c592421c6796a52df6447b8afea52cae",
+    "commit": "3f06250adf3199e2f2132419c5358125e88d237f",
+    "sha256": "3a2c5c221d7e0081c19c84de0ad36a81ef1914c44107ea3693be78d4a033ee69",
     "origin": "mixed",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/WorkplacePacks.kt",
+    "commit": "577554c1cf57fc746d77f5e8fdb7415535dbd04d",
+    "sha256": "f40193a2c2b03a2af1c20430c906e2cd56b3d6825af82a924d763236f6bbf1b0",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/ChapterReadings.kt",
+    "commit": "3f06250adf3199e2f2132419c5358125e88d237f",
+    "sha256": "d08ed3f04c342a825277dfc8f945cf4f0cd97a3dc66a82413353721d446bee0e",
+    "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
   }

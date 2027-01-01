@@ -65,7 +65,12 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 <section><table><thead><tr><th>هدف</th><th>آزمون</th><th>خطا یا شکست</th><th>اجرا نشده</th></tr></thead><tbody>{tests_table}</tbody></table></section>
 <p>در {fa(probe["synthetic_queries"])} جست‌وجوی تولیدشده از {fa(probe["entries"])} مدخل، در {fa(probe["missing"])} مورد نتیجهٔ مورد انتظار غایب بود. آزمون عملکرد روی فرهنگ فعلی اجرا شده است.</p>
 {link("gradle.json","نتایج Gradle")}{link("search.json","زمان جست‌وجو")}{link("INSTALL.md","آزمون نصب")}
-<h2>تصاویر آزمون</h2><div class="shots">
+<h2>تصاویر آزمون</h2>
+{link("../../design/redesign-v2/evidence/pass185-108.jpg","مقایسهٔ بسته‌های مهاجرت")}
+{link("../../design/redesign-v2/evidence/pass185-workplace.jpg","بستهٔ شغلی در دو تم")}
+{link("../../design/redesign-v2/evidence/pass188-chapter.jpg","داستان فصل‌دار در دو تم")}
+{link("../../design/redesign-v2/evidence/pass188-parallel.jpg","خواندن هم‌زمان در دو تم")}
+<div class="shots">
 {''.join(f'<figure><img src="{p}.png" alt="{label}"><figcaption>{link(p+".png",label)}</figcaption></figure>' for p,label in (("b09start","درس کافه"),("b09answer","پاسخ درس"),("b09bank","معنی بانک"),("b09bench","معنی نیمکت"),("b09savedBank","کارت ذخیره‌شده"),("Light-cafeListening","شنیدن در تم روشن"),("Dark-cafeListening","شنیدن در تم تیره")))}
 </div><h2>معیارهای تحویل</h2><section><table><thead><tr><th>کد</th><th>موضوع</th><th>معیار</th><th>وضعیت</th></tr></thead><tbody>{table}</tbody></table></section></main></html>"""
 

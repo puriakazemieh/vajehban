@@ -42,4 +42,4 @@ A modern **multiplatform German-learning super-app** for Persian speakers — 5-
 
 ## Status
 
-✅ **v1.0 Implemented — Phases 00–50 Complete** (all modules built and unit/integration tested; see `docs/MANUAL_TEST_AND_DECISIONS.md` for optional production keys and device testing checklist).
+بازطراحی و گسترش محتوا در مرحلهٔ پذیرش است. پیشرفت هر ۱۳۲ ردیف رابط، نتیجهٔ بررسی هر دو تم و موارد باز در [گزارش بازطراحی](docs/design/redesign-v2/IMPLEMENTATION_STATUS.md) ثبت می‌شود. وضعیت ۲۶ مرحلهٔ محتوا و معیارهای انتشار در [گزارش پذیرش محتوا](docs/content/RELEASE_STATUS.md) آمده است. گزارش آزمون‌ها و تصمیم‌های نسخهٔ پایه در [مستند آزمون دستی](docs/MANUAL_TEST_AND_DECISIONS.md) در دسترس است.
