@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageDraw, ImageOps
 
-from check_redesign import CAPTURES, COUNT, DESIGN, VIEWPORTS, check_captures, require, rows
+from check_redesign import CAPTURES, COUNT, DESIGN, VIEWPORTS, check_captures, require
 
 
 def render_row(sheet, offset, index, inputs, work):
@@ -32,10 +32,9 @@ def render_row(sheet, offset, index, inputs, work):
             left = side * 1000 + column * 200
             if column == 0:
                 label = f"{index + 1:03}  {name}  PDF"
+            elif index + 1 in (51, 66):
+                label += " / UI TEST"
             draw.text((left + 4, top + 6), label, fill="#1b2041")
-            if not path.exists() and index + 1 in (51, 66) and column:
-                draw.text((left + 6, top + 130), "No verified receipt", fill="#3a3c46")
-                continue
             with Image.open(path) as image:
                 preview = image.crop((252, 0, 772, 900)) if column == 3 else image
                 sheet.paste(ImageOps.contain(preview, (195, 422)), (left + 2, top + 25))
@@ -47,12 +46,10 @@ def main():
         parser.add_argument("--" + viewport, type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True, help="New directory for the sheets")
     args = parser.parse_args()
-    status = rows((DESIGN / "IMPLEMENTATION_STATUS.md").read_text(encoding="utf-8"))
-    blocked = [int(row[0]) for row in status if "مسدود" in row[6:8]]
     for viewport in VIEWPORTS:
         directory = getattr(args, viewport)
         require((directory / "viewport.txt").is_file(), f"Missing run marker in {directory}")
-        check_captures(directory, blocked, viewport)
+        check_captures(directory, viewport)
     inputs = [args.reference, args.compact, args.wide, args.largeText]
     require(not args.output.exists(), f"Output exists: {args.output}")
     args.output.parent.mkdir(parents=True, exist_ok=True)

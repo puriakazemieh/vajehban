@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,8 +39,9 @@ internal fun ReceiptScreen(state: CoursesState, send: (CoursesIntent) -> Unit, p
     val active = receipt.status == Status.Activated && course.id in state.purchasedIds
     val pending = receipt.status == Status.Pending
     val colors = VajehbanTheme.colors
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
+    val largeText = LocalDensity.current.fontScale >= 1.3f
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = 560.dp).fillMaxSize()) {
             DetailHeading(stringResource(when {
                 active -> Res.string.receipt_success
                 pending -> Res.string.receipt_pending
@@ -52,35 +54,48 @@ internal fun ReceiptScreen(state: CoursesState, send: (CoursesIntent) -> Unit, p
                     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically)) {
-                        SceneImage(course.cover(), if (active) 192.dp else 216.dp)
-                        if (active) Icon(VajehbanIcons.Checked, null, Modifier.size(56.dp), colors.success)
+                        SceneImage(course.cover(), if (active) 196.dp else 216.dp)
+                        if (active) Icon(VajehbanIcons.Checked, null, Modifier.size(62.dp), colors.success)
                         Text(stringResource(when {
                             active -> Res.string.receipt_active
                             pending -> Res.string.receipt_pending
                             else -> Res.string.receipt_declined
-                        }), color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 24.sp,
+                        }), color = colors.ink, fontWeight = FontWeight.SemiBold, fontSize = 24.sp,
                             lineHeight = 34.sp, textAlign = TextAlign.Center)
                         if (active) {
                             Text(course.title, color = colors.brand, fontSize = 19.sp,
-                                textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+                                textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)
                             course.syllabus.firstOrNull()?.let {
-                                Text(stringResource(Res.string.receipt_first, it.first), color = colors.muted)
+                                Text(stringResource(Res.string.receipt_first, it.first), color = colors.muted,
+                                    fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
                             }
                         } else {
                             Text(stringResource(if (pending) Res.string.receipt_wait else Res.string.receipt_help),
-                                color = colors.muted, fontSize = 16.sp, lineHeight = 26.sp, textAlign = TextAlign.Center)
+                                color = colors.muted, fontSize = 16.sp, fontWeight = FontWeight.Medium, lineHeight = 26.sp, textAlign = TextAlign.Center)
                             ReceiptNotice(state)
                         }
                     }
                 }
                 if (active) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        VajehbanPrimaryButton(stringResource(Res.string.receipt_start), {
-                            send(CoursesIntent.CloseCheckout)
-                            course.practiceAt(0, owned = true)?.let(practice)
-                        }, Modifier.weight(1f))
+                    val firstPractice = course.practiceAt(0, owned = true)
+                    val actions: @Composable (Modifier) -> Unit = { modifier ->
+                        if (firstPractice != null) {
+                            VajehbanPrimaryButton(stringResource(Res.string.receipt_start), {
+                                send(CoursesIntent.CloseCheckout)
+                                practice(firstPractice)
+                            }, modifier)
+                        }
                         VajehbanSecondaryButton(stringResource(Res.string.course_mine),
-                            { send(CoursesIntent.MyCourses) }, Modifier.weight(1f), height = 54.dp)
+                            { send(CoursesIntent.MyCourses) }, modifier, height = 54.dp)
+                    }
+                    if (largeText) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            actions(Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            actions(Modifier.weight(1f))
+                        }
                     }
                 } else VajehbanPrimaryButton(stringResource(Res.string.receipt_check),
                     { send(CoursesIntent.CheckReceipt) }, Modifier.fillMaxWidth(), enabled = !state.checking)

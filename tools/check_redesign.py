@@ -45,7 +45,7 @@ privacy recovery
 VIEWPORTS = {"reference": (390, 844), "compact": (320, 640), "wide": (1024, 900), "largeText": (390, 844)}
 
 
-def check_captures(directory, blocked, viewport="reference"):
+def check_captures(directory, viewport="reference"):
     """Detect missing theme pairs and identical PNGs, without asserting visual fidelity."""
     require(len(CAPTURES) == len(set(CAPTURES)) == COUNT, "Capture map must have 132 distinct names")
     profile = directory / "viewport.txt"
@@ -53,12 +53,8 @@ def check_captures(directory, blocked, viewport="reference"):
         require(profile.is_file() and profile.read_text().strip() == viewport,
                 f"Missing or mismatched test viewport for {directory}: expected {viewport}")
     seen = {}
-    missing = []
     for row, name in enumerate(CAPTURES, 1):
         pair = [directory / f"{theme}-{name}.png" for theme in ("Light", "Dark")]
-        if row in (51, 66) and row in blocked and not any(path.exists() for path in pair):
-            missing.append(row)
-            continue
         for path in pair:
             require(path.is_file(), f"Row {row} missing {path}")
             data = path.read_bytes()
@@ -67,7 +63,7 @@ def check_captures(directory, blocked, viewport="reference"):
             digest = hashlib.sha256(data).digest()
             require(digest not in seen, f"Duplicate captures {seen.get(digest)} and {path.name}")
             seen[digest] = path.name
-    print(f"Distinct PNG files {len(seen)}, no dedicated capture for rows {missing}")
+    print(f"Distinct PNG files {len(seen)}, including UI-only receipt fixtures")
 
 
 def main():
@@ -119,7 +115,7 @@ def main():
     print("Blocked rows", blocked)
     print("Other pending rows", len(pending))
     if args.captures:
-        check_captures(args.captures, blocked, args.viewport)
+        check_captures(args.captures, args.viewport)
     if args.require_accepted:
         require(not blocked and not pending, "Final acceptance is incomplete")
 
