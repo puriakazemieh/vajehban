@@ -13,11 +13,11 @@
 فایل TEI با SHA-256 برابر `a9368d47b5e4d8ca2cf6a77aad09264377d4f682ade73a8c3a7a4db912a9bc62` دریافت می‌شود. از ریشهٔ پروژه اجرا شود.
 
 ```sh
-python3 tools/dict-builder/build_german_persian_bundle.py /path/to/deu-pes.tei
+python3 tools/dict-builder/build_german_persian_bundle.py /path/to/deu-pes.tei --receipt /tmp/d05a.json
 python3 tools/content_inventory.py
 ```
 
-SHA-256 فایل خروجی `06e348f925c61f06f518db2ef74a808d4df794ed51308cfc551e02c649d83a50` است. فایل خروجی حدود ۱٫۷ مگابایت است.
+SHA-256 فایل خروجی `06e348f925c61f06f518db2ef74a808d4df794ed51308cfc551e02c649d83a50` است. فایل خروجی حدود ۱٫۷ مگابایت است. [رسید بازتولیدپذیر منبع و خروجی](sources/d05a.json)
 
 هدف تعداد سرواژه‌های قابل جست‌وجو محقق شده است. بازبینی زبانی مستقل مدخل‌های واردشده، معیارهای کیفی روی مجموعه‌پرسش مستقل و نصب و بازگشت بستهٔ اختیاری در برنامه همچنان در B24 دنبال می‌شوند.
 

@@ -2,6 +2,7 @@
 from argparse import ArgumentParser
 from collections import Counter
 from hashlib import sha256
+import json
 from pathlib import Path
 import re
 import sys
@@ -12,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from content_inventory import dictionary_catalogue
 
+SOURCE_REVISION = "2803d678025d0e88d298cb01b3518b63a52143a8"
+SOURCE_URL = (
+    f"https://github.com/farramir/fd-dictionaries/blob/{SOURCE_REVISION}/deu-pes/deu-pes.tei"
+)
+LICENSE_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
 SOURCE_SHA256 = "a9368d47b5e4d8ca2cf6a77aad09264377d4f682ade73a8c3a7a4db912a9bc62"
 TEI = {"tei": "http://www.tei-c.org/ns/1.0"}
 WORD = re.compile(r"[A-Za-zÄÖÜäöüẞß]+(?:-[A-Za-zÄÖÜäöüẞß]+)*")
@@ -25,9 +31,9 @@ def cleaned(value):
     return " ".join(unicodedata.normalize("NFC", value).split())
 
 
-def read_entries(source):
+def read_entries(root):
     rows = {}
-    for node in ElementTree.fromstring(source).findall(".//tei:entry", TEI):
+    for node in root.findall(".//tei:entry", TEI):
         lemma = cleaned(node.findtext("tei:form/tei:orth", "", TEI))
         if not WORD.fullmatch(lemma):
             continue
@@ -61,14 +67,19 @@ def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="deu-pes.tei from the pinned commit listed in the attribution")
     parser.add_argument("--output", type=Path, default=BUNDLE)
+    parser.add_argument("--receipt", type=Path, help="write a reproducible source and output receipt")
     args = parser.parse_args()
     source = args.source.read_bytes()
     if sha256(source).hexdigest() != SOURCE_SHA256:
         parser.error("The source does not match the pinned TEI revision")
 
+    root = ElementTree.fromstring(source)
+    license_statement = root.findtext(".//tei:publicationStmt/tei:p", "", TEI).strip()
+    if license_statement != "CC BY-SA 4.0":
+        parser.error("Unexpected source publication statement")
     _, seed_lemmas, _, _ = dictionary_catalogue()
     seed = {lemma.lower() for lemma in seed_lemmas}
-    additions = [(key, row) for key, row in sorted(read_entries(source).items()) if key not in seed]
+    additions = [(key, row) for key, row in sorted(read_entries(root).items()) if key not in seed]
     if len(additions) + len(seed) < 25_000:
         parser.error("Fewer than 25,000 distinct German headwords contain Persian meanings")
     if len({stable_id(key) for key, _ in additions}) != len(additions):
@@ -81,6 +92,27 @@ def main():
     document = ("\n".join(lines) + "\n").encode("utf-8")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(document)
+    if args.receipt:
+        attribution = BUNDLE.with_name("german-persian-attribution.txt").read_bytes()
+        receipt = {
+            "id": "D05a",
+            "title": root.findtext(".//tei:titleStmt/tei:title", "", TEI),
+            "author": "farramir",
+            "revision": SOURCE_REVISION,
+            "source_url": SOURCE_URL,
+            "author_statement": "https://github.com/freedict/fd-dictionaries/pull/80",
+            "license": "CC-BY-SA-4.0",
+            "license_url": LICENSE_URL,
+            "input_bytes": len(source),
+            "input_sha256": SOURCE_SHA256,
+            "output_bytes": len(document),
+            "output_sha256": sha256(document).hexdigest(),
+            "attribution_sha256": sha256(attribution).hexdigest(),
+            "imported_headwords": len(additions),
+            "bundled_with_application": True,
+            "independent_language_review": "pending",
+        }
+        args.receipt.write_text(json.dumps(receipt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Source headwords added: {len(additions)}")
     print(f"Source articles: {dict(Counter(row[1] for _, row in additions))}")
     print(f"Total headwords: {len(seed) + len(additions)}")
