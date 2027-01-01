@@ -51,7 +51,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 </style>
 <main><h1>پروندهٔ محتوای واژه‌بان</h1><strong>{counts}</strong>
 <p>پذیرش نهایی باز است. آمار مربوط به نسخهٔ ثبت‌شده در گیت است.</p>
-{link("../IMPLEMENTATION.md","گزارش تغییرات")}{link("../BACKLOG.csv","جدول اجرا")}{link("../current.json","موجودی")}
+{link("../INTEGRATED.md","پلن یکپارچهٔ محتوا و طرح")}{link("../IMPLEMENTATION.md","گزارش تغییرات")}{link("../BACKLOG.csv","جدول اجرا")}{link("../current.json","موجودی")}
 <h2>کتابخانه و فرهنگ</h2>
 <p>{fa(current["dictionary"]["unique_lemmas"])} سرواژه · {fa(current["dictionary"]["examples"])} مثال ·
 {fa(library["GrammarTopicUi"])} موضوع دستور · {fa(library["ReadingStoryUi"])} خواندنی · {fa(library["AudioSongOrPodcastUi"])} شنیدنی</p>
