@@ -46,7 +46,7 @@ def inventory():
     placement = read(lessons, "PlacementSession")
     practice = read("core/drill", "GrammarPractice")
     dictionary = "\n".join(read("core/linguistics", name) for name in
-                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries"))
+                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries"))
     contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
     noun_senses = re.findall(r'nounSense\(\d+, "[^"]+", "([^"]+)"', contrasts)
     dictionary += "\n" + contrasts

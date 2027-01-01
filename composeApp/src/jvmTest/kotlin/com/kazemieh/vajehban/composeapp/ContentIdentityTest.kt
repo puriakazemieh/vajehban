@@ -58,6 +58,25 @@ class ContentIdentityTest {
     }
 
     @Test
+    fun advancedLessonWordsResolveInDictionaryInBothLanguages() {
+        val app = koinApplication { modules(dataModule, domainModule) }
+        val pack = try { app.koin.get<LoadStudyPack>()() } finally { app.close() }
+        val units = pack.units.filter { it.level == "C1" || it.level == "C2" }
+        val matchedIds = units.flatMap { unit ->
+            unit.lessons.first().vocabToSave.mapNotNull { (term, _, article) ->
+                val entry = OfflineDictionaryEngine.lookupExactOrInflected(term)?.entry ?: return@mapNotNull null
+                if (entry.id !in 126L..137L) return@mapNotNull null
+                assertEquals(unit.level, entry.cefrLevel)
+                assertEquals(article, entry.article)
+                assertEquals(2, entry.examples.size)
+                assertEquals(true, OfflineDictionaryEngine.search(entry.meaningsFa.first()).any { it.entry.id == entry.id })
+                entry.id
+            }
+        }
+        assertEquals((126L..137L).toList(), matchedIds.sorted())
+    }
+
+    @Test
     fun oldBookmarksStillResolveAfterCatalogExpansion() {
         val expected = listOf(
             "gehen", "Haus", "sprechen", "Arbeit", "Schmetterling", "essen",

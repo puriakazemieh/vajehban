@@ -31,16 +31,18 @@
     "units": 1
   },
   "dictionary": {
-    "entries": 125,
-    "examples": 254,
+    "entries": 137,
+    "examples": 278,
     "frequency_rank": 65,
     "levels": {
       "A1": 94,
       "A2": 26,
-      "B1": 5
+      "B1": 5,
+      "C1": 6,
+      "C2": 6
     },
     "noun_tables": 6,
-    "unique_lemmas": 122,
+    "unique_lemmas": 134,
     "verb_tables": 8
   },
   "exam_items": 45,

@@ -1,0 +1,88 @@
+package com.kazemieh.vajehban.linguistics
+
+internal val advancedEntries = listOf(
+    DictEntryModel(id = 126, lemma = "Quellenlage", pos = "اسم", article = "die", plural = "die Quellenlagen",
+        ipa = "ˈkvɛlənˌlaːɡə", cefrLevel = "C1", freqRank = null, meaningsFa = listOf("وضعیت منابع موجود"),
+        examples = listOf(
+            DictExampleSentence("Die Redaktion erklärt, die Quellenlage sei noch unübersichtlich.", "تحریریه می‌گوید وضعیت منابع هنوز روشن نیست.", "C1"),
+            DictExampleSentence("An der lückenhaften Quellenlage änderte auch der neue Fund wenig.", "یافتهٔ تازه هم کمبود منابع موجود را چندان جبران نکرد.", "C1"),
+        ), inflections = mapOf("quellenlagen" to "Plural"),
+    ),
+    DictEntryModel(id = 127, lemma = "Stellungnahme", pos = "اسم", article = "die", plural = "die Stellungnahmen",
+        ipa = "ˈʃtɛlʊŋsˌnaːmə", cefrLevel = "C1", freqRank = null, meaningsFa = listOf("اظهارنظر رسمی، موضع‌گیری"),
+        examples = listOf(
+            DictExampleSentence("In ihrer Stellungnahme schreibt die Behörde, sie habe den Bericht geprüft.", "نهاد در موضع‌گیری‌اش می‌نویسد که گزارش را بررسی کرده است.", "C1"),
+            DictExampleSentence("Die Redaktion bat den Verein vor der Veröffentlichung um eine Stellungnahme.", "تحریریه پیش از انتشار از انجمن خواست نظر رسمی‌اش را اعلام کند.", "C1"),
+        ), inflections = mapOf("stellungnahmen" to "Plural"),
+    ),
+    DictEntryModel(id = 128, lemma = "Befund", pos = "اسم", article = "der", plural = "die Befunde",
+        ipa = "bəˈfʊnt", cefrLevel = "C1", freqRank = null, meaningsFa = listOf("یافتهٔ بررسی"),
+        examples = listOf(
+            DictExampleSentence("Der Autor betont, der Befund lasse sich nicht auf alle Standorte übertragen.", "نویسنده تأکید می‌کند که نمی‌توان یافته را به همهٔ محل‌ها تعمیم داد.", "C1"),
+            DictExampleSentence("Der zweite Befund stützt die Vermutung der Gutachterin.", "یافتهٔ دوم فرض کارشناس را تقویت می‌کند.", "C1"),
+        ), inflections = mapOf("befunde" to "Plural"),
+    ),
+    DictEntryModel(id = 129, lemma = "Einschränkung", pos = "اسم", article = "die", plural = "die Einschränkungen",
+        ipa = "ˈaɪ̯nʃʁɛŋkʊŋ", cefrLevel = "C1", freqRank = null, meaningsFa = listOf("محدودیت، قید"),
+        examples = listOf(
+            DictExampleSentence("Die Forschenden weisen darauf hin, die wichtigste Einschränkung betreffe den kurzen Zeitraum.", "پژوهشگران اشاره می‌کنند که مهم‌ترین محدودیت به کوتاه بودن دوره مربوط است.", "C1"),
+            DictExampleSentence("Ohne diese Einschränkung wäre die Aussage missverständlich.", "بدون این قید ممکن بود گزاره به‌اشتباه فهمیده شود.", "C1"),
+        ), inflections = mapOf("einschränkungen" to "Plural"),
+    ),
+    DictEntryModel(id = 130, lemma = "Gegenposition", pos = "اسم", article = "die", plural = "die Gegenpositionen",
+        ipa = "ˈɡeːɡn̩pozitsi̯oːn", cefrLevel = "C1", freqRank = null, meaningsFa = listOf("موضع مقابل"),
+        examples = listOf(
+            DictExampleSentence("Nach Ansicht der Initiative müsse zunächst die Gegenposition berücksichtigt werden.", "به نظر گروه، ابتدا باید دیدگاه مقابل در نظر گرفته شود.", "C1"),
+            DictExampleSentence("Im zweiten Absatz begründet der Autor seine Gegenposition.", "نویسنده در بند دوم دلایل موضع مخالفش را بیان می‌کند.", "C1"),
+        ), inflections = mapOf("gegenpositionen" to "Plural"),
+    ),
+    DictEntryModel(id = 131, lemma = "Einordnung", pos = "اسم", article = "die", plural = "die Einordnungen",
+        ipa = "ˈaɪ̯nʔɔʁdnʊŋ", cefrLevel = "C1", freqRank = null, meaningsFa = listOf("قرار دادن در بافت، تبیین"),
+        examples = listOf(
+            DictExampleSentence("Der Kommentar hält fest, die Einordnung erfordere einen Blick auf die Vorgeschichte.", "یادداشت تحلیلی تصریح می‌کند که تفسیر موضوع مستلزم توجه به پیشینه است.", "C1"),
+            DictExampleSentence("Zur historischen Einordnung bietet das Museum einen kurzen Kommentar an.", "موزه برای توضیح زمینهٔ تاریخی، یادداشت کوتاهی ارائه می‌دهد.", "C1"),
+        ), inflections = mapOf("einordnungen" to "Plural"),
+    ),
+    DictEntryModel(id = 132, lemma = "Anspielung", pos = "اسم", article = "die", plural = "die Anspielungen",
+        ipa = "ˈanʃpiːlʊŋ", cefrLevel = "C2", freqRank = null, meaningsFa = listOf("اشارهٔ ضمنی"),
+        examples = listOf(
+            DictExampleSentence("Die Bemerkung war eine Anspielung auf den kaputten Aufzug.", "آن حرف اشاره‌ای ضمنی به آسانسور خراب بود.", "C2"),
+            DictExampleSentence("Die Anspielung auf ihre erste Rede verstand nur ein Teil des Publikums.", "فقط بخشی از حاضران اشارهٔ ضمنی به نخستین سخنرانی او را فهمیدند.", "C2"),
+        ), inflections = mapOf("anspielungen" to "Plural"),
+    ),
+    DictEntryModel(id = 133, lemma = "Untertreibung", pos = "اسم", article = "die", plural = "die Untertreibungen",
+        ipa = "ˈʊntɐtʁaɪ̯bʊŋ", cefrLevel = "C2", freqRank = null, meaningsFa = listOf("کم‌گویی عمدی"),
+        examples = listOf(
+            DictExampleSentence("Sein „kurzer Umweg“ war eine Untertreibung um fast fünfzig Kilometer.", "وقتی گفت «مسیر فرعی کوتاه»، تقریباً پنجاه کیلومتر را کم جلوه داد.", "C2"),
+            DictExampleSentence("Nach dem tagelangen Ausfall war „eine kurze Pause“ eine deutliche Untertreibung.", "پس از قطعی چندروزه، «وقفه‌ای کوتاه» کم‌گویی آشکاری بود.", "C2"),
+        ), inflections = mapOf("untertreibungen" to "Plural"),
+    ),
+    DictEntryModel(id = 134, lemma = "Spott", pos = "اسم", article = "der", plural = null,
+        ipa = "ʃpɔt", cefrLevel = "C2", freqRank = null, meaningsFa = listOf("طعنهٔ تمسخرآمیز"),
+        examples = listOf(
+            DictExampleSentence("Der Spott war in seiner betont freundlichen Stimme zu hören.", "طعنه از لحن بیش از حد دوستانه‌اش شنیده می‌شد.", "C2"),
+            DictExampleSentence("Sein Spott richtete sich gegen das Versprechen und nicht gegen die Mitarbeiter.", "طعنهٔ او متوجه وعده بود و نه کارمندان.", "C2"),
+        ), inflections = emptyMap(),
+    ),
+    DictEntryModel(id = 135, lemma = "Doppeldeutigkeit", pos = "اسم", article = "die", plural = "die Doppeldeutigkeiten",
+        ipa = "ˈdɔpl̩dɔʏ̯tɪçkaɪ̯t", cefrLevel = "C2", freqRank = null, meaningsFa = listOf("دوپهلو بودن"),
+        examples = listOf(
+            DictExampleSentence("Die Doppeldeutigkeit ist beabsichtigt und soll zwei Lesarten offenlassen.", "دوپهلو بودن عمدی است تا هر دو برداشت ممکن بماند.", "C2"),
+            DictExampleSentence("Die Doppeldeutigkeit des Satzes entsteht durch die Stellung der Wortgruppe.", "دوپهلو بودن جمله از جایگاه گروه واژه‌ها به وجود می‌آید.", "C2"),
+        ), inflections = mapOf("doppeldeutigkeiten" to "Plural"),
+    ),
+    DictEntryModel(id = 136, lemma = "Seitenhieb", pos = "اسم", article = "der", plural = "die Seitenhiebe",
+        ipa = "ˈzaɪ̯tn̩ˌhiːp", cefrLevel = "C2", freqRank = null, meaningsFa = listOf("کنایهٔ انتقادی غیرمستقیم"),
+        examples = listOf(
+            DictExampleSentence("Ihre Frage enthielt einen Seitenhieb auf die ständigen Verzögerungen.", "سؤالش کنایه‌ای به تأخیرهای مداوم داشت.", "C2"),
+            DictExampleSentence("Der beiläufige Seitenhieb galt wohl dem früheren Vorstand.", "کنایهٔ گذرا احتمالاً متوجه هیئت‌مدیرهٔ قبلی بود.", "C2"),
+        ), inflections = mapOf("seitenhiebe" to "Plural"),
+    ),
+    DictEntryModel(id = 137, lemma = "Lesart", pos = "اسم", article = "die", plural = "die Lesarten",
+        ipa = "ˈleːsˌʔaːɐ̯t", cefrLevel = "C2", freqRank = null, meaningsFa = listOf("برداشت تفسیری"),
+        examples = listOf(
+            DictExampleSentence("Eine ironische Lesart setzt voraus, dass beide den Witz verstehen.", "برداشت کنایی مستلزم این است که هر دو نفر شوخی را بفهمند.", "C2"),
+            DictExampleSentence("Diese Lesart überzeugt erst, wenn man den letzten Absatz hinzunimmt.", "این برداشت وقتی قانع‌کننده می‌شود که بند آخر را هم در نظر بگیریم.", "C2"),
+        ), inflections = mapOf("lesarten" to "Plural"),
+    ),
+)
