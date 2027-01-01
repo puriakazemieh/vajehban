@@ -36,6 +36,7 @@ def inventory():
     library += read("feature-share/library", "A2Media")
     library += read("feature-share/library", "A2Grammar")
     library += read("feature-share/library", "B1Media")
+    library += read("feature-share/library", "B1ContinuationMedia")
     library += read("feature-share/library", "B1Grammar")
     library += read("feature-share/library", "B2Media")
     library += read("feature-share/library", "B2Grammar")
@@ -76,7 +77,13 @@ def inventory():
     for level, names in workshop_sources.items():
         if authored[level] != len(names) * 12:
             raise ValueError(f"check {level} exchanges")
-    additional_units = sum(map(len, workshop_sources.values()))
+    b1_continuation = read("core/data", "B1Continuation")
+    added_b1 = len(re.findall(r"(?m)^    b1Workshop\(\d+", b1_continuation))
+    b1_exchanges = sum(line.count("|") == 7 for line in b1_continuation.splitlines())
+    if b1_exchanges != added_b1 * 12:
+        raise ValueError("check B1 continuation exchanges")
+    authored["b1"] += b1_exchanges
+    additional_units = sum(map(len, workshop_sources.values())) + added_b1
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
     placement_extension = sum(
@@ -105,7 +112,7 @@ def inventory():
     return {
         "a1_pack": {"units": a1_units + 1, "authored_exchanges": len(exchanges),
                     "exchange_exercises": len(exchanges) * 5, "cafe_questions": workshop.count("    question(")},
-        **{f"{level}_pack": {"units": len(workshop_sources[level]), "authored_exchanges": count,
+        **{f"{level}_pack": {"units": count // 12, "authored_exchanges": count,
                             "exchange_exercises": count * 5} for level, count in authored.items()},
         "lessons": {
             "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units + additional_units,

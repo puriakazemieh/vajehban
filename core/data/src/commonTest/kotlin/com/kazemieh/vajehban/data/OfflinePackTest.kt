@@ -11,7 +11,10 @@ class OfflinePackTest {
         val source = BundledStudySource()
         val load = LoadStudyPack(StudyPackRepository { source.read() })
         val pack = load()
-        assertEquals((10001L..10010L).toList() + listOf(10101L, 10102L, 10103L, 10104L, 10105L, 10106L, 10107L, 10108L, 10109L, 10110L, 10201L, 10202L, 10203L, 10204L, 10301L, 10302L, 10401L, 10402L, 10501L, 10502L), pack.units.map { it.id })
+        val expectedUnits = (10001L..10010L) + (10101L..10110L) + (10201L..10210L) +
+            listOf(10301L, 10302L, 10401L, 10402L, 10501L, 10502L)
+        assertEquals(expectedUnits, pack.units.map { it.id })
+        assertEquals(50, pack.units.filter { it.level == "B1" }.sumOf { it.lessons.size })
         val weekend = pack.units.single { it.id == 10101L }
         assertEquals("A2", weekend.level)
         assertEquals((12010L..12014L).toList(), weekend.lessons.map { it.id })
@@ -46,7 +49,7 @@ class OfflinePackTest {
             Triple(10109L, "A2", 12090L), Triple(10110L, "A2", 12100L), Triple(10202L, "B1", 13020L),
             Triple(10203L, "B1", 13030L), Triple(10204L, "B1", 13040L), Triple(10302L, "B2", 14020L),
             Triple(10402L, "C1", 15020L), Triple(10502L, "C2", 16020L),
-        )) {
+        ) + (10205L..10210L).map { Triple(it, "B1", 11000L + (it - 10000L) * 10) }) {
             val unit = pack.units.single { it.id == id }
             assertEquals(level, unit.level)
             assertEquals((start..start + 4).toList(), unit.lessons.map { it.id })
@@ -55,8 +58,8 @@ class OfflinePackTest {
             assertEquals(12, unit.lessons.first().vocabToSave.map { it.first }.distinct().size)
         }
         val all = pack.units.flatMap { it.lessons }
-        assertEquals(150, all.size)
-        assertEquals(1800, all.sumOf { it.steps.size })
+        assertEquals(180, all.size)
+        assertEquals(2160, all.sumOf { it.steps.size })
         for (lesson in all) {
             assertEquals(12, lesson.steps.distinctBy { Triple(it.prompt, it.subtitle, it.audioDe) }.size)
             for (step in lesson.steps) {
