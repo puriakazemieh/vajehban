@@ -1,0 +1,116 @@
+package com.kazemieh.vajehban.data
+
+import com.kazemieh.vajehban.common.model.StudyResource
+import com.kazemieh.vajehban.common.model.StudyResourceType
+
+internal fun b2FurtherUnits() = listOf(
+    b2Workshop(305, "دانشگاه",
+        "اسمی‌سازی می‌تواند کنش و عامل آن را در یک گروه اسمی فشرده کند. در بازنویسی فعلی، کنش را فعل و عامل را فاعل کن و شرط یا زمان را حفظ کن.",
+        "یک خلاصهٔ دانشگاهی و نسخه‌ای روان‌تر از همان گزارش بنویس. در نسخهٔ دوم هم مسئول و زمان کار مشخص باشد.",
+        14309L, """
+        die Immatrikulation|ثبت‌نام رسمی دانشگاه|Die Frist für die Immatrikulation endet [am] kommenden Freitag.|مهلت ثبت‌نام رسمی جمعهٔ پیش رو تمام می‌شود.|in|zum|Wer noch Unterlagen braucht, meldet sich heute beim Sekretariat.|هرکس هنوز مدرکی کم دارد امروز با دفتر تماس بگیرد.
+        die Bereitstellung|در دسترس قرار دادن|Für die Bereitstellung [der Daten] ist das Institut zuständig.|مؤسسه مسئول در دسترس گذاشتن داده‌هاست.|den Daten|dem Daten|Das Institut veröffentlicht sie am Ende des Semesters.|مؤسسه آخر ترم آن‌ها را منتشر می‌کند.
+        zur Verfügung stehen|در دسترس بودن|Die Geräte stehen [den] Studierenden nur nach Anmeldung zur Verfügung.|دستگاه‌ها فقط پس از ثبت درخواست در اختیار دانشجویان‌اند.|die|der|Die Anmeldung erfolgt über das Laborsekretariat.|ثبت درخواست از طریق دفتر آزمایشگاه انجام می‌شود.
+        der Antrag auf Zulassung|درخواست پذیرش|Die Bearbeitung [des Zulassungsantrags] dauert zwei Wochen.|رسیدگی به درخواست پذیرش دو هفته طول می‌کشد.|den Zulassungsantrag|der Zulassungsantrag|An Ihrem Status können Sie den Fortschritt erkennen.|می‌توانید پیشرفت را از وضعیت پرونده ببینید.
+        der Zugang zur Bibliothek|دسترسی به کتابخانه|Durch die Freischaltung [des Kontos] erhalten Sie Zugang zur Bibliothek.|با فعال‌شدن حساب به کتابخانه دسترسی پیدا می‌کنید.|das Konto|den Konten|Danach können Sie digitale Bücher ausleihen.|بعد می‌توانید کتاب دیجیتال امانت بگیرید.
+        die Verlängerung der Frist|تمدید مهلت|Die Entscheidung über die Verlängerung [der Frist] trifft der Prüfungsausschuss.|کمیتهٔ امتحانات دربارهٔ تمدید مهلت تصمیم می‌گیرد.|die Frist|den Fristen|Die Studierenden werden per E-Mail informiert.|از طریق ایمیل به دانشجویان اطلاع داده می‌شود.
+        die Auswertung|تحلیل نتایج|Nach der Auswertung [der Fragebögen] veröffentlicht die Gruppe eine Zusammenfassung.|پس از تحلیل پرسش‌نامه‌ها، گروه خلاصه‌ای منتشر می‌کند.|die Fragebögen|den Fragebögen|Die Rohdaten bleiben vorerst im Institut.|داده‌های خام فعلاً در مؤسسه می‌مانند.
+        der Entwurf einer Gliederung|پیش‌نویس چارچوب|Er beginnt mit dem Entwurf [einer Gliederung] für den Bericht.|با پیش‌نویس چارچوب گزارش شروع می‌کند.|eine Gliederung|einem Gliederung|In der nächsten Sitzung besprechen wir die Reihenfolge.|در جلسهٔ بعد دربارهٔ ترتیب بخش‌ها صحبت می‌کنیم.
+        die Veröffentlichung|انتشار|Vor der Veröffentlichung wird geprüft, [ob] die Abbildungen korrekt beschriftet sind.|پیش از انتشار بررسی می‌شود که آیا تصاویر درست عنوان‌گذاری شده‌اند.|damit|nachdem|Auch die Quellenangaben werden noch abgeglichen.|ارجاع‌ها هم دوباره تطبیق داده می‌شوند.
+        der wissenschaftliche Beirat|هیئت مشورتی علمی|Die Empfehlung [des wissenschaftlichen Beirats] wurde im Protokoll zusammengefasst.|توصیهٔ هیئت مشورتی علمی در صورت‌جلسه خلاصه شده است.|den wissenschaftlichen Beirat|der wissenschaftliche Beirat|Das Protokoll nennt zusätzlich zwei abweichende Meinungen.|صورت‌جلسه دو نظر مخالف را هم ذکر می‌کند.
+        die Teilnahmebescheinigung|گواهی حضور|Die Ausgabe [der Bescheinigungen] beginnt erst am Montag.|تحویل گواهی‌ها تازه از دوشنبه شروع می‌شود.|die Bescheinigungen|den Bescheinigungen|Bringen Sie bitte Ihre Matrikelnummer mit.|لطفاً شمارهٔ دانشجویی‌تان را همراه بیاورید.
+        die Überarbeitung|بازنویسی|Die Überarbeitung [des Textes] erfolgte nach den Rückmeldungen aus dem Seminar.|متن پس از دریافت نظرهای سمینار بازنویسی شد.|dem Text|den Text|Im neuen Text ist die Hauptaussage leichter zu finden.|در متن جدید گزارهٔ اصلی آسان‌تر پیدا می‌شود.
+    """),
+    b2Workshop(306, "تحلیل آمار",
+        "um مقدار تغییر و auf مقدار نهایی را نشان می‌دهد. برای تفاوت دو سهم از واحد درصد استفاده کن. بعد از je فعل بند وابسته در پایان است و در بند desto فعل صرف‌شده پس از گروه مقایسه‌ای می‌آید.",
+        "تغییر یک شاخص را از ابتدا تا پایان به‌درستی بیان کن و مشاهدهٔ آماری را از علت احتمالی جدا کن.",
+        14312L, """
+        der Ausgangswert|مقدار اولیه|Der Index stieg [um] zwölf Punkte von 100 auf 112.|شاخص دوازده واحد، از صد به صدودوازده، بالا رفت.|auf|bei|Nennen Sie auch den Zeitraum der Messung.|دورهٔ اندازه‌گیری را هم ذکر کنید.
+        der Endwert|مقدار نهایی|Die Zahl der Anmeldungen sank [auf] achtzig.|تعداد ثبت‌نام‌ها به هشتاد رسید و کاهش یافت.|bei|aus|Im Vormonat waren es noch über hundert.|ماه پیش هنوز بیش از صد نفر بود.
+        der Prozentpunkt|واحد درصد|Der Anteil wuchs von 20 auf 25 Prozent, also um fünf [Prozentpunkte].|سهم از بیست به بیست‌وپنج درصد رسید، یعنی پنج واحد درصد بیشتر شد.|Prozent|Prozentpunkten|Relativ zum Ausgangswert sind das fünfundzwanzig Prozent mehr.|نسبت به مقدار اولیه، این بیست‌وپنج درصد افزایش است.
+        der Schwellenwert|مقدار آستانه|Je später wir messen, desto [höher] liegt der Wert in dieser Reihe.|هرچه دیرتر اندازه بگیریم، مقدار در این مجموعه بالاتر است.|am höchsten|höchste|Eine mögliche Ursache prüfen wir erst im nächsten Schritt.|علت احتمالی را تازه در گام بعد بررسی می‌کنیم.
+        die Vergleichsgruppe|گروه مقایسه|Der Anteil ist in der Vergleichsgruppe niedriger [als] in der ersten Gruppe.|سهم در گروه مقایسه کمتر از گروه اول است.|wie|von|Beide Gruppen sollten gleich beschrieben werden.|هر دو گروه باید با روش یکسان توصیف شوند.
+        die Streuung|پراکندگی|Je stärker die Werte [streuen], desto größer ist die Unsicherheit.|هرچه مقادیر پراکنده‌تر باشند، عدم‌قطعیت بیشتر است.|streuen sie|gestreut|Der Mittelwert allein reicht daher nicht aus.|پس میانگین به‌تنهایی کافی نیست.
+        die Kennzahl|شاخص عددی|Die Kennzahl verbesserte sich von sechs [auf] neun Fälle pro Stunde.|شاخص از شش به نه مورد در ساعت بهبود یافت.|um|zur|Wir geben im Bericht beide Werte an.|هر دو مقدار را در گزارش می‌آوریم.
+        die Rücklaufquote|نسبت پاسخ‌های دریافتی|Die Rücklaufquote lag bei 60 Prozent, also [unter] dem Ziel von 75 Prozent.|نسبت پاسخ‌های دریافتی شصت درصد بود و به هدف هفتادوپنج درصد نرسید.|zwischen|an|Das sollte bei der Auswertung berücksichtigt werden.|این موضوع باید در تحلیل در نظر گرفته شود.
+        der Mittelwert|میانگین|Je größer die Stichprobe [ist], desto stabiler kann der Mittelwert werden.|هرچه نمونه بزرگ‌تر باشد، میانگین می‌تواند پایدارتر شود.|ist sie|sein|Verzerrungen lassen sich dadurch aber nicht automatisch beseitigen.|با این کار سوگیری خودبه‌خود از بین نمی‌رود.
+        die Abweichung|اختلاف با مقدار مرجع|Der Messwert liegt [um] drei Einheiten über dem Referenzwert.|مقدار اندازه‌گیری‌شده سه واحد بالاتر از مقدار مرجع است.|auf|von|Bei der zweiten Messung lag sie bei nur einer Einheit.|در اندازه‌گیری دوم اختلاف فقط یک واحد بود.
+        der Messzeitraum|دورهٔ اندازه‌گیری|Von Mai bis Juli ging der Verbrauch [um] ein Drittel zurück.|از مه تا ژوئیه مصرف یک‌سوم کم شد.|auf|mit|Am Anfang des Zeitraums lag er besonders hoch.|ابتدای دوره مقدار آن به‌ویژه زیاد بود.
+        die Stichprobengröße|اندازهٔ نمونه|Je kleiner die Stichprobengröße ist, desto vorsichtiger [sollten] wir die Unterschiede deuten.|هرچه نمونه کوچک‌تر باشد، باید اختلاف‌ها را محتاطانه‌تر تفسیر کنیم.|wir sollten|solltet|Wir planen deshalb eine zusätzliche Befragung.|ازاین‌رو نظرسنجی دیگری برنامه‌ریزی می‌کنیم.
+    """),
+    b2Workshop(307, "قرارداد فرضی",
+        "sofern و falls شرط می‌سازند و فعل صرف‌شده را به پایان بند می‌برند. در شرط بدون wenn، فعل صرف‌شده در ابتدای بند می‌آید. تعهد و استثنا را در بازنویسی حفظ کن.",
+        "شرط، استثنا و مهلت اطلاع‌رسانی را در یک قرارداد آموزشی مشخص کن و برای همکار به زبان ساده توضیح بده.",
+        14314L, """
+        unter der Voraussetzung|با این پیش‌شرط|Die Option ist gültig, sofern die Anzahlung fristgerecht [eingeht].|اختیار استفاده معتبر است به‌شرط اینکه پیش‌پرداخت به‌موقع برسد.|geht ein|eingehen|Als Frist gilt der letzte Werktag des Monats.|آخرین روز کاری ماه مهلت محسوب می‌شود.
+        die Kündigungsfrist|مهلت اعلام فسخ|Falls die Kündigungsfrist nicht [eingehalten wird], verlängert sich die Laufzeit.|اگر مهلت اعلام فسخ رعایت نشود، مدت اعتبار تمدید می‌شود.|wird eingehalten|eingehalten werden|Die neue Laufzeit steht im folgenden Absatz.|مدت جدید در بند بعد آمده است.
+        die Vertragsklausel|بند قرارداد|[Tritt] ein Schaden ein, gilt die Regelung in Absatz vier.|اگر خسارتی رخ دهد، حکم بند چهارم اعمال می‌شود.|Eintreten|Treten|Dort steht, wann der Schaden gemeldet werden muss.|در آنجا نوشته شده خسارت تا چه زمانی باید اعلام شود.
+        die Nachfrist|مهلت اضافه|Der Anbieter setzt eine Nachfrist, sofern die Lieferung nicht rechtzeitig [erfolgt].|اگر تحویل به‌موقع انجام نشود، ارائه‌دهنده مهلت اضافه تعیین می‌کند.|erfolgen|erfolgt sie|Die Nachfrist wird schriftlich mitgeteilt.|مهلت اضافه به‌صورت کتبی اطلاع داده می‌شود.
+        die Vertragsänderung|تغییر قرارداد|[Liegt] die Zustimmung beider Seiten vor, wird die Änderung aufgenommen.|اگر موافقت هر دو طرف موجود باشد، تغییر درج می‌شود.|Vorliegen|Liegen|Beide Seiten erhalten danach die neue Fassung.|سپس هر دو طرف نسخهٔ تازه را می‌گیرند.
+        die Leistungspflicht|تعهد انجام خدمت|Falls die Anlage ausfällt, [ruht] die Leistungspflicht bis zur Reparatur.|اگر تأسیسات از کار بیفتد، تعهد خدمت تا تعمیر معلق می‌ماند.|die Leistungspflicht ruht|ruhen|Die Meldepflicht bleibt davon unberührt.|تعهد اطلاع‌رسانی همچنان برقرار است.
+        der Kostenvoranschlag|برآورد هزینه|Die Arbeiten beginnen nur, sofern der Kostenvoranschlag [genehmigt wurde].|کار فقط در صورتی شروع می‌شود که برآورد هزینه تأیید شده باشد.|wurde genehmigt|genehmigen wurde|Ohne Freigabe wird kein Termin angesetzt.|بدون مجوز، زمانی تعیین نمی‌شود.
+        die schriftliche Mitteilung|اطلاع‌رسانی کتبی|[Ändert] sich die Anschrift, muss eine schriftliche Mitteilung erfolgen.|اگر نشانی تغییر کند، باید کتبی اطلاع داده شود.|Sich ändert|Ändern|Eine informelle Nachricht genügt in diesem Fall nicht.|در این حالت پیام غیررسمی کافی نیست.
+        die Zustellung|تحویل رسمی|Falls die Zustellung scheitert, [wird] ein neuer Termin vereinbart.|اگر تحویل انجام نشود، زمان دیگری تعیین می‌شود.|ein neuer Termin wird|werden|Die Kundin erhält dazu einen Anruf.|دراین‌باره به مشتری زنگ می‌زنند.
+        der Gegenstand der Vereinbarung|موضوع توافق|Folgekosten sind nur erfasst, sofern sie in der Anlage [genannt sind].|هزینه‌های بعدی فقط اگر در پیوست ذکر شده باشند در قرارداد منظور شده‌اند.|sind genannt|nennen sind|Die Anlage gehört zu den Vertragsunterlagen.|پیوست جزو مدارک قرارداد است.
+        die Meldefrist|مهلت اطلاع‌رسانی|[Verstreicht] die Meldefrist, prüft die Verwaltung den Einzelfall.|اگر مهلت اطلاع‌رسانی بگذرد، مدیریت مورد را جداگانه بررسی می‌کند.|Verstreichen|Die Meldefrist verstreicht|Die Unterlagen werden trotzdem entgegengenommen.|با وجود این مدارک دریافت می‌شوند.
+        eine Ausnahme vorsehen|استثنا در نظر گرفتن|Die Regelung sieht eine Ausnahme vor, falls ein technischer Ausfall [nachgewiesen wird].|اگر خرابی فنی اثبات شود، مقررات استثنا در نظر می‌گیرند.|wird nachgewiesen|nachweisen wird|Der Nachweis kann als Prüfbericht vorgelegt werden.|مدرک را می‌توان به‌صورت گزارش بازرسی ارائه کرد.
+    """),
+    b2Workshop(308, "شهر و جامعه",
+        "während تقابل دو بند را با فعل پایانی نشان می‌دهد. hingegen می‌تواند دیدگاه دوم را برجسته کند. zwar … aber کمک می‌کند نکتهٔ پذیرفته‌شده و اعتراض را هر دو روشن بیان کنی.",
+        "در نامه‌ای به شورا، یک دلیل از هر دیدگاه دربارهٔ طرح محله بیاور و یک راه میانهٔ قابل سنجش پیشنهاد بده.",
+        14316L, """
+        die Verkehrsberuhigung|آرام‌سازی ترافیک|[Während] Anwohnende leisere Straßen wünschen, befürchten Geschäfte längere Lieferwege.|درحالی‌که ساکنان خیابان آرام‌تر می‌خواهند، فروشگاه‌ها نگران طولانی‌ترشدن مسیر تحویل‌اند.|Sodass|Weil|Eine Ausnahme für Lieferungen am Morgen wäre denkbar.|استثنایی برای تحویل صبح قابل بررسی است.
+        im Gegensatz dazu|در مقابل|Der Platz ist im Sommer gut besucht. Im Gegensatz dazu [bleibt] er im Winter oft leer.|میدان تابستان پرطرفدار است. در مقابل، زمستان اغلب خالی می‌ماند.|er bleibt|bleiben|Die Befragungen sollten beide Jahreszeiten abdecken.|نظرسنجی‌ها باید هر دو فصل را پوشش دهند.
+        die Bürgerbeteiligung|مشارکت شهروندان|Das Treffen war zwar gut besucht, [aber] einige Gruppen waren kaum vertreten.|جلسه اگرچه پرجمعیت بود، بعضی گروه‌ها تقریباً نماینده‌ای نداشتند.|sondern|sodass|Es sollte weitere Möglichkeiten zur Rückmeldung geben.|باید راه‌های دیگری برای ارائهٔ نظر باشد.
+        die Nahversorgung|تأمین کالا و خدمات در محله|[Während] das Zentrum viele Einkaufsmöglichkeiten bietet, fehlen sie am Stadtrand.|درحالی‌که مرکز شهر امکانات خرید زیادی دارد، در حاشیه کمتر یافت می‌شوند.|Sofern|Sobald|Ein Wochenmarkt könnte einen Teil der Lücke schließen.|بازار هفتگی می‌تواند بخشی از کمبود را جبران کند.
+        der Nutzungskonflikt|تعارض در شیوهٔ استفاده|Für den Verein ist der Platz wichtig. Die Nachbarschaft [hingegen] wünscht sich mehr Ruhe.|میدان برای انجمن مهم است. ساکنان اما آرامش بیشتری می‌خواهند.|folglich|dadurch|Beide Seiten könnten sich auf feste Zeiten einigen.|دو طرف می‌توانند بر سر ساعت‌های مشخص توافق کنند.
+        die Barrierefreiheit|دسترسی بدون مانع|Der neue Weg ist zwar kürzer, [aber] seine Steigung ist für viele Menschen zu groß.|مسیر تازه کوتاه‌تر است، اما شیبش برای بسیاری از افراد زیاد است.|sodass|denn|Wir brauchen zusätzlich eine flachere Verbindung.|به مسیر کم‌شیب دیگری هم نیاز داریم.
+        die Stellungnahme des Bezirks|نظر رسمی منطقه|[Während] die Gruppe eine Dauerlösung fordert, schlägt der Bezirk eine Probephase vor.|درحالی‌که گروه راه‌حل دائم می‌خواهد، منطقه یک دورهٔ آزمایشی پیشنهاد می‌کند.|Obwohl|Sofern|Nach drei Monaten lässt sich die Wirkung besser einschätzen.|بعد از سه ماه می‌توان اثر را بهتر ارزیابی کرد.
+        der Lieferverkehr|تردد خودروهای تحویل کالا|Abends ist die Straße fast frei. Morgens [hingegen] stehen dort viele Lieferwagen.|عصرها خیابان تقریباً خلوت است. صبح‌ها در مقابل، خودروهای تحویل زیادی آنجا می‌ایستند.|folglich|daher|Eine kurze Ladezone könnte das Parken ordnen.|یک محدودهٔ کوچک بارگیری می‌تواند توقف خودروها را سامان دهد.
+        die Lärmbelastung|آلودگی صوتی|Der Ausbau senkt zwar die Fahrzeit, [aber] er könnte die Lärmbelastung erhöhen.|گسترش مسیر زمان سفر را کم می‌کند، اما ممکن است آلودگی صوتی را بیشتر کند.|sondern|oder|Darum wünschen Anwohnende eine zusätzliche Messung.|برای همین ساکنان اندازه‌گیری دیگری می‌خواهند.
+        die Ausgleichsmaßnahme|اقدام جبرانی|Zwar lässt sich nicht jeder Baum erhalten, [aber] an zwei Stellen ist eine Ersatzpflanzung möglich.|اگرچه نمی‌توان هر درخت را حفظ کرد، در دو محل کاشت جایگزین امکان دارد.|weil|damit|Auch die Pflege der neuen Bäume muss geklärt sein.|نگهداری از درختان تازه هم باید روشن شود.
+        der Einwand|اعتراض مستدل|[Während] sich der erste Einwand auf die Kosten bezieht, betrifft der zweite den Standort.|اعتراض اول مربوط به هزینه‌هاست، درحالی‌که دومی به محل مربوط می‌شود.|Sodass|Bevor|Wir sollten beide Argumente getrennt beantworten.|بهتر است به دو استدلال جداگانه پاسخ بدهیم.
+        die Zwischenbilanz|ارزیابی میان‌دوره‌ای|Werktags ging der Verkehr zurück. Am Wochenende [hingegen] nahm er leicht zu.|روزهای کاری تردد کم شد. آخر هفته، در مقابل، کمی افزایش یافت.|folglich|daher|Die Zwischenbilanz sollte beide Entwicklungen nennen.|ارزیابی میان‌دوره‌ای باید هر دو روند را ذکر کند.
+    """),
+    b2Workshop(309, "فناوری",
+        "Partizip I وصفی اغلب عمل در حال انجام و Partizip II وصفی اغلب عمل انجام‌شده یا حالت حاصل را نشان می‌دهد. در بند موصولی با حرف اضافه، حرف اضافه پیش از ضمیر قرار می‌گیرد.",
+        "راهنمای کوتاه پشتیبان‌گیری بنویس. فایل انتخاب‌شده، فرایند در حال اجرا و نتیجهٔ تأییدشده را به‌روشنی از هم جدا کن.",
+        14318L, """
+        die gespeicherten Daten|داده‌های ذخیره‌شده|Die [gespeicherten] Daten können später wiederhergestellt werden.|داده‌های ذخیره‌شده بعداً قابل بازیابی‌اند.|speichernden|gespeicherte|Prüfen Sie vorher, ob genug Platz vorhanden ist.|ابتدا بررسی کنید فضای کافی باشد.
+        der laufende Vorgang|فرایند در حال اجرا|Unterbrechen Sie den [laufenden] Vorgang nicht.|فرایند در حال اجرا را قطع نکنید.|gelaufenen|laufender|Nach dem Abschluss erhalten Sie eine Meldung.|پس از پایان پیام دریافت می‌کنید.
+        der freigegebene Ordner|پوشهٔ دارای دسترسی اشتراکی|Die Liste zeigt nur Dateien im [freigegebenen] Ordner.|فهرست فقط فایل‌های پوشهٔ اشتراکی را نشان می‌دهد.|freigebenden|freigegebener|Andere Ordner bleiben für weitere Personen unsichtbar.|پوشه‌های دیگر برای اشخاص دیگر قابل مشاهده نیستند.
+        das Sicherungsmedium|رسانهٔ پشتیبان|Wählen Sie das Medium, auf [dem] die Kopie gespeichert werden soll.|رسانه‌ای را انتخاب کنید که نسخه باید روی آن ذخیره شود.|das|den|Für das Beispiel verwenden wir eine externe Festplatte.|برای نمونه از دیسک سخت خارجی استفاده می‌کنیم.
+        die ausgewählte Datei|فایل انتخاب‌شده|Der Name der [ausgewählten] Datei erscheint über dem Schalter.|نام فایل انتخاب‌شده بالای کلید ظاهر می‌شود.|auswählenden|ausgewählter|Vergleichen Sie ihn mit dem Namen im Originalordner.|آن را با نام پوشهٔ اصلی تطبیق دهید.
+        die bestehende Verbindung|اتصال برقرار|Die [bestehende] Verbindung wird beim Wechsel nicht unterbrochen.|اتصال فعلی هنگام تغییر قطع نمی‌شود.|bestandene|bestehender|Das andere Gerät bleibt angemeldet.|دستگاه دیگر متصل می‌ماند.
+        die verschlüsselte Kopie|نسخهٔ رمزگذاری‌شده|Die [verschlüsselte] Kopie ist durch ein Kennwort geschützt.|نسخهٔ رمزگذاری‌شده با گذرواژه محافظت می‌شود.|verschlüsselnde|verschlüsselter|Die App fragt beim Wiederherstellen danach.|برنامه هنگام بازیابی آن را می‌پرسد.
+        der Zielordner|پوشهٔ مقصد|Öffnen Sie den Ordner, in [dem] die wiederhergestellten Dateien liegen.|پوشه‌ای را باز کنید که فایل‌های بازیابی‌شده در آن‌اند.|den|der|Vergleichen Sie zunächst die Anzahl der Dateien.|ابتدا تعداد فایل‌ها را مقایسه کنید.
+        der heruntergeladene Bericht|گزارش دریافت‌شده|Öffnen Sie den [heruntergeladenen] Bericht erst nach Abschluss des Downloads.|گزارش دریافت‌شده را فقط بعد از تمام‌شدن دریافت باز کنید.|herunterladenden|heruntergeladener|Den Status sehen Sie in der Fortschrittsanzeige.|وضعیت را در نشانگر پیشرفت می‌بینید.
+        die fehlende Berechtigung|مجوز موجود نیست|Eine [fehlende] Berechtigung wird in der Statuszeile angezeigt.|مجوزی که وجود ندارد در نوار وضعیت نشان داده می‌شود.|gefehlte|fehlender|Fragen Sie die Person, die den Ordner verwaltet.|از کسی که پوشه را مدیریت می‌کند بپرسید.
+        das Bedienfeld|پنل کنترل|Das ist das Feld, mit [dem] Sie die Vorschau ein- und ausschalten.|این همان پنلی است که با آن پیش‌نمایش را روشن و خاموش می‌کنید.|das|den|Die Änderung wirkt sich nur auf die Anzeige aus.|این تغییر فقط بر نمایش اثر می‌گذارد.
+        die gemeldete Störung|اختلال گزارش‌شده|Die [gemeldete] Störung betrifft nur die Synchronisierung.|اختلال گزارش‌شده فقط بر همگام‌سازی اثر دارد.|meldende|gemeldeter|Bereits lokal gespeicherte Notizen bleiben verfügbar.|یادداشت‌های ازپیش ذخیره‌شده در دستگاه همچنان در دسترس‌اند.
+    """),
+    b2Workshop(310, "ارائهٔ حرفه‌ای",
+        "برای علت از aufgrund یا da، برای پیامد از sodass یا folglich و برای ارجاع به گزارهٔ قبلی از daraus و dadurch استفاده کن. یک رابطهٔ آماری را به‌تنهایی علت معرفی نکن.",
+        "یافته و محدودیت یک آزمایش را ارائه کن و به دو پرسش مخالف با ارجاع به دادهٔ مشخص پاسخ بده.",
+        14321L, """
+        daraus folgt|از این نتیجه می‌شود|Daraus [folgt], dass wir den Versuch wiederholen sollten.|از این نتیجه می‌شود که بهتر است آزمایش را تکرار کنیم.|dass folgt|folgen|Eine größere Stichprobe wäre dafür hilfreich.|نمونهٔ بزرگ‌تر برای این کار سودمند است.
+        die Kernaussage|گزارهٔ محوری|[Da] die Messreihen vergleichbar sind, können wir sie in einem Diagramm zeigen.|چون مجموعه‌های اندازه‌گیری قابل مقایسه‌اند، می‌توانیم آن‌ها را در یک نمودار نشان دهیم.|Sodass|Obwohl|Die Achsen müssen dann dieselbe Skala verwenden.|آن‌وقت محورها باید مقیاس یکسانی داشته باشند.
+        die Restunsicherheit|عدم‌قطعیت باقی‌مانده|Zwei Werte fehlen, [sodass] eine Restunsicherheit bleibt.|دو مقدار موجود نیستند، در نتیجه بخشی از عدم‌قطعیت باقی می‌ماند.|damit|seitdem|Ich nenne die Lücken in der Fußnote.|کمبودها را در پانوشت ذکر می‌کنم.
+        der Gegenbeleg|شاهد مخالف|Aufgrund [des Gegenbelegs] formulieren wir die Aussage vorsichtiger.|به‌خاطر شاهد مخالف، ادعا را محتاطانه‌تر بیان می‌کنیم.|den Gegenbeleg|dem Gegenbelege|Wir zeigen zuerst das Beispiel, das nicht ins Muster passt.|اول نمونه‌ای را نشان می‌دهیم که با الگو سازگار نیست.
+        die Schlussfolgerung|نتیجه‌گیری|Die zweite Prüfung ergab dasselbe Muster. Folglich [halten] wir die Hypothese weiterhin für plausibel.|بررسی دوم همان الگو را نشان داد. بنابراین هنوز فرضیه را محتمل می‌دانیم.|wir halten|hält|Als endgültig bewiesen bezeichnen wir sie nicht.|آن را به‌طور قطعی ثابت‌شده نمی‌نامیم.
+        die Datenlücke|خلأ داده‌ها|Wir haben für April keine Daten. [Dadurch] fehlt ein Monat im Vergleich.|برای آوریل داده نداریم. ازاین‌رو یک ماه از مقایسه کم است.|Wogegen|Dafür|Auf der Folie können wir den fehlenden Monat markieren.|روی اسلاید می‌توانیم ماهی را که داده ندارد مشخص کنیم.
+        der Prüfungsschritt|مرحلهٔ بررسی|Das Team änderte nur einen Parameter, [sodass] der Einfluss leichter zu prüfen war.|گروه فقط یک پارامتر را عوض کرد، در نتیجه بررسی اثر آسان‌تر بود.|seitdem|obwohl|Alles andere blieb im Versuch gleich.|بقیهٔ موارد در آزمایش ثابت ماند.
+        der Einwand aus dem Publikum|اعتراض یکی از مخاطبان|[Da] der Einwand die Auswahl der Daten betrifft, zeige ich die Auswahlregeln.|چون اعتراض به گزینش داده مربوط است، معیارهای انتخاب را نشان می‌دهم.|Sodass|Damit|Die Regeln stehen auch auf der letzten Folie.|معیارها روی اسلاید آخر هم آمده‌اند.
+        die Belastbarkeit|اعتبار یا اتکاپذیری|Die Messung wurde zweimal wiederholt. [Dadurch] steigt die Belastbarkeit des Befunds.|اندازه‌گیری دو بار تکرار شد. با این کار اتکاپذیری یافته بیشتر می‌شود.|Während|Woran|Andere Orte wurden bisher nicht untersucht.|جاهای دیگر تا حالا بررسی نشده‌اند.
+        die Folgefrage|پرسش بعدی|Der Wert stieg nur in einer Gruppe, [sodass] sich eine Folgefrage ergibt.|مقدار فقط در یک گروه بالا رفت، در نتیجه پرسش دیگری پیش می‌آید.|damit|bevor|Wir sollten klären, ob sich die Startbedingungen unterschieden.|باید روشن کنیم شرایط آغاز با هم فرق داشت یا نه.
+        die Entscheidungsgrundlage|مبنای تصمیم|Aufgrund [der vorläufigen Zahlen] empfehlen wir erst einen Pilotversuch.|با توجه به اعداد اولیه، فعلاً اجرای آزمایشی توصیه می‌کنیم.|die vorläufigen Zahlen|den vorläufigen Zahlen|Über die Ausweitung entscheiden wir nach der Auswertung.|دربارهٔ گسترش پس از تحلیل تصمیم می‌گیریم.
+        auf den Befund zurückkommen|دوباره به یافته اشاره کردن|Ich komme [darauf] zurück, wie wir den Befund im zweiten Test überprüft haben.|دوباره توضیح می‌دهم چگونه یافته را در آزمون دوم بررسی کردیم.|davon|daran|Die nächsten beiden Folien zeigen die einzelnen Schritte.|دو اسلاید بعد مراحل جداگانه را نشان می‌دهند.
+    """),
+)
+
+private fun b2Workshop(number: Int, title: String, grammar: String, goal: String, grammarId: Long, content: String) =
+    workshop(number, title, grammar, goal, content, "B2").copy(resources = listOf(
+        StudyResource(StudyResourceType.Grammar, grammarId),
+        StudyResource(StudyResourceType.Reading, 12307L + (number - 305)),
+        StudyResource(StudyResourceType.Listening, 13306L + (number - 305)),
+    ))

@@ -39,6 +39,7 @@ def inventory():
     library += read("feature-share/library", "B1ContinuationMedia")
     library += read("feature-share/library", "B1Grammar")
     library += read("feature-share/library", "B2Media")
+    library += read("feature-share/library", "B2ContinuationMedia")
     library += read("feature-share/library", "B2Grammar")
     library += read("feature-share/library", "C1Grammar")
     library += read("feature-share/library", "C2Grammar")
@@ -65,7 +66,7 @@ def inventory():
         "a2": ("Weekend", "MovingDay", "Registration", "ClinicAppointment", "ClothingComparison", "TransitDisruption",
                "SharedMeal", "MissedClass", "HotelChange", "BuildingRequest"),
         "b1": ("Biography", "JobSearch", "JobInterview", "RoommateConflict"),
-        "b2": ("TeamMeeting", "Production"),
+        "b2": ("TeamMeeting", "Production", "Negotiation", "NewsArticle"),
         "c1": ("SourceReview", "PolicyBrief"),
         "c2": ("Irony", "AppliedTranslation"),
     }
@@ -77,13 +78,17 @@ def inventory():
     for level, names in workshop_sources.items():
         if authored[level] != len(names) * 12:
             raise ValueError(f"check {level} exchanges")
-    b1_continuation = read("core/data", "B1Continuation")
-    added_b1 = len(re.findall(r"(?m)^    b1Workshop\(\d+", b1_continuation))
-    b1_exchanges = sum(line.count("|") == 7 for line in b1_continuation.splitlines())
-    if b1_exchanges != added_b1 * 12:
-        raise ValueError("check B1 continuation exchanges")
-    authored["b1"] += b1_exchanges
-    additional_units = sum(map(len, workshop_sources.values())) + added_b1
+    for level, source, factory in (
+        ("b1", "B1Continuation", "b1Workshop"),
+        ("b2", "B2FurtherUnits", "b2Workshop"),
+    ):
+        units = read("core/data", source)
+        unit_count = len(re.findall(rf"(?m)^    {factory}\(\d+", units))
+        continuation_exchanges = sum(line.count("|") == 7 for line in units.splitlines())
+        if continuation_exchanges != unit_count * 12:
+            raise ValueError(f"check {level} continuation exchanges")
+        authored[level] += continuation_exchanges
+    additional_units = sum(count // 12 for count in authored.values())
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
     placement_extension = sum(
