@@ -12,6 +12,7 @@ def receipt():
     for name in ("A1Workshop", "CafeUnit", "Introduction", "ContrastEntries", "A1Media", "A1Grammar",
                  "Weekend", "WeekendEntries", "A2Media", "MovingDay", "PlacementSession",
                  "Biography", "B1Media", "TeamMeeting", "B2Media",
+                 "SourceReview", "Irony", "AdvancedMedia", "AdvancedEntries",
                  "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog"):
         path, = (p for p in paths if p.endswith("/" + name + ".kt"))
         data = (ROOT / path).read_bytes()
