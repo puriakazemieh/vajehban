@@ -42,6 +42,7 @@ def inventory():
     library += read("feature-share/library", "B2ContinuationMedia")
     library += read("feature-share/library", "B2Grammar")
     library += read("feature-share/library", "C1Grammar")
+    library += read("feature-share/library", "C1ContinuationMedia")
     library += read("feature-share/library", "C2Grammar")
     library += read("feature-share/library", "AdvancedMedia")
     chapter_readings = read("feature-share/library", "ChapterReadings")
@@ -81,6 +82,7 @@ def inventory():
     for level, source, factory in (
         ("b1", "B1Continuation", "b1Workshop"),
         ("b2", "B2FurtherUnits", "b2Workshop"),
+        ("c1", "C1Continuation", "c1Workshop"),
     ):
         units = read("core/data", source)
         unit_count = len(re.findall(rf"(?m)^    {factory}\(\d+", units))

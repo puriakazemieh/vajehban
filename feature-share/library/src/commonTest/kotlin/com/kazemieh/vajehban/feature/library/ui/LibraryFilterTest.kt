@@ -95,7 +95,7 @@ class LibraryFilterTest {
     fun spokenLessonsHaveSearchablePromptsAndStableIds() {
         val audio = LibraryCatalog.audioItems
         assertEquals((1L..6L) + (13001L..13020L) + (13101L..13112L) + (13201L..13205L) +
-            (13208L..13213L) + (13301L..13311L) + (13401L..13403L) + (13501L..13503L),
+            (13208L..13213L) + (13301L..13311L) + (13401L..13411L) + (13501L..13503L),
             audio.map { it.id }.sorted())
         assertTrue(a1Listening.all { it.lines.size == 4 && it.lines.all { pair -> pair.second.isNotBlank() } })
         val call = audio.single { it.matches("A1", "پشت تلفن", "") }
@@ -215,7 +215,7 @@ class LibraryFilterTest {
         val stories = LibraryCatalog.stories
         assertEquals((1L..6L).toList() + (12001L..12012L).toList() +
             (12101L..12112L).toList() + (12201L..12206L).toList() + (12209L..12214L).toList() + (12301L..12312L).toList() +
-            (12401L..12404L).toList() + (12501L..12504L).toList(), stories.map { it.id }.sorted())
+            (12401L..12412L).toList() + (12501L..12504L).toList(), stories.map { it.id }.sorted())
         assertTrue(a1Readings.all { it.paragraphs.size == 5 && it.paragraphs.all { pair -> pair.second.isNotBlank() } })
         assertEquals(12009L, stories.single { it.matches("A1", "Schlüssel steckt") }.id)
         val train = stories.single { it.matches("A2", "Gleis drei") }

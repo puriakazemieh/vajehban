@@ -262,7 +262,7 @@ object LibraryCatalog {
                 "Sie spricht schon gut Deutsch und bereitet sich auf das Vorstellungsgespräch vor." to "او همین الان هم خوب آلمانی صحبت می‌کند و برای مصاحبه‌ی کاری آماده می‌شود.",
             ),
         ),
-    ) + a1Readings + a2WeekendReadings + a2MovingReadings + b1BiographyReadings + b1ContinuationReadings + b2MeetingReadings + b2ContinuationReadings + advancedReadings + chapterReadings + workshopReadings
+    ) + a1Readings + a2WeekendReadings + a2MovingReadings + b1BiographyReadings + b1ContinuationReadings + b2MeetingReadings + b2ContinuationReadings + advancedReadings + c1ContinuationReadings + chapterReadings + workshopReadings
 
     val audioItems = listOf(
         AudioSongOrPodcastUi(
@@ -319,7 +319,7 @@ object LibraryCatalog {
             ),
             lyricsBlankWord = "Ticket",
         ),
-    ) + a1Listening + a2WeekendListening + a2MovingListening + b1BiographyListening + b1ContinuationListening + b2MeetingListening + b2ContinuationListening + advancedListening + workshopListening
+    ) + a1Listening + a2WeekendListening + a2MovingListening + b1BiographyListening + b1ContinuationListening + b2MeetingListening + b2ContinuationListening + advancedListening + c1ContinuationListening + workshopListening
 
     val videos = listOf(
         VideoLessonUi(
