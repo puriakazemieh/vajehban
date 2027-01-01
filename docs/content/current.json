@@ -10,6 +10,11 @@
     "exchange_exercises": 120,
     "units": 2
   },
+  "b1_pack": {
+    "authored_exchanges": 12,
+    "exchange_exercises": 60,
+    "units": 1
+  },
   "dictionary": {
     "entries": 125,
     "examples": 254,
@@ -33,9 +38,9 @@
     "C1": 1
   },
   "lessons": {
-    "LearningUnitUi": 15,
-    "LessonNodeUi": 65,
-    "LessonStepUi": 730
+    "LearningUnitUi": 16,
+    "LessonNodeUi": 70,
+    "LessonStepUi": 790
   },
   "library": {
     "AudioSongOrPodcastUi": 30,
