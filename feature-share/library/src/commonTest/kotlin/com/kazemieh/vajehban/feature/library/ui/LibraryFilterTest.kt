@@ -78,14 +78,17 @@ class LibraryFilterTest {
     @Test
     fun spokenLessonsHaveSearchablePromptsAndStableIds() {
         val audio = LibraryCatalog.audioItems
-        assertEquals((1L..6L).toList(), audio.map { it.id }.sorted())
+        assertEquals((1L..6L).toList() + (13001L..13020L).toList(), audio.map { it.id }.sorted())
+        assertTrue(a1Listening.all { it.lines.size == 4 && it.lines.all { pair -> pair.second.isNotBlank() } })
+        val call = audio.single { it.matches("A1", "پشت تلفن", "") }
+        assertTrue(call.passage(0, 3, false).contains("Klein"))
         assertEquals((1L..6L).toList(), LibraryCatalog.videos.map { it.id }.sorted())
         assertTrue(audio.all { item -> item.lines.any { it.first.contains(item.lyricsBlankWord, true) } })
         val room = audio.single { it.matches("A2", "frühstück", "") }
         assertTrue(room.matches(null, "صبحانه", ""))
         assertTrue(room.matches(null, "رزرو", ""))
         assertFalse(room.matches("B1", "رزرو", ""))
-        assertEquals(4L, audio.single { it.matches(null, "در ایستگاه", "در ایستگاه") }.id)
+        assertEquals(setOf(4L, 13014L), audio.filter { it.matches(null, "در ایستگاه", "در ایستگاه") }.map { it.id }.toSet())
         assertEquals(5L, LibraryCatalog.videos.single { it.matches("B1", "Kunden") }.id)
     }
 
@@ -107,7 +110,9 @@ class LibraryFilterTest {
         assertEquals("pluralForm", topics.single { it.id == 9L }.relatedDrillId)
         assertTrue(topics.all { it.studyMinutes() > 0 })
         val stories = LibraryCatalog.stories
-        assertEquals(6, stories.map { it.id }.distinct().size)
+        assertEquals((1L..6L).toList() + (12001L..12010L).toList(), stories.map { it.id }.sorted())
+        assertTrue(a1Readings.all { it.paragraphs.size == 5 && it.paragraphs.all { pair -> pair.second.isNotBlank() } })
+        assertEquals(12009L, stories.single { it.matches("A1", "Schlüssel steckt") }.id)
         val train = stories.single { it.matches("A2", "Gleis drei") }
         assertEquals(5L, train.id)
         assertTrue(localWords(train.paragraphs).any { it.lemma == "Fahrkarte" })

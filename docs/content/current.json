@@ -33,9 +33,9 @@
     "LessonStepUi": 610
   },
   "library": {
-    "AudioSongOrPodcastUi": 6,
+    "AudioSongOrPodcastUi": 26,
     "GrammarTopicUi": 24,
-    "ReadingStoryUi": 6,
+    "ReadingStoryUi": 16,
     "VideoLessonUi": 6
   },
   "phonetics": 12,

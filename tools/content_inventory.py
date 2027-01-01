@@ -15,6 +15,7 @@ def read(module, name):
 def inventory():
     lessons = "feature-share/lessons"
     library = read("feature-share/library", "LibraryCatalog").split("object LibraryCatalog {")[1]
+    library += read("feature-share/library", "A1Media")
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
     companion = read("core/data", "Introduction")

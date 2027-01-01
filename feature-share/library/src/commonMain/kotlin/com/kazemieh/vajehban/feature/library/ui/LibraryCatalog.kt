@@ -240,7 +240,7 @@ object LibraryCatalog {
                 "Sie spricht schon gut Deutsch und bereitet sich auf das Vorstellungsgespräch vor." to "او همین الان هم خوب آلمانی صحبت می‌کند و برای مصاحبه‌ی کاری آماده می‌شود.",
             ),
         ),
-    )
+    ) + a1Readings
 
     val audioItems = listOf(
         AudioSongOrPodcastUi(
@@ -297,7 +297,7 @@ object LibraryCatalog {
             ),
             lyricsBlankWord = "Ticket",
         ),
-    )
+    ) + a1Listening
 
     val videos = listOf(
         VideoLessonUi(
