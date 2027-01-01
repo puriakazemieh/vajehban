@@ -13,6 +13,13 @@ class PilotTest(TestCase):
         self.assertTrue(summary(self.rows)["target_met"])
         self.rows[-1]["change"] = "0"
         self.assertFalse(summary(self.rows)["target_met"])
+        self.rows[0]["baseline"] = "1"
+        result = summary(self.rows)
+        self.assertEqual(result["groups"]["beginner"], {
+            "participants": 5, "baseline": 1, "independent_after_week": 3, "improved": 3, "declined": 1,
+        })
+        self.assertEqual(result["groups"]["intermediate"]["independent_after_week"], 4)
+        self.assertEqual(result["improved"], 7)
 
     def test_invalid_observations(self):
         for invalid in (dict(consent="no"), dict(code="P11"), dict(retest="9999-01-01"), dict(code="P01"), dict(retest="2026-01-07"), dict(order="")):

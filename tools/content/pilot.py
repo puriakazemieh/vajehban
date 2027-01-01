@@ -24,9 +24,23 @@ def summary(rows):
         attempts[identifier] = (row["group"], int(values[0]), values[1:] == ["1", "1", "1", "0"])
     if len(attempts) != 10 or len({t[0] for t in attempts.values()}) != 2:
         raise ValueError("expected 10 participants across two groups")
-    success = sum(t[2] for t in attempts.values())
-    return {"participants": len(attempts), "baseline": sum(t[1] for t in attempts.values()),
-            "independent_after_week": success, "target_met": success >= 8}
+    def tally(observations):
+        return {
+            "participants": len(observations),
+            "baseline": sum(before for before, _ in observations),
+            "independent_after_week": sum(after for _, after in observations),
+            "improved": sum(after > before for before, after in observations),
+            "declined": sum(after < before for before, after in observations),
+        }
+
+    total = tally([(before, after) for _, before, after in attempts.values()])
+    return {
+        **total, "target_met": total["independent_after_week"] >= 8,
+        "groups": {
+            group: tally([(before, after) for label, before, after in attempts.values() if label == group])
+            for group in ("beginner", "intermediate")
+        },
+    }
 
 
 if __name__ == "__main__":
