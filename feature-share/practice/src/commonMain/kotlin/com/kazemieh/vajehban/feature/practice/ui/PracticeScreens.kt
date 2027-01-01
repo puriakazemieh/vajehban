@@ -5,6 +5,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalDensity
+import com.kazemieh.vajehban.drill.grammarPractice
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.background
@@ -334,7 +335,8 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                 "prep" -> stringResource(Res.string.quick_prep)
                 "cloze" -> stringResource(Res.string.quick_cloze)
                 "imageMatch" -> stringResource(Res.string.z100_image)
-                else -> grammarLabels[state.drillType]?.let { stringResource(it.first) } ?: state.title
+                else -> grammarLabels[state.drillType]?.let { stringResource(it.first) }
+                    ?: if (state.drillType in grammarPractice) stringResource(Res.string.lib_grammar) else state.title
             },
             onClose = { viewModel.onIntent(PracticeIntent.Close) },
         )
@@ -555,7 +557,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                                 .background(colors.brandTint)
                                                 .padding(12.dp),
                                         ) {
-                                            if (state.drillType in grammarLabels) {
+                                            if (state.drillType in grammarPractice) {
                                                 BidiText(item.explanationFa, Modifier.fillMaxWidth(), color = colors.brand,
                                                     textAlign = TextAlign.Left, fontSize = 17.sp)
                                             } else Text("💡 ${item.explanationFa}", color = colors.brand, fontSize = 12.sp)

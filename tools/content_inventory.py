@@ -55,6 +55,7 @@ def inventory():
         for level in ("A1", "A2", "B1", "B2")
     )
     practice = read("core/drill", "GrammarPractice")
+    a1_grammar_questions = sum(line.count("|") == 4 for line in read("core/drill", "A1GrammarPractice").splitlines())
     dictionary = "\n".join(read("core/linguistics", name) for name in
                            ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries"))
     contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
@@ -88,8 +89,9 @@ def inventory():
         "chapter_readings": {"stories": chapter_readings.count("ReadingStoryUi("),
                              "chapters": sum(len(starts.split(",")) for starts in
                                              re.findall(r"chapterStarts = listOf\(([^)]+)\)", chapter_readings))},
-        "grammar_levels": Counter(re.findall(r'GrammarTopicUi\(\s*\d+,\s*"([^"]+)"', library)),
+        "grammar_levels": Counter(re.findall(r'GrammarTopicUi\(\s*\d+L?,\s*"([^"]+)"', library)),
         "workplace": {"packs": workplace.count("SituationPack("), "terms": workplace.count("Triple(")},
+        "a1_grammar_questions": a1_grammar_questions,
         "gap_questions": len(re.findall(r"(?m)^\s+gap\(", practice)),
         "dictionary": {
             "entries": len(lemmas), "unique_lemmas": len(set(lemmas)),

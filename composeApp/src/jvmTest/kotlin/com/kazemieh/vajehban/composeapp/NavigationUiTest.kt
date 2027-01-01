@@ -1047,6 +1047,13 @@ class NavigationUiTest {
             }
             captureThemes("articleSentence")
             smallPreview("smallArticles", "تمرین حرف تعریف")
+            onNodeWithText("تمرین حرف تعریف").performClick()
+            awaitText("بررسی پاسخ")
+            val articlePrompt = hasText("Zeitung", substring = true) or hasText("Mädchen", substring = true) or
+                hasText("Fahrer", substring = true) or hasText("Tasche", substring = true)
+            onNode(articlePrompt).assertExists()
+            captureThemes("dedicatedA1Grammar")
+            escape()
             libraryList("grammar")
             open(Screen.ReadingDetail(1, bilingual = true), "Ein Tag in Berlin")
             onNodeWithContentDescription("ترجمه روشن است").assertExists()

@@ -1,7 +1,7 @@
 package com.kazemieh.vajehban.drill
 
 /** The correct form stays attached to its sentence until practiceSet shuffles the options. */
-private fun gap(sentence: String, answer: String, first: String, second: String, meaning: String): MultipleChoiceDrillItem {
+internal fun gap(sentence: String, answer: String, first: String, second: String, meaning: String): MultipleChoiceDrillItem {
     val solved = sentence.replace("…", answer)
     return MultipleChoiceDrillItem(
         prompt = sentence, subtitle = meaning, options = listOf(answer, first, second),
@@ -98,4 +98,4 @@ val grammarPractice: Map<String, List<MultipleChoiceDrillItem>> = linkedMapOf(
         gap("Mach bitte das Fenster ….", "zu", "mit", "an", "لطفاً پنجره را ببند."),
         gap("Ich bringe einen Kuchen ….", "mit", "an", "aus", "یک کیک همراه می‌آورم."),
     ),
-)
+) + a1GrammarPractice

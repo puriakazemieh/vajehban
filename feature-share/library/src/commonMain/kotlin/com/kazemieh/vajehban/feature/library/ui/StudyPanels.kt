@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kazemieh.vajehban.common.study.a1GrammarDrillId
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.*
 import com.kazemieh.vajehban.designsystem.generated.resources.*
@@ -187,7 +188,7 @@ internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak
                 }
             }
         }
-        VajehbanPrimaryButton(stringResource(if (topic.id == 1L) Res.string.lib_practice_article else Res.string.l42_practice), { drill(topic.relatedDrillId) }, Modifier.fillMaxWidth().padding(18.dp))
+        VajehbanPrimaryButton(stringResource(if (topic.id == 1L) Res.string.lib_practice_article else Res.string.l42_practice), { drill(if (topic.level == "A1") a1GrammarDrillId(topic.id) else topic.relatedDrillId) }, Modifier.fillMaxWidth().padding(18.dp))
     }
 }
 

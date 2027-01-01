@@ -8,6 +8,9 @@ import com.kazemieh.vajehban.domain.usecase.domainModule
 import org.koin.dsl.koinApplication
 import com.kazemieh.vajehban.common.model.StudyResourceType
 import com.kazemieh.vajehban.composeapp.navigation.Screen
+import com.kazemieh.vajehban.common.study.a1GrammarDrillId
+import com.kazemieh.vajehban.drill.grammarPractice
+import com.kazemieh.vajehban.feature.library.ui.LibraryCatalog
 import kotlin.test.assertNotNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -91,6 +94,24 @@ class ContentIdentityTest {
         }
         // Both units reuse the already published sense of one word.
         assertEquals(listOf(127L, 132L) + (138L..159L).toList(), newMatches.sorted())
+    }
+
+    @Test
+    fun allA1GrammarTopicsHaveDedicatedBilingualPractice() {
+        val a1 = LibraryCatalog.grammarTopics.filter { it.level == "A1" }
+        assertEquals(30, a1.size)
+        val questions = a1.flatMap { grammarPractice.getValue(a1GrammarDrillId(it.id)) }
+        assertEquals(120, questions.size)
+        assertEquals(120, questions.map { it.prompt }.distinct().size)
+        for (topic in a1) {
+            val exercise = grammarPractice.getValue(a1GrammarDrillId(topic.id))
+            assertEquals(4, exercise.size)
+            for (question in exercise) {
+                assertEquals(3, question.options.distinct().size)
+                assertEquals(question.germanKey, question.prompt.replace("…", question.options[question.correctIndex]))
+                assertEquals(true, question.persianHint.isNotBlank())
+            }
+        }
     }
 
     @Test

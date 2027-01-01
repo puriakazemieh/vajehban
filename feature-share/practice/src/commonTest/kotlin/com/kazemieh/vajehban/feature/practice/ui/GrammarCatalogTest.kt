@@ -9,12 +9,13 @@ import kotlin.test.assertTrue
 
 class GrammarCatalogTest {
     @Test
-    fun eachGrammarRouteHasLabelsAndSixGradableQuestions() {
-        assertEquals(grammarPractice.keys, grammarLabels.keys)
+    fun eachGrammarHubRouteHasLabelsAndSixGradableQuestions() {
+        assertTrue(grammarPractice.keys.containsAll(grammarLabels.keys))
         val catalogIds = PracticeCatalog.groups.flatMap { it.items }.map { it.id }
         val extras = listOf("listeningCard", "everyday", "sentenceDaily")
-        assertEquals(36, (catalogIds + extras + grammarPractice.keys).distinct().size)
-        for ((key, pool) in grammarPractice) {
+        assertEquals(36, (catalogIds + extras + grammarLabels.keys).distinct().size)
+        for (key in grammarLabels.keys) {
+            val pool = grammarPractice.getValue(key)
             assertTrue(key in confirmTypes)
             assertEquals(6, pool.distinctBy { it.prompt }.size)
             for (question in DrillEngine.practiceSet(pool, Random(45))) {
