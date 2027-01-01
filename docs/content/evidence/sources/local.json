@@ -353,8 +353,8 @@
   },
   {
     "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A1GrammarPractice.kt",
-    "commit": "59442ef4c3a1f67187054ac416252c4d25de4459",
-    "sha256": "3ee0e058236cdd9df8a5e3571ab11dd67174ff36dfb6f3c1cb15b57a18801d6d",
+    "commit": "51174790311fbe6118f569345c7d50e906517b5e",
+    "sha256": "6979c7af07b7eb357698fb62962d240f1e5d4370f59dde9c012836aef6f05d5a",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
