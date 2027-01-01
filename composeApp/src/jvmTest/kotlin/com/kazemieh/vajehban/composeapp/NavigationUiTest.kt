@@ -15,6 +15,8 @@ import com.kazemieh.vajehban.feature.wordbag.ui.WordBagViewModel
 import com.kazemieh.vajehban.feature.exam.ui.BagExamViewModel
 import com.kazemieh.vajehban.common.model.BagWordItem
 import com.kazemieh.vajehban.common.model.Word
+import com.kazemieh.vajehban.common.study.a1GrammarDrillId
+import com.kazemieh.vajehban.drill.grammarPractice
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import com.kazemieh.vajehban.composeapp.navigation.MainTab
@@ -1057,9 +1059,9 @@ class NavigationUiTest {
             smallPreview("smallArticles", "تمرین حرف تعریف")
             onNodeWithText("تمرین حرف تعریف").performClick()
             awaitText("بررسی پاسخ")
-            val articlePrompt = hasText("Zeitung", substring = true) or hasText("Mädchen", substring = true) or
-                hasText("Fahrer", substring = true) or hasText("Tasche", substring = true)
-            onNode(articlePrompt).assertExists()
+            val articlePrompts = grammarPractice.getValue(a1GrammarDrillId(1)).map { it.prompt }
+            val displayedPrompt = articlePrompts.map { hasText(it, substring = true) }.reduce { a, b -> a or b }
+            onNode(displayedPrompt).assertIsDisplayed()
             captureThemes("dedicatedA1Grammar")
             escape()
             libraryList("grammar")
