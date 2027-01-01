@@ -32,8 +32,8 @@
     "units": 2
   },
   "chapter_readings": {
-    "chapters": 9,
-    "stories": 3
+    "chapters": 36,
+    "stories": 12
   },
   "dictionary": {
     "entries": 159,
@@ -68,7 +68,7 @@
   "library": {
     "AudioSongOrPodcastUi": 43,
     "GrammarTopicUi": 65,
-    "ReadingStoryUi": 30,
+    "ReadingStoryUi": 39,
     "VideoLessonUi": 6
   },
   "phonetics": 12,

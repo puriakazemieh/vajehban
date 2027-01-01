@@ -21,8 +21,12 @@ class LibraryFilterTest {
     @Test
     fun publishedChaptersKeepEveryBilingualParagraphInOrder() {
         val story = LibraryCatalog.stories.single { it.id == 12202L }
-        assertEquals(setOf("A2", "B1", "B2"), chapterReadings.map { it.level }.toSet())
-        assertTrue(chapterReadings.all { it.chapterCount == 3 })
+        assertEquals(mapOf("A1" to 2, "A2" to 2, "B1" to 2, "B2" to 2, "C1" to 2, "C2" to 2),
+            chapterReadings.groupingBy { it.level }.eachCount())
+        assertTrue(chapterReadings.all { reading ->
+            reading.chapterCount == 3 && reading.paragraphs.size == 6 &&
+                reading.paragraphs.all { (de, fa) -> de.isNotBlank() && fa.isNotBlank() }
+        })
         assertEquals(3, story.chapterCount)
         assertEquals(listOf(0..1, 2..3, 4..5), (0 until story.chapterCount).map(story::chapterRange))
         assertTrue(story.paragraphs.all { it.first.isNotBlank() && it.second.isNotBlank() })
@@ -146,7 +150,9 @@ class LibraryFilterTest {
         assertEquals("pluralForm", topics.single { it.id == 9L }.relatedDrillId)
         assertTrue(topics.all { it.studyMinutes() > 0 })
         val stories = LibraryCatalog.stories
-        assertEquals((1L..6L).toList() + (12001L..12010L).toList() + listOf(12101L, 12102L, 12103L, 12104L, 12201L, 12202L, 12203L, 12301L, 12302L, 12303L, 12401L, 12402L, 12501L, 12502L), stories.map { it.id }.sorted())
+        assertEquals((1L..6L).toList() + (12001L..12012L).toList() +
+            (12101L..12105L).toList() + (12201L..12204L).toList() + (12301L..12304L).toList() +
+            (12401L..12404L).toList() + (12501L..12504L).toList(), stories.map { it.id }.sorted())
         assertTrue(a1Readings.all { it.paragraphs.size == 5 && it.paragraphs.all { pair -> pair.second.isNotBlank() } })
         assertEquals(12009L, stories.single { it.matches("A1", "Schlüssel steckt") }.id)
         val train = stories.single { it.matches("A2", "Gleis drei") }
