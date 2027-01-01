@@ -110,6 +110,16 @@ class SignedPackStore(
         return true
     }
 
+    private fun discardSupersededStaging(keepHash: String) {
+        val files = dir.listFiles() ?: throw IOException("cannot inspect staging files")
+        val stagingName = Regex("[0-9a-f]{64}[.]part")
+        for (entry in files) {
+            if (entry.isFile && entry.name != "$keepHash.part" && stagingName.matches(entry.name)) {
+                if (!entry.delete()) throw IOException("cannot remove superseded staging file")
+            }
+        }
+    }
+
     /** open(offset) must return the remaining bytes starting at offset, or throw. */
     @Synchronized
     fun install(manifest: SignedHeader, open: (Long) -> InputStream) {
@@ -118,6 +128,7 @@ class SignedPackStore(
         val h = signed.header
         val old = versions()
         require(h.version > (old.firstOrNull()?.header?.version ?: 0))
+        discardSupersededStaging(h.sha256)
         val keep = old.firstOrNull { valid(it.header, file(it.header)) }
         val part = File(dir, h.sha256 + ".part")
         val target = file(h)

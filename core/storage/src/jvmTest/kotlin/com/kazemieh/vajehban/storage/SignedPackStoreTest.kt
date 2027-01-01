@@ -74,6 +74,35 @@ class SignedPackStoreTest {
         assertEquals("pack1", store.active()?.readText())
     }
 
+    @Test fun supersededStagingReleasesQuotaAndRetainsRollback() {
+        val store = store(quota = 16_000)
+        val note = File(root, "notes").apply { writeText("یادداشت") }
+        store.install(signed(1, "pack1")) { "pack1".byteInputStream() }
+
+        val abandoned = "pack2" + "a".repeat(11_000)
+        val previousAttempt = signed(2, abandoned)
+        assertFailsWith<IOException> {
+            store.install(previousAttempt) { abandoned.take(9_500).byteInputStream() }
+        }
+        val staged = File(root, "de-fa.A1/${previousAttempt.header.sha256}.part")
+        assertEquals(9500L, staged.length())
+
+        val fresh = "pack3" + "b".repeat(8_000)
+        assertFailsWith<IllegalArgumentException> {
+            store.install(signed(3, fresh, minApp = 3)) { error("unexpected fetch") }
+        }
+        assertEquals(9500L, staged.length())
+        store.install(signed(3, fresh)) { offset ->
+            assertEquals(0L, offset)
+            fresh.byteInputStream()
+        }
+        assertFalse(staged.exists())
+        assertEquals(fresh, store.active()?.readText())
+        assertTrue(store.rollback())
+        assertEquals("pack1", store.active()?.readText())
+        assertEquals("یادداشت", note.readText())
+    }
+
     @Test fun quotaIntegrityAndCompatibilityKeepLastVersion() {
         store().install(signed(1, "pack1")) { "pack1".byteInputStream() }
         val next = signed(2, "pack2")
