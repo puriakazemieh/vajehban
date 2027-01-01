@@ -16,7 +16,7 @@ def receipt():
                  "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog",
                  "WorkplacePacks", "RegionalPacks", "ChapterReadings", "Registration", "JobSearch", "Production",
                  "PolicyBrief", "AppliedTranslation", "WorkshopCompanions", "WorkshopEntries",
-                 "A1GrammarPractice", "PlacementA1", "PlacementA2", "PlacementB1", "PlacementB2"):
+                 "A1GrammarPractice", "ShortReadingForms", "AdvancedPracticeC1", "AdvancedPracticeC2", "PlacementA1", "PlacementA2", "PlacementB1", "PlacementB2"):
         candidates = [p for p in paths if p.endswith("/" + name + ".kt")]
         if name == "A1Grammar":
             candidates = [p for p in candidates if p.startswith("feature-share/library/")]

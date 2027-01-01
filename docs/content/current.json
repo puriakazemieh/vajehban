@@ -11,6 +11,7 @@
     "exchange_exercises": 180,
     "units": 3
   },
+  "advanced_practice_questions": 160,
   "b1_pack": {
     "authored_exchanges": 24,
     "exchange_exercises": 120,
@@ -76,6 +77,10 @@
   "regional": {
     "packs": 10,
     "terms": 100
+  },
+  "short_reading_forms": {
+    "forms": 27,
+    "questions": 81
   },
   "textbook_chapters": 8,
   "workplace": {

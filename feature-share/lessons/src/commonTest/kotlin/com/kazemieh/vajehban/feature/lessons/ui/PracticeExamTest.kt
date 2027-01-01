@@ -6,6 +6,54 @@ import kotlin.test.assertTrue
 
 class PracticeExamTest {
     @Test
+    fun advancedPracticeIsSeparateFromAdaptivePlacementAndRetainsAudio() {
+        assertEquals(160, advancedPracticeBank.size)
+        assertEquals(160, advancedPracticeBank.distinctBy { it.prompt }.size)
+        assertEquals(40, advancedPracticeBank.mapNotNull { it.audioDe }.distinct().size)
+        assertEquals(emptySet(), advancedPracticeBank.map { it.prompt }.toSet()
+            .intersect(placementBank.map { it.prompt }.toSet()))
+        for (level in listOf("C1", "C2")) {
+            val pool = advancedPracticeBank.filter { it.tipFa == level }
+            assertEquals(80, pool.size)
+            assertEquals(PlacementSkill.entries.associateWith { 20 }, pool.groupingBy { it.skill }.eachCount())
+            val originals = pool.associateBy { it.prompt }
+            val session = advancedPracticeSession(level, kotlin.random.Random(5))
+            assertEquals(16, session.distinctBy { it.id }.size)
+            assertEquals(setOf(4), session.groupingBy { it.section }.eachCount().values.toSet())
+            for (item in session) {
+                val original = originals.getValue(item.prompt)
+                assertEquals(4, item.options.distinct().size)
+                assertEquals(original.options[original.correctIndex], item.options[item.correctIndex])
+                assertEquals(original.audioDe, item.audioDe)
+            }
+        }
+        assertEquals(emptyList(), advancedPracticeSession("A1"))
+    }
+
+    @Test
+    fun originalShortFormsHaveIndependentPassagesAndGradableChoices() {
+        val forms = shortReadingForms
+        assertEquals(27, forms.size)
+        assertEquals(9, forms.map { it.series }.distinct().size)
+        assertEquals(27, forms.map { it.items.first().prompt.substringBefore("\n\n") }.distinct().size)
+        assertEquals(27, forms.map { it.id }.distinct().size)
+        val ids = forms.flatMap { it.items }.map { it.id }
+        assertEquals(81, ids.distinct().size)
+        assertEquals(emptySet(), ids.toSet().intersect(LessonsCatalog.officialExams.map { it.id }.toSet()))
+        for ((_, variants) in forms.groupBy { it.series }) {
+            assertEquals(listOf(1, 2, 3), variants.map { it.number }.sorted())
+            for (form in variants) {
+                assertEquals(3, form.items.size)
+                assertEquals(setOf(0, 1, 2), form.items.map { it.correctIndex }.toSet())
+                for (item in form.items) {
+                    assertEquals(3, item.options.distinct().size)
+                    assertEquals(true, item.explanationFa.isNotBlank())
+                }
+            }
+        }
+    }
+
+    @Test
     fun reviewPreservesSessionOrderAndIncludesOverlappingFlagsOnce() {
         val pool = examQuestions("Goethe-Zertifikat", "B1").take(4)
         val state = LessonsState(examPool = pool)

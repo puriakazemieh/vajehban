@@ -70,6 +70,7 @@ fun LessonsScreen(
     viewModel: LessonsViewModel = koinViewModel(),
     onCloseBooks: (() -> Unit)? = null,
     onOpenResource: (com.kazemieh.vajehban.common.model.StudyResource) -> Unit,
+    onStopTts: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
@@ -93,7 +94,7 @@ fun LessonsScreen(
             state.activeLesson != null -> LessonRunnerView(state, viewModel::onIntent)
             state.showSyllabus -> SyllabusScreen(state, viewModel::onIntent)
             state.placementRunning -> PlacementView(state, viewModel::onIntent)
-            state.activeExamRunning -> OfficialExamView(state, viewModel::onIntent)
+            state.activeExamRunning -> OfficialExamView(state, viewModel::onIntent, onStopTts)
             state.activeTab == LessonsTrackTab.TEXTBOOKS -> TextbooksScreen(state, viewModel::onIntent) {
                 viewModel.onIntent(LessonsIntent.SelectTrack(LessonsTrackTab.PATH))
                 if (state.companionMode) onCloseBooks?.invoke()
@@ -271,6 +272,18 @@ private fun TrackDetail(state: LessonsState, send: (LessonsIntent) -> Unit) {
                 }
                 VajehbanSecondaryButton(stringResource(Res.string.lesson_all),
                     { send(LessonsIntent.ConfigureExam(null)) }, Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("C1", "C2").forEach { level ->
+                        VajehbanSecondaryButton(stringResource(Res.string.exam_advanced_practice, level),
+                            { send(LessonsIntent.ConfigureAdvancedPractice(level)) }, Modifier.weight(1f))
+                    }
+                }
+                Text(stringResource(Res.string.exam_short_reading), color = colors.ink, fontWeight = FontWeight.Bold)
+                shortReadingForms.groupBy { it.series }.forEach { (series, forms) ->
+                    VajehbanSecondaryButton(series,
+                        { send(LessonsIntent.ConfigureShortReading(forms.first().id)) },
+                        Modifier.fillMaxWidth().testTag("short-family-${forms.first().id.substringBeforeLast('-')}"))
+                }
             }
         }
         if (sounds) VajehbanPrimaryButton(stringResource(Res.string.e75_record),
@@ -483,7 +496,7 @@ private fun PlacementView(state: LessonsState, onIntent: (LessonsIntent) -> Unit
 }
 
 @Composable
-private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> Unit) {
+private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> Unit, stopAudio: () -> Unit) {
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
         val heading = when {
@@ -496,9 +509,23 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
         Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (state.examIntro) {
-                val name = state.examPool.map { it.family }.distinct().singleOrNull()
+                val shortForm = state.shortReadingForm
+                val advanced = state.advancedPracticeLevel
+                val name = if (advanced != null) stringResource(Res.string.exam_advanced_practice, advanced)
+                    else shortForm?.series ?: state.examPool.map { it.family }.distinct().singleOrNull()
                 Text(name ?: stringResource(Res.string.lesson_all), color = colors.ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                if (name != null) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (advanced != null) {
+                    Text(stringResource(Res.string.exam_advanced_hint), color = colors.muted)
+                } else if (shortForm != null) {
+                    Text(stringResource(Res.string.exam_short_reading), color = colors.muted)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        shortReadingForms.filter { it.series == shortForm.series }.forEach { form ->
+                            androidx.compose.material3.FilterChip(shortForm.id == form.id,
+                                { onIntent(LessonsIntent.ConfigureShortReading(form.id)) },
+                                label = { Text(stringResource(Res.string.exam_short_number, form.number.toFa())) })
+                        }
+                    }
+                } else if (name != null) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     examQuestions(name).map { it.level }.distinct().sorted().forEach { level ->
                         androidx.compose.material3.FilterChip(state.examPool.all { it.level == level },
                             { onIntent(LessonsIntent.ExamLevel(level)) }, label = { BidiText(level) })
@@ -554,7 +581,7 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                         val answer = item.options[item.correctIndex]
                         BidiText(answer, Modifier.fillMaxWidth(), color = colors.successText, fontWeight = FontWeight.Bold,
                             textAlign = if (answer.any { it in '؀'..'ۿ' }) TextAlign.Right else TextAlign.Left, forceLtr = false)
-                        Text(item.explanationFa, color = colors.muted)
+                        if (item.explanationFa.isNotBlank()) Text(item.explanationFa, color = colors.muted)
                     }
                 }
 
@@ -571,6 +598,13 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                     Text("${q.examName} · ${q.section} (${q.level})", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     ExamText(q.prompt)
+                    q.audioDe?.let { transcript ->
+                        val stop by androidx.compose.runtime.rememberUpdatedState(stopAudio)
+                        androidx.compose.runtime.DisposableEffect(q.id) { onDispose { stop() } }
+                        VajehbanSecondaryButton(stringResource(Res.string.exam_play_passage),
+                            { onIntent(LessonsIntent.Speak(transcript)) })
+                        if (state.examAnswered && state.examFeedback) ExamText(transcript)
+                    }
                 }
                 q.options.forEachIndexed { idx, opt ->
                     AnswerChoice(idx, state.examSelected, q.correctIndex.takeIf { state.examAnswered && state.examFeedback },

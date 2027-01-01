@@ -24,6 +24,8 @@ def inventory():
     chapter_readings = read("feature-share/library", "ChapterReadings")
     library += chapter_readings
     library += read("feature-share/library", "WorkshopCompanions")
+    advanced_questions = sum(sum(line.count("|") in (4, 5) for line in read(lessons, f"AdvancedPractice{level}").splitlines())
+                             for level in ("C1", "C2"))
     workplace = read("feature-share/practice", "WorkplacePacks")
     regional = read("feature-share/practice", "RegionalPacks").split('"""')[1]
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
@@ -56,6 +58,7 @@ def inventory():
         for level in ("A1", "A2", "B1", "B2")
     )
     practice = read("core/drill", "GrammarPractice")
+    short_forms = read(lessons, "ShortReadingForms").split('"""')[1]
     a1_grammar_questions = sum(line.count("|") == 4 for line in read("core/drill", "A1GrammarPractice").splitlines())
     dictionary = "\n".join(read("core/linguistics", name) for name in
                            ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries"))
@@ -83,6 +86,9 @@ def inventory():
         "textbook_chapters": catalog.count("TextbookChapterUi("),
         "placement": catalog.split("val placementQuestions")[1].count("LessonStepUi(")
                      + placement.count("item(PlacementSkill.") + placement_extension,
+        "advanced_practice_questions": advanced_questions,
+        "short_reading_forms": {"forms": short_forms.count("@"),
+                                "questions": sum(line.count("|") == 4 for line in short_forms.splitlines())},
         "exam_items": catalog.count("OfficialExamItemUi(")
                       + read(lessons, "ReadingPractice").count("OfficialExamItemUi("),
         "library": {name: library.count(name + "(") for name in

@@ -57,6 +57,7 @@ data class OfficialExamItemUi(
     val options: List<String>,
     val correctIndex: Int,
     val explanationFa: String,
+    val audioDe: String? = null,
 )
 
 internal val OfficialExamItemUi.family: String get() = examName.removeSuffix(" $level")

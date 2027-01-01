@@ -474,6 +474,7 @@ fun App(
                             viewModel = lessons,
                             onOpenDrill = { pushOverlay(Screen.Drill(it)) },
                             onPlayTts = { tts.speak(it) },
+                            onStopTts = { tts.stop() },
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LIBRARY -> LibraryScreen(

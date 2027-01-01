@@ -89,6 +89,8 @@ data class LessonsState(
     val examIntro: Boolean = false,
     val examPool: List<OfficialExamItemUi> = LessonsCatalog.officialExams,
     val examFeedback: Boolean = true,
+    val shortReadingForm: ShortReadingForm? = null,
+    val advancedPracticeLevel: String? = null,
     val examFlags: Set<String> = emptySet(),
     val examErrors: Set<String> = emptySet(),
     val placementPool: List<LessonStepUi> = emptyList(),
@@ -153,6 +155,8 @@ sealed interface LessonsIntent {
     data object StartPlacement : LessonsIntent
     data object BeginPlacement : LessonsIntent
     data class ConfigureExam(val name: String?) : LessonsIntent
+    data class ConfigureShortReading(val formId: String) : LessonsIntent
+    data class ConfigureAdvancedPractice(val level: String) : LessonsIntent
     data class ExamLevel(val level: String) : LessonsIntent
     data object ToggleTimer : LessonsIntent
     data object PracticeSound : LessonsIntent
@@ -374,7 +378,23 @@ class LessonsViewModel(
             is LessonsIntent.ConfigureExam -> {
                 val pool = examQuestions(intent.name)
                 if (pool.isNotEmpty()) _state.update { it.copy(activeExamRunning = true, examIntro = true,
-                    examDone = false, examPool = pool, examIdx = 0, examErrors = emptySet(), examFlags = emptySet()) }
+                    examDone = false, examPool = pool, examIdx = 0, examErrors = emptySet(), examFlags = emptySet(),
+                    shortReadingForm = null, advancedPracticeLevel = null) }
+            }
+            is LessonsIntent.ConfigureShortReading -> {
+                val form = shortReadingForms.firstOrNull { it.id == intent.formId } ?: return
+                timer?.cancel()
+                _state.update { it.copy(activeExamRunning = true, examIntro = true, examDone = false,
+                    examPool = form.items, examIdx = 0, examErrors = emptySet(), examFlags = emptySet(),
+                    shortReadingForm = form, advancedPracticeLevel = null) }
+            }
+            is LessonsIntent.ConfigureAdvancedPractice -> {
+                val pool = advancedPracticeSession(intent.level)
+                if (pool.isEmpty()) return
+                timer?.cancel()
+                _state.update { it.copy(activeExamRunning = true, examIntro = true, examDone = false,
+                    examPool = pool, examIdx = 0, examErrors = emptySet(), examFlags = emptySet(),
+                    shortReadingForm = null, advancedPracticeLevel = intent.level) }
             }
             is LessonsIntent.ExamLevel -> _state.update { s ->
                 val exam = s.examPool.firstOrNull()?.family ?: return@update s
