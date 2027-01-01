@@ -1244,4 +1244,10 @@
     <string name="exam_advanced_practice">تمرین پیشرفتهٔ %1$s</string>
     <string name="exam_advanced_hint">سطح را خودت انتخاب کرده‌ای. نتیجه فقط عملکرد همین تمرین را نشان می‌دهد.</string>
     <string name="exam_play_passage">پخش متن شنیداری</string>
+    <string name="clip_original">پویانمایی آموزشی آفلاین</string>
+    <string name="clip_play">پخش پویانمایی</string>
+    <string name="clip_pause">مکث پویانمایی</string>
+    <string name="clip_voice">خوانش ماشینی همراه زیرنویس</string>
+    <string name="clip_speaker">گویندهٔ %1$s</string>
+    <string name="clip_position">جایگاه پخش</string>
 </resources>

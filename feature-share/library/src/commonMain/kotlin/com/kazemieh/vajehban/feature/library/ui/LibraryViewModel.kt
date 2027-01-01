@@ -80,6 +80,7 @@ data class LibraryState(
     val savedTerms: Set<Pair<Long, String>> = emptySet(),
     val failedTerm: Pair<Long, String>? = null,
     val videoSection: Int = 0,
+    val videoPlayback: ClipPlayback = ClipPlayback(),
     val videoDrafts: Map<Long, String> = emptyMap(),
     val videoSaving: Set<Long> = emptySet(),
     val videoFailed: Set<Long> = emptySet(),
@@ -169,6 +170,10 @@ sealed interface LibraryIntent {
     data class LyricsInputChanged(val value: String) : LibraryIntent
     data object CheckLyricsGame : LibraryIntent
     data class VideoSection(val index: Int) : LibraryIntent
+    data object ToggleClipPlayback : LibraryIntent
+    data class PauseClip(val videoId: Long) : LibraryIntent
+    data class SeekClip(val positionMs: Long) : LibraryIntent
+    data class AdvanceClip(val videoId: Long, val generation: Long, val positionMs: Long) : LibraryIntent
     data class VideoDraft(val value: String) : LibraryIntent
     data object SaveVideoNote : LibraryIntent
     data class OpenVideo(val video: VideoLessonUi) : ResourceDetail
@@ -233,6 +238,13 @@ class LibraryViewModel(
             is LibraryIntent.SetLevel -> _state.update { it.copy(level = intent.value) }
             is LibraryIntent.Line -> {
                 val current = state.value
+                val clip = current.selectedVideo?.timedClip
+                if (clip != null) {
+                    if (intent.index in clip.cueDurationsMs.indices) {
+                        onIntent(LibraryIntent.SeekClip(clip.startOf(intent.index)))
+                    }
+                    return
+                }
                 val parallel = current.selectedStory?.takeIf { current.fromMedia && it.id >= 0 }
                 if (parallel != null) {
                     if (intent.index !in parallel.paragraphs.indices) return
@@ -417,7 +429,16 @@ class LibraryViewModel(
             LibraryIntent.ToggleLoopAb -> _state.update { it.copy(loopAbActive = !it.loopAbActive, endLine = null) }
             is LibraryIntent.LyricsInputChanged -> _state.update { it.copy(lyricsGameInput = intent.value, lyricsGameChecked = false) }
             LibraryIntent.CheckLyricsGame -> _state.update { it.copy(lyricsGameChecked = true) }
-            is LibraryIntent.OpenVideo -> _state.update { it.copy(selectedVideo = intent.video, videoSection = 0, currentLine = 0) }
+            is LibraryIntent.OpenVideo -> _state.update {
+                it.copy(selectedVideo = intent.video, videoSection = 0, currentLine = 0,
+                    videoPlayback = ClipPlayback(generation = it.videoPlayback.generation + 1))
+            }
+            LibraryIntent.ToggleClipPlayback -> updateClip { clip, playback -> playback.toggle(clip) }
+            is LibraryIntent.PauseClip -> updateClip(intent.videoId) { _, playback -> playback.pause() }
+            is LibraryIntent.SeekClip -> updateClip { clip, playback -> playback.seek(clip, intent.positionMs) }
+            is LibraryIntent.AdvanceClip -> updateClip(intent.videoId) { clip, playback ->
+                playback.advance(clip, intent.generation, intent.positionMs)
+            }
             is LibraryIntent.VideoSection -> _state.update { it.copy(videoSection = intent.index.coerceIn(0, 2)) }
             is LibraryIntent.VideoDraft -> _state.update { current ->
                 val id = current.selectedVideo?.id ?: return@update current
@@ -451,6 +472,16 @@ class LibraryViewModel(
             } finally {
                 _state.update { it.copy(savingTerm = null) }
             }
+        }
+    }
+
+    private fun updateClip(videoId: Long? = null, change: (TimedClip, ClipPlayback) -> ClipPlayback) {
+        _state.update { current ->
+            val video = current.selectedVideo ?: return@update current
+            val clip = video.timedClip ?: return@update current
+            if (videoId != null && video.id != videoId) return@update current
+            val next = change(clip, current.videoPlayback)
+            current.copy(videoPlayback = next, currentLine = clip.cueAt(next.positionMs))
         }
     }
 

@@ -54,7 +54,8 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 {link("../INTEGRATED.md","پلن یکپارچهٔ محتوا و طرح")}{link("../IMPLEMENTATION.md","گزارش تغییرات")}{link("../BACKLOG.csv","جدول اجرا")}{link("../RELEASE_STATUS.md","پذیرش ۲۶ مرحله")}{link("../current.json","موجودی")}
 <h2>کتابخانه و فرهنگ</h2>
 <p>{fa(current["dictionary"]["unique_lemmas"])} سرواژه · {fa(current["dictionary"]["examples"])} مثال ·
-{fa(library["GrammarTopicUi"])} موضوع دستور · {fa(library["ReadingStoryUi"])} خواندنی · {fa(library["AudioSongOrPodcastUi"])} شنیدنی</p>
+{fa(library["GrammarTopicUi"])} موضوع دستور · {fa(library["ReadingStoryUi"])} خواندنی · {fa(library["AudioSongOrPodcastUi"])} شنیدنی ·
+{fa(current["animated_dialogues"]["clips"])} پویانمایی زیرنویس‌دار</p>
 <p>از {fa(review["examples"])} مثال پایلوت، برای {fa(review["reviewed"])} مثال تصمیم بازبین مستقل ثبت شده است. آزمون هفت‌روزه هنوز اجرا نشده است.</p>
 {link("EDITORIAL.md","بازخوانی داخلی")}{link("EDITS.csv","اصلاحات")}{link("../REVIEW.csv","کاربرگ")}
 {link("../PILOT_PROTOCOL.md","رضایت و آزمون")}{link("../OBSERVATIONS.csv","فرم خام")}
@@ -73,6 +74,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 {link("../../design/redesign-v2/evidence/pass188-compact.jpg","نمای فشرده در دو تم")}
 {link("REGIONAL.md","پشتوانهٔ واژه‌های منطقه‌ای")}{link("DICTIONARY_SCALE.md","ساخت و آزمون فرهنگ‌های حجیم")}
 {link("../../design/redesign-v2/evidence/c2-three-chapters.jpg","داستان سه‌فصلی C2")}
+{link("../../design/redesign-v2/evidence/clip-bilingual-paired.jpg","پویانمایی زیرنویس‌دار در دو تم")}
 {link("../../design/redesign-v2/evidence/regional-packs-paired.jpg","مقایسهٔ منطقه‌ای در دو تم")}
 {link("../../design/redesign-v2/evidence/short-a1-exam-report.jpg","کارنامهٔ فرم کوتاه")}
 {link("../../design/redesign-v2/evidence/advanced-c2-listening.jpg","تمرین شنیداری C2")}

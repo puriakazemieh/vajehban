@@ -98,7 +98,7 @@ class LibraryFilterTest {
         assertTrue(a1Listening.all { it.lines.size == 4 && it.lines.all { pair -> pair.second.isNotBlank() } })
         val call = audio.single { it.matches("A1", "پشت تلفن", "") }
         assertTrue(call.passage(0, 3, false).contains("Klein"))
-        assertEquals((1L..6L).toList(), LibraryCatalog.videos.map { it.id }.sorted())
+        assertEquals((1L..6L).toList(), LibraryCatalog.videos.filter { it.timedClip == null }.map { it.id }.sorted())
         assertTrue(audio.all { item -> item.lines.any { it.first.contains(item.lyricsBlankWord, true) } })
         val room = audio.single { it.matches("A2", "frühstück", "") }
         assertTrue(room.matches(null, "صبحانه", ""))
@@ -106,6 +106,45 @@ class LibraryFilterTest {
         assertFalse(room.matches("B1", "رزرو", ""))
         assertEquals(setOf(4L, 13014L), audio.filter { it.matches(null, "در ایستگاه", "در ایستگاه") }.map { it.id }.toSet())
         assertEquals(5L, LibraryCatalog.videos.single { it.matches("B1", "Kunden") }.id)
+    }
+
+    @Test
+    fun animatedDialoguesHaveStableIdsAndSearchableBilingualCues() {
+        val videos = LibraryCatalog.videos.filter { it.timedClip != null }
+        val levels = listOf("A1", "A2", "B1", "B2", "C1", "C2")
+        levels.forEachIndexed { index, level ->
+            val group = videos.filter { it.level == level }
+            assertEquals((1L..4L).map { 20_100L + index * 100 + it }, group.map { it.id }.sorted())
+            group.forEach { video ->
+                val clip = checkNotNull(video.timedClip)
+                assertEquals(4, clip.cueDurationsMs.size)
+                assertEquals(4, video.subtitles.size)
+                assertTrue(video.subtitles.all { (de, fa) -> de.isNotBlank() && fa.isNotBlank() })
+            }
+        }
+        assertEquals(96, videos.flatMap { it.subtitles }.toSet().size)
+        assertEquals(20201L, videos.single { it.matches("A2", "gelben Regenschirm") }.id)
+        assertEquals(20201L, videos.single { it.matches("A2", "چتر زرد") }.id)
+    }
+
+    @Test
+    fun clipPlaybackClampsSeeksAndRejectsTicksFromAnEarlierPlay() {
+        val clip = TimedClip(ClipScene.CAFE, listOf(4000L, 5500L))
+        assertEquals(0, clip.cueAt(3999))
+        assertEquals(1, clip.cueAt(4000))
+        assertEquals(1, clip.cueAt(clip.durationMs))
+        val started = ClipPlayback().toggle(clip)
+        val second = started.advance(clip, started.generation, clip.startOf(1))
+        assertEquals(4000L, second.positionMs)
+        val paused = second.seek(clip, -1)
+        assertFalse(paused.playing)
+        assertEquals(0L, paused.positionMs)
+        val restarted = paused.toggle(clip)
+        assertEquals(restarted, restarted.advance(clip, started.generation, 7000))
+        val finished = restarted.advance(clip, restarted.generation, 10_000)
+        assertFalse(finished.playing)
+        assertEquals(9500L, finished.positionMs)
+        assertEquals(0L, finished.toggle(clip).positionMs)
     }
 
     @Test

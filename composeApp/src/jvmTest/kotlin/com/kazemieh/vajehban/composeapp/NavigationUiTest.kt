@@ -1214,6 +1214,23 @@ class NavigationUiTest {
                 }
             }
             libraryList("videos")
+            open(Screen.VideoPlayer(20101L), "یک صندلی آزاد")
+            val clipVoiceStart = spoken.size
+            onNodeWithText("پخش پویانمایی").performScrollTo().performClick()
+            waitUntil(timeoutMillis = 5000) {
+                spoken.drop(clipVoiceStart).contains("Entschuldigung, ist der Stuhl frei?")
+            }
+            waitUntil(timeoutMillis = 8000) {
+                spoken.drop(clipVoiceStart).contains("Ja, natürlich. Setzen Sie sich bitte.")
+            }
+            onNodeWithText("مکث پویانمایی").performScrollTo().performClick()
+            onNodeWithText("زیرنویس بعدی").performScrollTo().performClick()
+            onNode(
+                hasText("ممنون. می‌توانم کیفم را اینجا بگذارم؟") and hasAnyAncestor(hasTestTag("clip-caption")),
+            ).assertIsDisplayed()
+            onNodeWithText("پخش پویانمایی").performScrollTo().assertIsEnabled()
+            captureThemes("timedDialogue")
+            libraryList("videos")
             open(Screen.ReadingDetail(12202L, bilingual = true), "Ein Platz für alle")
             awaitText("فصل ۱ از ۳")
             onNodeWithText("فصل قبل").assertIsNotEnabled()

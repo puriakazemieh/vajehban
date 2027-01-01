@@ -54,7 +54,12 @@ data class VideoLessonUi(
     val duration: String,
     val descFa: String,
     val subtitles: List<Pair<String, String>>,
-)
+    val timedClip: TimedClip? = null,
+) {
+    init {
+        require(timedClip == null || timedClip.cueDurationsMs.size == subtitles.size)
+    }
+}
 
 object LibraryCatalog {
     // A compact foundation path. IDs remain stable for saved references and search.
@@ -370,7 +375,7 @@ object LibraryCatalog {
                 "Das macht zusammen vier Euro fünfzig. Bar oder mit Karte?" to "جمعاً می‌شود چهار یورو و پنجاه سنت. نقد یا با کارت؟",
             ),
         ),
-    )
+    ) + animatedDialogues
 }
 
 internal fun AudioSongOrPodcastUi.displayTitle(station: String) =

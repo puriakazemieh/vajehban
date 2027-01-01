@@ -355,23 +355,32 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
     val c = VajehbanTheme.colors
     val words = remember(v) { localWords(v.subtitles) }
     val draft = s.videoDrafts[v.id].orEmpty()
+    val timedClip = v.timedClip
     Column(Modifier.fillMaxSize().imePadding()) {
-        DetailHeading(v.title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.v44_full),
-            { play(v.subtitles.joinToString(" ") { it.first }, 1f) })
+        if (timedClip == null) {
+            DetailHeading(v.title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.v44_full),
+                { play(v.subtitles.joinToString(" ") { it.first }, 1f) })
+        } else {
+            DetailHeading(v.title, { send(LibraryIntent.CloseDetail) })
+        }
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            SceneImage(when (v.id) {
-                4L -> Res.drawable.vb_scene_04
-                6L -> Res.drawable.vb_scene_01
-                else -> Res.drawable.vb_scene_03
-            }, 196.dp)
-            Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(Res.string.video_missing), color = c.muted, fontSize = 13.sp)
-                if (v.subtitles.isNotEmpty()) {
-                    val index = s.currentLine.coerceIn(v.subtitles.indices)
-                    PassageControls(index, v.subtitles.size, send, stop, stringResource(Res.string.subtitles_audio)) {
-                        play(v.subtitles[index].first, 1f)
+            if (timedClip != null) {
+                TimedClipPlayer(v, timedClip, s.videoPlayback, s.videoTranslation, send, play, stop)
+            } else {
+                SceneImage(when (v.id) {
+                    4L -> Res.drawable.vb_scene_04
+                    6L -> Res.drawable.vb_scene_01
+                    else -> Res.drawable.vb_scene_03
+                }, 196.dp)
+                Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(Res.string.video_missing), color = c.muted, fontSize = 13.sp)
+                    if (v.subtitles.isNotEmpty()) {
+                        val index = s.currentLine.coerceIn(v.subtitles.indices)
+                        PassageControls(index, v.subtitles.size, send, stop, stringResource(Res.string.subtitles_audio)) {
+                            play(v.subtitles[index].first, 1f)
+                        }
                     }
                 }
             }
@@ -391,13 +400,19 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                             .semantics { selected = s.currentLine == index }
                             .background(if (s.currentLine == index) c.lavender else c.surface)
-                            .clickable { send(LibraryIntent.Line(index)); play(de, 1f) }.padding(16.dp),
+                            .clickable {
+                                send(LibraryIntent.Line(index))
+                                if (timedClip == null) play(de, 1f)
+                            }.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {
                                 FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                                     remember(de) { de.readingTokens().toList() }.forEach { token ->
                                         val term = token.readingTerm()
-                                        val action = if (term == null) Modifier else Modifier.clickable(role = Role.Button) { word(term) }
+                                        val action = if (term == null) Modifier else Modifier.clickable(role = Role.Button) {
+                                            if (timedClip != null) send(LibraryIntent.PauseClip(v.id))
+                                            word(term)
+                                        }
                                         BidiText(token, action.padding(vertical = 4.dp),
                                             color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
                                     }

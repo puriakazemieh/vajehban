@@ -12,6 +12,10 @@
     "units": 3
   },
   "advanced_practice_questions": 160,
+  "animated_dialogues": {
+    "clips": 24,
+    "timed_cues": 96
+  },
   "b1_pack": {
     "authored_exchanges": 24,
     "exchange_exercises": 120,
@@ -70,7 +74,7 @@
     "AudioSongOrPodcastUi": 43,
     "GrammarTopicUi": 65,
     "ReadingStoryUi": 39,
-    "VideoLessonUi": 6
+    "VideoLessonUi": 30
   },
   "phonetics": 12,
   "placement": 320,
