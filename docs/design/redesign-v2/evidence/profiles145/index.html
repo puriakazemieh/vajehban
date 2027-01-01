@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واژه‌بان · مقایسهٔ طرح و اجرا</title>
+<style>
+:root{color-scheme:light;--bg:#f8f9fe;--ink:#191b39;--muted:#666b83;--card:white;--accent:#5045df;--border:#dddfec}
+:root.dark{color-scheme:dark;--bg:#0d1020;--ink:#f4f4ff;--muted:#b2b8d0;--card:#1b2034;--accent:#b8aeff;--border:#39425d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Tahoma,sans-serif}
+main{max-width:1160px;margin:auto;padding:22px}
+nav,header,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font-size:23px;margin:0}
+p{margin:10px 0;color:var(--muted)}
+select,button{min-height:48px;max-width:100%;font:inherit;border-radius:14px;padding:6px 15px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+a,strong{color:var(--accent)}
+a,button,select{outline-offset:3px}
+#screen{flex:1;min-width:min(100%,260px)}
+#stage{overflow:auto;background:var(--card);padding:14px;border-radius:20px;margin:14px 0;border:1px solid var(--border);direction:ltr}
+#crop{margin:auto;overflow:hidden;width:100%;min-width:925px;aspect-ratio:1000/454}
+#sheet{width:200%;display:block;max-width:none}
+#summary{margin-top:18px}
+#status{display:inline-block;margin-inline-start:10px;font-size:14px}
+#note{color:var(--muted);font-size:14px}
+@media(max-width:640px){main{padding:14px}#stage{padding:6px}#screen{flex-basis:100%}}
+</style>
+<main>
+<header><h1>واژه‌بان · طرح و اجرای رابط</h1><strong id="counter"></strong></header>
+<p>از چپ به راست، طرح مرجع، نمای معمولی، عرض کم، مرکز نمای دسکتاپ و قلم ۱۵۰٪ را می‌بینید.</p>
+<nav aria-label="انتخاب نما">
+<select id="screen" aria-label="صفحه"></select>
+<select id="theme" aria-label="تم"><option value="light">روشن</option><option value="dark">تیره</option></select>
+<button id="prev">قبلی</button><button id="next">بعدی</button>
+</nav>
+<div id="summary" aria-live="polite"><strong id="title"></strong><span id="status"></span><div id="route"></div></div>
+<div id="stage" tabindex="0" role="region" aria-label="تصاویر قابل پیمایش">
+<div id="crop"><img id="sheet" alt=""></div>
+</div>
+<footer><a id="full" target="_blank" rel="noopener">باز کردن برگهٔ کامل در دو تم</a><span id="note"></span></footer>
+<p>خروجی آزمون Compose دسکتاپ است. تعداد تصاویر نشان‌دهندهٔ پذیرش نهایی یا تأیید عملکرد سرویس‌ها نیست. ردیف‌های ۵۱ و ۶۶ با مخزن آزمایشی اجرا شده‌اند.</p>
+</main>
+<script>
+const data = [{"name": "خانه", "route": "خانه", "status": "در انتظار پذیرش"}, {"name": "مسیر آموزش", "route": "تب Lessons", "status": "در انتظار پذیرش"}, {"name": "کتابخانه", "route": "تب Library", "status": "در انتظار پذیرش"}, {"name": "دوره‌های آموزشی", "route": "تب Courses", "status": "در انتظار پذیرش"}, {"name": "دیکشنری", "route": "تب Dictionary", "status": "در انتظار پذیرش"}, {"name": "معنی واژه", "route": "دیکشنری ← انتخاب واژه", "status": "در انتظار پذیرش"}, {"name": "جعبه لایتنر", "route": "خانه ← لایتنر", "status": "در انتظار پذیرش"}, {"name": "مرور لایتنر", "route": "لایتنر ← شروع", "status": "در انتظار پذیرش"}, {"name": "پشت کارت", "route": "لایتنر ← شروع", "status": "در انتظار پذیرش"}, {"name": "کیف لغت", "route": "خانه ← کیف", "status": "در انتظار پذیرش"}, {"name": "افزودن واژه", "route": "کیف یا لایتنر ← +", "status": "در انتظار پذیرش"}, {"name": "ورود دسته‌ای", "route": "افزودن ← گروهی", "status": "در انتظار پذیرش"}, {"name": "آزمون ترجمه", "route": "کیف ← آزمون", "status": "در انتظار پذیرش"}, {"name": "آزمون املا", "route": "کیف ← آزمون", "status": "در انتظار پذیرش"}, {"name": "آزمون شنیداری", "route": "کیف ← آزمون", "status": "در انتظار پذیرش"}, {"name": "آزمون جنسیت", "route": "کیف ← آزمون", "status": "در انتظار پذیرش"}, {"name": "نتیجه آزمون", "route": "کیف ← آزمون", "status": "در انتظار پذیرش"}, {"name": "تمرین اشتباهات", "route": "کیف ← آزمون ← نتیجه ← مرور اشتباهات", "status": "در انتظار پذیرش"}, {"name": "تمرین سریع", "route": "خانه ← تمرین", "status": "در انتظار پذیرش"}, {"name": "جمله‌سازی", "route": "خانه ← تمرین", "status": "در انتظار پذیرش"}, {"name": "تلفظ", "route": "خانه ← تمرین ← تلفظ", "status": "در انتظار پذیرش"}, {"name": "سایه‌خوانی", "route": "خانه ← تمرین ← سایه‌خوانی", "status": "در انتظار پذیرش"}, {"name": "کارت شنیداری", "route": "خانه ← تمرین ← کارت شنیداری", "status": "در انتظار پذیرش"}, {"name": "تمرین سرعتی", "route": "خانه ← تمرین ← سرعتی", "status": "در انتظار پذیرش"}, {"name": "بازی حافظه", "route": "خانه ← تمرین ← حافظه", "status": "در انتظار پذیرش"}, {"name": "تطبیق واژه‌ها", "route": "خانه ← تمرین ← تطبیق", "status": "در انتظار پذیرش"}, {"name": "دیکته", "route": "خانه ← املا", "status": "در انتظار پذیرش"}, {"name": "مطالعه کیف لغت", "route": "کیف ← مطالعه", "status": "در انتظار پذیرش"}, {"name": "واژه روز", "route": "خانه ← واژهٔ روز", "status": "در انتظار پذیرش"}, {"name": "خانواده واژه‌ها", "route": "خانه ← تمرین ← واژگان ← کارت‌های هم‌خانواده", "status": "در انتظار پذیرش"}, {"name": "گرامر", "route": "کتابخانه ← گرامر", "status": "در انتظار پذیرش"}, {"name": "حرف تعریف اسم‌ها", "route": "کتابخانه ← گرامر ← حرف تعریف", "status": "در انتظار پذیرش"}, {"name": "متن‌های خواندنی", "route": "کتابخانه ← متن‌های خواندنی", "status": "در انتظار پذیرش"}, {"name": "یک روز در برلین", "route": "کتابخانه ← متن‌های خواندنی ← برلین", "status": "در انتظار پذیرش"}, {"name": "شنیداری و آهنگ", "route": "کتابخانه ← شنیداری و آهنگ", "status": "در انتظار پذیرش"}, {"name": "در ایستگاه", "route": "کتابخانه ← شنیداری ← در ایستگاه", "status": "در انتظار پذیرش"}, {"name": "لغات کتاب‌ها", "route": "کتابخانه ← لغات کتاب‌ها", "status": "در انتظار پذیرش"}, {"name": "داستان‌های برلین", "route": "کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین", "status": "در انتظار پذیرش"}, {"name": "مطالعه فصل سوم", "route": "کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← مطالعه", "status": "در انتظار پذیرش"}, {"name": "آزمون فصل سوم", "route": "کتابخانه ← لغات کتاب‌ها ← داستان‌های برلین ← فصل سوم ← آزمون", "status": "در انتظار پذیرش"}, {"name": "ویدیوها", "route": "کتابخانه ← ویدیوها", "status": "در انتظار پذیرش"}, {"name": "سفارش در کافه", "route": "کتابخانه ← ویدیوها ← سفارش در کافه", "status": "در انتظار پذیرش"}, {"name": "یادداشت‌ها", "route": "کتابخانه ← یادداشت‌ها", "status": "در انتظار پذیرش"}, {"name": "یادداشت جدید", "route": "کتابخانه ← یادداشت‌ها ← جدید", "status": "در انتظار پذیرش"}, {"name": "گفتگوی هوشمند", "route": "کاوش ← مربی هوشمند ← هم‌صحبت ← کافه", "status": "مسدود"}, {"name": "متن‌های من", "route": "کتابخانه ← متن‌های من", "status": "در انتظار پذیرش"}, {"name": "متن‌خوان", "route": "کتابخانه ← متن‌های من ← انتخاب متن", "status": "در انتظار پذیرش"}, {"name": "موقعیت‌های روزمره", "route": "تمرین سریع ← همه ← موقعیت‌های روزمره", "status": "در انتظار پذیرش"}, {"name": "آلمانی برای سفر", "route": "دوره‌ها ← آلمانی برای سفر", "status": "در انتظار پذیرش"}, {"name": "پرداخت", "route": "دوره‌ها ← جزئیات ← بررسی خرید", "status": "مسدود"}, {"name": "خرید موفق", "route": "دوره ← بررسی خرید ← استعلام رسید از فروشگاه متصل", "status": "مسدود"}, {"name": "نقشه مهارت‌ها", "route": "کاوش ← آمار یادگیری ← نقشهٔ مهارت‌ها", "status": "در انتظار پذیرش"}, {"name": "آمار یادگیری", "route": "کاوش ← آمار یادگیری", "status": "در انتظار پذیرش"}, {"name": "لیگ و نشان‌ها", "route": "خانه ← آمار ← لیگ و نشان‌ها", "status": "مسدود"}, {"name": "خوش‌آمد", "route": "تنظیمات ← حساب من ← ورود و ثبت‌نام", "status": "در انتظار پذیرش"}, {"name": "ورود", "route": "تنظیمات ← حساب من ← ورود و ثبت‌نام ← ورود", "status": "مسدود"}, {"name": "ثبت‌نام", "route": "تنظیمات ← حساب من ← ورود و ثبت‌نام ← ساخت حساب", "status": "مسدود"}, {"name": "هدف روزانه", "route": "تنظیمات ← هدف", "status": "در انتظار پذیرش"}, {"name": "حساب من", "route": "تنظیمات ← حساب من", "status": "در انتظار پذیرش"}, {"name": "تنظیمات", "route": "خانه ← تنظیمات", "status": "در انتظار پذیرش"}, {"name": "اعلان‌ها", "route": "تنظیمات ← اعلان‌ها", "status": "در انتظار پذیرش"}, {"name": "همگام‌سازی", "route": "تنظیمات ← همگام‌سازی", "status": "مسدود"}, {"name": "پشتیبان و خروجی", "route": "تنظیمات ← پشتیبان و خروجی", "status": "در انتظار پذیرش"}, {"name": "کیف خالی", "route": "خانه ← کیف ← انتقال همه", "status": "در انتظار پذیرش"}, {"name": "پایان مرور", "route": "پایان صف مرور", "status": "در انتظار پذیرش"}, {"name": "پرداخت ناموفق", "route": "دوره ← بررسی خرید ← استعلام رسید از فروشگاه متصل", "status": "مسدود"}, {"name": "کاوش در واژه‌بان", "route": "خانه ← قطب‌نما", "status": "در انتظار پذیرش"}, {"name": "ظاهر برنامه", "route": "تنظیمات ← ظاهر", "status": "در انتظار پذیرش"}, {"name": "دسترس‌پذیری", "route": "تنظیمات ← دسترس‌پذیری", "status": "در انتظار پذیرش"}, {"name": "تعیین سطح", "route": "آموزش ← تعیین سطح", "status": "در انتظار پذیرش"}, {"name": "تعیین سطح تطبیقی", "route": "تب Lessons", "status": "مسدود"}, {"name": "نتیجه تعیین سطح", "route": "آموزش ← تعیین سطح ← پایان", "status": "در انتظار پذیرش"}, {"name": "هدف یادگیری", "route": "آموزش ← هدف یادگیری", "status": "در انتظار پذیرش"}, {"name": "برنامه این هفته", "route": "آموزش ← برنامه این هفته", "status": "در انتظار پذیرش"}, {"name": "الفبا و آواها", "route": "آموزش ← الفبا و آوا", "status": "در انتظار پذیرش"}, {"name": "سرفصل‌های آلمانی", "route": "آموزش ← سرفصل‌ها", "status": "در انتظار پذیرش"}, {"name": "آزمون‌های رسمی", "route": "آموزش ← آزمون‌ها", "status": "در انتظار پذیرش"}, {"name": "شبیه‌ساز گوته", "route": "آموزش ← آزمون‌ها ← گوته B1", "status": "در انتظار پذیرش"}, {"name": "خواندن گوته B1", "route": "آموزش ← گوته B1 ← شروع", "status": "در انتظار پذیرش"}, {"name": "کارنامه آزمون", "route": "آموزش ← گوته B1 ← پایان", "status": "در انتظار پذیرش"}, {"name": "مربی هوشمند", "route": "کاوش ← مربی هوشمند", "status": "در انتظار پذیرش"}, {"name": "مکالمه در شهرداری", "route": "کاوش ← مربی هوشمند ← هم‌صحبت", "status": "مسدود"}, {"name": "مربی نگارش", "route": "کاوش ← مربی هوشمند ← نگارش", "status": "مسدود"}, {"name": "اصلاح نگارش", "route": "کتابخانه ← مربی", "status": "مسدود"}, {"name": "تحلیل جمله", "route": "کاوش ← مربی هوشمند ← تحلیل جمله", "status": "مسدود"}, {"name": "ارزیابی تلفظ", "route": "کاوش ← مربی هوشمند ← مربی تلفظ", "status": "مسدود"}, {"name": "قصه‌ساز", "route": "کاوش ← مربی هوشمند ← قصه‌ساز", "status": "مسدود"}, {"name": "سفر آخر هفته", "route": "کاوش ← مربی ← قصه‌ساز ← داستان آفلاین", "status": "مسدود"}, {"name": "تصویر ذهنی", "route": "مربی ← تحلیل جمله ← تصویر ذهنی", "status": "مسدود"}, {"name": "چالش گفتاری", "route": "کاوش ← مربی ← گفت‌وگو ← چالش گفتاری", "status": "مسدود"}, {"name": "مرور هوشمند", "route": "لایتنر ← سه‌نقطه ← مرور هوشمند", "status": "در انتظار پذیرش"}, {"name": "ارزیابی یادآوری", "route": "لایتنر ← سه‌نقطه ← هوشمند ← ذخیره و شروع ← برگرداندن کارت", "status": "در انتظار پذیرش"}, {"name": "مدیریت کارت‌ها", "route": "لایتنر ← سه‌نقطه ← مدیریت کارت‌ها", "status": "در انتظار پذیرش"}, {"name": "مرور شبانه", "route": "لایتنر ← سه‌نقطه ← شبانه", "status": "در انتظار پذیرش"}, {"name": "مرور بدون لمس", "route": "لایتنر ← سه‌نقطه ← هندزفری", "status": "در انتظار پذیرش"}, {"name": "یادآوری معکوس", "route": "لایتنر ← سه‌نقطه ← یادآوری معکوس", "status": "در انتظار پذیرش"}, {"name": "صرف فعل", "route": "جزئیات فعل ← سه‌نقطه ← صرف", "status": "در انتظار پذیرش"}, {"name": "واژه‌های مرکب", "route": "جست‌وجوی واژهٔ مرکب", "status": "در انتظار پذیرش"}, {"name": "معنی در بافت", "route": "جزئیات ← سه‌نقطه ← معنی در بافت", "status": "در انتظار پذیرش"}, {"name": "حروف اضافه", "route": "تمرین سریع ← گرامر", "status": "در انتظار پذیرش"}, {"name": "حالت‌های دستوری", "route": "تمرین سریع ← گرامر", "status": "در انتظار پذیرش"}, {"name": "هم‌آیندها", "route": "تمرین سریع ← گرامر", "status": "در انتظار پذیرش"}, {"name": "اعداد و تاریخ", "route": "تمرین سریع ← بازی‌ها", "status": "در انتظار پذیرش"}, {"name": "تصویر و واژه", "route": "تمرین سریع ← بازی‌ها", "status": "در انتظار پذیرش"}, {"name": "جای خالی", "route": "تمرین سریع ← گرامر", "status": "در انتظار پذیرش"}, {"name": "گوش کن و بچین", "route": "تمرین سریع ← صدا", "status": "در انتظار پذیرش"}, {"name": "جمله روز", "route": "تمرین سریع ← روزمره", "status": "در انتظار پذیرش"}, {"name": "بسته‌های مهاجرت", "route": "تمرین سریع ← همه ← بسته‌های مهاجرت", "status": "در انتظار پذیرش"}, {"name": "رسانه‌های من", "route": "کتابخانه ← رسانه‌های من", "status": "در انتظار پذیرش"}, {"name": "اخبار آهسته", "route": "کتابخانه ← رسانه‌های من ← اخبار", "status": "در انتظار پذیرش"}, {"name": "پادکست روزانه", "route": "کتابخانه ← رسانه‌های من ← پادکست", "status": "در انتظار پذیرش"}, {"name": "خواندن هم‌زمان", "route": "کتابخانه ← رسانه‌های من ← خواندن هم‌زمان ← انتخاب متن", "status": "در انتظار پذیرش"}, {"name": "وارد کردن کتاب", "route": "کتابخانه ← رسانه‌های من ← وارد کردن کتاب", "status": "در انتظار پذیرش"}, {"name": "اسکن متن", "route": "کاوش ← مربی هوشمند ← اسکنر", "status": "مسدود"}, {"name": "یادداشت هوشمند", "route": "کتابخانه ← یادداشت‌ها ← پیش‌نمایش کارت‌ها", "status": "در انتظار پذیرش"}, {"name": "دانلودها", "route": "کتابخانه ← رسانه‌های من ← دانلودها", "status": "در انتظار پذیرش"}, {"name": "همراه کتاب درسی", "route": "کتابخانه ← لغات کتاب‌ها ← همراه کتاب درسی", "status": "در انتظار پذیرش"}, {"name": "ورود کارت‌های آنکی", "route": "خانه ← کاوش ← ورود کارت‌های آنکی", "status": "در انتظار پذیرش"}, {"name": "اشتراک حرفه‌ای", "route": "دوره‌ها ← اشتراک حرفه‌ای", "status": "مسدود"}, {"name": "کلاس زنده", "route": "دوره‌ها ← کلاس زنده", "status": "مسدود"}, {"name": "مأموریت‌های روزانه", "route": "کاوش ← آمار یادگیری ← مأموریت‌ها", "status": "در انتظار پذیرش"}, {"name": "فروشگاه سکه", "route": "کاوش ← آمار یادگیری ← فروشگاه سکه", "status": "در انتظار پذیرش"}, {"name": "تقویم یادگیری", "route": "کاوش ← آمار یادگیری ← تقویم", "status": "در انتظار پذیرش"}, {"name": "گزارش هفتگی", "route": "کاوش ← آمار یادگیری ← گزارش هفتگی", "status": "در انتظار پذیرش"}, {"name": "چالش دوستانه", "route": "خانه ← آمار ← چالش دوستانه", "status": "مسدود"}, {"name": "ساخت چالش", "route": "خانه ← آمار ← چالش دوستانه ← ساخت چالش", "status": "مسدود"}, {"name": "تالار رفع اشکال", "route": "خانه ← آمار ← تالار تصحیح", "status": "مسدود"}, {"name": "تصحیح همتا", "route": "خانه ← آمار ← تالار تصحیح", "status": "مسدود"}, {"name": "ابزارک صفحه اصلی", "route": "خانه ← کاوش ← ابزارک صفحه اصلی", "status": "در انتظار پذیرش"}, {"name": "افزودن سریع", "route": "کاوش ← افزودن سریع یا پردازش متن Android", "status": "در انتظار پذیرش"}, {"name": "حریم خصوصی", "route": "تنظیمات ← حریم خصوصی", "status": "در انتظار پذیرش"}, {"name": "بازیابی حساب", "route": "کاوش ← خوش‌آمدگویی و حساب ← ورود ← بازیابی", "status": "مسدود"}];
+const byId = id => document.getElementById(id);
+const fa = n => n.toLocaleString('fa-IR');
+const screenMenu = byId('screen'), theme = byId('theme');
+data.forEach((row,i)=>screenMenu.add(new Option(fa(i+1)+' · '+row.name,i)));
+function go(i){
+  history.pushState(null,'','#'+(i+1)+'-'+theme.value);
+  render();
+}
+function render(){
+  const [page, mode] = location.hash.slice(1).split('-');
+  const i = Math.max(0,Math.min(data.length-1,(parseInt(page,10)||1)-1));
+  const dark = mode === 'dark';
+  theme.value = dark?'dark':'light';
+  document.documentElement.classList.toggle('dark',dark);
+  screenMenu.value = i;
+  byId('counter').textContent = fa(i+1)+' از '+fa(data.length);
+  byId('title').textContent = data[i].name;
+  byId('route').textContent = data[i].route;
+  byId('status').textContent = data[i].status;
+  byId('note').textContent = [50,65].includes(i)?'رابط آزمایشی بدون تراکنش واقعی':'';
+  byId('prev').disabled = i===0;
+  byId('next').disabled = i===data.length-1;
+  const sheet = byId('sheet');
+  sheet.src = byId('full').href = String(i-i%3+1).padStart(3,'0')+'.jpg';
+  sheet.alt = 'مقایسهٔ '+data[i].name+' در تم '+(dark?'تیره':'روشن');
+  sheet.style.transform = 'translate('+(dark?-50:0)+'%, '+(-100*(i%3)/3)+'%)';
+  byId('stage').scrollLeft = 0;
+}
+byId('prev').onclick = ()=>go(screenMenu.selectedIndex-1);
+byId('next').onclick = ()=>go(screenMenu.selectedIndex+1);
+theme.onchange = screenMenu.onchange = ()=>go(screenMenu.selectedIndex);
+window.addEventListener('hashchange',render);
+render();
+</script>
+</html>

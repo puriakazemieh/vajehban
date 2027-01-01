@@ -66,6 +66,24 @@ def check_captures(directory, viewport="reference"):
     print(f"Distinct PNG files {len(seen)}, including UI-only receipt fixtures")
 
 
+def check_design_system():
+    main = DESIGN.parents[2] / "core/designsystem/src/commonMain"
+    colors = (main / "kotlin/com/kazemieh/vajehban/designsystem/theme/VajehbanColors.kt").read_text()
+    tokens = json.loads((DESIGN / "tokens.json").read_text())
+    require(len(tokens) == 23, "Expected 23 v2 semantic colors")
+    for theme in ("Light", "Dark"):
+        palette = colors.split(f"val {theme}VajehbanColors = VajehbanColorPalette(", 1)[-1].split("\n)", 1)[0]
+        actual = dict(re.findall(r"(?m)^\s*(\w+)\s*=\s*Color\(0xFF([0-9A-Fa-f]{6})\)", palette))
+        for name, pair in tokens.items():
+            require("#" + actual.get(name, "").upper() == pair[theme].upper(),
+                    f"{theme} palette differs from handoff for {name}")
+    for i in range(11):
+        original = DESIGN / (f"generated-{i}.png" if i else "generated.png")
+        packaged = main / f"composeResources/drawable/vb_scene_{i + 1:02}.png"
+        require(original.read_bytes() == packaged.read_bytes(), f"Incorrect artwork for {packaged.name}")
+    print(f"Matched {len(tokens)} colors in each theme and 11 illustrations")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--require-accepted", action="store_true",
@@ -75,6 +93,7 @@ def main():
     parser.add_argument("--viewport", choices=VIEWPORTS, default="reference",
                         help="Match -PredesignViewport on the Gradle test task.")
     args = parser.parse_args()
+    check_design_system()
     tracker = (DESIGN / "IMPLEMENTATION_STATUS.md").read_text(encoding="utf-8")
     reference = rows((DESIGN / "SCREENS.md").read_text(encoding="utf-8"))
     status = rows(tracker)

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>واژه‌بان · مقایسهٔ طرح و اجرا</title>
+<style>
+:root{color-scheme:light;--bg:#f8f9fe;--ink:#191b39;--muted:#666b83;--card:white;--accent:#5045df;--border:#dddfec}
+:root.dark{color-scheme:dark;--bg:#0d1020;--ink:#f4f4ff;--muted:#b2b8d0;--card:#1b2034;--accent:#b8aeff;--border:#39425d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 Tahoma,sans-serif}
+main{max-width:1160px;margin:auto;padding:22px}
+nav,header,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font-size:23px;margin:0}
+p{margin:10px 0;color:var(--muted)}
+select,button{min-height:48px;max-width:100%;font:inherit;border-radius:14px;padding:6px 15px;border:1px solid var(--border);background:var(--card);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+a,strong{color:var(--accent)}
+a,button,select{outline-offset:3px}
+#screen{flex:1;min-width:min(100%,260px)}
+#stage{overflow:auto;background:var(--card);padding:14px;border-radius:20px;margin:14px 0;border:1px solid var(--border);direction:ltr}
+#crop{margin:auto;overflow:hidden;width:100%;min-width:925px;aspect-ratio:1000/454}
+#sheet{width:200%;display:block;max-width:none}
+#summary{margin-top:18px}
+#status{display:inline-block;margin-inline-start:10px;font-size:14px}
+#note{color:var(--muted);font-size:14px}
+@media(max-width:640px){main{padding:14px}#stage{padding:6px}#screen{flex-basis:100%}}
+</style>
+<main>
+<header><h1>واژه‌بان · طرح و اجرای رابط</h1><strong id="counter"></strong></header>
+<p>از چپ به راست، طرح مرجع، نمای معمولی، عرض کم، مرکز نمای دسکتاپ و قلم ۱۵۰٪ را می‌بینید.</p>
+<nav aria-label="انتخاب نما">
+<select id="screen" aria-label="صفحه"></select>
+<select id="theme" aria-label="تم"><option value="light">روشن</option><option value="dark">تیره</option></select>
+<button id="prev">قبلی</button><button id="next">بعدی</button>
+</nav>
+<div id="summary" aria-live="polite"><strong id="title"></strong><span id="status"></span><div id="route"></div></div>
+<div id="stage" tabindex="0" role="region" aria-label="تصاویر قابل پیمایش">
+<div id="crop"><img id="sheet" alt=""></div>
+</div>
+<footer><a id="full" target="_blank" rel="noopener">باز کردن برگهٔ کامل در دو تم</a><span id="note"></span></footer>
+<p>خروجی آزمون Compose دسکتاپ است. تعداد تصاویر نشان‌دهندهٔ پذیرش نهایی یا تأیید عملکرد سرویس‌ها نیست. ردیف‌های ۵۱ و ۶۶ با مخزن آزمایشی اجرا شده‌اند.</p>
+</main>
+<script>
+const data = __DESIGN_ROWS__;
+const byId = id => document.getElementById(id);
+const fa = n => n.toLocaleString('fa-IR');
+const screenMenu = byId('screen'), theme = byId('theme');
+data.forEach((row,i)=>screenMenu.add(new Option(fa(i+1)+' · '+row.name,i)));
+function go(i){
+  history.pushState(null,'','#'+(i+1)+'-'+theme.value);
+  render();
+}
+function render(){
+  const [page, mode] = location.hash.slice(1).split('-');
+  const i = Math.max(0,Math.min(data.length-1,(parseInt(page,10)||1)-1));
+  const dark = mode === 'dark';
+  theme.value = dark?'dark':'light';
+  document.documentElement.classList.toggle('dark',dark);
+  screenMenu.value = i;
+  byId('counter').textContent = fa(i+1)+' از '+fa(data.length);
+  byId('title').textContent = data[i].name;
+  byId('route').textContent = data[i].route;
+  byId('status').textContent = data[i].status;
+  byId('note').textContent = [50,65].includes(i)?'رابط آزمایشی بدون تراکنش واقعی':'';
+  byId('prev').disabled = i===0;
+  byId('next').disabled = i===data.length-1;
+  const sheet = byId('sheet');
+  sheet.src = byId('full').href = String(i-i%3+1).padStart(3,'0')+'.jpg';
+  sheet.alt = 'مقایسهٔ '+data[i].name+' در تم '+(dark?'تیره':'روشن');
+  sheet.style.transform = 'translate('+(dark?-50:0)+'%, '+(-100*(i%3)/3)+'%)';
+  byId('stage').scrollLeft = 0;
+}
+byId('prev').onclick = ()=>go(screenMenu.selectedIndex-1);
+byId('next').onclick = ()=>go(screenMenu.selectedIndex+1);
+theme.onchange = screenMenu.onchange = ()=>go(screenMenu.selectedIndex);
+window.addEventListener('hashchange',render);
+render();
+</script>
+</html>

@@ -4,13 +4,14 @@ Requires Pillow and Poppler's pdftoppm. Each input directory is the app-home
 folder copied after a successful test run, including its viewport.txt.
 """
 import argparse
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageDraw, ImageOps
 
-from check_redesign import CAPTURES, COUNT, DESIGN, VIEWPORTS, check_captures, require
+from check_redesign import CAPTURES, COUNT, DESIGN, VIEWPORTS, check_captures, require, rows
 
 
 def render_row(sheet, offset, index, inputs, work):
@@ -40,6 +41,19 @@ def render_row(sheet, offset, index, inputs, work):
                 sheet.paste(ImageOps.contain(preview, (195, 422)), (left + 2, top + 25))
 
 
+def write_gallery(output):
+    tracker = rows((DESIGN / "IMPLEMENTATION_STATUS.md").read_text(encoding="utf-8"))
+    require(len(tracker) == COUNT, "Incomplete tracker")
+    items = []
+    for row in tracker:
+        status = "مسدود" if "مسدود" in row[6:8] else (
+            "پذیرفته" if row[6:8] == ["پذیرفته"] * 2 else "در انتظار پذیرش")
+        items.append(dict(name=row[1], route=row[5], status=status))
+    template = Path(__file__).with_name("redesign_gallery.html").read_text(encoding="utf-8")
+    data = json.dumps(items, ensure_ascii=False).replace("<", r"\u003c")
+    (output / "index.html").write_text(template.replace("__DESIGN_ROWS__", data), encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for viewport in VIEWPORTS:
@@ -62,6 +76,7 @@ def main():
             for offset in range(min(3, COUNT - start)):
                 render_row(sheet, offset, start + offset, inputs, work)
             sheet.save(output / f"{start + 1:03}.jpg", quality=89, optimize=True)
+        write_gallery(output)
         output.rename(args.output)
 
 
