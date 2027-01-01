@@ -229,7 +229,15 @@ class LibraryViewModel(
             LibraryIntent.ToggleAudioOptions -> _state.update { it.copy(audioOptions = !it.audioOptions) }
             LibraryIntent.ListeningExercise -> _state.update { it.copy(listeningExercise = !it.listeningExercise) }
             is LibraryIntent.SetLevel -> _state.update { it.copy(level = intent.value) }
-            is LibraryIntent.Line -> _state.update { it.copy(currentLine = intent.index, endLine = null) }
+            is LibraryIntent.Line -> {
+                val current = state.value
+                val parallel = current.selectedStory?.takeIf { current.fromMedia && it.id >= 0 }
+                if (parallel != null) {
+                    if (intent.index !in parallel.paragraphs.indices) return
+                    preferences.saveReaderSection(parallel.id, intent.index)
+                }
+                _state.update { it.copy(currentLine = intent.index, endLine = null) }
+            }
             is LibraryIntent.MarkEnd -> _state.update { it.markListeningEnd(intent.index) }
             LibraryIntent.OpenPersonal -> _state.update {
                 it.copy(activeCategory = LibraryCategory.READING, personalOnly = true, fromMedia = false,
@@ -280,8 +288,13 @@ class LibraryViewModel(
             is LibraryIntent.SavePosition -> preferences.saveReaderPosition(intent.id, intent.offset)
             is LibraryIntent.OpenStory -> {
                 val position = preferences.readerPosition(intent.story.id)
-                val section = if (intent.story.id < 0) preferences.readerSection(intent.story.id)
-                    .coerceAtMost(intent.story.sections().lastIndex.coerceAtLeast(0)) else 0
+                val section = when {
+                    intent.story.id < 0 -> preferences.readerSection(intent.story.id)
+                        .coerceIn(0, intent.story.sections().lastIndex.coerceAtLeast(0))
+                    state.value.fromMedia -> preferences.readerSection(intent.story.id)
+                        .coerceIn(0, intent.story.paragraphs.lastIndex.coerceAtLeast(0))
+                    else -> 0
+                }
                 _state.update { it.copy(selectedStory = intent.story, masteryFailed = false, wordIndex = null, wordRevealed = false, readerOffset = position, currentLine = section) }
             }
             LibraryIntent.ToggleBilingual -> _state.update { it.copy(bilingualParallel = !it.bilingualParallel) }

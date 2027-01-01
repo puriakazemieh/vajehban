@@ -156,6 +156,7 @@ fun LibraryScreen(
                                                 LexemeStatus.SEEN -> colors.lexemeSeenBg
                                                 LexemeStatus.LEARNING -> colors.lexemeLearningBg
                                                 LexemeStatus.KNOWN -> Color.Transparent
+                                                LexemeStatus.DIFFICULT -> colors.amber
                                             }
                                             Box(
                                                 modifier = Modifier

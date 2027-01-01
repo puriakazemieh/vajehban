@@ -86,19 +86,28 @@ internal fun ParallelReaderScreen(
                             Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_voice_entry, term), tint = c.brand)
                         }
                     }
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup(),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        LexemeStatus.entries.forEach { value ->
+                    FlowRow(Modifier.fillMaxWidth().selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        listOf(LexemeStatus.NEW, LexemeStatus.DIFFICULT, LexemeStatus.LEARNING,
+                            LexemeStatus.KNOWN, LexemeStatus.SEEN).forEach { value ->
                             val active = status == value
                             val title = when (value) {
                                 LexemeStatus.NEW -> Res.string.z91_new
                                 LexemeStatus.SEEN -> Res.string.parallel_seen
                                 LexemeStatus.LEARNING -> Res.string.parallel_learning
                                 LexemeStatus.KNOWN -> Res.string.parallel_known
+                                LexemeStatus.DIFFICULT -> Res.string.parallel_difficult
                             }
                             val label = stringResource(title)
                             Text(label, Modifier.clip(RoundedCornerShape(13.dp))
-                                .background(if (active) c.primary else c.lavender)
+                                .background(when {
+                                    active -> c.primary
+                                    value == LexemeStatus.NEW -> c.danger
+                                    value == LexemeStatus.DIFFICULT -> c.amber
+                                    value == LexemeStatus.KNOWN -> c.mint
+                                    else -> c.lavender
+                                })
                                 .selectable(active, role = Role.RadioButton) {
                                     send(LibraryIntent.SetMastery(entry.lemma, value))
                                 }.semantics { contentDescription = "$term $label" }.padding(horizontal = 13.dp, vertical = 13.dp),

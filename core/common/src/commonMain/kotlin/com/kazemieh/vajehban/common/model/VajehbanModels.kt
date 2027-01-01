@@ -47,6 +47,7 @@ enum class LexemeStatus(val level: Int) {
     SEEN(1),
     LEARNING(2),
     KNOWN(3),
+    DIFFICULT(4),
 }
 
 @Serializable

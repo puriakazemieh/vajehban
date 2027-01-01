@@ -954,10 +954,27 @@ class NavigationUiTest {
             onNodeWithText("سپس پیاده", substring = true).assertDoesNotExist()
             onNodeWithContentDescription("نمایش ترجمه").performClick()
             onNodeWithText("سپس پیاده", substring = true).assertExists()
+            val difficultWord = "die Bibliothek دشوار"
+            onNodeWithContentDescription(difficultWord).performScrollTo().performClick()
+            waitUntil(timeoutMillis = 8000) {
+                onAllNodes(hasContentDescription(difficultWord) and isSelected()).fetchSemanticsNodes().size == 1
+            }
             captureThemes("parallel")
+            DriverManager.getConnection("jdbc:sqlite:${home.resolve(".vajehban/vajehban_user.db").absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    sql.executeQuery("SELECT status FROM known_lexeme WHERE lemma = 'bibliothek'").use {
+                        assertTrue(it.next())
+                        assertEquals(4, it.getInt(1))
+                    }
+                }
+            }
             onNodeWithContentDescription("بخش بعد").performClick().assertIsNotEnabled()
             onNodeWithContentDescription("بخش قبل").performClick()
             awaitText("بخش ۲ از ۳")
+            escape()
+            mediaItem("یک روز در برلین")
+            awaitText("بخش ۲ از ۳")
+            onNodeWithContentDescription(difficultWord).performScrollTo().assertIsSelected()
             escape()
             escape()
             mediaItem("وارد کردن کتاب")
