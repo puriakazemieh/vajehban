@@ -9,7 +9,18 @@ class PlacementSessionTest {
     @Test
     fun placementKeepsTheCorrectTextAndBalancesPositions() {
         val originals = placementBank.associateBy { it.prompt }
-        assertEquals(24, originals.size)
+        assertEquals(44, originals.size)
+        assertEquals(44, placementBank.size)
+        for (level in listOf("A1", "A2", "B1", "B2")) {
+            for (skill in PlacementSkill.entries) {
+                val questions = placementBank.filter { it.tipFa == level && it.skill == skill }
+                assertEquals(true, questions.size >= 2)
+                for (question in questions) {
+                    assertEquals(4, question.options.distinct().size)
+                    assertEquals(skill == PlacementSkill.Listening, !question.audioDe.isNullOrBlank())
+                }
+            }
+        }
         repeat(1 shl skillOrder.size) { mask ->
             val random = Random(mask)
             var pool = placementSession(random)
