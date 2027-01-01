@@ -14,6 +14,10 @@
 
 شش واحد پایانی به آموزش اضافه شدند و فهرست B1 به ده واحد رسید. خواندنی «صورت‌جلسهٔ هماهنگی» از واحد دهم باز شد و بازگشت به فیلتر B1 در آزمون JVM بررسی شد. [روشن](../../content/evidence/Light-b1PlanningReading.png) · [تیره](../../content/evidence/Dark-b1PlanningReading.png)
 
+### عبارت‌های شغلی در ردیف ۴۸
+
+در هر هشت بسته، زبان‌آموز بین واژه‌ها و ۳۰ عبارت مربوط به موقعیت جابه‌جا می‌شود. عبارت‌ها از جست‌وجو، خوانش و تمرین گزینه‌ای در دسترس‌اند. باز شدن عبارت‌های انبار و لجستیک و شروع تمرین در آزمون UI بررسی شدند. [روشن](../../content/evidence/Light-workplacePhrases.png) · [تیره](../../content/evidence/Dark-workplacePhrases.png)
+
 ### مسیر C2 در ردیف‌های ۲ و ۳۳
 
 مسیر C2 به ۵۰ درس در ده واحد رسید. آزمون رابط، ورود به خواندنی پروندهٔ نهایی و بازگشت به فیلتر C2 را در هر دو تم بررسی کرد. [روشن](../../content/evidence/Light-c2FinalReportReading.png) · [تیره](../../content/evidence/Dark-c2FinalReportReading.png)

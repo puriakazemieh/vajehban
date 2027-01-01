@@ -56,6 +56,7 @@ def inventory():
     advanced_questions = sum(sum(line.count("|") in (4, 5) for line in read(lessons, f"AdvancedPractice{level}").splitlines())
                              for level in ("C1", "C2"))
     workplace = read("feature-share/practice", "WorkplacePacks")
+    workplace_phrases = read("feature-share/practice", "WorkplacePhrases")
     regional = read("feature-share/practice", "RegionalPacks").split('"""')[1]
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
@@ -148,7 +149,9 @@ def inventory():
                                              re.findall(r"chapterStarts = listOf\(([^)]+)\)", chapter_readings))},
         "grammar_levels": Counter(re.findall(r'GrammarTopicUi\(\s*\d+L?,\s*"([^"]+)"', library)),
         "regional": {"packs": regional.count("@"), "terms": sum(line.count("|") == 2 for line in regional.splitlines())},
-        "workplace": {"packs": workplace.count("SituationPack("), "terms": workplace.count("Triple(")},
+        "workplace": {"packs": workplace.count("SituationPack("), "terms": workplace.count("Triple("),
+                      "phrases": sum(line.count("|") == 1 for line in workplace_phrases.splitlines()
+                                     if "line.split" not in line)},
         "a1_grammar_questions": a1_grammar_questions,
         **{f"{level.lower()}_grammar_questions": count for level, count in grammar_bank_questions.items()},
         "gap_questions": len(re.findall(r"(?m)^\s+gap\(", practice)),

@@ -36,6 +36,7 @@ data class PracticeDrillState(
     val packSearch: Boolean = false,
     val packLevel: String? = null,
     val expanded: String? = null,
+    val showPackPhrases: Boolean = false,
     val sentenceDraft: String = "",
     val sourceWords: List<Triple<String, String, String?>> = emptyList(),
     val wordPrompt: String = "",
@@ -105,6 +106,7 @@ sealed interface PracticeIntent {
     data class FilterPacks(val level: String?) : PracticeIntent
     data class FindPack(val query: String) : PracticeIntent
     data class ExpandPack(val id: String) : PracticeIntent
+    data object TogglePackPhrases : PracticeIntent
     data class DailyDraft(val value: String) : PracticeIntent
     data class DrillWords(val words: List<Triple<String, String, String?>>, val prompt: String) : PracticeIntent
     data object CheckOption : PracticeIntent
@@ -181,7 +183,10 @@ class PracticeViewModel(
             }
             is PracticeIntent.FilterPacks -> _state.update { it.copy(packLevel = intent.level, expanded = null) }
             is PracticeIntent.FindPack -> _state.update { it.copy(search = intent.query) }
-            is PracticeIntent.ExpandPack -> _state.update { it.copy(expanded = intent.id.takeUnless { id -> id == it.expanded }) }
+            is PracticeIntent.ExpandPack -> _state.update {
+                it.copy(expanded = intent.id.takeUnless { id -> id == it.expanded }, showPackPhrases = false)
+            }
+            PracticeIntent.TogglePackPhrases -> _state.update { it.copy(showPackPhrases = !it.showPackPhrases) }
             is PracticeIntent.DailyDraft -> _state.update { it.copy(sentenceDraft = intent.value) }
             is PracticeIntent.DrillWords -> drillWords(intent.words, intent.prompt)
             PracticeIntent.CheckOption -> _state.value.selectedOpt?.let(::handleOption)

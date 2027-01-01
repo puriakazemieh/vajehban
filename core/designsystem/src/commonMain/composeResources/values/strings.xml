@@ -1227,6 +1227,9 @@
     <string name="syllabus_c2">تسلط پیشرفته</string>
     <string name="parallel_difficult">دشوار</string>
     <string name="work_packs">موقعیت‌های شغلی</string>
+    <string name="work_show_phrases">نمایش %1$s عبارت</string>
+    <string name="work_show_words">نمایش واژه‌های بسته</string>
+    <string name="work_drill_phrases">تمرین عبارت‌های بسته</string>
     <string name="work_packs_hint">یک موقعیت شغلی را انتخاب کن و عبارت‌های کاربردی آن را تمرین کن.</string>
     <string name="pack_menu">گزینه‌های موقعیت‌ها</string>
     <string name="pack_immigration_title">اداره مهاجرت</string>

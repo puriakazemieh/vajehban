@@ -424,7 +424,17 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                         Modifier.size(18.dp), tint = colors.muted)
                                 }
                                 if (pack.id == state.expanded) {
-                                    pack.words.forEach { (de, fa, article) ->
+                                    val showPhrases = pack.phrases.isNotEmpty() && state.showPackPhrases
+                                    val terms = if (showPhrases) pack.phrases else pack.words
+                                    if (pack.phrases.isNotEmpty()) {
+                                        VajehbanSecondaryButton(
+                                            text = if (showPhrases) stringResource(Res.string.work_show_words)
+                                                else stringResource(Res.string.work_show_phrases, pack.phrases.size.toFa()),
+                                            onClick = { viewModel.onIntent(PracticeIntent.TogglePackPhrases) },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                    terms.forEach { (de, fa, article) ->
                                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                             val german = listOfNotNull(article, de).joinToString(" ")
@@ -454,16 +464,21 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                             }
                                         }
                                     }
-                                    if (state.failedPack == pack.id) Text(stringResource(Res.string.pack_error), color = colors.error)
-                                    VajehbanSecondaryButton(stringResource(when {
-                                        pack.id in state.savedPacks -> Res.string.pack_saved
-                                        state.savingPack == pack.id -> Res.string.d41_saving
-                                        else -> Res.string.dr9_add
-                                    }), { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) }, Modifier.fillMaxWidth(),
-                                        enabled = state.savingPack == null && pack.id !in state.savedPacks, height = 54.dp)
-                                    Spacer(Modifier.height(8.dp))
-                                    VajehbanPrimaryButton(stringResource(Res.string.dr9_pack),
-                                        { viewModel.onIntent(PracticeIntent.DrillWords(pack.words, prompt)) }, Modifier.fillMaxWidth())
+                                    if (!showPhrases) {
+                                        if (state.failedPack == pack.id) Text(stringResource(Res.string.pack_error), color = colors.error)
+                                        VajehbanSecondaryButton(stringResource(when {
+                                            pack.id in state.savedPacks -> Res.string.pack_saved
+                                            state.savingPack == pack.id -> Res.string.d41_saving
+                                            else -> Res.string.dr9_add
+                                        }), { viewModel.onIntent(PracticeIntent.AddPackToBag(pack)) }, Modifier.fillMaxWidth(),
+                                            enabled = state.savingPack == null && pack.id !in state.savedPacks, height = 54.dp)
+                                        Spacer(Modifier.height(8.dp))
+                                    }
+                                    VajehbanPrimaryButton(
+                                        stringResource(if (showPhrases) Res.string.work_drill_phrases else Res.string.dr9_pack),
+                                        { viewModel.onIntent(PracticeIntent.DrillWords(terms, prompt)) },
+                                        Modifier.fillMaxWidth(),
+                                    )
                                 }
                             }
                         }

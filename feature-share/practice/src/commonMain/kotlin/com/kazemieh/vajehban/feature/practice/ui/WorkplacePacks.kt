@@ -57,4 +57,4 @@ internal val workplacePacks = listOf(
         Triple("Zwischenprüfung", "آزمون میان‌دوره", "die"),
         Triple("Ausbildungsnachweis", "گواهی یا گزارش آموزش حرفه‌ای", "der"),
     ), summary = "ثبت کارآموزی و گفت‌وگو با مربی"),
-)
+).map { pack -> pack.copy(phrases = workplacePhrases.getValue(pack.id)) }

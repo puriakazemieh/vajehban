@@ -1947,7 +1947,10 @@ class NavigationUiTest {
                     assertEquals(5, savedLogistics())
                 }
             }
-            onNodeWithText("تمرین واژه‌های بسته").performScrollTo().performClick()
+            onNodeWithText("نمایش ۳۰ عبارت").performScrollTo().performClick()
+            onNodeWithText("die Lieferung annehmen", substring = true).performScrollTo().assertIsDisplayed()
+            captureThemes("workplacePhrases")
+            onNodeWithText("تمرین عبارت‌های بسته").performScrollTo().performClick()
             awaitText("معنی درست را انتخاب کن")
         }
         // A separate session keeps workshop XP and progress out of the review fixtures.

@@ -26,6 +26,7 @@ data class SituationPack(
     val words: List<Triple<String, String, String?>>,
     val summary: String? = null,
     val comparisonForms: Map<String, String> = emptyMap(),
+    val phrases: List<Triple<String, String, String?>> = emptyList(),
 )
 
 // Suggested practice bands for these sets, not official CEFR classifications.
@@ -84,6 +85,7 @@ internal fun situationList(
             (query.isEmpty() || matches(pack.title) || pack.summary?.let(::matches) == true ||
                 (daily && dailyTopics[pack.id]?.let { (title, topic) -> matches(title) || matches(topic) } == true) ||
                 pack.words.any { matches(it.first) || matches(it.second) } ||
+                pack.phrases.any { matches(it.first) || matches(it.second) } ||
                 pack.comparisonForms.values.any(::matches))
     }
 }
