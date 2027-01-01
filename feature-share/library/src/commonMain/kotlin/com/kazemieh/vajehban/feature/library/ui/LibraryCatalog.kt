@@ -207,7 +207,7 @@ object LibraryCatalog {
             listOf("Ich habe Brot gekauft." to "نان خریدم.", "Wir haben viel gelesen." to "زیاد مطالعه کردیم."),
             "participle",
         ),
-    ) + a1Grammar + a2WeekendGrammar + a2MovingGrammar + b1BiographyGrammar + b2MeetingGrammar + advancedGrammar).sortedBy { topic -> foundations.indexOf(topic.id).takeIf { it >= 0 } ?: foundations.size }
+    ) + a1Grammar + a2WeekendGrammar + a2MovingGrammar + b1BiographyGrammar + b2MeetingGrammar + advancedGrammar + workshopGrammar).sortedBy { topic -> foundations.indexOf(topic.id).takeIf { it >= 0 } ?: foundations.size }
 
     val stories = listOf(
         ReadingStoryUi(
@@ -257,7 +257,7 @@ object LibraryCatalog {
                 "Sie spricht schon gut Deutsch und bereitet sich auf das Vorstellungsgespräch vor." to "او همین الان هم خوب آلمانی صحبت می‌کند و برای مصاحبه‌ی کاری آماده می‌شود.",
             ),
         ),
-    ) + a1Readings + a2WeekendReadings + a2MovingReadings + b1BiographyReadings + b2MeetingReadings + advancedReadings + chapterReadings
+    ) + a1Readings + a2WeekendReadings + a2MovingReadings + b1BiographyReadings + b2MeetingReadings + advancedReadings + chapterReadings + workshopReadings
 
     val audioItems = listOf(
         AudioSongOrPodcastUi(
@@ -314,7 +314,7 @@ object LibraryCatalog {
             ),
             lyricsBlankWord = "Ticket",
         ),
-    ) + a1Listening + a2WeekendListening + a2MovingListening + b1BiographyListening + b2MeetingListening + advancedListening
+    ) + a1Listening + a2WeekendListening + a2MovingListening + b1BiographyListening + b2MeetingListening + advancedListening + workshopListening
 
     val videos = listOf(
         VideoLessonUi(

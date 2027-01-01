@@ -23,6 +23,7 @@ def inventory():
     library += read("feature-share/library", "AdvancedMedia")
     chapter_readings = read("feature-share/library", "ChapterReadings")
     library += chapter_readings
+    library += read("feature-share/library", "WorkshopCompanions")
     workplace = read("feature-share/practice", "WorkplacePacks")
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
@@ -31,20 +32,22 @@ def inventory():
     exchanges = [line for line in companion.splitlines() if line.count("|") == 7]
     if len(exchanges) != a1_units * 12:
         raise ValueError("check A1 exchanges")
-    a2_sources = ("Weekend", "MovingDay")
-    a2_exchanges = [line for name in a2_sources for line in read("core/data", name).splitlines() if line.count("|") == 7]
-    if len(a2_exchanges) != len(a2_sources) * 12:
-        raise ValueError("check A2 exchanges")
-    b1_exchanges = [line for line in read("core/data", "Biography").splitlines() if line.count("|") == 7]
-    if len(b1_exchanges) != 12:
-        raise ValueError("check B1 biography exchanges")
-    b2_exchanges = [line for line in read("core/data", "TeamMeeting").splitlines() if line.count("|") == 7]
-    if len(b2_exchanges) != 12:
-        raise ValueError("check B2 meeting exchanges")
-    advanced = {level: [line for line in read("core/data", name).splitlines() if line.count("|") == 7]
-                for level, name in (("c1", "SourceReview"), ("c2", "Irony"))}
-    if any(len(lines) != 12 for lines in advanced.values()):
-        raise ValueError("check advanced exchanges")
+    workshop_sources = {
+        "a2": ("Weekend", "MovingDay", "Registration"),
+        "b1": ("Biography", "JobSearch"),
+        "b2": ("TeamMeeting", "Production"),
+        "c1": ("SourceReview", "PolicyBrief"),
+        "c2": ("Irony", "AppliedTranslation"),
+    }
+    authored = {
+        level: sum(sum(line.count("|") == 7 for line in read("core/data", name).splitlines())
+                   for name in names)
+        for level, names in workshop_sources.items()
+    }
+    for level, names in workshop_sources.items():
+        if authored[level] != len(names) * 12:
+            raise ValueError(f"check {level} exchanges")
+    additional_units = sum(map(len, workshop_sources.values()))
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
     placement_extension = sum(
@@ -53,7 +56,7 @@ def inventory():
     )
     practice = read("core/drill", "GrammarPractice")
     dictionary = "\n".join(read("core/linguistics", name) for name in
-                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries"))
+                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries"))
     contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
     noun_senses = re.findall(r'nounSense\(\d+, "[^"]+", "([^"]+)"', contrasts)
     dictionary += "\n" + contrasts
@@ -67,15 +70,12 @@ def inventory():
     return {
         "a1_pack": {"units": a1_units + 1, "authored_exchanges": len(exchanges),
                     "exchange_exercises": len(exchanges) * 5, "cafe_questions": workshop.count("    question(")},
-        "a2_pack": {"units": len(a2_sources), "authored_exchanges": len(a2_exchanges), "exchange_exercises": len(a2_exchanges) * 5},
-        "b1_pack": {"units": 1, "authored_exchanges": len(b1_exchanges), "exchange_exercises": len(b1_exchanges) * 5},
-        "b2_pack": {"units": 1, "authored_exchanges": len(b2_exchanges), "exchange_exercises": len(b2_exchanges) * 5},
-        **{f"{level}_pack": {"units": 1, "authored_exchanges": len(lines), "exchange_exercises": len(lines) * 5}
-           for level, lines in advanced.items()},
+        **{f"{level}_pack": {"units": len(workshop_sources[level]), "authored_exchanges": count,
+                            "exchange_exercises": count * 5} for level, count in authored.items()},
         "lessons": {
-            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units + len(a2_sources) + 2 + len(advanced),
-            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson(") + (a1_units + len(a2_sources) + 2 + len(advanced)) * 5,
-            "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)) + (len(exchanges) + len(a2_exchanges) + len(b1_exchanges) + len(b2_exchanges) + sum(map(len, advanced.values()))) * 5,
+            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units + additional_units,
+            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson(") + (a1_units + additional_units) * 5,
+            "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)) + (len(exchanges) + sum(authored.values())) * 5,
         },
         "phonetics": catalog.count("PhoneticRuleUi("),
         "textbook_chapters": catalog.count("TextbookChapterUi("),

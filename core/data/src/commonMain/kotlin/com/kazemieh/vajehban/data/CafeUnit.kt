@@ -8,7 +8,15 @@ import com.kazemieh.vajehban.common.model.StudyUnit
 import com.kazemieh.vajehban.datacontract.StudyPackSource
 
 internal class BundledStudySource : StudyPackSource {
-    private val pack by lazy { StudyPack("de-fa.core", 7, introductoryUnits() + listOf(weekend(), movingDay(), biography(), teamMeeting(), sourceReview(), irony())) }
+    private val pack by lazy {
+        StudyPack("de-fa.core", 8, introductoryUnits() + listOf(
+            weekend(), movingDay(), registration(),
+            biography(), jobSearch(),
+            teamMeeting(), production(),
+            sourceReview(), policyBrief(),
+            irony(), appliedTranslation(),
+        ))
+    }
     override fun read() = pack
 }
 

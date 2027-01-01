@@ -1,0 +1,105 @@
+package com.kazemieh.vajehban.feature.library.ui
+
+internal val workshopGrammar = listOf(
+    GrammarTopicUi(14107L, "A2", "گیرنده و چیز داده‌شده",
+        "در ساخت فعل‌هایی مانند geben، zeigen و schicken، گیرنده معمولاً داتیو و شیء آکوزاتیو است. وقتی هر دو مفعول ضمیر شخصیِ بی‌تکیه‌اند، معمولاً آکوزاتیو قبل از داتیو می‌آید.", listOf(
+        "Ich zeige der Mitarbeiterin den Ausweis." to "کارت شناسایی را به کارمند نشان می‌دهم.",
+        "Sie gibt dem Besucher ein Formular." to "او به مراجعه‌کننده یک فرم می‌دهد.",
+        "Kannst du mir die Adresse schicken?" to "می‌توانی نشانی را برایم بفرستی؟",
+        "Den Ausweis habe ich dabei. Ich zeige ihn Ihnen gern." to "کارت شناسایی همراهم است. با میل به شما نشانش می‌دهم.",
+    ), "cases"),
+    GrammarTopicUi(14204L, "B1", "بند موصولی در آگهی کار",
+        "جنس و شمار ضمیر موصولی از اسم مرجع می‌آید، اما حالت آن تابع نقش در بند موصولی است. در «die Kollegin, die anruft» ضمیر فاعل است و در «den Kollegen, den ich anrufe» مفعول.", listOf(
+        "Der Kollege, der hier arbeitet, hilft uns." to "همکاری که اینجا کار می‌کند کمکمان می‌کند.",
+        "Das ist der Kollege, den ich anrufe." to "این همان همکاری است که به او زنگ می‌زنم.",
+        "Ich suche eine Stelle, die zu meiner Ausbildung passt." to "دنبال کاری هستم که با آموزش حرفه‌ای من جور باشد.",
+        "Ein guter Lebenslauf zeigt wichtige Erfahrungen zuerst." to "یک رزومهٔ خوب اول تجربه‌های مهم را نشان می‌دهد.",
+    ), "sentenceBuild"),
+    GrammarTopicUi(14304L, "B2", "مجهول فرایندی و حالتی",
+        "werden و Partizip II یک روند را بیان می‌کنند. sein و Partizip II حاصل را نشان می‌دهند. با فعل وجهی، عبارت مجهول فرایندی «Partizip II + werden» در پایان می‌آید.", listOf(
+        "Das Gehäuse wird gerade geprüft." to "همین حالا بدنه در حال بررسی است.",
+        "Das Gehäuse ist geprüft und kann verpackt werden." to "بدنه بررسی شده و می‌توان آن را بسته‌بندی کرد.",
+        "Vor der Freigabe muss die Nummer erfasst werden." to "پیش از تأیید باید شماره ثبت شود.",
+        "Die Lieferung ist bereits versiegelt." to "محموله از قبل پلمب شده است.",
+    ), "cloze"),
+    GrammarTopicUi(14402L, "C1", "بازنویسی یادداشت سیاستی",
+        "ترکیب فعل سبک و اسم معمولاً لحن اداری می‌سازد. ساده‌سازی با فعل دقیق و تقسیم وابسته‌های طولانی انجام می‌شود. فاعل، شرط، دامنهٔ تصمیم و درجهٔ قطعیت را پیش و پس از بازنویسی تطبیق بده.", listOf(
+        "Der Rat nimmt zu dem Entwurf Stellung. → Der Rat äußert sich zum Entwurf." to "شورا دربارهٔ پیش‌نویس نظر رسمی می‌دهد. ← شورا دربارهٔ پیش‌نویس اظهار نظر می‌کند.",
+        "Die Umsetzung des im Ausschuss beratenen Antrags beginnt im Herbst." to "اجرای پیشنهادی که در کمیته بررسی شد، پاییز آغاز می‌شود.",
+        "Eine Änderung kommt in Betracht. → Eine Änderung ist eine Möglichkeit." to "تغییر در دست بررسی است. ← تغییر یکی از گزینه‌هاست.",
+        "Der unter Vorbehalt gebilligte Beschluss ist noch nicht endgültig." to "مصوبه‌ای که با قید و شرط تأیید شد هنوز قطعی نیست.",
+    ), "cloze"),
+    GrammarTopicUi(14502L, "C2", "معادل بافتی و جبران فرهنگی",
+        "قبل از برگردان اصطلاح، مشخص کن که جمله چه کارکردی دارد، چه کسی آن را می‌گوید و برای چه مخاطبی. اگر اصطلاح لفظی همین تأثیر را نمی‌دهد، معادلِ کارکردی یا توضیحی کوتاه انتخاب کن و میزان قطعیت را حفظ کن.", listOf(
+        "Wir sollten die Sache auf den Punkt bringen. → Wir sollten das Wesentliche klar sagen." to "باید سر اصل مطلب برویم. ← باید جان کلام را روشن بگوییم.",
+        "Das greift zu kurz, wenn die Vorbedingungen unberücksichtigt bleiben." to "اگر پیش‌شرط‌ها نادیده بمانند، این تحلیل جنبه‌های مهمی را از قلم می‌اندازد.",
+        "Die Kritik war deutlich, aber nicht herablassend." to "انتقاد صریح بود، اما لحن تحقیرآمیز نداشت.",
+        "Die Sprecherin nennt eine mögliche Folge, keine bereits eingetretene Entwicklung." to "گوینده یک پیامد احتمالی را مطرح می‌کند؛ اتفاقی را که از قبل افتاده گزارش نمی‌کند.",
+    ), "sentenceBuild"),
+)
+
+internal val workshopReadings = listOf(
+    ReadingStoryUi(12104L, "A2", "Am Schalter", "پشت باجه", listOf(
+        "Darya liest die Nachricht der Stadt. Für ihren Termin braucht sie ein Formular und einen Ausweis." to "دریا پیام شهرداری را می‌خواند. برای وقتش یک فرم و کارت شناسایی لازم دارد.",
+        "Am Schalter gibt die Mitarbeiterin ihr das Formular. Darya schreibt die neue Adresse auf." to "کارمند پشت باجه فرم را به او می‌دهد. دریا نشانی تازه را می‌نویسد.",
+        "Die Mitarbeiterin sieht den Ausweis und gibt ihn Darya zurück." to "کارمند کارت شناسایی را نگاه می‌کند و آن را به دریا پس می‌دهد.",
+        "Zum Schluss bekommt Darya eine Bestätigung. Sie kontrolliert ihren Namen, bevor sie geht." to "در پایان دریا تأییدیه می‌گیرد. قبل از رفتن نامش را بررسی می‌کند.",
+    )),
+    ReadingStoryUi(12203L, "B1", "Eine passende Stelle", "یک شغل مناسب", listOf(
+        "Samira entdeckt eine Stelle, die sich mit ihrem Abendkurs vereinbaren lässt." to "سمیرا شغلی پیدا می‌کند که با کلاس عصرش هماهنگ می‌شود.",
+        "Die Firma sucht jemanden, der schon mit Kunden gearbeitet hat." to "شرکت دنبال کسی است که قبلاً با مشتریان کار کرده باشد.",
+        "Samira ergänzt ihren Lebenslauf um ein Beispiel aus der Zeit im Laden." to "سمیرا مثالی از زمان کارش در فروشگاه به رزومه اضافه می‌کند.",
+        "In ihrer Nachricht fragt sie nach den genauen Arbeitszeiten. Die Anzeige nennt nur die Zahl der Wochenstunden." to "در پیامش دربارهٔ ساعت دقیق کار می‌پرسد. آگهی فقط تعداد ساعت‌های هفتگی را آورده است.",
+    )),
+    ReadingStoryUi(12303L, "B2", "Vom Wareneingang bis zur Freigabe", "از ورود کالا تا تأیید نهایی", listOf(
+        "Jede Lieferung wird zuerst am Tor registriert. Danach vergleicht ein Mitarbeiter Stückzahl und Lieferschein." to "هر محموله ابتدا در ورودی ثبت می‌شود. سپس کارمندی تعداد قطعات را با برگهٔ تحویل مقایسه می‌کند.",
+        "Bauteile mit sichtbaren Schäden werden vom Rest getrennt und gekennzeichnet." to "قطعات دارای آسیب قابل مشاهده از بقیه جدا و علامت‌گذاری می‌شوند.",
+        "Die übrigen Teile sind noch nicht freigegeben. Eine Stichprobe muss im Prüfbereich untersucht werden." to "بقیهٔ قطعات هنوز تأیید نشده‌اند. نمونه‌ای از آن‌ها باید در بخش آزمون بررسی شود.",
+        "Liegen alle Protokolle vor, kann die Schichtleitung das Material für die Montage freigeben." to "وقتی همهٔ گزارش‌ها حاضر باشند، سرپرست شیفت می‌تواند مصرف قطعات در مونتاژ را تأیید کند.",
+    )),
+    ReadingStoryUi(12402L, "C1", "Ein Weg zur Haltestelle", "راهی تا ایستگاه", listOf(
+        "Die Verwaltung schlägt vor, eine Rampe zur Haltestelle zu bauen. Der Ausschuss hat über den Standort noch nicht entschieden." to "اداره پیشنهاد می‌کند رمپی تا ایستگاه ساخته شود. کمیته هنوز دربارهٔ محل آن تصمیم نگرفته است.",
+        "Im internen Entwurf heißt es, die Maßnahmen zur Verbesserung der barrierefreien Erreichbarkeit seien in die Wege geleitet worden." to "در پیش‌نویس داخلی آمده است که اقدامات برای بهبود دسترسی بدون مانع آغاز شده‌اند.",
+        "Diese Form erweckt den Eindruck, dass der Bau bereits angelaufen ist. Bisher sind jedoch nur zwei Standorte geprüft worden." to "این صورت‌بندی این تصور را ایجاد می‌کند که ساخت از قبل آغاز شده است. اما تا به حال فقط دو محل بررسی شده‌اند.",
+        "Die öffentliche Mitteilung nennt daher den Vorschlag und den noch ausstehenden Beschluss getrennt." to "بنابراین اطلاعیهٔ عمومی پیشنهاد و تصمیمی را که هنوز گرفته نشده جداگانه بیان می‌کند.",
+    )),
+    ReadingStoryUi(12502L, "C2", "Zwei Fassungen für einen Bericht", "دو نسخه برای یک گزارش", listOf(
+        "Der Rohtext beginnt mit einer Anspielung auf ein Sprichwort, das im Zieltext kaum jemand kennen würde." to "متن خام با اشاره به ضرب‌المثلی آغاز می‌شود که بعید است کسی از مخاطبان متن مقصد آن را بشناسد.",
+        "Die Übersetzerin fasst die Wirkung zunächst zusammen: Der Autor bittet höflich darum, eine übereilte Zusage zu vermeiden." to "مترجم اول کارکرد جمله را خلاصه می‌کند. نویسنده مؤدبانه درخواست می‌کند از دادن قول شتاب‌زده خودداری شود.",
+        "Für eine Informationsbroschüre schreibt sie die Bitte ausdrücklich aus. In einer Glosse wählt sie dagegen eine vertraute Wendung aus der Zielsprache." to "برای یک بروشور اطلاع‌رسانی درخواست را صریح می‌نویسد. در یادداشت طنزآمیز در مقابل از تعبیری آشنا در زبان مقصد استفاده می‌کند.",
+        "In beiden Fassungen bleibt erkennbar, dass sich der Autor gegen Eile wendet und nicht gegen eine Zusage an sich." to "در هر دو نسخه روشن می‌ماند که نویسنده با عجله مخالف است و با اصل قول‌دادن مخالفتی ندارد.",
+    )),
+)
+
+internal val workshopListening = listOf(
+    AudioSongOrPodcastUi(13105L, "گفت‌وگو", "A2", "Welche Unterlagen fehlen?", "واژه‌بان · TTS", listOf(
+        "Haben Sie Ihren Ausweis dabei?" to "کارت شناسایی‌تان را همراه دارید؟",
+        "Ja, hier ist das Original. Soll ich es Ihnen geben?" to "بله، اصل مدرک اینجاست. به شما بدهم؟",
+        "Zeigen Sie ihn mir bitte kurz. Die Kopie genügt uns für die Unterlagen." to "لطفاً یک لحظه نشانم بدهید. برای پرونده کپی کافی است.",
+        "Soll ich die Kopie hier auf den Tisch legen?" to "کپی را روی همین میز بگذارم؟",
+    ), lyricsBlankWord = "Original", titleFa = "کدام مدرک کم است؟"),
+    AudioSongOrPodcastUi(13203L, "گفت‌وگو", "B1", "Was gehört in die Bewerbung?", "واژه‌بان · TTS", listOf(
+        "In der Anzeige steht, dass ein Anschreiben und ein Lebenslauf genügen." to "در آگهی نوشته یک نامهٔ درخواست و یک رزومه کافی است.",
+        "Soll ich trotzdem Zeugnisse mitschicken?" to "با این حال گواهی‌نامه‌هایم را هم بفرستم؟",
+        "Füge die Unterlagen bei, die ausdrücklich verlangt werden." to "مدارکی را پیوست کن که صریحاً خواسته شده‌اند.",
+        "Dann kann ich die Zeugnisse zum Gespräch mitbringen." to "پس می‌توانم گواهی‌نامه‌ها را برای مصاحبه بیاورم.",
+    ), lyricsBlankWord = "Anschreiben", titleFa = "چه چیزی در درخواست کار می‌آید؟"),
+    AudioSongOrPodcastUi(13303L, "گفت‌وگو", "B2", "Die Palette vor der Endfreigabe", "واژه‌بان · TTS", listOf(
+        "Ist die Palette schon für den Versand freigegeben?" to "پالت برای ارسال تأیید شده است؟",
+        "Noch nicht. Die Etiketten sind gedruckt, aber das Protokoll fehlt." to "هنوز نه. برچسب‌ها چاپ شده‌اند، اما گزارش آزمون آماده نیست.",
+        "Dann muss die Palette bis zur Freigabe im Prüfbereich bleiben." to "پس پالت باید تا زمان تأیید در بخش آزمون بماند.",
+        "Ich informiere die Schichtleitung, sobald das Protokoll vorliegt." to "به‌محض آماده‌شدن گزارش، سرپرست شیفت را خبر می‌کنم.",
+    ), lyricsBlankWord = "Protokoll", titleFa = "پالت پیش از تأیید نهایی"),
+    AudioSongOrPodcastUi(13403L, "گفت‌وگو", "C1", "Vor der öffentlichen Mitteilung", "واژه‌بان · TTS", listOf(
+        "Im Entwurf steht: Die Maßnahme wird in Kürze umgesetzt." to "در پیش‌نویس نوشته طرح به‌زودی اجرا می‌شود.",
+        "Aber der Standort ist doch noch offen." to "اما محل اجرای طرح هنوز مشخص نشده است.",
+        "Dann schreiben wir, dass die Stadt zwei Standorte prüft." to "پس می‌نویسیم که شهرداری در حال بررسی دو محل است.",
+        "Und wir sagen dazu, dass der Ausschuss erst im Mai entscheidet." to "و اضافه می‌کنیم که کمیته تازه در ماه مه تصمیم می‌گیرد.",
+    ), lyricsBlankWord = "Standort", titleFa = "پیش از اطلاع‌رسانی عمومی"),
+    AudioSongOrPodcastUi(13503L, "گفت‌وگو", "C2", "Was darf bei der Übersetzung wechseln?", "واژه‌بان · TTS", listOf(
+        "Den Ausdruck kann man wörtlich übertragen, aber der Ton wäre dann viel schärfer." to "می‌شود عبارت را لفظی ترجمه کرد، اما آن وقت لحن خیلی تندتر می‌شود.",
+        "Wie hört es sich an, wenn wir denselben Einwand als höfliche Rückfrage formulieren?" to "اگر همان اعتراض را به‌صورت پرسشی مؤدبانه بیان کنیم، چطور به گوش می‌رسد؟",
+        "Dann bleibt die Beziehung zwischen den Beteiligten erhalten. Aber wir dürfen die Warnung nicht abschwächen." to "این‌طوری نوع رابطهٔ افراد حفظ می‌شود، اما نباید هشدار را ضعیف کنیم.",
+        "Gut, den Zeitpunkt und die Folgen nennen wir in beiden Fassungen ausdrücklich." to "خوب است. زمان و پیامدها را در هر دو نسخه صریح می‌گوییم.",
+    ), lyricsBlankWord = "Ton", titleFa = "در ترجمه چه چیزی می‌تواند عوض شود؟"),
+)

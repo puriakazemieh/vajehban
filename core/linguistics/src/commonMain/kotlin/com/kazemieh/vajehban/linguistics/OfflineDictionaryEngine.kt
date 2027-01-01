@@ -885,7 +885,7 @@ object OfflineDictionaryEngine {
                 DictExampleSentence("Heute kocht mein Bruder.", "امروز برادرم آشپزی می‌کند.", "A1"),
             ),
         ),
-    ) + transportEntries + cafeEntries + contrastEntries + weekendEntries + advancedEntries
+    ) + transportEntries + cafeEntries + contrastEntries + weekendEntries + advancedEntries + workshopEntries
 
     fun relatedTo(entry: DictEntryModel): List<DictEntryModel> =
         (entry.relatedLemmas + entry.synonyms + entry.antonyms)

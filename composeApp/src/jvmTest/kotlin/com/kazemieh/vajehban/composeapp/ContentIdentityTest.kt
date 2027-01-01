@@ -30,7 +30,9 @@ class ContentIdentityTest {
         val irony = pack.units.single { it.id == 10501L }
         assertEquals(3, sources.resources.size)
         assertEquals(3, irony.resources.size)
-        val unitsWithResources = listOf(weekend, moving, biography, meeting, sources, irony)
+        val unitsWithResources = pack.units.filter { it.level != "A1" }
+        assertEquals(11, unitsWithResources.size)
+        assertEquals(true, unitsWithResources.all { it.resources.size == 3 })
         for (resource in unitsWithResources.flatMap { it.resources }) {
             val screen = when (resource.type) {
                 StudyResourceType.Grammar -> Screen.GrammarDetail(resource.id)
@@ -61,7 +63,7 @@ class ContentIdentityTest {
     fun advancedLessonWordsResolveInDictionaryInBothLanguages() {
         val app = koinApplication { modules(dataModule, domainModule) }
         val pack = try { app.koin.get<LoadStudyPack>()() } finally { app.close() }
-        val units = pack.units.filter { it.level == "C1" || it.level == "C2" }
+        val units = pack.units.filter { it.id in setOf(10401L, 10501L) }
         val matchedIds = units.flatMap { unit ->
             unit.lessons.first().vocabToSave.mapNotNull { (term, _, article) ->
                 val entry = OfflineDictionaryEngine.lookupExactOrInflected(term)?.entry ?: return@mapNotNull null
@@ -74,6 +76,21 @@ class ContentIdentityTest {
             }
         }
         assertEquals((126L..137L).toList(), matchedIds.sorted())
+
+        val newUnits = pack.units.filter { it.id in setOf(10402L, 10502L) }
+        val newMatches = newUnits.flatMap { unit ->
+            unit.lessons.first().vocabToSave.map { (term, _, article) ->
+                val entry = checkNotNull(OfflineDictionaryEngine.lookupExactOrInflected(term)).entry
+                assertEquals(unit.level, entry.cefrLevel)
+                assertEquals(term, entry.lemma)
+                assertEquals(article, entry.article)
+                assertEquals(2, entry.examples.size)
+                assertEquals(true, OfflineDictionaryEngine.search(entry.meaningsFa.first()).any { it.entry.id == entry.id })
+                entry.id
+            }
+        }
+        // Both units reuse the already published sense of one word.
+        assertEquals(listOf(127L, 132L) + (138L..159L).toList(), newMatches.sorted())
     }
 
     @Test
