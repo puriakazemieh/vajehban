@@ -48,6 +48,26 @@ class SignedPackStoreTest {
         assertEquals("خصوصی", user.readText())
     }
 
+    @Test fun cachedVersionCanBeReactivatedOrRepairedWithoutChangingReleaseIdentity() {
+        val store = store()
+        val original = signed(1, "pack1")
+        val update = signed(2, "pack2")
+        store.install(original) { "pack1".byteInputStream() }
+        store.install(update) { "pack2".byteInputStream() }
+        assertTrue(store.rollback())
+        assertEquals(PackSelection.Activated, store.activateRetained(update.header))
+        assertEquals(PackSelection.Active, store.activateRetained(update.header))
+        store.active()!!.writeText("bad!!")
+        assertEquals("pack1", store.active()?.readText())
+        assertEquals(PackSelection.Missing, store.activateRetained(update.header))
+        assertFailsWith<IllegalArgumentException> {
+            store.install(signed(2, "packX")) { error("release identity changed") }
+        }
+        store.install(update) { "pack2".byteInputStream() }
+        assertEquals("pack2", store.active()?.readText())
+        assertTrue(store.canRollback())
+    }
+
     @Test fun unreadableIndexRecoversTheLastAuthenticatedVersionAcrossRestart() {
         store().install(signed(1, "pack1")) { "pack1".byteInputStream() }
         store().install(signed(2, "pack2")) { "pack2".byteInputStream() }

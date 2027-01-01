@@ -1,11 +1,15 @@
 package com.kazemieh.vajehban.common.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class StudyPack(
     val key: String,
     val version: Int,
     val units: List<StudyUnit>,
 )
 
+@Serializable
 data class StudyUnit(
     val id: Long,
     val level: String,
@@ -15,10 +19,13 @@ data class StudyUnit(
     val resources: List<StudyResource> = emptyList(),
 )
 
+@Serializable
 enum class StudyResourceType { Grammar, Reading, Listening }
 
+@Serializable
 data class StudyResource(val type: StudyResourceType, val id: Long)
 
+@Serializable
 data class StudyLesson(
     val id: Long,
     val title: String,
@@ -28,8 +35,10 @@ data class StudyLesson(
     val steps: List<StudyQuestion>,
 )
 
+@Serializable
 enum class StudySkill { Grammar, Vocabulary, Reading, Listening }
 
+@Serializable
 data class StudyQuestion(
     val prompt: String,
     val subtitle: String,

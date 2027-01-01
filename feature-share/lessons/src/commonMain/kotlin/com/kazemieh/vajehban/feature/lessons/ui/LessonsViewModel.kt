@@ -188,7 +188,7 @@ class LessonsViewModel(
     loadStudyPack: com.kazemieh.vajehban.domain.usecase.LoadStudyPack,
 ) : ViewModel() {
 
-    private val workshops = loadStudyPack().units.map { unit ->
+    private fun workshops(pack: com.kazemieh.vajehban.common.model.StudyPack) = pack.units.map { unit ->
         LearningUnitUi(unit.id, unit.level, unit.title, unit.subtitle, unit.lessons.mapIndexed { index, lesson ->
             LessonNodeUi(
                 lesson.id, lesson.title, lesson.level, lesson.grammarTipFa,
@@ -203,7 +203,7 @@ class LessonsViewModel(
         }, unit.resources)
     }
 
-    private fun restoredUnits(): List<LearningUnitUi> {
+    private fun restoredUnits(workshops: List<LearningUnitUi>): List<LearningUnitUi> {
         val completed = preferences.completedLessons()
         val placement = preferences.passedPlacement
         var previousDone = false
@@ -221,7 +221,7 @@ class LessonsViewModel(
     }
 
     private val _state = MutableStateFlow(LessonsState(
-        units = restoredUnits(),
+        units = restoredUnits(workshops(loadStudyPack())),
         saved = preferences.savedLessonIds(),
         studyGoal = StudyGoal.entries.find { it.name == preferences.learningGoal },
     ))
@@ -231,6 +231,12 @@ class LessonsViewModel(
     val effect = _effect.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            loadStudyPack.observe().collect { pack ->
+                val units = restoredUnits(workshops(pack))
+                _state.update { it.copy(units = units) }
+            }
+        }
         viewModelScope.launch {
             statsRepository.observeRecentDailyStats(7).collect { rows ->
                 _state.update { it.copy(activity = rows) }

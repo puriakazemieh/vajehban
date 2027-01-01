@@ -162,7 +162,10 @@ private val appWiringModule = module {
     single<SmartReminderScheduler> { DefaultSmartReminderScheduler() }
 }
 
-fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
+fun initKoin(
+    studyPackUpdates: org.koin.core.module.Module? = null,
+    appDeclaration: KoinAppDeclaration = {},
+) {
     if (koinStarted) return
     koinStarted = true
     startKoin {
@@ -193,6 +196,7 @@ fun initKoin(appDeclaration: KoinAppDeclaration = {}) {
             settingsPresentationModule,
             coursesPresentationModule,
         )
+        studyPackUpdates?.let { modules(it) }
     }
 }
 

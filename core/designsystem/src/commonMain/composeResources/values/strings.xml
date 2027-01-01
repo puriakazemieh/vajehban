@@ -1253,4 +1253,15 @@
     <string name="clip_practice">تمرین</string>
     <string name="clip_answer_correct">پاسخ درست است</string>
     <string name="clip_answer_incorrect">پاسخ نیاز به بازبینی دارد</string>
+    <string name="study_pack_title">بستهٔ آفلاین درس‌ها</string>
+    <string name="study_pack_bundled">نسخهٔ همراه برنامه %1$s</string>
+    <string name="study_pack_downloaded">نسخهٔ دریافت‌شده %1$s</string>
+    <string name="study_pack_update">بررسی و دریافت بسته</string>
+    <string name="study_pack_updating">در حال بررسی بسته…</string>
+    <string name="study_pack_rollback">بازگشت به نسخهٔ قبلی</string>
+    <string name="study_pack_updated">بستهٔ تازه در مسیر آموزش فعال شد.</string>
+    <string name="study_pack_current">نسخهٔ تازه‌تری موجود نیست.</string>
+    <string name="study_pack_rolled_back">نسخهٔ قبلی فعال شد.</string>
+    <string name="study_pack_no_previous">نسخهٔ قبلی برای بازگشت در دسترس نیست.</string>
+    <string name="study_pack_update_failed">دریافت یا بررسی بسته موفق نبود. می‌توانید دوباره تلاش کنید.</string>
 </resources>

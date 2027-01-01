@@ -11,6 +11,9 @@ import androidx.compose.ui.semantics.getOrNull
 import com.kazemieh.vajehban.audio.GermanTts
 import com.kazemieh.vajehban.domain.repository.LeitnerRepository
 import com.kazemieh.vajehban.domain.repository.WordBagRepository
+import com.kazemieh.vajehban.domain.repository.StudyPackUpdates
+import com.kazemieh.vajehban.domain.usecase.LoadStudyPack
+import com.kazemieh.vajehban.data.studyPackUpdateModule
 import com.kazemieh.vajehban.feature.wordbag.ui.WordBagViewModel
 import com.kazemieh.vajehban.feature.exam.ui.BagExamViewModel
 import com.kazemieh.vajehban.common.model.BagWordItem
@@ -32,17 +35,27 @@ import java.sql.DriverManager
 import kotlin.test.assertEquals
 import com.kazemieh.vajehban.audio.VoiceRecorder
 import com.kazemieh.vajehban.audio.RecordedClip
+import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalTestApi::class)
 class NavigationUiTest {
+    private var releaseHost: StudyReleaseFixture? = null
+
+    @AfterTest
+    fun stopReleaseHost() { releaseHost?.close() }
+
     @Test
     fun shortcutsAndOverlaysInBothThemes() {
         val home = File(System.getProperty("user.home"))
         check(home.name == "app-home") { "Use the Gradle jvmTest task with an isolated home" }
-        initKoin()
+        val release = StudyReleaseFixture().also { releaseHost = it }
+        val updateModule = checkNotNull(studyPackUpdateModule(File(home, "study-packs"), release.url, release.publisherKey, 1))
+        initKoin(studyPackUpdates = updateModule)
+        val bundledPack = GlobalContext.get().get<LoadStudyPack>()()
+        val updates = GlobalContext.get().get<StudyPackUpdates>()
         val prefs = VajehbanPreferences(com.russhwolf.settings.MapSettings())
         GlobalContext.get().declare(prefs, allowOverride = true)
         assertTrue(GlobalContext.get().get<VajehbanPreferences>() === prefs)
@@ -1056,9 +1069,42 @@ class NavigationUiTest {
             escape()
             mediaItem("دانلودها")
             captureThemes("downloads")
+            val template = bundledPack.units.first()
+            val onlineUnit = template.copy(
+                id = 20103L, title = "واحد بستهٔ آزمایشی",
+                lessons = listOf(template.lessons.first().copy(id = 20104L)),
+            )
+            val revision = bundledPack.copy(version = bundledPack.version + 1, units = bundledPack.units + onlineUnit)
+            release.publish(revision)
+            val download = onNodeWithText("بررسی و دریافت بسته")
+            download.performScrollTo().performClick()
+            awaitText("بستهٔ تازه در مسیر آموزش فعال شد.")
+            assertEquals(revision.version, updates.status.value.version)
+            release.publish(revision.copy(version = revision.version + 1))
+            release.interruptNextDownload()
+            download.performScrollTo().performClick()
+            awaitText("دریافت یا بررسی بسته موفق نبود. می‌توانید دوباره تلاش کنید.")
+            assertEquals(revision.version, updates.status.value.version)
+            download.performScrollTo().performClick()
+            awaitText("بستهٔ تازه در مسیر آموزش فعال شد.")
+            assertEquals(8192L, release.offset.get())
+            assertEquals(revision.version + 1, updates.status.value.version)
+            captureThemes("studyPackDownloaded")
+            onNodeWithText("بازگشت به نسخهٔ قبلی").performScrollTo().performClick()
+            awaitText("نسخهٔ قبلی فعال شد.")
+            assertEquals(revision.version, updates.status.value.version)
+            captureThemes("studyPackRolledBack")
+            release.offset.set(-1)
+            download.performScrollTo().performClick()
+            awaitText("بستهٔ تازه در مسیر آموزش فعال شد.")
+            assertEquals(-1L, release.offset.get())
+            assertEquals(revision.version + 1, updates.status.value.version)
             escape()
             escape()
-            tab(MainTab.LIBRARY).assertIsSelected()
+            tab(MainTab.LESSONS).performClick()
+            onNodeWithText("همهٔ سطح‌ها").performScrollTo().performClick()
+            onNodeWithText("واحد بستهٔ آزمایشی").performScrollTo().assertIsDisplayed()
+            tab(MainTab.LIBRARY).performClick().assertIsSelected()
             mediaItem("لغات کتاب‌ها")
             onNodeWithContentDescription("همراه کتاب درسی").performClick()
             awaitText("همراه کتاب درسی")

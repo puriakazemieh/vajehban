@@ -6,6 +6,8 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.kazemieh.vajehban.composeapp.App
 import com.kazemieh.vajehban.composeapp.initKoin
+import com.kazemieh.vajehban.data.studyPackUpdateModule
+import java.io.File
 import com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES
 import com.kazemieh.vajehban.common.decodeTextImport
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
@@ -18,7 +20,13 @@ import kotlinx.coroutines.Dispatchers
 import java.awt.Dimension
 
 fun main() = application {
-    initKoin()
+    val updateRoot = System.getProperty("vajehban.study.releaseRoot")
+    val publisherKey = System.getProperty("vajehban.study.publisherKey")
+    val updates = if (updateRoot != null && publisherKey != null) {
+        studyPackUpdateModule(File(System.getProperty("user.home"), ".vajehban/study-packs"),
+            updateRoot, publisherKey, appVersion = 1)
+    } else null
+    initKoin(studyPackUpdates = updates)
     Window(
         onCloseRequest = ::exitApplication,
         title = "واژه‌بان — Vajehban",

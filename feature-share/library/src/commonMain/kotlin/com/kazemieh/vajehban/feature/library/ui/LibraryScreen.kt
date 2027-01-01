@@ -298,6 +298,11 @@ fun LibraryScreen(
                                 }
                             }
                             LibraryCategory.DOWNLOADS -> {
+                                state.studyPack?.let { pack ->
+                                    StudyPackDownloadCard(
+                                        pack, state.studyPackBusy, state.studyPackResult, viewModel::onIntent,
+                                    )
+                                }
                                 VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                                     Text(stringResource(Res.string.z109_local, LibraryCatalog.audioItems.size.toFa()), color = colors.ink, fontWeight = FontWeight.Bold)
                                     Text(stringResource(Res.string.lib_download_note), color = colors.muted)

@@ -22,6 +22,8 @@ data class PackHeader(val key: String, val version: Int, val minApp: Int, val by
 
 data class SignedHeader(val header: PackHeader, val signature: ByteArray)
 
+enum class PackSelection { Active, Activated, Missing }
+
 /** Blocking I/O. Use one instance per pack in private storage, from a worker thread.
  * The publisher key comes from the application, never from the download.
  */
@@ -117,6 +119,16 @@ class SignedPackStore(
     fun latestVersion(): Int = versions().maxOfOrNull { it.header.version } ?: 0
 
     @Synchronized
+    fun activateRetained(header: PackHeader): PackSelection {
+        val old = versions()
+        val retained = old.firstOrNull { it.header == header && valid(header, file(header)) }
+            ?: return PackSelection.Missing
+        if (old.first() == retained) return PackSelection.Active
+        switch(listOf(retained) + old.filterNot { it == retained })
+        return PackSelection.Activated
+    }
+
+    @Synchronized
     fun active(): File? = versions().firstOrNull { valid(it.header, file(it.header)) }?.let { file(it.header) }
 
     @Synchronized
@@ -150,7 +162,8 @@ class SignedPackStore(
         require(accepts(signed))
         val h = signed.header
         val old = versions()
-        require(h.version > (old.maxOfOrNull { it.header.version } ?: 0))
+        val latest = old.maxByOrNull { it.header.version }?.header
+        require(latest == null || h.version > latest.version || h == latest && !valid(h, file(h)))
         discardSupersededStaging(h.sha256)
         val keep = old.firstOrNull { valid(it.header, file(it.header)) }
         val part = File(dir, h.sha256 + ".part")

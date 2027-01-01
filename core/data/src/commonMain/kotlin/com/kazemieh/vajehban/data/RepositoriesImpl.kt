@@ -2,6 +2,7 @@ package com.kazemieh.vajehban.data
 
 import com.kazemieh.vajehban.datacontract.StudyPackSource
 import com.kazemieh.vajehban.domain.repository.StudyPackRepository
+import com.kazemieh.vajehban.domain.repository.StudyPackUpdates
 import com.kazemieh.vajehban.common.model.WalletItem
 import com.kazemieh.vajehban.common.model.WalletChange
 import com.kazemieh.vajehban.common.model.WalletResult
@@ -120,10 +121,9 @@ class StatsRepositoryImpl(
 
 val dataModule = module {
     single<StudyPackSource> { BundledStudySource() }
-    single<StudyPackRepository> {
-        val source = get<StudyPackSource>()
-        StudyPackRepository { source.read() }
-    }
+    single { ManagedStudyPack(get(), getOrNull()) }
+    single<StudyPackRepository> { get<ManagedStudyPack>() }
+    single<StudyPackUpdates> { get<ManagedStudyPack>() }
     single<WordRepository> { WordRepositoryImpl(get()) }
     single<LeitnerRepository> { LeitnerRepositoryImpl(get()) }
     single<WordBagRepository> { WordBagRepositoryImpl(get()) }

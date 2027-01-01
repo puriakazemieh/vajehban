@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.KnownLexeme
 import com.kazemieh.vajehban.common.model.LexemeStatus
 import com.kazemieh.vajehban.domain.repository.StatsRepository
+import com.kazemieh.vajehban.domain.repository.StudyPackResult
+import com.kazemieh.vajehban.domain.repository.StudyPackStatus
+import com.kazemieh.vajehban.domain.repository.StudyPackUpdates
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -126,6 +129,9 @@ data class LibraryState(
     val lyricsGameInput: String = "",
     val lyricsGameChecked: Boolean = false,
     val selectedVideo: VideoLessonUi? = null,
+    val studyPack: StudyPackStatus? = null,
+    val studyPackBusy: Boolean = false,
+    val studyPackResult: StudyPackResult? = null,
 )
 
 sealed interface LibraryIntent {
@@ -133,6 +139,8 @@ sealed interface LibraryIntent {
     data class OpenResource(val category: LibraryCategory, val detail: ResourceDetail?,
         val bilingual: Boolean? = null, val exercise: Boolean = false) : LibraryIntent
     data object OpenPersonal : LibraryIntent
+    data object DownloadStudyPack : LibraryIntent
+    data object RollBackStudyPack : LibraryIntent
     data class ReviewWord(val index: Int?) : LibraryIntent
     data object RevealWord : LibraryIntent
     data class AudioWords(val enabled: Boolean) : LibraryIntent
@@ -198,6 +206,7 @@ class LibraryViewModel(
     private val notes: com.kazemieh.vajehban.domain.repository.NoteRepository,
     private val statsRepository: StatsRepository,
     private val preferences: com.kazemieh.vajehban.preferences.VajehbanPreferences,
+    private val studyPackUpdates: StudyPackUpdates,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LibraryState())
@@ -213,6 +222,12 @@ class LibraryViewModel(
     )
 
     init {
+        if (studyPackUpdates.enabled) {
+            viewModelScope.launch {
+                studyPackUpdates.status.collect { status -> _state.update { it.copy(studyPack = status) } }
+            }
+            viewModelScope.launch { studyPackUpdates.refresh() }
+        }
         viewModelScope.launch {
             preferences.snapshot.collect { prefs -> _state.update { it.copy(videoTranslation = prefs.videoTranslation) } }
         }
@@ -235,6 +250,8 @@ class LibraryViewModel(
 
     fun onIntent(intent: LibraryIntent) {
         when (intent) {
+            LibraryIntent.DownloadStudyPack -> updateStudyPack(studyPackUpdates::download)
+            LibraryIntent.RollBackStudyPack -> updateStudyPack(studyPackUpdates::rollback)
             is LibraryIntent.ReviewWord -> _state.update { it.copy(wordIndex = intent.index, wordRevealed = false) }
             LibraryIntent.RevealWord -> _state.update { it.copy(wordRevealed = true) }
             is LibraryIntent.AudioWords -> _state.update { it.copy(audioWords = intent.enabled) }
@@ -492,6 +509,19 @@ class LibraryViewModel(
                 _state.update { it.copy(failedTerm = key) }
             } finally {
                 _state.update { it.copy(savingTerm = null) }
+            }
+        }
+    }
+
+    private fun updateStudyPack(action: suspend () -> StudyPackResult) {
+        if (!studyPackUpdates.enabled || state.value.studyPackBusy) return
+        _state.update { it.copy(studyPackBusy = true, studyPackResult = null) }
+        viewModelScope.launch {
+            try {
+                val result = action()
+                _state.update { it.copy(studyPackResult = result, studyPack = studyPackUpdates.status.value) }
+            } finally {
+                _state.update { it.copy(studyPackBusy = false) }
             }
         }
     }

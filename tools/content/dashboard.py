@@ -67,6 +67,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 <section><table><thead><tr><th>هدف</th><th>آزمون</th><th>خطا یا شکست</th><th>اجرا نشده</th></tr></thead><tbody>{tests_table}</tbody></table></section>
 <p>در {fa(probe["synthetic_queries"])} جست‌وجوی تولیدشده از {fa(probe["entries"])} مدخل، در {fa(probe["missing"])} مورد نتیجهٔ مورد انتظار غایب بود. آزمون عملکرد روی فرهنگ فعلی اجرا شده است.</p>
 {link("gradle.json","نتایج Gradle")}{link("search.json","زمان جست‌وجو")}{link("INSTALL.md","آزمون نصب")}
+{link("../../design/redesign-v2/evidence/study-pack-rollback-paired.jpg","بازگشت بستهٔ درس در دو تم")}
 <h2>تصاویر آزمون</h2>
 {link("../../design/redesign-v2/evidence/pass185-108.jpg","مقایسهٔ بسته‌های مهاجرت")}
 {link("../../design/redesign-v2/evidence/pass185-workplace.jpg","بستهٔ شغلی در دو تم")}
