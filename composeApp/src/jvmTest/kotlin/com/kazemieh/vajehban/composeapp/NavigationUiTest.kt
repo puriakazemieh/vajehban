@@ -1589,6 +1589,42 @@ class NavigationUiTest {
                     assertEquals(2, pairSize())
                 }
             }
+            open(Screen.Drill("situations"), "بسته‌های مهاجرت")
+            onNodeWithText("اداره مهاجرت").assertIsDisplayed()
+            onNodeWithContentDescription("گزینه‌های موقعیت‌ها").performClick()
+            onNodeWithText("موقعیت‌های روزمره").performClick()
+            awaitText("خرید بلیت")
+            onNodeWithContentDescription("گزینه‌های موقعیت‌ها").performClick()
+            onNodeWithText("موقعیت‌های شغلی").performClick()
+            awaitText("پشتیبانی فناوری")
+            onNode(hasSetTextAction()).performTextReplacement("Lieferschein")
+            onNodeWithText("انبار و لجستیک").performScrollTo().performClick()
+            onNodeWithText("برگهٔ تحویل کالا").assertExists()
+            captureThemes("workplacePack")
+            DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
+                db.createStatement().use { sql ->
+                    fun savedLogistics() = sql.executeQuery(
+                        "SELECT COUNT(*) FROM bag_word JOIN word ON word.id=word_id " +
+                            "WHERE de IN ('Lieferschein','Bestandsaufnahme','Lieferadresse','Wareneingangskontrolle','Versandetikett')",
+                    ).use { it.next(); it.getInt(1) }
+                    assertEquals(0, savedLogistics())
+                    sql.execute("CREATE TRIGGER fail_pack BEFORE INSERT ON bag_word " +
+                        "WHEN (SELECT de FROM word WHERE id=NEW.word_id)='Wareneingangskontrolle' " +
+                        "BEGIN SELECT RAISE(ABORT,'test'); END")
+                    try {
+                        onNodeWithText("افزودن به کیف لغت").performScrollTo().performClick()
+                        awaitText("ذخیرهٔ گروه انجام نشد. دوباره تلاش کن.")
+                        assertEquals(0, savedLogistics())
+                    } finally {
+                        sql.execute("DROP TRIGGER fail_pack")
+                    }
+                    onNodeWithText("افزودن به کیف لغت").performScrollTo().performClick()
+                    awaitText("واژه‌های این موقعیت به کیف اضافه شدند")
+                    assertEquals(5, savedLogistics())
+                }
+            }
+            onNodeWithText("تمرین واژه‌های بسته").performScrollTo().performClick()
+            awaitText("معنی درست را انتخاب کن")
         }
         // A separate session keeps workshop XP and progress out of the review fixtures.
         runDesktopComposeUiTest(width = width, height = height) {

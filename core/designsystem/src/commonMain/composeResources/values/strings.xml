@@ -801,7 +801,7 @@
     <string name="r45_hide">پنهان کردن ترجمه</string>
     <string name="p48_count">%1$s واژه</string>
     <string name="p48_band">پیشنهادی %1$s · %2$s</string>
-    <string name="p48_migration">یک موقعیت را انتخاب کن و با واژه‌های کاربردی آن تمرین کن.</string>
+    <string name="p48_migration">موقعیت موردنظرت را انتخاب کن و با یک گفت‌وگوی کوتاه شروع کن.</string>
     <string name="c49_title">آلمانی برای سفر</string>
     <string name="c49_meta">۱۲ تمرین واژگان سفر</string>
     <string name="c49_desc">از خرید بلیت قطار تا تحویل اتاق و سفارش در کافه، واژه‌های هر موقعیت را بشنو و با یک آزمون کوتاه مرور کن.</string>
@@ -1219,4 +1219,18 @@
     <string name="syllabus_c1">پیشرفته</string>
     <string name="syllabus_c2">تسلط پیشرفته</string>
     <string name="parallel_difficult">دشوار</string>
+    <string name="work_packs">موقعیت‌های شغلی</string>
+    <string name="work_packs_hint">یک موقعیت شغلی را انتخاب کن و عبارت‌های کاربردی آن را تمرین کن.</string>
+    <string name="pack_menu">گزینه‌های موقعیت‌ها</string>
+    <string name="pack_immigration_title">اداره مهاجرت</string>
+    <string name="pack_immigration_hint">تمدید اجازهٔ اقامت</string>
+    <string name="pack_medical_title">پزشک و داروخانه</string>
+    <string name="pack_medical_hint">شرح علائم و نسخه</string>
+    <string name="pack_housing_title">در جست‌وجوی خانه</string>
+    <string name="pack_housing_hint">بازدید و قرارداد</string>
+    <string name="pack_job_title">محیط کار</string>
+    <string name="pack_job_hint">مصاحبه و رزومه</string>
+    <string name="pack_bank_title">بانک</string>
+    <string name="pack_bank_hint">افتتاح حساب</string>
+    <string name="pack_browse_all">جست‌وجو در همهٔ موقعیت‌ها</string>
 </resources>

@@ -21,6 +21,7 @@ def inventory():
     library += read("feature-share/library", "B1Media")
     library += read("feature-share/library", "B2Media")
     library += read("feature-share/library", "AdvancedMedia")
+    workplace = read("feature-share/practice", "WorkplacePacks")
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
     companion = read("core/data", "Introduction")
@@ -79,6 +80,7 @@ def inventory():
         "library": {name: library.count(name + "(") for name in
                     ("GrammarTopicUi", "ReadingStoryUi", "AudioSongOrPodcastUi", "VideoLessonUi")},
         "grammar_levels": Counter(re.findall(r'GrammarTopicUi\(\s*\d+,\s*"([^"]+)"', library)),
+        "workplace": {"packs": workplace.count("SituationPack("), "terms": workplace.count("Triple(")},
         "gap_questions": len(re.findall(r"(?m)^\s+gap\(", practice)),
         "dictionary": {
             "entries": len(lemmas), "unique_lemmas": len(set(lemmas)),

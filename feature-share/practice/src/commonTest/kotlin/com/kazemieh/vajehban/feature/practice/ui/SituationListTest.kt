@@ -24,9 +24,20 @@ class SituationListTest {
     }
 
     @Test
+    fun professionalPacksAreSeparateAndSearchableByWordOrGoal() {
+        val packs = situationList(false, null, "", workplace = true)
+        assertEquals(8, packs.size)
+        assertEquals(40, packs.flatMap { it.words }.map { it.first }.distinct().size)
+        assertEquals("work_logistics", situationList(false, null, "Lieferschein", workplace = true).single().id)
+        assertEquals("work_it", situationList(false, null, "پیگیری درخواست", workplace = true).single().id)
+        assertTrue(situationList(false, null, "Lieferschein").isEmpty())
+    }
+
+    @Test
     fun migrationKeepsAllTopicsAndEnoughDistinctOptions() {
         val packs = situationList(false, "A1", "")
-        assertEquals(PracticeCatalog.situationPacks, packs)
+        assertEquals(PracticeCatalog.situationPacks.toSet(), packs.toSet())
+        assertEquals(listOf("sp_auslaender", "sp_doctor", "sp_housing", "sp_job", "sp_bank"), packs.take(5).map { it.id })
         assertEquals(packs.size, packs.distinctBy { it.id }.size)
         assertTrue(packs.all { it.words.distinctBy { word -> word.second }.size >= 3 })
     }

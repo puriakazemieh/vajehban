@@ -287,13 +287,44 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
     val colors = VajehbanTheme.colors
     Column(modifier = Modifier.fillMaxSize()) {
         val migration = state.drillType == "situations"
-        val packsVisible = migration || state.drillType == "everyday"
+        val workplace = state.drillType == "workpacks"
+        val packsVisible = migration || workplace || state.drillType == "everyday"
         if (packsVisible) {
-            com.kazemieh.vajehban.designsystem.components.DetailHeading(
-                stringResource(if (migration) Res.string.dr9_migration else Res.string.dr9_situations),
-                { viewModel.onIntent(PracticeIntent.Close) },
-                if (migration) stringResource(Res.string.dr9_find) else null,
-                { viewModel.onIntent(PracticeIntent.TogglePackSearch) }, VajehbanIcons.TabDictionary)
+            val menu = androidx.compose.runtime.remember(state.drillType) { androidx.compose.runtime.mutableStateOf(false) }
+            Box(Modifier.fillMaxWidth()) {
+                com.kazemieh.vajehban.designsystem.components.DetailHeading(
+                    stringResource(when {
+                        migration -> Res.string.dr9_migration
+                        workplace -> Res.string.work_packs
+                        else -> Res.string.dr9_situations
+                    }),
+                    { viewModel.onIntent(PracticeIntent.Close) },
+                    stringResource(Res.string.pack_menu),
+                    { menu.value = true },
+                    VajehbanIcons.More,
+                )
+                Box(Modifier.align(Alignment.BottomEnd)) {
+                    androidx.compose.material3.DropdownMenu(menu.value, { menu.value = false }) {
+                        if (migration) androidx.compose.material3.DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.pack_browse_all)) },
+                            onClick = {
+                                menu.value = false
+                                viewModel.onIntent(PracticeIntent.TogglePackSearch)
+                            },
+                        )
+                        listOf("situations" to Res.string.dr9_migration, "everyday" to Res.string.dr9_situations,
+                            "workpacks" to Res.string.work_packs).filterNot { it.first == state.drillType }.forEach { (type, label) ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(stringResource(label)) },
+                                onClick = {
+                                    menu.value = false
+                                    viewModel.onIntent(PracticeIntent.StartDrill(type))
+                                },
+                            )
+                        }
+                    }
+                }
+            }
         } else OverlayTopBar(
             title = when (state.drillType) {
                 "sentenceDaily" -> stringResource(Res.string.dr9_sentence)
@@ -320,9 +351,9 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 when (state.drillType) {
-                    "situations", "everyday" -> {
+                    "situations", "everyday", "workpacks" -> {
                         val daily = state.drillType == "everyday"
-                        if (daily || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
+                        if (daily || workplace || state.packSearch) VajehbanTextField(state.search, { viewModel.onIntent(PracticeIntent.FindPack(it)) },
                             stringResource(Res.string.dr9_find), Modifier.fillMaxWidth(), search = true, clearLabel = stringResource(Res.string.dict_clear))
                         if (daily) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -339,14 +370,16 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                             }
                         }
                         SceneImage(if (daily) Res.drawable.vb_scene_03 else Res.drawable.vb_scene_10, if (daily) 193.dp else 161.dp)
-                        if (!daily) Text(stringResource(Res.string.p48_migration), color = colors.ink)
-                        val packs = situationList(daily, state.packLevel, state.search)
+                        if (!daily) Text(stringResource(if (workplace) Res.string.work_packs_hint else Res.string.p48_migration), color = colors.muted, fontSize = 15.sp)
+                        val packs = situationList(daily, state.packLevel, state.search, workplace,
+                            migrationOnly = migration && !state.packSearch)
                         if (packs.isEmpty()) Text(stringResource(Res.string.dr9_empty), color = colors.muted)
                         val prompt = stringResource(Res.string.dr9_meaning)
                         packs.forEachIndexed { index, pack ->
                             val (ink, tint) = listOf(colors.brand to colors.lavender, colors.success to colors.mint,
                                 colors.orange to colors.amber, colors.pink to colors.rose)[index % 4]
                             VajehbanCard(Modifier.fillMaxWidth(), radius = 18.dp,
+                                borderColor = if (migration) Color.Transparent else colors.border,
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
                                 onClick = { viewModel.onIntent(PracticeIntent.ExpandPack(pack.id)) }) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -354,16 +387,29 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                         Icon(when {
                                             daily -> VajehbanIcons.Chat
                                             pack.id == "sp_housing" -> VajehbanIcons.TabHome
-                                            pack.id == "sp_job" -> VajehbanIcons.Bag
-                                            pack.id == "sp_doctor" -> VajehbanIcons.Chat
+                                            pack.id == "sp_job" || workplace -> VajehbanIcons.Briefcase
+                                            pack.id == "sp_doctor" -> VajehbanIcons.Stethoscope
+                                            pack.id == "sp_bank" -> VajehbanIcons.CreditCard
+                                            pack.id == "sp_auslaender" -> VajehbanIcons.CivicBuilding
                                             else -> VajehbanIcons.TabLibrary
                                         }, null, tint = ink)
                                     }
                                     Column(Modifier.weight(1f)) {
                                         val topic = if (daily) dailyTopics[pack.id] else null
-                                        Text(topic?.first ?: pack.title.substringBefore(" ("), color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                        val migrationTopic = when (pack.id) {
+                                            "sp_auslaender" -> Res.string.pack_immigration_title to Res.string.pack_immigration_hint
+                                            "sp_doctor" -> Res.string.pack_medical_title to Res.string.pack_medical_hint
+                                            "sp_housing" -> Res.string.pack_housing_title to Res.string.pack_housing_hint
+                                            "sp_job" -> Res.string.pack_job_title to Res.string.pack_job_hint
+                                            "sp_bank" -> Res.string.pack_bank_title to Res.string.pack_bank_hint
+                                            else -> null
+                                        }.takeUnless { daily || workplace }
+                                        val title = topic?.first ?: migrationTopic?.first?.let { stringResource(it) }
+                                            ?: pack.title.substringBefore(" (")
+                                        val summary = topic?.second ?: migrationTopic?.second?.let { stringResource(it) } ?: pack.summary
+                                        Text(title, color = colors.ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                                         val count = stringResource(Res.string.p48_count, pack.words.size.toFa())
-                                        Text(if (topic != null && pack.id != state.expanded) topic.second else if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
+                                        Text(if (summary != null && pack.id != state.expanded) summary else if (daily) stringResource(Res.string.p48_band, dailyBands.getValue(pack.id), count) else count,
                                             color = colors.muted, fontSize = 13.sp)
                                     }
                                     Icon(if (pack.id == state.expanded) VajehbanIcons.Close else VajehbanIcons.Next, null,

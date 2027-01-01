@@ -24,6 +24,7 @@ data class SituationPack(
     val title: String,
     val icon: String,
     val words: List<Triple<String, String, String?>>,
+    val summary: String? = null,
 )
 
 // Suggested practice bands for these sets, not official CEFR classifications.
@@ -55,16 +56,29 @@ internal val dailyTopics = mapOf(
     "sp_job" to ("مصاحبهٔ کاری" to "معرفی سابقهٔ کار"),
 )
 
-internal fun situationList(daily: Boolean, level: String?, search: String): List<SituationPack> {
+private val migrationPackIds = listOf("sp_auslaender", "sp_doctor", "sp_housing", "sp_job", "sp_bank")
+
+internal fun situationList(
+    daily: Boolean,
+    level: String?,
+    search: String,
+    workplace: Boolean = false,
+    migrationOnly: Boolean = false,
+): List<SituationPack> {
     val all = PracticeCatalog.situationPacks
-    val pool = if (daily) dailyBands.keys.mapNotNull { id -> all.find { it.id == id } } else all
+    val pool = when {
+        workplace -> workplacePacks
+        daily -> dailyBands.keys.mapNotNull { id -> all.find { it.id == id } }
+        migrationOnly -> migrationPackIds.mapNotNull { id -> all.find { it.id == id } }
+        else -> all.sortedBy { migrationPackIds.indexOf(it.id).takeIf { rank -> rank >= 0 } ?: migrationPackIds.size }
+    }
     fun normalized(text: String) = com.kazemieh.vajehban.linguistics.GermanLinguistics
         .normalizeSearchQuery(text).filterNot { it.isWhitespace() || it == '\u200c' }
     val query = normalized(search)
     fun matches(value: String) = normalized(value).contains(query)
     return pool.filter { pack ->
         (!daily || level == null || dailyBands[pack.id] == level) &&
-            (query.isEmpty() || matches(pack.title) ||
+            (query.isEmpty() || matches(pack.title) || pack.summary?.let(::matches) == true ||
                 (daily && dailyTopics[pack.id]?.let { (title, topic) -> matches(title) || matches(topic) } == true) ||
                 pack.words.any { matches(it.first) || matches(it.second) })
     }

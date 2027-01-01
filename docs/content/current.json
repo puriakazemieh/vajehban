@@ -68,5 +68,9 @@
   },
   "phonetics": 12,
   "placement": 44,
-  "textbook_chapters": 8
+  "textbook_chapters": 8,
+  "workplace": {
+    "packs": 8,
+    "terms": 40
+  }
 }

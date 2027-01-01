@@ -175,7 +175,10 @@ class PracticeViewModel(
         when (intent) {
             is PracticeIntent.SelectGroup -> _state.update { it.copy(groupIndex = intent.index) }
             is PracticeIntent.StartDrill -> startDrill(intent.type)
-            PracticeIntent.TogglePackSearch -> _state.update { it.copy(packSearch = !it.packSearch, search = "") }
+            PracticeIntent.TogglePackSearch -> _state.update {
+                if (it.packSearch) it.copy(packSearch = false, search = "", expanded = null)
+                else it.copy(packSearch = true)
+            }
             is PracticeIntent.FilterPacks -> _state.update { it.copy(packLevel = intent.level, expanded = null) }
             is PracticeIntent.FindPack -> _state.update { it.copy(search = intent.query) }
             is PracticeIntent.ExpandPack -> _state.update { it.copy(expanded = intent.id.takeUnless { id -> id == it.expanded }) }
@@ -380,7 +383,7 @@ class PracticeViewModel(
                 val sentence = pool[date.toString().hashCode().mod(pool.size)]
                 _state.value = base.copy(arrangeItems = listOf(sentence))
             }
-            "everyday", "situations" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
+            "everyday", "situations", "workpacks" -> _state.value = base.copy(title = "بسته‌های موقعیتی مهاجرت 🎒")
             "wordday" -> {
                 _state.value = base.copy(dailyLoading = true)
                 wordJob = viewModelScope.launch {

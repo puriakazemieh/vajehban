@@ -13,7 +13,8 @@ def receipt():
                  "Weekend", "WeekendEntries", "A2Media", "MovingDay", "PlacementSession",
                  "Biography", "B1Media", "TeamMeeting", "B2Media",
                  "SourceReview", "Irony", "AdvancedMedia", "AdvancedEntries",
-                 "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog"):
+                 "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog",
+                 "WorkplacePacks"):
         path, = (p for p in paths if p.endswith("/" + name + ".kt"))
         data = (ROOT / path).read_bytes()
         version = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", path],
