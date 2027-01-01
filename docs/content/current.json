@@ -1,4 +1,10 @@
 {
+  "a1_pack": {
+    "authored_exchanges": 108,
+    "cafe_questions": 60,
+    "exchange_exercises": 540,
+    "units": 10
+  },
   "dictionary": {
     "entries": 113,
     "examples": 219,
@@ -22,9 +28,9 @@
     "C1": 1
   },
   "lessons": {
-    "LearningUnitUi": 4,
-    "LessonNodeUi": 10,
-    "LessonStepUi": 70
+    "LearningUnitUi": 13,
+    "LessonNodeUi": 55,
+    "LessonStepUi": 610
   },
   "library": {
     "AudioSongOrPodcastUi": 6,

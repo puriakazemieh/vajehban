@@ -14,7 +14,7 @@ class ContentIdentityTest {
     fun cafeWorkshopHasUniqueLessonsAndCompleteChoices() {
         val app = koinApplication { modules(dataModule, domainModule) }
         val pack = try { app.koin.get<LoadStudyPack>()() } finally { app.close() }
-        assertEquals("de-fa.A1.05", pack.key)
+        assertEquals("de-fa.A1", pack.key)
         val cafe = pack.units.single { it.id == 10005L }
         assertEquals((10001L..10005L).toList(), cafe.lessons.map { it.id })
         val steps = cafe.lessons.flatMap { it.steps }

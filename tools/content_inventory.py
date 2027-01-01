@@ -17,6 +17,11 @@ def inventory():
     library = read("feature-share/library", "LibraryCatalog").split("object LibraryCatalog {")[1]
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
+    companion = read("core/data", "Introduction")
+    a1_units = companion.count("= workshop(")
+    exchanges = [line for line in companion.splitlines() if line.count("|") == 7]
+    if len(exchanges) != a1_units * 12:
+        raise ValueError("check A1 exchanges")
     path = catalog.split("val phonetics")[0]
     placement = read(lessons, "PlacementSession")
     practice = read("core/drill", "GrammarPractice")
@@ -33,10 +38,12 @@ def inventory():
     lemmas.extend(noun_senses)
     levels.extend(["A2"] * len(noun_senses))
     return {
+        "a1_pack": {"units": a1_units + 1, "authored_exchanges": len(exchanges),
+                    "exchange_exercises": len(exchanges) * 5, "cafe_questions": workshop.count("    question(")},
         "lessons": {
-            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit("),
-            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson("),
-            "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)),
+            "LearningUnitUi": path.count("LearningUnitUi(") + workshop.count("StudyUnit(") + a1_units,
+            "LessonNodeUi": path.count("LessonNodeUi(") + workshop.count("= lesson(") + a1_units * 5,
+            "LessonStepUi": path.count("LessonStepUi(") + len(re.findall(r"(?m)^    question\(", workshop)) + len(exchanges) * 5,
         },
         "phonetics": catalog.count("PhoneticRuleUi("),
         "textbook_chapters": catalog.count("TextbookChapterUi("),
