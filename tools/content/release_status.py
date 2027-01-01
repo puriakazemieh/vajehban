@@ -63,8 +63,11 @@ def render():
     output.extend([
         "",
         f"{inventory['a1_grammar_questions']} سؤال مستقل دستور A1 و "
-        f"{inventory['placement']} سؤال تعیین سطح جداگانه در دسترس‌اند. "
-        "این تعداد به‌جای سنجش آموزشی یا تأیید مستقل استفاده نمی‌شود.",
+        f"{inventory['placement']} سؤال تعیین سطح A1 تا B2 جداگانه در دسترس‌اند. "
+        f"شبیه‌ساز {inventory['short_reading_forms']['forms']} فرم کوتاه خواندن با "
+        f"{inventory['short_reading_forms']['questions']} سؤال و بانک جداگانهٔ "
+        f"{inventory['advanced_practice_questions']} سؤال تمرینی C1 و C2 دارد. "
+        "انتخاب سطح پیشرفته دستی است و نتیجهٔ تمرین صرفاً عملکرد همان جلسه را گزارش می‌کند.",
         "", "## شواهد آزمون و انتشار", "",
         "خلاصهٔ [آزمون‌های JVM، سرور، iOS و مرورگر](evidence/gradle.json)، "
         "[حقوق و انتساب](SOURCES.md#کنترل-پیش-از-انتشار)، "

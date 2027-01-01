@@ -192,9 +192,17 @@
     "distribution_approval": "pending"
   },
   {
+    "path": "feature-share/practice/src/commonMain/kotlin/com/kazemieh/vajehban/feature/practice/ui/RegionalPacks.kt",
+    "commit": "d307a5305ccc1aba557b5779248765a2aec7604f",
+    "sha256": "5cec66675d257ee50ddc719c1345def36f60ab05f4c0559c7a46b2a5a5325ecb",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/ChapterReadings.kt",
-    "commit": "3f06250adf3199e2f2132419c5358125e88d237f",
-    "sha256": "d08ed3f04c342a825277dfc8f945cf4f0cd97a3dc66a82413353721d446bee0e",
+    "commit": "518919f1d5f21895bd54283a7ff0de07887607fa",
+    "sha256": "82920461246e88713bf6d8aed6c83b5dc8aea362d164c8a853cc93a96504dd72",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -259,6 +267,30 @@
     "path": "core/drill/src/commonMain/kotlin/com/kazemieh/vajehban/drill/A1GrammarPractice.kt",
     "commit": "66e9c9b277b6ac0992fef00e69cadf72fc15408c",
     "sha256": "b232a410c256d894e3f9709b3a81343f28c1516725ead667857a679a7f5aa8fc",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/ShortReadingForms.kt",
+    "commit": "49d9d2c38eb58f7d3a5ba4c7d97ac785b9fb8456",
+    "sha256": "5243d7fc845e60ece53c806eb84b585938b4e6da1d1def4f954389c87846584d",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/AdvancedPracticeC1.kt",
+    "commit": "49d9d2c38eb58f7d3a5ba4c7d97ac785b9fb8456",
+    "sha256": "73d55671e8002f2b93237461891419f1828b2d23a1891c434dab663b71cf5d04",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/AdvancedPracticeC2.kt",
+    "commit": "49d9d2c38eb58f7d3a5ba4c7d97ac785b9fb8456",
+    "sha256": "aabfcaf4d165e31bfc881359e09072388ec1134f1fe894ea6bc170c8c621f524",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
