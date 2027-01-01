@@ -7,9 +7,9 @@
     "units": 10
   },
   "a2_pack": {
-    "authored_exchanges": 36,
-    "exchange_exercises": 180,
-    "units": 3
+    "authored_exchanges": 48,
+    "exchange_exercises": 240,
+    "units": 4
   },
   "advanced_practice_questions": 160,
   "animated_dialogues": {
@@ -41,39 +41,39 @@
     "stories": 12
   },
   "dictionary": {
-    "entries": 159,
-    "examples": 322,
+    "entries": 167,
+    "examples": 338,
     "frequency_rank": 65,
     "levels": {
       "A1": 94,
-      "A2": 26,
+      "A2": 34,
       "B1": 5,
       "C1": 17,
       "C2": 17
     },
     "noun_tables": 6,
-    "unique_lemmas": 156,
+    "unique_lemmas": 164,
     "verb_tables": 8
   },
   "exam_items": 45,
   "gap_questions": 66,
   "grammar_levels": {
     "A1": 30,
-    "A2": 15,
+    "A2": 16,
     "B1": 9,
     "B2": 6,
     "C1": 3,
     "C2": 2
   },
   "lessons": {
-    "LearningUnitUi": 24,
-    "LessonNodeUi": 110,
-    "LessonStepUi": 1270
+    "LearningUnitUi": 25,
+    "LessonNodeUi": 115,
+    "LessonStepUi": 1330
   },
   "library": {
-    "AudioSongOrPodcastUi": 43,
-    "GrammarTopicUi": 65,
-    "ReadingStoryUi": 39,
+    "AudioSongOrPodcastUi": 44,
+    "GrammarTopicUi": 66,
+    "ReadingStoryUi": 40,
     "VideoLessonUi": 30
   },
   "phonetics": 12,

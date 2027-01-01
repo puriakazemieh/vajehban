@@ -11,7 +11,7 @@ class OfflinePackTest {
         val source = BundledStudySource()
         val load = LoadStudyPack(StudyPackRepository { source.read() })
         val pack = load()
-        assertEquals((10001L..10010L).toList() + listOf(10101L, 10102L, 10103L, 10201L, 10202L, 10301L, 10302L, 10401L, 10402L, 10501L, 10502L), pack.units.map { it.id })
+        assertEquals((10001L..10010L).toList() + listOf(10101L, 10102L, 10103L, 10104L, 10201L, 10202L, 10301L, 10302L, 10401L, 10402L, 10501L, 10502L), pack.units.map { it.id })
         val weekend = pack.units.single { it.id == 10101L }
         assertEquals("A2", weekend.level)
         assertEquals((12010L..12014L).toList(), weekend.lessons.map { it.id })
@@ -40,7 +40,7 @@ class OfflinePackTest {
             assertEquals(60, unit.lessons.sumOf { it.steps.size })
         }
         for ((id, level, start) in listOf(
-            Triple(10103L, "A2", 12030L), Triple(10202L, "B1", 13020L), Triple(10302L, "B2", 14020L),
+            Triple(10103L, "A2", 12030L), Triple(10104L, "A2", 12040L), Triple(10202L, "B1", 13020L), Triple(10302L, "B2", 14020L),
             Triple(10402L, "C1", 15020L), Triple(10502L, "C2", 16020L),
         )) {
             val unit = pack.units.single { it.id == id }
@@ -51,8 +51,8 @@ class OfflinePackTest {
             assertEquals(12, unit.lessons.first().vocabToSave.map { it.first }.distinct().size)
         }
         val all = pack.units.flatMap { it.lessons }
-        assertEquals(105, all.size)
-        assertEquals(1260, all.sumOf { it.steps.size })
+        assertEquals(110, all.size)
+        assertEquals(1320, all.sumOf { it.steps.size })
         for (lesson in all) {
             assertEquals(12, lesson.steps.distinctBy { Triple(it.prompt, it.subtitle, it.audioDe) }.size)
             for (step in lesson.steps) {

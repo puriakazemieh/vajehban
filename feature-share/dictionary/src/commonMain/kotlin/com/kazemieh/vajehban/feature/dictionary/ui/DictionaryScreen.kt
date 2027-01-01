@@ -437,7 +437,9 @@ private fun WordDetailView(
                 if (state.expandedDetails) {
                     VajehbanCard(Modifier.fillMaxWidth()) {
                         entry.article?.let { GenderBadge(it) }
-                        BidiText("/${entry.ipa}/", color = colors.ink, fontSize = 16.sp)
+                        if (entry.ipa.isNotBlank()) {
+                            BidiText("/${entry.ipa}/", color = colors.ink, fontSize = 16.sp)
+                        }
                         entry.syllables?.let { BidiText(it, color = colors.muted, fontSize = 14.sp) }
                         entry.freqRank?.let { Text(stringResource(Res.string.dict_rank, it.toFa()), color = colors.muted) }
                     }

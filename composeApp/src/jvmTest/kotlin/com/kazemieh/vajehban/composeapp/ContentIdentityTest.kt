@@ -34,7 +34,7 @@ class ContentIdentityTest {
         assertEquals(3, sources.resources.size)
         assertEquals(3, irony.resources.size)
         val unitsWithResources = pack.units.filter { it.level != "A1" }
-        assertEquals(11, unitsWithResources.size)
+        assertEquals(12, unitsWithResources.size)
         assertEquals(true, unitsWithResources.all { it.resources.size == 3 })
         for (resource in unitsWithResources.flatMap { it.resources }) {
             val screen = when (resource.type) {
@@ -43,6 +43,15 @@ class ContentIdentityTest {
                 StudyResourceType.Listening -> Screen.PodcastDetail(resource.id)
             }
             assertNotNull(screen.libraryResource().detail)
+        }
+        val clinic = pack.units.single { it.id == 10104L }
+        val clinicEntries = clinic.lessons.first().vocabToSave.mapNotNull { (term, _, _) ->
+            OfflineDictionaryEngine.lookupExactOrInflected(term)?.entry?.takeIf { it.id in 160L..167L }
+        }
+        assertEquals((160L..167L).toList(), clinicEntries.map { it.id }.sorted())
+        clinicEntries.forEach { entry ->
+            assertEquals(2, entry.examples.size)
+            assertEquals(true, OfflineDictionaryEngine.search(entry.meaningsFa.first()).any { it.entry.id == entry.id })
         }
         val vocabulary = weekend.lessons.first().vocabToSave
         assertEquals((114L..125L).toList(), vocabulary.map { (term, _, article) ->

@@ -94,7 +94,7 @@ class LibraryFilterTest {
     @Test
     fun spokenLessonsHaveSearchablePromptsAndStableIds() {
         val audio = LibraryCatalog.audioItems
-        assertEquals((1L..6L).toList() + (13001L..13020L).toList() + listOf(13101L, 13102L, 13103L, 13104L, 13105L, 13201L, 13202L, 13203L, 13301L, 13302L, 13303L, 13401L, 13402L, 13403L, 13501L, 13502L, 13503L), audio.map { it.id }.sorted())
+        assertEquals((1L..6L).toList() + (13001L..13020L).toList() + listOf(13101L, 13102L, 13103L, 13104L, 13105L, 13106L, 13201L, 13202L, 13203L, 13301L, 13302L, 13303L, 13401L, 13402L, 13403L, 13501L, 13502L, 13503L), audio.map { it.id }.sorted())
         assertTrue(a1Listening.all { it.lines.size == 4 && it.lines.all { pair -> pair.second.isNotBlank() } })
         val call = audio.single { it.matches("A1", "پشت تلفن", "") }
         assertTrue(call.passage(0, 3, false).contains("Klein"))
@@ -159,6 +159,9 @@ class LibraryFilterTest {
     @Test
     fun grammarAndReadingCatalogsPreserveIdsAndSearch() {
         val topics = LibraryCatalog.grammarTopics
+        assertEquals(14108L, topics.single { it.matches("A2", "meine Versichertenkarte mitbringen soll", "") }.id)
+        assertEquals(12106L, LibraryCatalog.stories.single { it.matches("A2", "Mittwoch um acht Uhr") }.id)
+        assertEquals(13106L, LibraryCatalog.audioItems.single { it.matches("A2", "Donnerstag um elf Uhr", "") }.id)
         assertEquals(14107L, topics.single { it.matches("A2", "Ich zeige ihn Ihnen", "") }.id)
         assertEquals(12502L, LibraryCatalog.stories.single { it.matches("C2", "Informationsbroschüre") }.id)
         assertEquals(13303L, LibraryCatalog.audioItems.single { it.matches("B2", "Die Etiketten sind gedruckt", "") }.id)
@@ -177,7 +180,7 @@ class LibraryFilterTest {
         assertEquals(14102L, topics.single { it.matches("A2", "Ufer gelaufen", "") }.id)
         assertEquals(12101L, LibraryCatalog.stories.single { it.matches("A2", "Frühstück eingepackt") }.id)
         assertEquals(13102L, LibraryCatalog.audioItems.single { it.matches("A2", "Brücke war gesperrt", "") }.id)
-        assertEquals(65, topics.map { it.id }.distinct().size)
+        assertEquals(66, topics.map { it.id }.distinct().size)
         assertEquals(30, topics.count { it.level == "A1" })
         assertEquals(88, a1Grammar.flatMap { it.examples }.distinctBy { it.first }.size)
         assertTrue(a1Grammar.all { topic ->
@@ -190,7 +193,7 @@ class LibraryFilterTest {
         assertTrue(topics.all { it.studyMinutes() > 0 })
         val stories = LibraryCatalog.stories
         assertEquals((1L..6L).toList() + (12001L..12012L).toList() +
-            (12101L..12105L).toList() + (12201L..12204L).toList() + (12301L..12304L).toList() +
+            (12101L..12106L).toList() + (12201L..12204L).toList() + (12301L..12304L).toList() +
             (12401L..12404L).toList() + (12501L..12504L).toList(), stories.map { it.id }.sorted())
         assertTrue(a1Readings.all { it.paragraphs.size == 5 && it.paragraphs.all { pair -> pair.second.isNotBlank() } })
         assertEquals(12009L, stories.single { it.matches("A1", "Schlüssel steckt") }.id)

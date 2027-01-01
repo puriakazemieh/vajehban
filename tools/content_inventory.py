@@ -39,7 +39,7 @@ def inventory():
     if len(exchanges) != a1_units * 12:
         raise ValueError("check A1 exchanges")
     workshop_sources = {
-        "a2": ("Weekend", "MovingDay", "Registration"),
+        "a2": ("Weekend", "MovingDay", "Registration", "ClinicAppointment"),
         "b1": ("Biography", "JobSearch"),
         "b2": ("TeamMeeting", "Production"),
         "c1": ("SourceReview", "PolicyBrief"),
@@ -64,7 +64,7 @@ def inventory():
     short_forms = read(lessons, "ShortReadingForms").split('"""')[1]
     a1_grammar_questions = sum(line.count("|") == 4 for line in read("core/drill", "A1GrammarPractice").splitlines())
     dictionary = "\n".join(read("core/linguistics", name) for name in
-                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries"))
+                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries", "ClinicEntries"))
     contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
     noun_senses = re.findall(r'nounSense\(\d+, "[^"]+", "([^"]+)"', contrasts)
     dictionary += "\n" + contrasts

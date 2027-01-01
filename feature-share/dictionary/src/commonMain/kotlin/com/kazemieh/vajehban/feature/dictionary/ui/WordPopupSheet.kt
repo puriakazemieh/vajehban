@@ -96,8 +96,10 @@ fun WordPopupSheet(
                     }
                 }
             }
-            hit?.entry?.ipa?.let { ipa ->
-                BidiText("/$ipa/ · ${hit.entry.cefrLevel}", color = colors.textSecondary, fontSize = 12.sp)
+            hit?.entry?.let { entry ->
+                val pronunciation = entry.ipa.takeIf { it.isNotBlank() }?.let { "/$it/" }
+                BidiText(listOfNotNull(pronunciation, entry.cefrLevel).joinToString(" · "),
+                    color = colors.textSecondary, fontSize = 12.sp)
             }
             hit?.matchedInflectionTag?.let { infl ->
                 Text("↩ فرم صرف‌شده: $infl", color = colors.brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)

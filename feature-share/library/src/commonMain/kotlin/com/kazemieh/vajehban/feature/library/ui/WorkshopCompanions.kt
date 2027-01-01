@@ -8,6 +8,13 @@ internal val workshopGrammar = listOf(
         "Kannst du mir die Adresse schicken?" to "می‌توانی نشانی را برایم بفرستی؟",
         "Den Ausweis habe ich dabei. Ich zeige ihn Ihnen gern." to "کارت شناسایی همراهم است. با میل به شما نشانش می‌دهم.",
     ), "cases"),
+    GrammarTopicUi(14108L, "A2", "پرسش غیرمستقیم و فعل انعکاسی در درمانگاه",
+        "در پرسش غیرمستقیم بله یا خیر از ob استفاده کن و فعل صرف‌شده را به آخر بند ببر. در جملهٔ خبری با sollen، مصدر فعل دوم در پایان می‌آید. در فعل انعکاسی، ضمیر با فاعل هماهنگ است.", listOf(
+        "Findet die Sprechstunde statt? → Wissen Sie, ob die Sprechstunde stattfindet?" to "پذیرش پزشک برقرار است؟ ← می‌دانید پذیرش پزشک برقرار است؟",
+        "Ich fühle mich nicht wohl. → Fühlen Sie sich nicht wohl?" to "حالم خوب نیست. ← حالتان خوب نیست؟",
+        "Wir sollen uns zuerst am Empfang melden." to "باید اول حضورمان را به پذیرش اطلاع دهیم.",
+        "Wissen Sie, ob ich meine Versichertenkarte mitbringen soll?" to "می‌دانید باید کارت بیمه‌ام را همراه بیاورم یا نه؟",
+    ), "sentenceBuild"),
     GrammarTopicUi(14204L, "B1", "بند موصولی در آگهی کار",
         "جنس و شمار ضمیر موصولی از اسم مرجع می‌آید، اما حالت آن تابع نقش در بند موصولی است. در «die Kollegin, die anruft» ضمیر فاعل است و در «den Kollegen, den ich anrufe» مفعول.", listOf(
         "Der Kollege, der hier arbeitet, hilft uns." to "همکاری که اینجا کار می‌کند کمکمان می‌کند.",
@@ -45,6 +52,12 @@ internal val workshopReadings = listOf(
         "Die Mitarbeiterin sieht den Ausweis und gibt ihn Darya zurück." to "کارمند کارت شناسایی را نگاه می‌کند و آن را به دریا پس می‌دهد.",
         "Zum Schluss bekommt Darya eine Bestätigung. Sie kontrolliert ihren Namen, bevor sie geht." to "در پایان دریا تأییدیه می‌گیرد. قبل از رفتن نامش را بررسی می‌کند.",
     )),
+    ReadingStoryUi(12106L, "A2", "Ein Termin in der Praxis", "یک وقت در مطب", listOf(
+        "Laleh fühlt sich seit Montag nicht wohl. Am Dienstagmorgen ruft ihr Bruder in der Praxis an, weil sie ihn darum gebeten hat." to "لاله از دوشنبه حال خوبی ندارد. برادرش سه‌شنبه صبح به درخواست او به مطب زنگ می‌زند.",
+        "Der Mitarbeiter fragt, ob Laleh heute um elf Uhr kommen kann. Um diese Zeit ist sie in einem Kurs." to "کارمند می‌پرسد آیا لاله امروز می‌تواند ساعت یازده بیاید. او آن موقع سر کلاس است.",
+        "Die Praxis bietet ihr einen Termin am Mittwoch um acht Uhr an. Am Empfang soll Laleh ihren Namen nennen." to "مطب چهارشنبه ساعت هشت را پیشنهاد می‌دهد. لاله باید نامش را به پذیرش بگوید.",
+        "Ihr Bruder schreibt den Termin auf und schickt ihr eine Nachricht. Er bittet sie, die Uhrzeit noch einmal zu prüfen." to "برادرش وقت را یادداشت می‌کند و برای او پیام می‌فرستد. از او می‌خواهد ساعت را یک بار دیگر بررسی کند.",
+    )),
     ReadingStoryUi(12203L, "B1", "Eine passende Stelle", "یک شغل مناسب", listOf(
         "Samira entdeckt eine Stelle, die sich mit ihrem Abendkurs vereinbaren lässt." to "سمیرا شغلی پیدا می‌کند که با کلاس عصرش هماهنگ می‌شود.",
         "Die Firma sucht jemanden, der schon mit Kunden gearbeitet hat." to "شرکت دنبال کسی است که قبلاً با مشتریان کار کرده باشد.",
@@ -78,6 +91,12 @@ internal val workshopListening = listOf(
         "Zeigen Sie ihn mir bitte kurz. Die Kopie genügt uns für die Unterlagen." to "لطفاً یک لحظه نشانم بدهید. برای پرونده کپی کافی است.",
         "Soll ich die Kopie hier auf den Tisch legen?" to "کپی را روی همین میز بگذارم؟",
     ), lyricsBlankWord = "Original", titleFa = "کدام مدرک کم است؟"),
+    AudioSongOrPodcastUi(13106L, "گفت‌وگو", "A2", "Kann ich den Termin verschieben?", "واژه‌بان · TTS", listOf(
+        "Guten Morgen. Ich habe morgen um zehn Uhr einen Termin. Kann ich ihn verschieben?" to "صبح بخیر. فردا ساعت ده وقت دارم. می‌توانم آن را جابه‌جا کنم؟",
+        "Ja. Können Sie am Donnerstag um elf Uhr kommen?" to "بله. می‌توانید پنج‌شنبه ساعت یازده بیایید؟",
+        "Das passt. Soll ich mich zuerst am Empfang melden?" to "مناسب است. اول باید حضورم را به پذیرش اطلاع بدهم؟",
+        "Ja. Nennen Sie dort bitte Ihren Namen und die Uhrzeit." to "بله. لطفاً آنجا نامتان و ساعت مراجعه را بگویید.",
+    ), lyricsBlankWord = "Donnerstag", titleFa = "می‌توانم وقتم را جابه‌جا کنم؟"),
     AudioSongOrPodcastUi(13203L, "گفت‌وگو", "B1", "Was gehört in die Bewerbung?", "واژه‌بان · TTS", listOf(
         "In der Anzeige steht, dass ein Anschreiben und ein Lebenslauf genügen." to "در آگهی نوشته یک نامهٔ درخواست و یک رزومه کافی است.",
         "Soll ich trotzdem Zeugnisse mitschicken?" to "با این حال گواهی‌نامه‌هایم را هم بفرستم؟",
