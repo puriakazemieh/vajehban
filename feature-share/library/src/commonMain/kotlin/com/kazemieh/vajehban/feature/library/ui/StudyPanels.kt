@@ -32,6 +32,7 @@ import com.kazemieh.vajehban.common.study.a2GrammarDrillId
 import com.kazemieh.vajehban.common.study.b1GrammarDrillId
 import com.kazemieh.vajehban.common.study.b2GrammarDrillId
 import com.kazemieh.vajehban.common.study.c1GrammarDrillId
+import com.kazemieh.vajehban.common.study.c2GrammarDrillId
 import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.designsystem.components.*
 import com.kazemieh.vajehban.designsystem.generated.resources.*
@@ -198,6 +199,7 @@ internal fun GrammarPanel(topic: GrammarTopicUi, close: () -> Unit, speak: Speak
             "B1" -> b1GrammarDrillId(topic.id)
             "B2" -> b2GrammarDrillId(topic.id)
             "C1" -> c1GrammarDrillId(topic.id)
+            "C2" -> c2GrammarDrillId(topic.id)
             else -> topic.relatedDrillId
         }
         VajehbanPrimaryButton(

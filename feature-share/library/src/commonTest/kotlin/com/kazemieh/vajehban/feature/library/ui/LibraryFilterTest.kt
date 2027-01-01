@@ -195,11 +195,12 @@ class LibraryFilterTest {
         assertEquals(14102L, topics.single { it.matches("A2", "Ufer gelaufen", "") }.id)
         assertEquals(12101L, LibraryCatalog.stories.single { it.matches("A2", "Frühstück eingepackt") }.id)
         assertEquals(13102L, LibraryCatalog.audioItems.single { it.matches("A2", "Brücke war gesperrt", "") }.id)
-        assertEquals(152, topics.map { it.id }.distinct().size)
+        assertEquals(180, topics.map { it.id }.distinct().size)
         assertEquals(30, topics.count { it.level == "A1" })
         assertEquals(30, topics.count { it.level == "B1" })
         assertEquals(30, topics.count { it.level == "B2" })
         assertEquals(30, topics.count { it.level == "C1" })
+        assertEquals(30, topics.count { it.level == "C2" })
         assertEquals(88, a1Grammar.flatMap { it.examples }.distinctBy { it.first }.size)
         assertTrue(a1Grammar.all { topic ->
             topic.examples.size == 4 && topic.examples.all { it.second.isNotBlank() }

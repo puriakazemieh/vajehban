@@ -13,6 +13,7 @@ import com.kazemieh.vajehban.common.study.a2GrammarDrillId
 import com.kazemieh.vajehban.common.study.b1GrammarDrillId
 import com.kazemieh.vajehban.common.study.b2GrammarDrillId
 import com.kazemieh.vajehban.common.study.c1GrammarDrillId
+import com.kazemieh.vajehban.common.study.c2GrammarDrillId
 import com.kazemieh.vajehban.drill.DrillEngine
 import kotlin.random.Random
 import com.kazemieh.vajehban.drill.grammarPractice
@@ -153,6 +154,15 @@ class ContentIdentityTest {
     @Test
     fun everyC1GrammarScreenHasTwentyNewGradableQuestions() {
         assertGrammarBank("C1", ::c1GrammarDrillId, listOf("a1-grammar-", "a2-grammar-", "b1-grammar-", "b2-grammar-"))
+    }
+
+    @Test
+    fun everyC2GrammarScreenHasTwentyNewGradableQuestions() {
+        assertGrammarBank(
+            "C2",
+            ::c2GrammarDrillId,
+            listOf("a1-grammar-", "a2-grammar-", "b1-grammar-", "b2-grammar-", "c1-grammar-"),
+        )
     }
 
     private fun assertGrammarBank(level: String, drillId: (Long) -> String, earlierPrefixes: List<String>) {

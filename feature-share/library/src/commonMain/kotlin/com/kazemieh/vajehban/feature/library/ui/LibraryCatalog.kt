@@ -212,7 +212,7 @@ object LibraryCatalog {
             listOf("Ich habe Brot gekauft." to "نان خریدم.", "Wir haben viel gelesen." to "زیاد مطالعه کردیم."),
             "participle",
         ),
-    ) + a1Grammar + a2WeekendGrammar + a2MovingGrammar + a2AdditionalGrammar + b1BiographyGrammar + b1AdditionalGrammar + b2MeetingGrammar + b2AdditionalGrammar + advancedGrammar + c1AdditionalGrammar + workshopGrammar).sortedBy { topic -> foundations.indexOf(topic.id).takeIf { it >= 0 } ?: foundations.size }
+    ) + a1Grammar + a2WeekendGrammar + a2MovingGrammar + a2AdditionalGrammar + b1BiographyGrammar + b1AdditionalGrammar + b2MeetingGrammar + b2AdditionalGrammar + advancedGrammar + c1AdditionalGrammar + c2AdditionalGrammar + workshopGrammar).sortedBy { topic -> foundations.indexOf(topic.id).takeIf { it >= 0 } ?: foundations.size }
 
     val stories = listOf(
         ReadingStoryUi(
