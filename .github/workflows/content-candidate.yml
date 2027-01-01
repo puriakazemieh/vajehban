@@ -1,0 +1,44 @@
+name: Validate reviewed content candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      pack:
+        description: Directory of a reviewed candidate under docs/content/packs
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run content validation tests
+        run: python3 -m unittest discover -s tools/content
+      - name: Build reviewed candidate
+        env:
+          CONTENT_PACK: ${{ inputs.pack }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import sys
+
+          sys.path.insert(0, "tools/content")
+          from release_pack import release_pack
+
+          packs = Path("docs/content/packs").resolve()
+          requested = (packs / os.environ["CONTENT_PACK"]).resolve()
+          if requested == packs or not requested.is_relative_to(packs) or not requested.is_dir():
+              raise SystemExit("Choose a committed candidate directory under docs/content/packs")
+          count = release_pack(requested, Path(os.environ["RUNNER_TEMP"]) / "reviewed-content.zip")
+          print(f"Validated and exported {count} reviewed records")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-content
+          path: ${{ runner.temp }}/reviewed-content.zip
+          if-no-files-found: error

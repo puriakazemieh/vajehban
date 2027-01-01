@@ -50,8 +50,9 @@ def validate(register, records):
     return len(ids)
 
 
-def audit(folder):
-    register = json.loads((folder / "sources.json").read_text())
+def reviewed_inputs(folder):
+    register_data = (folder / "sources.json").read_bytes()
+    register = json.loads(register_data)
     for source in register:
         require_text(source, ("file", "evidence", "sha256", "evidence_sha256"))
         if (folder / source["file"]).resolve() == (folder / source["evidence"]).resolve():
@@ -65,9 +66,15 @@ def audit(folder):
             if checksum != source[digest_key]:
                 raise ValueError(f"{field} digest mismatch")
     data = (folder / "records.jsonl").read_bytes()
-    count = validate(register, (json.loads(line) for line in data.splitlines()))
-    return {"count": count, "records_sha256": digest(data),
-            "register_sha256": digest((folder / "sources.json").read_bytes())}
+    records = [json.loads(line) for line in data.splitlines()]
+    count = validate(register, records)
+    receipt = {"count": count, "records_sha256": digest(data),
+               "register_sha256": digest(register_data)}
+    return register, records, receipt
+
+
+def audit(folder):
+    return reviewed_inputs(folder)[2]
 
 
 if __name__ == "__main__":
