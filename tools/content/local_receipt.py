@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def receipt():
     paths = subprocess.check_output(["git", "ls-files", "*.kt"], cwd=ROOT, text=True).splitlines()
     for name in ("A1Workshop", "CafeUnit", "Introduction", "ContrastEntries", "A1Media", "A1Grammar",
-                 "Weekend", "WeekendEntries", "A2Media",
+                 "Weekend", "WeekendEntries", "A2Media", "MovingDay", "PlacementSession",
                  "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog"):
         path, = (p for p in paths if p.endswith("/" + name + ".kt"))
         data = (ROOT / path).read_bytes()

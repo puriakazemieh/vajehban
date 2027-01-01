@@ -9,8 +9,8 @@
   },
   {
     "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/CafeUnit.kt",
-    "commit": "4558b881c3f2125e5a072ab896ba854f8e548a68",
-    "sha256": "ebb4a204fd387e4e9c34791a52fd7186aa60b6f28954d77a14f1016f7a0a03e1",
+    "commit": "fa42d59f9e87cce0b3cba326276a49eab834166d",
+    "sha256": "cd20490ba95964c67d234298c288d4928e7e10c498ad2cc80518685347f7eaa6",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -65,8 +65,24 @@
   },
   {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/A2Media.kt",
-    "commit": "4558b881c3f2125e5a072ab896ba854f8e548a68",
-    "sha256": "45556685dc2ac87a3ce1782db06d90d8f479f0e7060ed77b9c367fad3b88b603",
+    "commit": "43f169c56ca549097e021a44827d99262657dc6a",
+    "sha256": "6441a289a77ffc5b7d28d0e6f92478f8c8543b7f9af6aa314310e023be3bfe55",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/MovingDay.kt",
+    "commit": "43f169c56ca549097e021a44827d99262657dc6a",
+    "sha256": "e89fb445488f4657eba922a99b3841e54eaab83a26ae2c02bdad80613ab869ab",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "feature-share/lessons/src/commonMain/kotlin/com/kazemieh/vajehban/feature/lessons/ui/PlacementSession.kt",
+    "commit": "7d12919ede3c6b82a285f8ade8bdb9d475f2a1ed",
+    "sha256": "816c3cb74c20b2833140276acb62dd443bb92fb64fb18b87fc39c21b6fd94fb6",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -97,8 +113,8 @@
   },
   {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryCatalog.kt",
-    "commit": "4558b881c3f2125e5a072ab896ba854f8e548a68",
-    "sha256": "df8d0d1ca5401d6a4dcff2d8933c2aad21ea1ee85f93fdd8f1b0ecf997950d6f",
+    "commit": "43f169c56ca549097e021a44827d99262657dc6a",
+    "sha256": "17532090ac5ca51f01d918e6993eefe880c60baa1e5c27f18ecf7580b17cd924",
     "origin": "mixed",
     "independent_review": "pending",
     "distribution_approval": "pending"
