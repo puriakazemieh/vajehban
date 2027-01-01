@@ -6,6 +6,10 @@ plugins {
     alias(libs.plugins.kotlinx.serialization)
 }
 
+compose.resources {
+    packageOfResClass = "com.kazemieh.vajehban.feature.dictionary.generated.resources"
+}
+
 kotlin {
     androidLibrary {
         namespace = "com.kazemieh.vajehban.feature.dictionary"

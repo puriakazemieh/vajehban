@@ -70,9 +70,11 @@ val copyKmpComposeResourcesForAndroid by tasks.registering(Copy::class) {
     dependsOn(
         ":composeApp:jvmProcessResources",
         ":core:designsystem:jvmProcessResources",
+        ":feature-share:dictionary:jvmProcessResources",
     )
     from(project(":composeApp").layout.buildDirectory.dir("processedResources/jvm/main"))
     from(project(":core:designsystem").layout.buildDirectory.dir("processedResources/jvm/main"))
+    from(project(":feature-share:dictionary").layout.buildDirectory.dir("processedResources/jvm/main"))
     into(layout.buildDirectory.dir("generated/kmpComposeResources/android"))
 }
 

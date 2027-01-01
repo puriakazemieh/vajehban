@@ -621,6 +621,12 @@
     <string name="dict_more">اطلاعات بیشتر</string>
     <string name="dict_less">بستن جزئیات</string>
     <string name="dict_speech">پخش واژه</string>
+    <string name="dict_pack_loading">در حال آماده‌سازی واژه‌نامهٔ آفلاین</string>
+    <string name="dict_pack_retry">بارگذاری واژه‌نامه کامل نشد. تلاش دوباره</string>
+    <string name="dict_previous_page">صفحهٔ قبلی</string>
+    <string name="dict_next_page">صفحهٔ بعدی</string>
+    <string name="dict_page_count">%1$s از %2$s</string>
+    <string name="dict_imported_source">farramir · CC BY-SA 4.0 · بازبینی‌نشده در واژه‌بان</string>
     <string name="dict_level">سطح ⁦%1$s⁩</string>
     <string name="b36_study">مطالعهٔ کیف لغت</string>
     <string name="b36_words">واژه‌های من</string>

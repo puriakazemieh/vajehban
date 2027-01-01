@@ -50,6 +50,8 @@
     "entries": 167,
     "examples": 338,
     "frequency_rank": 65,
+    "imported_articles": 17379,
+    "imported_headwords": 26963,
     "levels": {
       "A1": 94,
       "A2": 34,
@@ -58,6 +60,7 @@
       "C2": 17
     },
     "noun_tables": 6,
+    "searchable_headwords": 27127,
     "unique_lemmas": 164,
     "verb_tables": 8
   },

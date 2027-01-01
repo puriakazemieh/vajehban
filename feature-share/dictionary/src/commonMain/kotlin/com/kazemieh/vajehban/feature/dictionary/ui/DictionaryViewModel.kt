@@ -10,6 +10,8 @@ import com.kazemieh.vajehban.linguistics.DictExampleSentence
 import com.kazemieh.vajehban.linguistics.DictionarySearchHit
 import com.kazemieh.vajehban.linguistics.GermanLinguistics
 import com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine
+import com.kazemieh.vajehban.linguistics.OfflineDictionaryIndex
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +37,9 @@ data class FailedDictionarySave(val entry: DictEntryModel, val toBag: Boolean)
 
 data class DictionaryState(
     val saving: Boolean = false,
+    val loadingDictionary: Boolean = true,
+    val dictionaryLoadFailed: Boolean = false,
+    val resultsPage: Int = 0,
     val failedSave: FailedDictionarySave? = null,
     val savedToBag: Boolean = false,
     val savedToLeitner: Boolean = false,
@@ -49,6 +54,7 @@ data class DictionaryState(
     val hits: List<DictionarySearchHit> = OfflineDictionaryEngine.search(""),
     val parallelExamples: List<DictExampleSentence> = OfflineDictionaryEngine.searchParallelExamples(""),
     val compoundResult: CompoundSplitResult? = null,
+    val compoundEntry: DictEntryModel? = null,
     val selectedEntry: DictEntryModel? = null,
     val entryTrail: List<Long> = emptyList(),
     val selectedExampleLevel: String? = null,
@@ -62,12 +68,7 @@ data class DictionaryState(
     val bookmarkedIds: Set<Long> = emptySet(),
     val recentEntries: List<DictEntryModel> = emptyList(),
     val panel: EntryPanel = EntryPanel.Meaning,
-) {
-    val compoundEntry: DictEntryModel? get() {
-        val original = compoundResult?.original ?: return null
-        return OfflineDictionaryEngine.entries.firstOrNull { it.lemma.equals(original, ignoreCase = true) }
-    }
-}
+)
 
 enum class ContextSection { Examples, Synonyms, Antonyms }
 
@@ -93,6 +94,8 @@ sealed interface DictionaryIntent {
     data object ToggleDetails : DictionaryIntent
     data object ToggleHistory : DictionaryIntent
     data object ToggleMatches : DictionaryIntent
+    data class ResultsPage(val page: Int) : DictionaryIntent
+    data object RetryDictionaryLoad : DictionaryIntent
     data object ToggleFilters : DictionaryIntent
     data object ClearHistory : DictionaryIntent
     data class Panel(val panel: EntryPanel) : DictionaryIntent
@@ -124,12 +127,13 @@ internal fun DictEntryModel.senseRef() = if (separateSense) "dict-sense:$id" els
 class DictionaryViewModel(
     private val leitnerUseCases: LeitnerUseCaseGroup,
     private val preferences: com.kazemieh.vajehban.preferences.VajehbanPreferences,
+    private val bundledDictionary: BundledDictionary,
 ) : ViewModel() {
 
-    private val entriesById = OfflineDictionaryEngine.entries.associateBy { it.id }
+    private var dictionary = bundledDictionary.seed
     private val _state = MutableStateFlow(DictionaryState(
         bookmarkedIds = preferences.bookmarkedEntryIds(),
-        recentEntries = preferences.recentEntryIds().mapNotNull(entriesById::get),
+        recentEntries = preferences.recentEntryIds().mapNotNull(dictionary::get),
     ))
     val state: StateFlow<DictionaryState> = _state.asStateFlow()
 
@@ -137,6 +141,7 @@ class DictionaryViewModel(
     val effect = _effect.receiveAsFlow()
 
     init {
+        loadDictionary()
         viewModelScope.launch {
             state.map { it.selectedEntry }.distinctUntilChanged().collectLatest { entry ->
                 if (entry == null) return@collectLatest
@@ -162,13 +167,16 @@ class DictionaryViewModel(
             DictionaryIntent.ToggleDetails -> _state.update { it.copy(expandedDetails = !it.expandedDetails) }
             DictionaryIntent.ToggleHistory -> _state.update { it.copy(historyOnly = !it.historyOnly) }
             DictionaryIntent.ToggleMatches -> _state.update { it.copy(allMatchesVisible = !it.allMatchesVisible) }
+            is DictionaryIntent.ResultsPage -> _state.update { it.copy(resultsPage = intent.page) }
+            DictionaryIntent.RetryDictionaryLoad -> loadDictionary()
             DictionaryIntent.ToggleFilters -> _state.update { it.copy(filtersVisible = !it.filtersVisible) }
             is DictionaryIntent.QueryChanged -> updateQuery(intent.value)
             is DictionaryIntent.ModeSelected -> _state.update { it.copy(mode = intent.mode) }
             is DictionaryIntent.CefrSelected -> _state.update { s ->
                 s.copy(
+                    resultsPage = 0,
                     selectedCefr = intent.level,
-                    hits = OfflineDictionaryEngine.search(s.query, intent.level),
+                    hits = dictionary.search(s.query, intent.level),
                 )
             }
             DictionaryIntent.ClearHistory -> {
@@ -187,12 +195,12 @@ class DictionaryViewModel(
             is DictionaryIntent.SaveExample -> saveExample(intent.example)
             is DictionaryIntent.Panel -> _state.update { it.copy(panel = intent.panel) }
             is DictionaryIntent.OpenEntry -> {
-                val recent = preferences.recordEntry(intent.entry.id).mapNotNull(entriesById::get)
+                val recent = preferences.recordEntry(intent.entry.id).mapNotNull(dictionary::get)
                 _state.update {
                     val previous = it.selectedEntry?.id?.takeUnless { id -> id == intent.entry.id }
                     it.copy(selectedEntry = intent.entry, expandedDetails = false,
                         entryTrail = if (previous == null) it.entryTrail else (it.entryTrail + previous).takeLast(32),
-                        related = OfflineDictionaryEngine.relatedTo(intent.entry),
+                        related = dictionary.relatedTo(intent.entry),
                         savedToBag = false, savedToLeitner = false, failedSave = null,
                         savedExamples = emptySet(), failedExample = null, selectedExampleLevel = null, context = ContextFilter(),
                         panel = EntryPanel.Meaning, verbPractice = null, selectedTenseIndex = 0, recentEntries = recent,
@@ -200,7 +208,7 @@ class DictionaryViewModel(
                 }
             }
             is DictionaryIntent.OpenByLemma -> {
-                val hit = OfflineDictionaryEngine.lookupExactOrInflected(intent.lemma)
+                val hit = dictionary.lookupExactOrInflected(intent.lemma)
                 if (hit != null) {
                     onIntent(DictionaryIntent.OpenEntry(hit.entry))
                 } else {
@@ -211,10 +219,10 @@ class DictionaryViewModel(
             DictionaryIntent.CloseDetail -> _state.update {
                 if (it.verbPractice != null) return@update it.copy(verbPractice = null)
                 if (it.panel != EntryPanel.Meaning) return@update it.copy(panel = EntryPanel.Meaning)
-                val previous = it.entryTrail.lastOrNull()?.let(entriesById::get)
+                val previous = it.entryTrail.lastOrNull()?.let(dictionary::get)
                 it.copy(
                     selectedEntry = previous, entryTrail = it.entryTrail.dropLast(1),
-                    related = previous?.let(OfflineDictionaryEngine::relatedTo).orEmpty(),
+                    related = previous?.let(dictionary::relatedTo).orEmpty(),
                     expandedDetails = false, savedToBag = false, savedToLeitner = false, failedSave = null,
                     savedExamples = emptySet(), failedExample = null,
                     selectedExampleLevel = null, selectedTenseIndex = 0,
@@ -247,14 +255,38 @@ class DictionaryViewModel(
         }
     }
 
+    private fun loadDictionary() {
+        viewModelScope.launch {
+            _state.update { it.copy(loadingDictionary = true, dictionaryLoadFailed = false) }
+            try {
+                dictionary = bundledDictionary.load()
+                _state.update { current ->
+                    current.copy(
+                        loadingDictionary = false,
+                        hits = dictionary.search(current.query, current.selectedCefr),
+                        compoundEntry = current.compoundResult?.original?.let(dictionary::findExactEntry),
+                        recentEntries = preferences.recentEntryIds().mapNotNull(dictionary::get),
+                    )
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                _state.update { it.copy(loadingDictionary = false, dictionaryLoadFailed = true) }
+            }
+        }
+    }
+
     private fun updateQuery(q: String) {
+        val compound = GermanLinguistics.splitCompound(q)
         _state.update { s ->
             s.copy(
                 query = q,
                 allMatchesVisible = false,
-                hits = OfflineDictionaryEngine.search(q, s.selectedCefr),
+                resultsPage = 0,
+                hits = dictionary.search(q, s.selectedCefr),
                 parallelExamples = OfflineDictionaryEngine.searchParallelExamples(q),
-                compoundResult = GermanLinguistics.splitCompound(q),
+                compoundResult = compound,
+                compoundEntry = compound?.original?.let(dictionary::findExactEntry),
             )
         }
     }
@@ -306,7 +338,7 @@ class DictionaryViewModel(
                         ipa = entry.ipa,
                         exampleDe = firstExample?.de,
                         exampleFa = firstExample?.fa,
-                        tags = listOf(entry.cefrLevel, "دیکشنری"),
+                        tags = listOf(entry.cefrLevel, "دیکشنری").filter { it.isNotBlank() },
                         sourceRef = entry.senseRef() ?: "dict:${entry.id}",
                     ),
                     toBag = toBag,
@@ -335,3 +367,6 @@ class DictionaryViewModel(
         }
     }
 }
+
+private fun OfflineDictionaryIndex.findExactEntry(lemma: String): DictEntryModel? =
+    lookupCandidates(lemma).firstOrNull { it.entry.lemma.equals(lemma, ignoreCase = true) }?.entry

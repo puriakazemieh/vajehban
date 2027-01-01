@@ -53,7 +53,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 <p>پذیرش نهایی باز است. آمار مربوط به نسخهٔ ثبت‌شده در گیت است.</p>
 {link("../INTEGRATED.md","پلن یکپارچهٔ محتوا و طرح")}{link("../IMPLEMENTATION.md","گزارش تغییرات")}{link("../BACKLOG.csv","جدول اجرا")}{link("../RELEASE_STATUS.md","پذیرش ۲۶ مرحله")}{link("../current.json","موجودی")}
 <h2>کتابخانه و فرهنگ</h2>
-<p>{fa(current["dictionary"]["unique_lemmas"])} سرواژه · {fa(current["dictionary"]["examples"])} مثال ·
+<p>{fa(current["dictionary"]["searchable_headwords"])} سرواژهٔ قابل جست‌وجو · {fa(current["dictionary"]["examples"])} مثال تألیفی ·
 {fa(library["GrammarTopicUi"])} موضوع دستور · {fa(library["ReadingStoryUi"])} خواندنی · {fa(library["AudioSongOrPodcastUi"])} شنیدنی ·
 {fa(current["animated_dialogues"]["clips"])} پویانمایی زیرنویس‌دار با
 {fa(current["animated_dialogues"]["questions"])} پرسش درک مطلب</p>
@@ -61,11 +61,11 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 {link("EDITORIAL.md","بازخوانی داخلی")}{link("EDITS.csv","اصلاحات")}{link("../REVIEW.csv","کاربرگ")}
 {link("../PILOT_PROTOCOL.md","رضایت و آزمون")}{link("../OBSERVATIONS.csv","فرم خام")}
 <h2>منشأ و نسخه</h2>
-<p>رسیدها برای پیگیری نسخه و تغییرات هستند. تأیید حق توزیع در انتظار بررسی است.</p>
-{link("sources/local.json","فایل‌های پروژه")}{link("sources/receipt.json","سه نمونهٔ خارجی")}{link("../SOURCES.md","فهرست منابع")}
+<p>رسیدها نسخه و تغییرات را ثبت می‌کنند. مجوز هر دادهٔ همراه اپ در سند همان بسته ثبت می‌شود.</p>
+{link("BUNDLED_DICTIONARY.md","منبع و مجوز فرهنگ همراه اپ")}{link("sources/local.json","فایل‌های پروژه")}{link("sources/receipt.json","سه نمونهٔ خارجی")}{link("../SOURCES.md","فهرست منابع")}
 <h2>آزمون‌های نرم‌افزاری</h2>
 <section><table><thead><tr><th>هدف</th><th>آزمون</th><th>خطا یا شکست</th><th>اجرا نشده</th></tr></thead><tbody>{tests_table}</tbody></table></section>
-<p>در {fa(probe["synthetic_queries"])} جست‌وجوی تولیدشده از {fa(probe["entries"])} مدخل، در {fa(probe["missing"])} مورد نتیجهٔ مورد انتظار غایب بود. آزمون عملکرد روی فرهنگ فعلی اجرا شده است.</p>
+<p>در {fa(probe["synthetic_queries"])} جست‌وجوی تولیدشده از {fa(probe["entries"])} مدخل، در {fa(probe["missing"])} مورد نتیجهٔ مورد انتظار غایب بود. آزمون عملکرد روی مجموعهٔ تألیفی فرهنگ اجرا شده است.</p>
 {link("gradle.json","نتایج Gradle")}{link("search.json","زمان جست‌وجو")}{link("INSTALL.md","آزمون نصب")}
 {link("../../design/redesign-v2/evidence/study-pack-rollback-paired.jpg","بازگشت بستهٔ درس در دو تم")}
 <h2>تصاویر آزمون</h2>

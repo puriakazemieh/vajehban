@@ -2,6 +2,8 @@
 
 این فهرست اولیه برای بررسی منابع است. برای وضعیت هر منبع به [دفتر منابع محتوا](content/SOURCES.md) رجوع کنید. انتساب نسخهٔ انتشار باید از داده‌های واقعاً توزیع‌شده و مجوز همان نسخه یا فایل استخراج شود. برای مثال، مجوز ضبط‌های Tatoeba جدا از متن است.
 
+- واژه‌نامهٔ همراه اپ از **Deutsch-Persisch Wörterbuch** اثر **farramir** اقتباس شده و تحت **CC BY-SA 4.0** توزیع می‌شود. [انتساب نسخه و توضیح تغییرات](content/evidence/BUNDLED_DICTIONARY.md)
+
 - **Wiktionary & Kaikki.org (Wiktextract):** CC BY-SA 4.0 / GFDL — https://kaikki.org/dictionary/German/
 - **Wikidata Lexemes:** CC0 1.0 Universal (Public Domain) — https://www.wikidata.org
 - **FreeDict & WikDict:** GPL / CC BY-SA 3.0 — https://freedict.org

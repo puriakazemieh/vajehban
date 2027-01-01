@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,7 +86,7 @@ fun DictionaryScreen(
 
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         val resultsScroll = rememberScrollState()
-        LaunchedEffect(state.query, state.historyOnly) { resultsScroll.scrollTo(0) }
+        LaunchedEffect(state.query, state.historyOnly, state.resultsPage) { resultsScroll.scrollTo(0) }
         val selected = state.selectedEntry
         if (selected != null) {
             WordDetailView(
@@ -224,10 +225,27 @@ fun DictionaryScreen(
                                 }
                             }
                         }
-                        val recent = state.recentEntries.filterNot { entry -> state.hits.any { it.entry.id == entry.id } }
+                        if (state.loadingDictionary && state.query.isNotBlank()) {
+                            Text(stringResource(Res.string.dict_pack_loading), color = colors.muted)
+                        } else if (state.dictionaryLoadFailed) {
+                            androidx.compose.material3.TextButton({
+                                viewModel.onIntent(DictionaryIntent.RetryDictionaryLoad)
+                            }) {
+                                Text(stringResource(Res.string.dict_pack_retry), color = colors.brand)
+                            }
+                        }
+                        val recent = remember(state.recentEntries, state.hits) {
+                            state.recentEntries.filterNot { entry -> state.hits.any { it.entry.id == entry.id } }
+                        }
                         val showRecent = state.query.isNotBlank() && recent.isNotEmpty()
                         val collapsible = showRecent && !expanded && state.hits.size > 4
-                        val visibleHits = if (collapsible && !state.allMatchesVisible) state.hits.take(4) else state.hits
+                        val collapsed = collapsible && !state.allMatchesVisible
+                        val pageSize = 60
+                        val pageCount = (state.hits.size + pageSize - 1) / pageSize
+                        val page = state.resultsPage.coerceAtMost((pageCount - 1).coerceAtLeast(0))
+                        val start = page * pageSize
+                        val visibleHits = if (collapsed) state.hits.take(4)
+                            else state.hits.subList(start, minOf(start + pageSize, state.hits.size))
                         if (state.hits.isEmpty()) {
                             if (state.compoundResult == null) EmptyStateDashed(stringResource(Res.string.dict_empty, state.query))
                         } else {
@@ -239,6 +257,21 @@ fun DictionaryScreen(
                             ) {
                                 Text(stringResource(if (state.allMatchesVisible) Res.string.b36_fewer else Res.string.b36_all),
                                     color = colors.brand, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                        if (!collapsed && pageCount > 1) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.TextButton(
+                                    { viewModel.onIntent(DictionaryIntent.ResultsPage(page - 1)) },
+                                    enabled = page > 0,
+                                ) { Text(stringResource(Res.string.dict_previous_page)) }
+                                Text(stringResource(Res.string.dict_page_count, (page + 1).toFa(), pageCount.toFa()),
+                                    color = colors.muted)
+                                androidx.compose.material3.TextButton(
+                                    { viewModel.onIntent(DictionaryIntent.ResultsPage(page + 1)) },
+                                    enabled = page + 1 < pageCount,
+                                ) { Text(stringResource(Res.string.dict_next_page)) }
                             }
                         }
                         if (showRecent) RecentEntries(state, viewModel::onIntent, recent.take(2))
@@ -423,9 +456,16 @@ private fun WordDetailView(
                     }
                 }
                 val plural = entry.plural
-                Text(listOfNotNull(entry.pos, stringResource(Res.string.dict_level, entry.cefrLevel),
-                    if (plural != null) stringResource(Res.string.dict_plural, plural) else null).joinToString("   •   "),
-                    color = colors.muted, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                val metadata = listOfNotNull(
+                    entry.pos.takeIf { it.isNotBlank() },
+                    if (entry.cefrLevel.isNotBlank()) stringResource(Res.string.dict_level, entry.cefrLevel) else null,
+                    if (plural != null) stringResource(Res.string.dict_plural, plural) else null,
+                )
+                if (metadata.isNotEmpty()) {
+                    Text(metadata.joinToString("   •   "), color = colors.muted,
+                        fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                }
+                if (entry.isImported) DictionaryAttribution()
                 com.kazemieh.vajehban.designsystem.components.WordIllustration(entry.lemma, 174.dp)
                 Text(entry.meaningsFa.joinToString("، "), color = colors.ink,
                     fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 32.sp)
@@ -752,5 +792,17 @@ private fun EntryExample(entry: DictEntryModel, onIntent: (DictionaryIntent) -> 
             Spacer(Modifier.height(10.dp))
             Text(example.fa, color = colors.muted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         }
+    }
+}
+
+@Composable
+internal fun DictionaryAttribution() {
+    val uriHandler = LocalUriHandler.current
+    androidx.compose.material3.TextButton(
+        onClick = { uriHandler.openUri("https://github.com/freedict/fd-dictionaries/pull/80") },
+        contentPadding = PaddingValues(0.dp),
+    ) {
+        Text(stringResource(Res.string.dict_imported_source), color = VajehbanTheme.colors.brand,
+            fontSize = 12.sp)
     }
 }

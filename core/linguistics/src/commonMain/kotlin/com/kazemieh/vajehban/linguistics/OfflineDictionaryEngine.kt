@@ -53,6 +53,7 @@ data class DictEntryModel(
     val conjugation: VerbConjugationTable? = null,
     val declension: NounDeclensionTable? = null,
     val relatedLemmas: List<String> = emptyList(),
+    val isImported: Boolean = false,
 )
 
 data class DictionarySearchHit(
@@ -887,81 +888,15 @@ object OfflineDictionaryEngine {
         ),
     ) + transportEntries + cafeEntries + contrastEntries + weekendEntries + advancedEntries + workshopEntries + clinicEntries
 
-    fun relatedTo(entry: DictEntryModel): List<DictEntryModel> =
-        (entry.relatedLemmas + entry.synonyms + entry.antonyms)
-            .mapNotNull { lookupExactOrInflected(it)?.entry }
-            .filterNot { it.id == entry.id }
-            .distinctBy { it.id }
-            .take(3)
+    private val index by lazy { OfflineDictionaryIndex(entries) }
 
-    private fun persianSearchKey(text: String) =
-        GermanLinguistics.normalizePersian(text).filterNot { it == '\u200C' || it.isWhitespace() }
+    fun relatedTo(entry: DictEntryModel) = index.relatedTo(entry)
 
-    fun search(
-        query: String,
-        cefrFilter: String? = null,
-    ): List<DictionarySearchHit> {
-        val trimmed = query.trim()
-        val base = if (cefrFilter.isNullOrBlank() || cefrFilter == "همه") {
-            entries
-        } else {
-            entries.filter { it.cefrLevel.equals(cefrFilter, ignoreCase = true) }
-        }
-        if (trimmed.isEmpty()) return base.sortedBy { it.freqRank ?: Int.MAX_VALUE }.map { DictionarySearchHit(it) }
+    fun search(query: String, cefrFilter: String? = null) = index.search(query, cefrFilter)
 
-        val normQuery = GermanLinguistics.normalizeSearchQuery(trimmed)
-        val normPersian = persianSearchKey(trimmed)
-        if (normQuery.isBlank() || normPersian.isBlank()) return emptyList()
+    fun lookupExactOrInflected(token: String) = index.lookupExactOrInflected(token)
 
-        val hits = mutableListOf<DictionarySearchHit>()
-        for (entry in base) {
-            val lemmaFolded = GermanLinguistics.foldGermanUmlauts(entry.lemma)
-            val faMatch = entry.meaningsFa.any { persianSearchKey(it).contains(normPersian) }
-            if (lemmaFolded.contains(normQuery) || faMatch) {
-                hits += DictionarySearchHit(entry)
-                continue
-            }
-            val matchedInfl = entry.inflections.entries.firstOrNull { (form, _) ->
-                GermanLinguistics.foldGermanUmlauts(form) == normQuery ||
-                    GermanLinguistics.foldGermanUmlauts(form).startsWith(normQuery)
-            }
-            if (matchedInfl != null) {
-                hits += DictionarySearchHit(entry, matchedInflectionTag = "${matchedInfl.key} (${matchedInfl.value})")
-            }
-        }
-        return hits.sortedWith(
-            compareBy<DictionarySearchHit> {
-                val f = GermanLinguistics.foldGermanUmlauts(it.entry.lemma)
-                when {
-                    it.entry.lemma.equals(trimmed, true) -> -2
-                    it.entry.meaningsFa.any { meaning -> persianSearchKey(meaning) == normPersian } -> -1
-                    f == normQuery -> 0
-                    f.startsWith(normQuery) -> 1
-                    it.matchedInflectionTag != null -> 2
-                    else -> 3
-                }
-            }.thenBy { it.entry.freqRank ?: Int.MAX_VALUE }
-        )
-    }
-
-    fun lookupExactOrInflected(token: String): DictionarySearchHit? =
-        lookupCandidates(token).singleOrNull()
-
-    fun lookupCandidates(token: String): List<DictionarySearchHit> {
-        val clean = token.trim().trim('.', ',', '!', '?', ';', ':', '"', '«', '»', '(', ')')
-        if (clean.isEmpty()) return emptyList()
-        val exact = entries.filter { it.lemma.equals(clean, true) }
-        if (exact.isNotEmpty()) return exact.map { DictionarySearchHit(it) }
-        val norm = GermanLinguistics.foldGermanUmlauts(clean)
-        val folded = entries.filter { GermanLinguistics.foldGermanUmlauts(it.lemma) == norm }
-        if (folded.isNotEmpty()) return folded.map { DictionarySearchHit(it) }
-        return entries.mapNotNull { entry ->
-            val form = entry.inflections.entries.firstOrNull {
-                GermanLinguistics.foldGermanUmlauts(it.key) == norm
-            } ?: return@mapNotNull null
-            DictionarySearchHit(entry, "${form.key} (${form.value})")
-        }
-    }
+    fun lookupCandidates(token: String) = index.lookupCandidates(token)
 
     fun searchParallelExamples(query: String): List<DictExampleSentence> {
         val norm = GermanLinguistics.normalizeSearchQuery(query)

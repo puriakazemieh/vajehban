@@ -1,0 +1,12 @@
+Deutsch-Persisch Wörterbuch — farramir
+Copyright and attribution: farramir (https://github.com/farramir)
+Source: https://github.com/farramir/fd-dictionaries/blob/2803d678025d0e88d298cb01b3518b63a52143a8/deu-pes/deu-pes.tei
+Publication statement: https://github.com/freedict/fd-dictionaries/pull/80
+
+The german-persian.tsv data file is an adaptation licensed under
+Creative Commons Attribution-ShareAlike 4.0 International:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Vajehban converted TEI to TSV, normalized Unicode and whitespace, retained
+single German headwords with Persian meanings, combined duplicate
+headwords, excluded overlap with its existing entries, and assigned stable IDs.

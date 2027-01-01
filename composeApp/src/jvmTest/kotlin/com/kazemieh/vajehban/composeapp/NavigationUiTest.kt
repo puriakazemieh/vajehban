@@ -1600,6 +1600,22 @@ class NavigationUiTest {
             captureThemes("restoredDictionary")
             escape()
             escape()
+
+            onNode(hasSetTextAction()).performTextReplacement("Sonnenblume")
+            awaitText("گل آفتاب‌گردان")
+            onNode(hasText("گل آفتاب‌گردان") and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
+            awaitText("farramir")
+            captureThemes("expandedDictionaryEntry")
+            onNodeWithContentDescription("گزینه‌های واژه").performClick()
+            onNodeWithText("نشان کردن").performClick()
+            escape()
+            onNode(hasSetTextAction()).performTextReplacement("گل آفتابگردان")
+            awaitText("Sonnenblume")
+            onNode(hasText("گل آفتاب‌گردان") and hasClickAction() and !hasSetTextAction()).performScrollTo().performClick()
+            onNodeWithContentDescription("گزینه‌های واژه").performClick()
+            onNodeWithText("حذف نشان").performClick()
+            escape()
+
             tab(MainTab.HOME).performClick()
             DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
                 db.createStatement().use { sql ->

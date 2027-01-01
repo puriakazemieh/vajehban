@@ -30,7 +30,10 @@ import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import com.kazemieh.vajehban.linguistics.GermanLinguistics
-import com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.CancellationException
+import org.koin.compose.koinInject
 
 /**
  * Global reusable WordPopupSheet (Phase 14):
@@ -45,7 +48,20 @@ fun WordPopupSheet(
     onAddToBag: (de: String, fa: String, article: String?, sourceRef: String?) -> Unit,
 ) {
     val colors = VajehbanTheme.colors
-    val choices = remember(token) { OfflineDictionaryEngine.lookupCandidates(token) }
+    val dictionary: BundledDictionary = koinInject()
+    val index = remember(dictionary) { mutableStateOf(dictionary.seed) }
+    LaunchedEffect(dictionary) {
+        try {
+            index.value = dictionary.load()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // The bundled seed remains available if the expanded resource cannot be read.
+        }
+    }
+    val choices = remember(token, index.value) {
+        dictionary.seed.lookupCandidates(token).ifEmpty { index.value.lookupCandidates(token) }
+    }
     val chosen = remember(token) { mutableIntStateOf(0) }
     val hit = choices.getOrNull(chosen.intValue)
     val compound = if (hit == null) GermanLinguistics.splitCompound(token) else null
@@ -98,8 +114,11 @@ fun WordPopupSheet(
             }
             hit?.entry?.let { entry ->
                 val pronunciation = entry.ipa.takeIf { it.isNotBlank() }?.let { "/$it/" }
-                BidiText(listOfNotNull(pronunciation, entry.cefrLevel).joinToString(" · "),
-                    color = colors.textSecondary, fontSize = 12.sp)
+                val details = listOfNotNull(pronunciation, entry.cefrLevel.takeIf { it.isNotBlank() })
+                if (details.isNotEmpty()) {
+                    BidiText(details.joinToString(" · "), color = colors.textSecondary, fontSize = 12.sp)
+                }
+                if (entry.isImported) DictionaryAttribution()
             }
             hit?.matchedInflectionTag?.let { infl ->
                 Text("↩ فرم صرف‌شده: $infl", color = colors.brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)

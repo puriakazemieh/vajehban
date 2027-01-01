@@ -1,4 +1,4 @@
-"""Count bundled catalogue literals, not downloads, runtime sessions or licensed assets."""
+"""Count the authored catalogues and the packaged dictionary resource."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -10,6 +10,22 @@ ROOT = Path(__file__).resolve().parents[1]
 def read(module, name):
     path, = (ROOT / module / "src/commonMain").rglob(name + ".kt")
     return path.read_text(encoding="utf-8")
+
+
+def dictionary_catalogue():
+    dictionary = "\n".join(read("core/linguistics", name) for name in
+                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries", "ClinicEntries"))
+    contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
+    noun_senses = re.findall(r'nounSense\(\d+, "[^"]+", "([^"]+)"', contrasts)
+    dictionary += "\n" + contrasts
+    entries = re.split(r"(?m)^\s+DictEntryModel\(", dictionary)[1:]
+    if not entries:
+        raise ValueError("Catalogue structure changed, review the literal counters")
+    lemmas = [re.search(r'lemma\s*=\s*"([^"]+)"', entry)[1] for entry in entries]
+    levels = [re.search(r'cefrLevel\s*=\s*"([^"]+)"', entry)[1] for entry in entries]
+    lemmas.extend(noun_senses)
+    levels.extend(["A2"] * len(noun_senses))
+    return entries, lemmas, levels, noun_senses
 
 
 def inventory():
@@ -77,18 +93,15 @@ def inventory():
         )
         for level, parts in {"A2": 3, "B1": 3, "B2": 3, "C1": 3, "C2": 4}.items()
     }
-    dictionary = "\n".join(read("core/linguistics", name) for name in
-                           ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries", "ClinicEntries"))
-    contrasts = read("core/linguistics", "ContrastEntries").split("internal val contrastEntries =")[1]
-    noun_senses = re.findall(r'nounSense\(\d+, "[^"]+", "([^"]+)"', contrasts)
-    dictionary += "\n" + contrasts
-    entries = re.split(r"(?m)^\s+DictEntryModel\(", dictionary)[1:]
-    if not entries or not path.count("LessonNodeUi(") or not library.count("GrammarTopicUi("):
+    entries, lemmas, levels, noun_senses = dictionary_catalogue()
+    bundled_path = ROOT / "feature-share/dictionary/src/commonMain/composeResources/files/german-persian.tsv"
+    bundled_rows = [row.split("\t") for row in bundled_path.read_text(encoding="utf-8").splitlines()]
+    bundled_keys = {row[1].lower() for row in bundled_rows}
+    seed_keys = {lemma.lower() for lemma in lemmas}
+    if len(bundled_keys) != len(bundled_rows) or bundled_keys & seed_keys:
+        raise ValueError("Bundled dictionary contains duplicate headwords")
+    if not path.count("LessonNodeUi(") or not library.count("GrammarTopicUi("):
         raise ValueError("Catalogue structure changed, review the literal counters")
-    lemmas = [re.search(r'lemma\s*=\s*"([^"]+)"', entry)[1] for entry in entries]
-    levels = [re.search(r'cefrLevel\s*=\s*"([^"]+)"', entry)[1] for entry in entries]
-    lemmas.extend(noun_senses)
-    levels.extend(["A2"] * len(noun_senses))
     return {
         "a1_pack": {"units": a1_units + 1, "authored_exchanges": len(exchanges),
                     "exchange_exercises": len(exchanges) * 5, "cafe_questions": workshop.count("    question(")},
@@ -124,7 +137,10 @@ def inventory():
         **{f"{level.lower()}_grammar_questions": count for level, count in grammar_bank_questions.items()},
         "gap_questions": len(re.findall(r"(?m)^\s+gap\(", practice)),
         "dictionary": {
-            "entries": len(lemmas), "unique_lemmas": len(set(lemmas)),
+            "entries": len(lemmas), "unique_lemmas": len(seed_keys),
+            "imported_headwords": len(bundled_keys),
+            "imported_articles": sum(row[2] in {"der", "die", "das"} for row in bundled_rows),
+            "searchable_headwords": len(seed_keys | bundled_keys),
             "levels": Counter(levels),
             "examples": len(noun_senses) + sum(e.count("DictExampleSentence(") for e in entries),
             "verb_tables": sum(e.count("VerbConjugationTable(") for e in entries),
