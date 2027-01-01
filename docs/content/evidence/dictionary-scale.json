@@ -1,0 +1,82 @@
+{
+  "scope": "synthetic_sqlite_fixture",
+  "core": {
+    "headwords": 15000,
+    "entries": 15000,
+    "bytes": 7348224,
+    "queries": 500,
+    "categories": {
+      "lemma": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.83,
+        "p95_us": 6.08
+      },
+      "form": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.62,
+        "p95_us": 4.75
+      },
+      "fa": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.71,
+        "p95_us": 4.96
+      },
+      "phrase": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.54,
+        "p95_us": 4.71
+      },
+      "typo": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.54,
+        "p95_us": 4.67
+      }
+    },
+    "search_threshold_met": true
+  },
+  "extended": {
+    "headwords": 25000,
+    "entries": 25000,
+    "bytes": 12238848,
+    "queries": 500,
+    "categories": {
+      "lemma": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.75,
+        "p95_us": 5.0
+      },
+      "form": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.71,
+        "p95_us": 5.33
+      },
+      "fa": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.71,
+        "p95_us": 4.83
+      },
+      "phrase": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.62,
+        "p95_us": 4.71
+      },
+      "typo": {
+        "top5": 100,
+        "top1": 100,
+        "p50_us": 4.58,
+        "p95_us": 4.71
+      }
+    },
+    "search_threshold_met": true
+  },
+  "independent_review_evidence": false
+}

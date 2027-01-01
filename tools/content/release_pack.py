@@ -17,9 +17,7 @@ def json_bytes(value):
     return (json.dumps(value, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")
 
 
-def release_pack(folder, output):
-    if output.resolve().is_relative_to(folder.resolve()):
-        raise ValueError("write the candidate outside the reviewed source directory")
+def prepare_candidate(folder):
     register, records, receipt = reviewed_inputs(folder)
     published = []
     used_sources = set()
@@ -49,6 +47,13 @@ def release_pack(folder, output):
             raise ValueError(f"missing license link for {source['id']}")
         attributions.append({field: source[field] for field in ATTRIBUTION_FIELDS})
 
+    return published, attributions, receipt
+
+
+def release_pack(folder, output):
+    if output.resolve().is_relative_to(folder.resolve()):
+        raise ValueError("write the candidate outside the reviewed source directory")
+    published, attributions, receipt = prepare_candidate(folder)
     record_data = b"".join(map(json_bytes, published))
     attribution_data = json_bytes(attributions)
     manifest = json_bytes({
