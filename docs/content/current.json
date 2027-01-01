@@ -50,7 +50,8 @@
     "A2": 14,
     "B1": 8,
     "B2": 5,
-    "C1": 1
+    "C1": 2,
+    "C2": 1
   },
   "lessons": {
     "LearningUnitUi": 19,
@@ -58,9 +59,9 @@
     "LessonStepUi": 970
   },
   "library": {
-    "AudioSongOrPodcastUi": 34,
-    "GrammarTopicUi": 58,
-    "ReadingStoryUi": 20,
+    "AudioSongOrPodcastUi": 38,
+    "GrammarTopicUi": 60,
+    "ReadingStoryUi": 22,
     "VideoLessonUi": 6
   },
   "phonetics": 12,

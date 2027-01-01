@@ -20,6 +20,7 @@ def inventory():
     library += read("feature-share/library", "A2Media")
     library += read("feature-share/library", "B1Media")
     library += read("feature-share/library", "B2Media")
+    library += read("feature-share/library", "AdvancedMedia")
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
     companion = read("core/data", "Introduction")

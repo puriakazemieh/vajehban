@@ -1,4 +1,7 @@
 package com.kazemieh.vajehban.data
+import com.kazemieh.vajehban.common.model.StudyResource
+import com.kazemieh.vajehban.common.model.StudyResourceType
+
 internal fun irony() = workshop(
     number = 501,
     title = "طنز و کنایه",
@@ -19,4 +22,8 @@ internal fun irony() = workshop(
         die Distanz|فاصله‌گذاری|Die Autorin setzte das Wort „Service“ in [Anführungszeichen], nachdem sie die endlose Warteschleife beschrieben hatte.|نویسنده بعد از شرح انتظار بی‌پایان تلفنی، واژهٔ «خدمات» را در گیومه گذاشت.|Zeilenumbrüche|Absätze|Die Zeichensetzung signalisiert Zweifel daran, dass die Bezeichnung passt.|نشانه‌گذاری نشان می‌دهد نویسنده در مناسب بودن این عنوان تردید دارد.
     """,
     level = "C2",
-)
+).copy(resources = listOf(
+    StudyResource(StudyResourceType.Grammar, 14501L),
+    StudyResource(StudyResourceType.Reading, 12501L),
+    StudyResource(StudyResourceType.Listening, 13501L),
+))

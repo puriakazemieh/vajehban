@@ -1,4 +1,7 @@
 package com.kazemieh.vajehban.data
+import com.kazemieh.vajehban.common.model.StudyResource
+import com.kazemieh.vajehban.common.model.StudyResourceType
+
 internal fun sourceReview() = workshop(
     number = 401,
     title = "مرور منابع",
@@ -19,4 +22,8 @@ internal fun sourceReview() = workshop(
         die Schlussfolgerung|نتیجه‌گیری|Der Gutachter hält die Schlussfolgerung für plausibel, sie [sei] jedoch noch nicht hinreichend belegt.|کارشناس نتیجه‌گیری را موجه می‌داند، اما می‌گوید هنوز شواهد کافی ندارد.|seien|seiest|Er empfiehlt, die Annahmen ausdrücklich zu kennzeichnen.|او توصیه می‌کند فرض‌ها صریحاً مشخص شوند.
     """,
     level = "C1",
-)
+).copy(resources = listOf(
+    StudyResource(StudyResourceType.Grammar, 14401L),
+    StudyResource(StudyResourceType.Reading, 12401L),
+    StudyResource(StudyResourceType.Listening, 13401L),
+))
