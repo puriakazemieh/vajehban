@@ -9,8 +9,8 @@
   },
   {
     "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/CafeUnit.kt",
-    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
-    "sha256": "166a82090e33cc3c38d5adf9ed89474b699bc1c80df927ae26bc13468a0d3683",
+    "commit": "b8ca2c317c46f51ff4a2c40dc1fa15089505177f",
+    "sha256": "7c69a75f8db331935903a7bd60b142d441ced0e6c9b563fc4e4fe06e2c28226c",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -169,16 +169,16 @@
   },
   {
     "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/OfflineDictionaryEngine.kt",
-    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
-    "sha256": "49c36582a83c141c460e8fdd11fed9c12964efb67f811ada1e6c8673d5272dd6",
+    "commit": "b8ca2c317c46f51ff4a2c40dc1fa15089505177f",
+    "sha256": "8eebc2b40c1fa56b016dad0675816ef7fb35fc4b42a65faf01d7351bdfb7c26c",
     "origin": "mixed",
     "independent_review": "pending",
     "distribution_approval": "pending"
   },
   {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/LibraryCatalog.kt",
-    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
-    "sha256": "0eca8f74fb234e77b2274e9d4debb06c49abda0f89615944072f702dcf986343",
+    "commit": "7a85ba9e88c6c75f6b99451000734e6ed089ecc7",
+    "sha256": "4df401aba91bd3136882844ad283beb480c417ed3ab105fe1d0b966247fb4527",
     "origin": "mixed",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -208,9 +208,25 @@
     "distribution_approval": "pending"
   },
   {
+    "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/AnimatedDialogues.kt",
+    "commit": "df0806fc2e5a097ece035bbfb6d7169b740d4d21",
+    "sha256": "5648554311216b062ba55cd507dfafb1af6026f1fac15f915dce91671491b912",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
     "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/Registration.kt",
     "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
     "sha256": "8775dccafb5f67384d8331d42704c2582180e2792610c980c917181e21f85288",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/data/src/commonMain/kotlin/com/kazemieh/vajehban/data/ClinicAppointment.kt",
+    "commit": "b8ca2c317c46f51ff4a2c40dc1fa15089505177f",
+    "sha256": "2215ebd5c2c525fff8c5ba70644e77856d668aade9f263362a557c60a36cef4f",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -249,8 +265,8 @@
   },
   {
     "path": "feature-share/library/src/commonMain/kotlin/com/kazemieh/vajehban/feature/library/ui/WorkshopCompanions.kt",
-    "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
-    "sha256": "754aaf4e3a201cc735aae613dc7ed45b198fcc98eb1389aa4690003eae9229c6",
+    "commit": "b8ca2c317c46f51ff4a2c40dc1fa15089505177f",
+    "sha256": "3590f60400eddad3cc6992279dfc0e35293e851e69dccdb4f32131dd2a997e50",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
@@ -259,6 +275,14 @@
     "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/WorkshopEntries.kt",
     "commit": "cb6eee5fe2a97bedf6ec8afe2498c17e675a5e67",
     "sha256": "1fa63f63ce08f153c82bb6ed5cbcbff91e302f04be854df80ac9b289214f1f6c",
+    "origin": "project_ai_assisted",
+    "independent_review": "pending",
+    "distribution_approval": "pending"
+  },
+  {
+    "path": "core/linguistics/src/commonMain/kotlin/com/kazemieh/vajehban/linguistics/ClinicEntries.kt",
+    "commit": "b8ca2c317c46f51ff4a2c40dc1fa15089505177f",
+    "sha256": "1af9148a941505c8a21cfe701ca3734a16889f4e06fae8eb7b328741263d308b",
     "origin": "project_ai_assisted",
     "independent_review": "pending",
     "distribution_approval": "pending"
