@@ -23,6 +23,7 @@ def inventory():
     library += read("feature-share/library", "B1Grammar")
     library += read("feature-share/library", "B2Media")
     library += read("feature-share/library", "B2Grammar")
+    library += read("feature-share/library", "C1Grammar")
     library += read("feature-share/library", "AdvancedMedia")
     chapter_readings = read("feature-share/library", "ChapterReadings")
     library += chapter_readings
@@ -73,7 +74,7 @@ def inventory():
             sum(line.count("|") == 4 for line in read("core/drill", f"{level}GrammarBank{index}").splitlines())
             for index in range(1, 4)
         )
-        for level in ("A2", "B1", "B2")
+        for level in ("A2", "B1", "B2", "C1")
     }
     dictionary = "\n".join(read("core/linguistics", name) for name in
                            ("OfflineDictionaryEngine", "TransportEntries", "CafeEntries", "WeekendEntries", "AdvancedEntries", "WorkshopEntries", "ClinicEntries"))

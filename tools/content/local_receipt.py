@@ -12,7 +12,7 @@ def receipt():
     for name in ("A1Workshop", "CafeUnit", "Introduction", "ContrastEntries", "A1Media", "A1Grammar",
                  "Weekend", "WeekendEntries", "A2Media", "A2Grammar", "MovingDay", "PlacementSession",
                  "Biography", "B1Media", "B1Grammar", "TeamMeeting", "B2Media", "B2Grammar",
-                 "SourceReview", "Irony", "AdvancedMedia", "AdvancedEntries",
+                 "SourceReview", "Irony", "AdvancedMedia", "C1Grammar", "AdvancedEntries",
                  "CafeEntries", "TransportEntries", "OfflineDictionaryEngine", "LibraryCatalog",
                  "WorkplacePacks", "RegionalPacks", "ChapterReadings", "AnimatedDialogues", "Registration", "ClinicAppointment", "ClothingComparison", "TransitDisruption",
                  "SharedMeal", "MissedClass", "HotelChange", "BuildingRequest", "JobSearch", "JobInterview", "RoommateConflict", "Production",
@@ -20,9 +20,10 @@ def receipt():
                  "A1GrammarPractice", "A2GrammarPractice", "A2GrammarBank1", "A2GrammarBank2", "A2GrammarBank3",
                  "B1GrammarPractice", "B1GrammarBank1", "B1GrammarBank2", "B1GrammarBank3",
                  "B2GrammarPractice", "B2GrammarBank1", "B2GrammarBank2", "B2GrammarBank3",
+                 "C1GrammarPractice", "C1GrammarBank1", "C1GrammarBank2", "C1GrammarBank3",
                  "ShortReadingForms", "AdvancedPracticeC1", "AdvancedPracticeC2", "PlacementA1", "PlacementA2", "PlacementB1", "PlacementB2"):
         candidates = [p for p in paths if p.endswith("/" + name + ".kt")]
-        if name in ("A1Grammar", "A2Grammar", "B1Grammar", "B2Grammar"):
+        if name in ("A1Grammar", "A2Grammar", "B1Grammar", "B2Grammar", "C1Grammar"):
             candidates = [p for p in candidates if p.startswith("feature-share/library/")]
         path, = candidates
         data = (ROOT / path).read_bytes()

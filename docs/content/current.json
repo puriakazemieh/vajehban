@@ -30,6 +30,7 @@
     "exchange_exercises": 120,
     "units": 2
   },
+  "c1_grammar_questions": 600,
   "c1_pack": {
     "authored_exchanges": 24,
     "exchange_exercises": 120,
@@ -66,7 +67,7 @@
     "A2": 30,
     "B1": 30,
     "B2": 30,
-    "C1": 3,
+    "C1": 30,
     "C2": 2
   },
   "lessons": {
@@ -76,7 +77,7 @@
   },
   "library": {
     "AudioSongOrPodcastUi": 52,
-    "GrammarTopicUi": 125,
+    "GrammarTopicUi": 152,
     "ReadingStoryUi": 48,
     "VideoLessonUi": 30
   },

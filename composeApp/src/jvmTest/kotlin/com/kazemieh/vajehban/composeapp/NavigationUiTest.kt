@@ -22,6 +22,7 @@ import com.kazemieh.vajehban.common.study.a1GrammarDrillId
 import com.kazemieh.vajehban.common.study.a2GrammarDrillId
 import com.kazemieh.vajehban.common.study.b1GrammarDrillId
 import com.kazemieh.vajehban.common.study.b2GrammarDrillId
+import com.kazemieh.vajehban.common.study.c1GrammarDrillId
 import com.kazemieh.vajehban.designsystem.components.isolateLtr
 import com.kazemieh.vajehban.drill.grammarPractice
 import org.koin.core.module.dsl.viewModel
@@ -1201,6 +1202,24 @@ class NavigationUiTest {
             onNodeWithText(b2Question.germanKey, substring = true).performScrollTo().assertIsDisplayed()
             onNodeWithText(b2Question.explanationFa).performScrollTo().assertIsDisplayed()
             captureThemes("b2GrammarFeedback")
+            onNodeWithText("بعدی").performClick()
+            awaitText("۲ از ۲۰")
+            escape()
+            libraryList("grammar")
+            open(Screen.GrammarDetail(14411), "وصف الزامی یا امکانی با Gerundiv")
+            onNodeWithText("تمرین این مبحث").assertIsDisplayed().performClick()
+            awaitText("بررسی پاسخ")
+            onNodeWithText("۱ از ۲۰").assertIsDisplayed()
+            val c1Question = grammarPractice.getValue(c1GrammarDrillId(14411)).single {
+                onAllNodesWithText(it.prompt, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            val incorrectC1 = c1Question.options.first { it != c1Question.options[c1Question.correctIndex] }
+            onNode(isSelectable() and (hasText(incorrectC1) or hasText(isolateLtr(incorrectC1))))
+                .performScrollTo().performClick()
+            onNodeWithText("بررسی پاسخ").performClick()
+            onNodeWithText(c1Question.germanKey, substring = true).performScrollTo().assertIsDisplayed()
+            onNodeWithText(c1Question.explanationFa).performScrollTo().assertIsDisplayed()
+            captureThemes("c1GrammarFeedback")
             onNodeWithText("بعدی").performClick()
             awaitText("۲ از ۲۰")
             escape()

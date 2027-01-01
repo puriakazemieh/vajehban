@@ -87,6 +87,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 {link("../../design/redesign-v2/evidence/a2-grammar-feedback-paired.jpg","بازخورد دستور A2 در دو تم")}
 {link("../../design/redesign-v2/evidence/b1-grammar-feedback-paired.jpg","بازخورد دستور B1 در دو تم")}
 {link("../../design/redesign-v2/evidence/b2-grammar-feedback-paired.jpg","بازخورد دستور B2 در دو تم")}
+{link("../../design/redesign-v2/evidence/c1-grammar-feedback-paired.jpg","بازخورد دستور C1 در دو تم")}
 {link("../../design/redesign-v2/evidence/regional-packs-paired.jpg","مقایسهٔ منطقه‌ای در دو تم")}
 {link("../../design/redesign-v2/evidence/short-a1-exam-report.jpg","کارنامهٔ فرم کوتاه")}
 {link("../../design/redesign-v2/evidence/advanced-c2-listening.jpg","تمرین شنیداری C2")}
