@@ -70,6 +70,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 {link("../../design/redesign-v2/evidence/pass185-workplace.jpg","بستهٔ شغلی در دو تم")}
 {link("../../design/redesign-v2/evidence/pass188-chapter.jpg","داستان فصل‌دار در دو تم")}
 {link("../../design/redesign-v2/evidence/pass188-parallel.jpg","خواندن هم‌زمان در دو تم")}
+{link("../../design/redesign-v2/evidence/pass188-compact.jpg","نمای فشرده در دو تم")}
 <div class="shots">
 {''.join(f'<figure><img src="{p}.png" alt="{label}"><figcaption>{link(p+".png",label)}</figcaption></figure>' for p,label in (("b09start","درس کافه"),("b09answer","پاسخ درس"),("b09bank","معنی بانک"),("b09bench","معنی نیمکت"),("b09savedBank","کارت ذخیره‌شده"),("Light-cafeListening","شنیدن در تم روشن"),("Dark-cafeListening","شنیدن در تم تیره")))}
 </div><h2>معیارهای تحویل</h2><section><table><thead><tr><th>کد</th><th>موضوع</th><th>معیار</th><th>وضعیت</th></tr></thead><tbody>{table}</tbody></table></section></main></html>"""

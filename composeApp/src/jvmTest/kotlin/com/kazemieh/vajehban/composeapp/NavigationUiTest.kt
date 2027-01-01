@@ -1628,6 +1628,10 @@ class NavigationUiTest {
             onNode(hasSetTextAction()).performTextReplacement("Lieferschein")
             onNodeWithText("انبار و لجستیک").performScrollTo().performClick()
             onNodeWithText("برگهٔ تحویل کالا").assertExists()
+            val germanTerm = onNodeWithText("Wareneingangskontrolle", substring = true, useUnmergedTree = true)
+            val persianTerm = onNodeWithText("کنترل کالای ورودی", useUnmergedTree = true).performScrollTo()
+            assertTrue(germanTerm.fetchSemanticsNode().boundsInRoot.bottom <=
+                persianTerm.fetchSemanticsNode().boundsInRoot.top)
             captureThemes("workplacePack")
             DriverManager.getConnection("jdbc:sqlite:${database.absolutePath}").use { db ->
                 db.createStatement().use { sql ->

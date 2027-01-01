@@ -419,9 +419,19 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                     pack.words.forEach { (de, fa, article) ->
                                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
                                             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text(fa, color = colors.muted, modifier = Modifier.weight(1f))
-                                            BidiText(listOfNotNull(article, de).joinToString(" "), color = colors.ink, fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.weight(1f))
+                                            val german = listOfNotNull(article, de).joinToString(" ")
+                                            if (workplace) {
+                                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                                    BidiText(german, Modifier.fillMaxWidth(), color = colors.ink,
+                                                        fontWeight = FontWeight.Bold, textAlign = TextAlign.Left)
+                                                    Text(fa, color = colors.muted, modifier = Modifier.fillMaxWidth(),
+                                                        textAlign = TextAlign.Right)
+                                                }
+                                            } else {
+                                                Text(fa, color = colors.muted, modifier = Modifier.weight(1f))
+                                                BidiText(german, Modifier.weight(1f), color = colors.ink,
+                                                    fontWeight = FontWeight.Bold)
+                                            }
                                             androidx.compose.material3.IconButton({ viewModel.onIntent(PracticeIntent.Speak(de)) }) {
                                                 Icon(VajehbanIcons.Speaker, stringResource(Res.string.review_speak), tint = colors.brand)
                                             }
