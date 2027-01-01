@@ -110,11 +110,11 @@ class ContentIdentityTest {
         val a1 = LibraryCatalog.grammarTopics.filter { it.level == "A1" }
         assertEquals(30, a1.size)
         val questions = a1.flatMap { grammarPractice.getValue(a1GrammarDrillId(it.id)) }
-        assertEquals(280, questions.size)
-        assertEquals(280, questions.map { it.prompt }.distinct().size)
+        assertEquals(600, questions.size)
+        assertEquals(600, questions.map { it.prompt }.distinct().size)
         for (topic in a1) {
             val exercise = grammarPractice.getValue(a1GrammarDrillId(topic.id))
-            assertEquals(if (topic.id in setOf(1L, 2L, 6L, 7L, 8L, 9L, 21L, 22L, 14001L, 14002L)) 20 else 4, exercise.size)
+            assertEquals(20, exercise.size)
             for (question in exercise) {
                 assertEquals(3, question.options.distinct().size)
                 assertEquals(question.germanKey, question.prompt.replace("…", question.options[question.correctIndex]))
