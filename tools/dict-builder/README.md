@@ -19,3 +19,15 @@ python3 build_dict.py \
   --max-entries 25000 \
   --out vajehban_dict_core.db
 ```
+
+## ورود اولیه و گزارش ریزش
+
+در همین پوشه این فرمان‌ها را با نسخه و ورودی محلی معتبر اجرا کنید. داده‌های بیرونی و صف تأیید را بیرون از مخزن نگه دارید.
+
+```sh
+python3 candidates.py wikidata 2469296485 /tmp/L2957.json /tmp/lexemes.jsonl
+python3 candidates.py wiktextract 2026-10-30 /tmp/de.jsonl /tmp/entries.jsonl
+python3 -m unittest
+```
+
+دادهٔ خام JSONL و gzip یا bz2، خروجی تک‌موجودیت Wikidata و dump سطر به سطر پشتیبانی می‌شوند. همهٔ رکوردهای خروجی pending هستند. برخورد سرواژه و نقش، نشانهٔ نیاز به تفکیک معنی است. کلید هش فقط برای تشخیص تکرار همان نسخه است. خروجی این مرحله مستقیماً ورودی build_dict.py نیست. ابتدا بازبینی و نگاشت معنی لازم است.
