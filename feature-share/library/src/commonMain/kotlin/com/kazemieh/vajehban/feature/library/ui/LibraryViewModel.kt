@@ -81,6 +81,8 @@ data class LibraryState(
     val failedTerm: Pair<Long, String>? = null,
     val videoSection: Int = 0,
     val videoPlayback: ClipPlayback = ClipPlayback(),
+    val clipSelectedAnswer: Int? = null,
+    val clipAnswerChecked: Boolean = false,
     val videoDrafts: Map<Long, String> = emptyMap(),
     val videoSaving: Set<Long> = emptySet(),
     val videoFailed: Set<Long> = emptySet(),
@@ -174,6 +176,9 @@ sealed interface LibraryIntent {
     data class PauseClip(val videoId: Long) : LibraryIntent
     data class SeekClip(val positionMs: Long) : LibraryIntent
     data class AdvanceClip(val videoId: Long, val generation: Long, val positionMs: Long) : LibraryIntent
+    data class ChooseClipAnswer(val index: Int) : LibraryIntent
+    data object CheckClipAnswer : LibraryIntent
+    data object ResetClipAnswer : LibraryIntent
     data class VideoDraft(val value: String) : LibraryIntent
     data object SaveVideoNote : LibraryIntent
     data class OpenVideo(val video: VideoLessonUi) : ResourceDetail
@@ -431,7 +436,8 @@ class LibraryViewModel(
             LibraryIntent.CheckLyricsGame -> _state.update { it.copy(lyricsGameChecked = true) }
             is LibraryIntent.OpenVideo -> _state.update {
                 it.copy(selectedVideo = intent.video, videoSection = 0, currentLine = 0,
-                    videoPlayback = ClipPlayback(generation = it.videoPlayback.generation + 1))
+                    videoPlayback = ClipPlayback(generation = it.videoPlayback.generation + 1),
+                    clipSelectedAnswer = null, clipAnswerChecked = false)
             }
             LibraryIntent.ToggleClipPlayback -> updateClip { clip, playback -> playback.toggle(clip) }
             is LibraryIntent.PauseClip -> updateClip(intent.videoId) { _, playback -> playback.pause() }
@@ -439,7 +445,22 @@ class LibraryViewModel(
             is LibraryIntent.AdvanceClip -> updateClip(intent.videoId) { clip, playback ->
                 playback.advance(clip, intent.generation, intent.positionMs)
             }
-            is LibraryIntent.VideoSection -> _state.update { it.copy(videoSection = intent.index.coerceIn(0, 2)) }
+            is LibraryIntent.VideoSection -> _state.update {
+                val lastSection = if (it.selectedVideo?.timedClip?.practice != null) 3 else 2
+                val section = intent.index.coerceIn(0, lastSection)
+                it.copy(videoSection = section, videoPlayback = if (section == 3) it.videoPlayback.pause() else it.videoPlayback)
+            }
+            is LibraryIntent.ChooseClipAnswer -> _state.update {
+                val practice = it.selectedVideo?.timedClip?.practice ?: return@update it
+                if (it.clipAnswerChecked || intent.index !in practice.options.indices) it
+                else it.copy(clipSelectedAnswer = intent.index)
+            }
+            LibraryIntent.CheckClipAnswer -> _state.update {
+                if (it.clipSelectedAnswer == null) it else it.copy(clipAnswerChecked = true)
+            }
+            LibraryIntent.ResetClipAnswer -> _state.update {
+                it.copy(clipSelectedAnswer = null, clipAnswerChecked = false)
+            }
             is LibraryIntent.VideoDraft -> _state.update { current ->
                 val id = current.selectedVideo?.id ?: return@update current
                 current.copy(videoDrafts = current.videoDrafts + (id to intent.value),

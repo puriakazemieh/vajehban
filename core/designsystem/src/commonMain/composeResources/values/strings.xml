@@ -1250,4 +1250,7 @@
     <string name="clip_voice">خوانش ماشینی همراه زیرنویس</string>
     <string name="clip_speaker">گویندهٔ %1$s</string>
     <string name="clip_position">جایگاه پخش</string>
+    <string name="clip_practice">تمرین</string>
+    <string name="clip_answer_correct">پاسخ درست است</string>
+    <string name="clip_answer_incorrect">پاسخ نیاز به بازبینی دارد</string>
 </resources>

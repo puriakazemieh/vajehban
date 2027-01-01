@@ -25,7 +25,8 @@ def inventory():
     library += chapter_readings
     animated_dialogues = read("feature-share/library", "AnimatedDialogues")
     clip_count = len(re.findall(r"(?m)^\s*@20\d{3}\|", animated_dialogues))
-    clip_cues = len(re.findall(r"(?m)^\s*\d+\|", animated_dialogues))
+    clip_cues = len(re.findall(r"(?m)^\s*\d+\|[^|\n]+\|[^|\n]+$", animated_dialogues))
+    clip_practice = len(re.findall(r"(?m)^\s*20\d{3}\|", animated_dialogues))
     library += read("feature-share/library", "WorkshopCompanions")
     advanced_questions = sum(sum(line.count("|") in (4, 5) for line in read(lessons, f"AdvancedPractice{level}").splitlines())
                              for level in ("C1", "C2"))
@@ -99,7 +100,7 @@ def inventory():
                ("GrammarTopicUi", "ReadingStoryUi", "AudioSongOrPodcastUi")},
             "VideoLessonUi": library.count("VideoLessonUi(") + clip_count,
         },
-        "animated_dialogues": {"clips": clip_count, "timed_cues": clip_cues},
+        "animated_dialogues": {"clips": clip_count, "timed_cues": clip_cues, "questions": clip_practice},
         "chapter_readings": {"stories": chapter_readings.count("ReadingStoryUi("),
                              "chapters": sum(len(starts.split(",")) for starts in
                                              re.findall(r"chapterStarts = listOf\(([^)]+)\)", chapter_readings))},

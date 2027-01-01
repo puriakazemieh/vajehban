@@ -1,1 +1,8 @@
-{"entries":159,"synthetic_queries":500,"missing":0,"any_expected_top5":500,"p50_us":149.71,"p95_us":272.83}
+{
+  "any_expected_top5": 500,
+  "entries": 167,
+  "missing": 0,
+  "p50_us": 210.71,
+  "p95_us": 448.13,
+  "synthetic_queries": 500
+}

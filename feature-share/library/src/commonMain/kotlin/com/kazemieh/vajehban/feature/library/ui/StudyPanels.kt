@@ -385,7 +385,9 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                 }
             }
             Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                listOf(Res.string.b43_video, Res.string.b43_word, Res.string.b43_note).forEachIndexed { index, label ->
+                val sections = listOf(Res.string.b43_video, Res.string.b43_word, Res.string.b43_note)
+                val labels = if (timedClip?.practice == null) sections else sections + Res.string.clip_practice
+                labels.forEachIndexed { index, label ->
                     val selected = s.videoSection == index
                     Text(stringResource(label), Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(13.dp))
                         .background(if (selected) c.primary else c.secondary)
@@ -433,6 +435,9 @@ internal fun VideoPanel(s: LibraryState, send: Send, play: Speak, stop: () -> Un
                 1 -> {
                     if (words.isEmpty()) Text(stringResource(Res.string.l42_no_vocab), color = c.muted)
                     words.forEach { StudyExample(listOfNotNull(it.article, it.lemma).joinToString(" "), it.meaningsFa.first(), play) }
+                }
+                3 -> timedClip?.practice?.let { practice ->
+                    ClipPracticePanel(practice, s.clipSelectedAnswer, s.clipAnswerChecked, send)
                 }
                 else -> {
                     VajehbanTextField(draft, { send(LibraryIntent.VideoDraft(it)) }, stringResource(Res.string.b43_note_hint),

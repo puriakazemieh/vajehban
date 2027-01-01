@@ -123,6 +123,9 @@ class LibraryFilterTest {
             }
         }
         assertEquals(96, videos.flatMap { it.subtitles }.toSet().size)
+        val practices = videos.map { checkNotNull(it.timedClip?.practice) }
+        assertEquals(24, practices.distinctBy { it.prompt }.size)
+        assertEquals(mapOf(0 to 8, 1 to 8, 2 to 8), practices.groupingBy { it.correctIndex }.eachCount())
         assertEquals(20201L, videos.single { it.matches("A2", "gelben Regenschirm") }.id)
         assertEquals(20201L, videos.single { it.matches("A2", "چتر زرد") }.id)
     }

@@ -4,7 +4,19 @@ import com.kazemieh.vajehban.common.toFa
 
 enum class ClipScene { CAFE, CITY, HOME, SHOP, STUDY, TRANSIT, WORK }
 
-data class TimedClip(val scene: ClipScene, val cueDurationsMs: List<Long>) {
+data class ClipPractice(val prompt: String, val options: List<String>, val correctIndex: Int, val explanation: String) {
+    init {
+        require(prompt.isNotBlank() && explanation.isNotBlank())
+        require(options.size == 3 && options.distinct().size == 3 && options.none(String::isBlank))
+        require(correctIndex in options.indices)
+    }
+}
+
+data class TimedClip(
+    val scene: ClipScene,
+    val cueDurationsMs: List<Long>,
+    val practice: ClipPractice? = null,
+) {
     init {
         require(cueDurationsMs.isNotEmpty() && cueDurationsMs.all { it in 500L..120_000L })
     }
