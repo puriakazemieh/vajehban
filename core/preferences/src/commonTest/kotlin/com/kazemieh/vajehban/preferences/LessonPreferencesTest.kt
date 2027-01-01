@@ -7,6 +7,26 @@ import kotlin.test.assertTrue
 
 class LessonPreferencesTest {
     @Test
+    fun retainsExistingDictionaryAndLessonKeysAcrossRestart() {
+        val storage = MapSettings()
+        val words = (1L..106L).toSet()
+        val lessons = setOf(101L, 102L, 103L, 201L, 301L)
+        storage.putString("dictionary_books", words.joinToString(","))
+        storage.putString("dictionary_recent", "106,4,7")
+        storage.putString("completed_lessons", lessons.joinToString(","))
+        storage.putString("saved_lessons", lessons.joinToString(","))
+        val first = VajehbanPreferences(storage)
+        first.toggleBookmark(10001L)
+        first.toggleSavedLesson(10001L)
+        first.markLessonComplete(10001L)
+        val restored = VajehbanPreferences(storage)
+        assertEquals(words + 10001L, restored.bookmarkedEntryIds())
+        assertEquals(listOf(106L, 4L, 7L), restored.recentEntryIds())
+        assertEquals(lessons + 10001L, restored.completedLessons())
+        assertEquals(lessons + 10001L, restored.savedLessonIds())
+    }
+
+    @Test
     fun subtitlesKeepPreviousDefaultAndPersistChanges() {
         val storage = MapSettings()
         val prefs = VajehbanPreferences(storage)
