@@ -6,6 +6,10 @@ import com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES
 import com.kazemieh.vajehban.common.decodeTextImport
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
 import com.kazemieh.vajehban.designsystem.generated.resources.import_text_failed
+import com.kazemieh.vajehban.designsystem.generated.resources.web_db_error
+import com.kazemieh.vajehban.designsystem.generated.resources.drill_retry
+import com.kazemieh.vajehban.database.prepareWebDatabase
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -17,7 +21,21 @@ import org.khronos.webgl.Int8Array
 import org.khronos.webgl.get
 
 @OptIn(ExperimentalComposeUiApi::class)
-fun main() {
+suspend fun main() {
+    try {
+        prepareWebDatabase()
+    } catch (_: Exception) {
+        val body = requireNotNull(document.body)
+        val message = document.createElement("p")
+        message.setAttribute("role", "alert")
+        message.textContent = getString(Res.string.web_db_error)
+        val retry = document.createElement("button")
+        retry.textContent = getString(Res.string.drill_retry)
+        retry.addEventListener("click", { window.location.reload() })
+        body.appendChild(message)
+        body.appendChild(retry)
+        return
+    }
     initKoin()
     ComposeViewport(document.body!!) {
         val invalidText = stringResource(Res.string.import_text_failed)

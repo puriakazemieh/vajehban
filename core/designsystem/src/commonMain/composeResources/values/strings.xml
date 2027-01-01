@@ -128,7 +128,7 @@
     <string name="ai_no_words">برای ساخت داستان ابتدا یک واژه به لایتنر اضافه کن.</string>
     <string name="ai_rewrite">پیشنهاد ویرایش محلی</string>
     <string name="ai_no_issues">در بررسی محدود آفلاین خطایی پیدا نشد.</string>
-    <string name="home_hearts">♥ %1$s</string>
+    <string name="home_hearts">قلب‌های باقی‌مانده</string>
     <string name="checkout_title">پرداخت</string>
     <string name="checkout_unavailable">درگاه پرداخت و تأیید خرید هنوز متصل نیست. مبلغی برداشت نمی‌شود.</string>
     <string name="pro_unavailable">خرید اشتراک در این نسخه در دسترس نیست.</string>
@@ -1197,4 +1197,5 @@
     <string name="scan_play">پخش تلفظ %1$s</string>
     <string name="scan_no_results">واژه‌ای پیدا نشد. متن آلمانی را بررسی کن.</string>
     <string name="scan_limit">از ۲۰۰ واژهٔ متفاوت اول، تا ۲۰ مورد نمایش داده می‌شود.</string>
+    <string name="web_db_error">پایگاه دادهٔ مرورگر باز نشد. اجازهٔ ذخیره‌سازی این سایت را بررسی کن و دوباره تلاش کن.</string>
 </resources>

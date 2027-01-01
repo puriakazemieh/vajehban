@@ -259,8 +259,12 @@ fun HomeScreen(
                 VajehbanSecondaryButton(stringResource(Res.string.home_review_leitner),
                     { viewModel.onIntent(HomeIntent.StartReviewFromHome) }, Modifier.weight(1f))
                 if (state.heartsEnabled) {
-                    Text(stringResource(Res.string.home_hearts, state.hearts.toFa()), Modifier.padding(12.dp),
-                        color = colors.error, fontSize = 14.sp)
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(VajehbanIcons.Heart, stringResource(Res.string.home_hearts),
+                            Modifier.size(18.dp), tint = colors.error)
+                        Text(state.hearts.toFa(), color = colors.error, fontSize = 14.sp)
+                    }
                 }
             }
             VajehbanSecondaryButton(

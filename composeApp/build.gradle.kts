@@ -51,6 +51,10 @@ kotlin {
     }
 
     sourceSets {
+        jsMain.dependencies {
+            implementation(npm("sql.js", "1.13.0"))
+        }
+
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.appcompat)
