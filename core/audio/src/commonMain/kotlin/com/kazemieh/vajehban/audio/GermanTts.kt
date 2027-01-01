@@ -5,6 +5,8 @@ import org.koin.dsl.module
 
 interface GermanTts {
     val failures: kotlinx.coroutines.flow.Flow<Unit> get() = kotlinx.coroutines.flow.emptyFlow()
+    val supportsTrackedSpeech: Boolean get() = false
+    suspend fun speakAndWait(text: String, speed: Float): Boolean = false
     fun speak(text: String, speed: Float = 1.0f)
     fun stop()
 }
@@ -29,6 +31,7 @@ expect fun Scope.createVoiceRecorder(): VoiceRecorder
 
 val audioModule = module {
     single<GermanTts> { createGermanTts() }
+    single<LessonAudioPlayer> { createLessonAudioPlayer() }
     single<VoiceRecorder> { createVoiceRecorder() }
     single<TinyAsrEngine> { FallbackTinyAsrEngine() }
 }

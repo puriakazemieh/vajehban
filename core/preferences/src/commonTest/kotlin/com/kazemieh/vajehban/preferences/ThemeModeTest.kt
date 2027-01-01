@@ -8,6 +8,20 @@ import kotlin.test.assertTrue
 
 class ThemeModeTest {
     @Test
+    fun planHistorySeparatesTasksAndKeepsEarlierWeekWhenCurrentCompletionIsRemoved() {
+        val storage = MapSettings()
+        val preferences = VajehbanPreferences(storage)
+        preferences.setPlanCompletion("Travel", 0, "listeningCard", "2026-01-03", "2026-01-04")
+        preferences.setPlanCompletion("Travel", 0, "listeningCard", "2026-01-10", "2026-01-11")
+        preferences.setPlanCompletion("Travel", 0, "listeningCard", "2026-01-10", null)
+        val restored = VajehbanPreferences(storage)
+
+        assertEquals(mapOf("2026-01-03" to "2026-01-04"), restored.planCompletions("Travel", 0, "listeningCard"))
+        assertTrue(restored.planCompletions("Travel", 1, "listeningCard").isEmpty())
+        assertTrue(restored.planCompletions("Migration", 0, "listeningCard").isEmpty())
+    }
+
+    @Test
     fun scheduledThemeUsesLocalMinutesAcrossMidnightAndRestarts() {
         val store = MapSettings()
         val night = NightSchedule(true, 18 * 60, 7 * 60)

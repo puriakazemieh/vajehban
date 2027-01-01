@@ -1,6 +1,7 @@
 package com.kazemieh.vajehban.preferences
 
 import com.kazemieh.vajehban.common.model.SrsAlgorithm
+import com.kazemieh.vajehban.common.model.SolarCoordinates
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,13 +35,22 @@ data class UserSettingsSnapshot(
     val reminderMinute: Int = 20 * 60,
     val reminderDays: Int = 127,
     val reminderConfigured: Boolean = false,
+    val remindLessons: Boolean = false,
+    val remindStreak: Boolean = false,
+    val weeklyReportNotification: Boolean = false,
+    val appLock: Boolean = false,
     val heartsEnabled: Boolean = true,
     val onboardingCompleted: Boolean = true,
     val isProSubscriber: Boolean = false,
     val night: NightSchedule = NightSchedule(),
 )
 
-data class NightSchedule(val enabled: Boolean = false, val start: Int = 1080, val end: Int = 420) {
+data class NightSchedule(
+    val enabled: Boolean = false,
+    val start: Int = 1080,
+    val end: Int = 420,
+    val solarCoordinates: SolarCoordinates? = null,
+) {
     val valid get() = start in 0..1439 && end in 0..1439 && start != end
 
     fun darkAt(minute: Int, fallback: Boolean): Boolean {
@@ -55,11 +65,32 @@ data class AnswerCount(val correct: Int, val total: Int) {
     init { require(total > 0 && correct in 0..total) }
 }
 
+data class ReviewBehavior(
+    val speak: Boolean = false,
+    val reverse: Boolean = false,
+    val dimNight: Boolean = true,
+    val untimedNight: Boolean = true,
+)
+
+data class ManagedCardSelection(
+    val query: String = "",
+    val filter: String = "All",
+    val boxes: Set<Int> = emptySet(),
+    val wordIds: Set<Long> = emptySet(),
+)
+
 class VajehbanPreferences(
     private val settings: Settings = Settings(),
 ) {
     private val _snapshot = MutableStateFlow(readSnapshot())
     val snapshot: StateFlow<UserSettingsSnapshot> = _snapshot.asStateFlow()
+
+    var lastWeeklyReport: String?
+        get() = settings.getStringOrNull("last_weekly_report")
+        set(value) {
+            if (value == null) settings.remove("last_weekly_report")
+            else settings.putString("last_weekly_report", value)
+        }
 
     // Numeric positions and outcomes only. No prompts, answers or typed drafts.
     var correctionCheckpoint: String?
@@ -91,6 +122,22 @@ class VajehbanPreferences(
         _bagResult.value = result.toMap()
     }
 
+    private val _placementReading = MutableStateFlow(readPlacementReading())
+    val placementReading = _placementReading.asStateFlow()
+
+    private fun readPlacementReading(): AnswerCount? {
+        val parts = settings.getString("placement_reading", "").split('/')
+        if (parts.size != 2) return null
+        val correct = parts[0].toIntOrNull() ?: return null
+        val total = parts[1].toIntOrNull() ?: return null
+        return if (total > 0 && correct in 0..total) AnswerCount(correct, total) else null
+    }
+
+    fun savePlacementReading(result: AnswerCount) {
+        settings.putString("placement_reading", "${result.correct}/${result.total}")
+        _placementReading.value = result
+    }
+
     fun savedCourseIds(): Set<String> = settings.getString("saved_courses", "")
         .split(',').filter { it.isNotBlank() }.toSet()
 
@@ -113,8 +160,11 @@ class VajehbanPreferences(
 
     fun completedLessons(): Set<Long> = readIds("completed_lessons").toSet()
 
-    fun markLessonComplete(id: Long) {
+    val lastLessonDate: String? get() = settings.getStringOrNull("last_lesson_date")
+
+    fun markLessonComplete(id: Long, localDate: String? = null) {
         settings.putString("completed_lessons", (completedLessons() + id).joinToString(","))
+        if (localDate != null) settings.putString("last_lesson_date", localDate)
     }
 
     var lastChapterId: String?
@@ -129,6 +179,19 @@ class VajehbanPreferences(
             if (value.isNullOrBlank()) settings.remove("learning_goal")
             else settings.putString("learning_goal", value)
         }
+
+    fun planCompletions(goal: String, day: Int, drill: String): Map<String, String> =
+        settings.getString("week_plan_${goal}_${day}_$drill", "").split(',')
+            .mapNotNull { entry ->
+                val dates = entry.split('=')
+                if (dates.size == 2 && dates.all { it.length == 10 }) dates[0] to dates[1] else null
+            }.toMap()
+
+    fun setPlanCompletion(goal: String, day: Int, drill: String, plannedDate: String, completionDate: String?) {
+        val history = planCompletions(goal, day, drill)
+        val updated = if (completionDate == null) history - plannedDate else history + (plannedDate to completionDate)
+        settings.putString("week_plan_${goal}_${day}_$drill", updated.entries.joinToString(",") { "${it.key}=${it.value}" })
+    }
 
     var passedPlacement: Boolean
         get() = settings.getBoolean("passed_placement", false)
@@ -156,6 +219,40 @@ class VajehbanPreferences(
     fun readerPosition(id: Long) = settings.getInt("reader_$id", 0).coerceAtLeast(0)
 
     fun saveReaderPosition(id: Long, position: Int) = settings.putInt("reader_$id", position.coerceAtLeast(0))
+
+    fun reviewBehavior(kind: String): ReviewBehavior = ReviewBehavior(
+        speak = settings.getBoolean("review_${kind}_speak", false),
+        reverse = settings.getBoolean("review_${kind}_reverse", false),
+        dimNight = settings.getBoolean("review_${kind}_dim", true),
+        untimedNight = settings.getBoolean("review_${kind}_untimed", true),
+    )
+
+    fun saveReviewBehavior(kind: String, behavior: ReviewBehavior) {
+        settings.putBoolean("review_${kind}_speak", behavior.speak)
+        settings.putBoolean("review_${kind}_reverse", behavior.reverse)
+        settings.putBoolean("review_${kind}_dim", behavior.dimNight)
+        settings.putBoolean("review_${kind}_untimed", behavior.untimedNight)
+    }
+
+    fun managedCardSelection(): ManagedCardSelection = ManagedCardSelection(
+        query = settings.getString("manage_query", ""),
+        filter = settings.getString("manage_filter", "All"),
+        boxes = readIds("manage_boxes").filter { it in 1..5 }.map { it.toInt() }.toSet(),
+        wordIds = readIds("manage_word_ids").filter { it > 0 }.toSet(),
+    )
+
+    fun saveManagedCardSelection(selection: ManagedCardSelection) {
+        settings.putString("manage_query", selection.query)
+        settings.putString("manage_filter", selection.filter)
+        settings.putString("manage_boxes", selection.boxes.joinToString(","))
+        settings.putString("manage_word_ids", selection.wordIds.joinToString(","))
+    }
+
+    fun settingsScrollPosition(section: String?) =
+        settings.getInt("settings_scroll_${section.orEmpty()}", 0).coerceAtLeast(0)
+
+    fun saveSettingsScrollPosition(section: String?, position: Int) =
+        settings.putInt("settings_scroll_${section.orEmpty()}", position.coerceAtLeast(0))
 
     fun recentEntryIds(): List<Long> = readIds("dictionary_recent").take(6)
 
@@ -201,6 +298,7 @@ class VajehbanPreferences(
             settings.getBoolean("night_enabled", false),
             settings.getInt("night_start", 1080),
             settings.getInt("night_end", 420),
+            SolarCoordinates.parse(settings.getString("night_latitude", ""), settings.getString("night_longitude", "")),
         ).takeIf { it.valid } ?: NightSchedule(),
         highContrast = settings.getBoolean("high_contrast", false),
         reducedMotion = settings.getBoolean("reduced_motion", false),
@@ -211,6 +309,10 @@ class VajehbanPreferences(
         reminderMinute = settings.getInt("reminder_minute", 1200).coerceIn(0, 1439),
         reminderDays = settings.getInt("reminder_days", 127).coerceIn(1, 127),
         reminderConfigured = settings.getBoolean("reminder_configured", false),
+        remindLessons = settings.getBoolean("remind_lessons", false),
+        remindStreak = settings.getBoolean("remind_streak", false),
+        weeklyReportNotification = settings.getBoolean("weekly_report_notification", false),
+        appLock = settings.getBoolean("app_lock", false),
         notificationsEnabled = settings.getBoolean("notif_enabled", true),
         heartsEnabled = settings.getBoolean("hearts_enabled", true),
         onboardingCompleted = settings.getBoolean("onboarding_done", true),
@@ -229,6 +331,8 @@ class VajehbanPreferences(
         settings.putBoolean("night_enabled", next.night.enabled)
         settings.putInt("night_start", next.night.start)
         settings.putInt("night_end", next.night.end)
+        settings.putString("night_latitude", next.night.solarCoordinates?.latitude?.toString().orEmpty())
+        settings.putString("night_longitude", next.night.solarCoordinates?.longitude?.toString().orEmpty())
         settings.putFloat("font_scale", next.fontScale)
         settings.putBoolean("high_contrast", next.highContrast)
         settings.putBoolean("reduced_motion", next.reducedMotion)
@@ -238,6 +342,10 @@ class VajehbanPreferences(
         settings.putInt("reminder_minute", next.reminderMinute)
         settings.putInt("reminder_days", next.reminderDays)
         settings.putBoolean("reminder_configured", next.reminderConfigured)
+        settings.putBoolean("remind_lessons", next.remindLessons)
+        settings.putBoolean("remind_streak", next.remindStreak)
+        settings.putBoolean("weekly_report_notification", next.weeklyReportNotification)
+        settings.putBoolean("app_lock", next.appLock)
         settings.putBoolean("notif_enabled", next.notificationsEnabled)
         settings.putBoolean("hearts_enabled", next.heartsEnabled)
         settings.putBoolean("onboarding_done", next.onboardingCompleted)

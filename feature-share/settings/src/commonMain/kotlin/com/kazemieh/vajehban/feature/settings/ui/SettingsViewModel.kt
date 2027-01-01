@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kazemieh.vajehban.common.model.SrsAlgorithm
 import com.kazemieh.vajehban.common.toFa
+import com.kazemieh.vajehban.designsystem.generated.resources.Res
+import com.kazemieh.vajehban.designsystem.generated.resources.settings_sync_requires_session
 import com.kazemieh.vajehban.domain.repository.WordRepository
 import com.kazemieh.vajehban.network.SyncSnapshotRequest
 import com.kazemieh.vajehban.network.VajehbanApiClient
@@ -21,12 +23,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 
 data class SettingsState(
     val settings: UserSettingsSnapshot = UserSettingsSnapshot(),
     val preview: ThemeMode = settings.themeMode,
     val night: com.kazemieh.vajehban.preferences.NightSchedule = settings.night,
+    val solarNight: Boolean = false,
+    val latitude: String = "",
+    val longitude: String = "",
     val goal: Int = settings.dailyGoal,
     val customGoal: String? = null,
     val scale: Float = settings.fontScale,
@@ -36,6 +42,8 @@ data class SettingsState(
     val speakPlacementOptions: Boolean = settings.speakPlacementOptions,
     val nameDraft: String = settings.userName,
     val alarm: Boolean = settings.notificationsEnabled && settings.reminderConfigured,
+    val remindLessons: Boolean = settings.remindLessons,
+    val remindStreak: Boolean = settings.remindStreak,
     val minute: Int = settings.reminderMinute,
     val days: Int = settings.reminderDays,
     val noteCount: Int? = null,
@@ -69,11 +77,15 @@ sealed interface SettingsIntent {
     data object ToggleContrast : SettingsIntent
     data class Preview(val mode: ThemeMode) : SettingsIntent
     data object ToggleNight : SettingsIntent
+    data object ToggleSolarNight : SettingsIntent
+    data class SetCoordinate(val latitude: Boolean, val value: String) : SettingsIntent
     data class ShiftNight(val start: Boolean, val minutes: Int) : SettingsIntent
     data object SaveAppearance : SettingsIntent
     data class SetFontScale(val scale: Float) : SettingsIntent
     data object ToggleSound : SettingsIntent
     data object ToggleNotifications : SettingsIntent
+    data object ToggleLessonReminder : SettingsIntent
+    data object ToggleStreakReminder : SettingsIntent
     data object ToggleHearts : SettingsIntent
     data object ExportBackupJson : SettingsIntent
     data object ExportCsv : SettingsIntent
@@ -81,6 +93,7 @@ sealed interface SettingsIntent {
     data object SyncNow : SettingsIntent
     data object CheckOtaUpdates : SettingsIntent
     data class OpenSection(val key: String) : SettingsIntent
+    data class SaveScrollPosition(val section: String?, val position: Int) : SettingsIntent
     data object SaveName : SettingsIntent
     data object SaveAlarm : SettingsIntent
     data object EnterSection : SettingsIntent
@@ -143,6 +156,8 @@ class SettingsViewModel(
         }
     }
 
+    fun scrollPosition(section: String?): Int = preferences.settingsScrollPosition(section)
+
     fun onIntent(intent: SettingsIntent) {
         when (intent) {
             is SettingsIntent.UpdateName -> _state.update { it.copy(nameDraft = intent.name.take(64)) }
@@ -156,17 +171,21 @@ class SettingsViewModel(
             SettingsIntent.Permissions -> _effect.trySend(SettingsEffect.Permissions)
             SettingsIntent.Stats -> _effect.trySend(SettingsEffect.Stats)
             is SettingsIntent.OpenSection -> _effect.trySend(SettingsEffect.Section(intent.key))
+            is SettingsIntent.SaveScrollPosition -> preferences.saveSettingsScrollPosition(intent.section, intent.position)
             SettingsIntent.EnterSection -> {
                 val saved = preferences.snapshot.value
                 _state.update { it.copy(
                     nameDraft = saved.userName, alarm = saved.notificationsEnabled && saved.reminderConfigured,
                     minute = saved.reminderMinute, days = saved.reminderDays, consent = false, exportFailed = false,
+                    remindLessons = saved.remindLessons, remindStreak = saved.remindStreak,
                 ) }
             }
             is SettingsIntent.AdjustTime -> _state.update { it.copy(minute = (it.minute + intent.delta).mod(1440)) }
             is SettingsIntent.ToggleDay -> if (intent.index in 0..6) {
                 _state.update { it.copy(days = it.days xor (1 shl intent.index)) }
             }
+            SettingsIntent.ToggleLessonReminder -> _state.update { it.copy(remindLessons = !it.remindLessons) }
+            SettingsIntent.ToggleStreakReminder -> _state.update { it.copy(remindStreak = !it.remindStreak) }
             SettingsIntent.SaveAlarm -> {
                 val draft = state.value
                 if (draft.days == 0 && draft.alarm) return
@@ -174,6 +193,7 @@ class SettingsViewModel(
                 preferences.update { it.copy(
                     notificationsEnabled = draft.alarm, reminderMinute = draft.minute,
                     reminderDays = days, reminderConfigured = true,
+                    remindLessons = draft.remindLessons, remindStreak = draft.remindStreak,
                 ) }
                 _effect.trySend(SettingsEffect.Schedule(draft.alarm, draft.minute, days))
                 _effect.trySend(SettingsEffect.NavigateBack)
@@ -214,11 +234,25 @@ class SettingsViewModel(
             }
             is SettingsIntent.SetSrsAlgorithm -> preferences.update { it.copy(srsAlgorithm = intent.algo) }
             SettingsIntent.ResetAppearanceDraft, SettingsIntent.OpenAppearance -> {
-                _state.update { it.copy(preview = preferences.snapshot.value.themeMode, night = preferences.snapshot.value.night) }
+                val saved = preferences.snapshot.value
+                val coordinates = saved.night.solarCoordinates
+                _state.update {
+                    it.copy(preview = saved.themeMode, night = saved.night, solarNight = coordinates != null,
+                        latitude = coordinates?.latitude?.toString().orEmpty(), longitude = coordinates?.longitude?.toString().orEmpty())
+                }
                 if (intent == SettingsIntent.OpenAppearance) _effect.trySend(SettingsEffect.NavigateToAppearance)
             }
             is SettingsIntent.Preview -> _state.update { it.copy(preview = intent.mode, night = it.night.copy(enabled = false)) }
             SettingsIntent.ToggleNight -> _state.update { it.copy(night = it.night.copy(enabled = !it.night.enabled)) }
+            SettingsIntent.ToggleSolarNight -> _state.update { state ->
+                state.copy(solarNight = !state.solarNight, night = state.night.copy(
+                    solarCoordinates = if (state.solarNight) null else parseCoordinates(state.latitude, state.longitude)))
+            }
+            is SettingsIntent.SetCoordinate -> _state.update { state ->
+                val draft = if (intent.latitude) state.copy(latitude = intent.value.take(16))
+                    else state.copy(longitude = intent.value.take(16))
+                draft.copy(night = draft.night.copy(solarCoordinates = parseCoordinates(draft.latitude, draft.longitude)))
+            }
             is SettingsIntent.ShiftNight -> _state.update { state ->
                 val n = state.night
                 val changed = if (intent.start) n.copy(start = (n.start + intent.minutes).mod(1440))
@@ -226,7 +260,9 @@ class SettingsViewModel(
                 if (changed.valid) state.copy(night = changed) else state
             }
             SettingsIntent.SaveAppearance -> {
-                preferences.update { it.copy(themeMode = _state.value.preview, night = _state.value.night) }
+                val draft = _state.value
+                if (draft.night.enabled && draft.solarNight && draft.night.solarCoordinates == null) return
+                preferences.update { it.copy(themeMode = draft.preview, night = draft.night) }
                 _effect.trySend(SettingsEffect.NavigateBack)
             }
             is SettingsIntent.SetFontScale -> _state.update { it.copy(scale = intent.scale) }
@@ -242,6 +278,9 @@ class SettingsViewModel(
             SettingsIntent.Close -> viewModelScope.launch { _effect.send(SettingsEffect.NavigateBack) }
         }
     }
+
+    private fun parseCoordinates(latitude: String, longitude: String) =
+        com.kazemieh.vajehban.common.model.SolarCoordinates.parse(latitude, longitude)
 
     private fun exportBackup(asAnki: Boolean, csv: Boolean = false) {
         if (state.value.exporting) return
@@ -278,11 +317,17 @@ class SettingsViewModel(
         _state.update { it.copy(consent = false, syncing = true) }
         viewModelScope.launch {
             try {
+                if (!apiClient.hasSessionCredential()) {
+                    val message = getString(Res.string.settings_sync_requires_session)
+                    _state.update { it.copy(lastSyncStatus = message) }
+                    return@launch
+                }
+                val account = apiClient.fetchSession().getOrThrow()
                 val words = wordRepository.observeActiveWords().first()
                 val payload = Json.encodeToString(words)
                 val res = apiClient.pushSync(
                     SyncSnapshotRequest(
-                        userId = snapshot.settings.userEmail,
+                        userId = account.userId,
                         clientTimestamp = Clock.System.now().toEpochMilliseconds(),
                         wordCount = words.size,
                         payloadJson = payload,

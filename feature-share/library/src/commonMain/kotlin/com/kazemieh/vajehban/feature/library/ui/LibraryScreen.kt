@@ -65,6 +65,7 @@ fun LibraryScreen(
     onStopTts: () -> Unit,
     onOpenWordPopup: (String) -> Unit,
     onPlayTts: (String, Float) -> Unit,
+    onTrackedSpeech: (suspend (String, Float) -> Boolean)? = null,
     onOpenDrill: (String) -> Unit,
     onNavigateToBooks: () -> Unit,
     onNavigateToNotes: () -> Unit,
@@ -98,7 +99,7 @@ fun LibraryScreen(
                 val story = state.selectedStory!!
                 androidx.compose.runtime.DisposableEffect(story.id, state.readerChapter) { onDispose { onStopTts() } }
                 if (state.fromMedia && story.id >= 0) {
-                    ParallelReaderScreen(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
+                    ParallelReaderScreen(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup, onTrackedSpeech)
                 } else if (story.id < 0) {
                     PersonalReader(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
                 } else Column(modifier = Modifier.fillMaxSize()) {
@@ -211,10 +212,14 @@ fun LibraryScreen(
                 VideoPanel(state, viewModel::onIntent, onPlayTts, onStopTts, onOpenWordPopup)
             }
 
+            state.activeCategory == LibraryCategory.READING && state.personalOnly -> {
+                PersonalLibraryScreen(state, viewModel::onIntent)
+            }
+
             state.activeCategory != null -> {
                 val catTitle = when (state.activeCategory) {
                     LibraryCategory.GRAMMAR -> stringResource(Res.string.lib_grammar)
-                    LibraryCategory.READING -> stringResource(if (state.personalOnly) Res.string.reader_saved else Res.string.lib_read_now)
+                    LibraryCategory.READING -> stringResource(Res.string.lib_read_now)
                     LibraryCategory.AUDIO -> stringResource(Res.string.lib_listen)
                     LibraryCategory.VIDEO -> stringResource(Res.string.lib_video)
                     LibraryCategory.MEDIA -> stringResource(Res.string.lib_media)
@@ -222,13 +227,12 @@ fun LibraryScreen(
                     LibraryCategory.DOWNLOADS -> stringResource(Res.string.lib_download)
                     else -> stringResource(Res.string.tab_library)
                 }
-                val personal = state.activeCategory == LibraryCategory.READING && state.personalOnly
                 val listScroll = rememberScrollState()
-                androidx.compose.runtime.LaunchedEffect(state.showImportBox, personal, state.bookEditor) { listScroll.scrollTo(0) }
+                androidx.compose.runtime.LaunchedEffect(state.showImportBox, state.bookEditor) { listScroll.scrollTo(0) }
                 Column(modifier = Modifier.fillMaxSize()) {
                     DetailHeading(catTitle, { viewModel.onIntent(LibraryIntent.BackToGrid) },
-                        if (personal) stringResource(Res.string.reader_other) else if (state.activeCategory == LibraryCategory.READING) stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add) else null,
-                        { viewModel.onIntent(if (personal) LibraryIntent.TogglePersonal else LibraryIntent.ToggleImportBox) })
+                        if (state.activeCategory == LibraryCategory.READING) stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add) else null,
+                        { viewModel.onIntent(LibraryIntent.ToggleImportBox) })
                     val resume = state.importBodyDe.isNotBlank()
                     val edit = { viewModel.onIntent(LibraryIntent.BookEditor(true)) }
                     val pick = {
@@ -239,7 +243,7 @@ fun LibraryScreen(
                     Column(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(listScroll).padding(horizontal = 18.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(if (bookChooser) 14.dp else 12.dp)) {
                         val levels = when (state.activeCategory) {
                             LibraryCategory.GRAMMAR -> LibraryCatalog.grammarTopics.map { it.level }
-                            LibraryCategory.READING -> if (state.personalOnly) personalLevels.take(3) + state.personal.map { it.level }.filter { it.isNotBlank() } else state.stories.map { it.level }.filter { it.isNotBlank() }
+                            LibraryCategory.READING -> state.stories.map { it.level }.filter { it.isNotBlank() }
                             LibraryCategory.AUDIO -> LibraryCatalog.audioItems.map { it.level }
                             LibraryCategory.VIDEO -> LibraryCatalog.videos.map { it.level }
                             else -> emptyList()
@@ -252,7 +256,7 @@ fun LibraryScreen(
                                 viewModel.onIntent(if (grammar) LibraryIntent.GrammarQueryChanged(it) else LibraryIntent.ListQueryChanged(it))
                             }, stringResource(when (state.activeCategory) {
                                 LibraryCategory.GRAMMAR -> Res.string.l42_g
-                                LibraryCategory.READING -> if (personal) Res.string.r45_search else Res.string.l42_r
+                                LibraryCategory.READING -> Res.string.l42_r
                                 LibraryCategory.AUDIO -> Res.string.l42_a
                                 LibraryCategory.VIDEO -> Res.string.v44_search
                                 else -> Res.string.resource_list_search
@@ -310,7 +314,14 @@ fun LibraryScreen(
                                 LibraryCatalog.audioItems.forEach { row ->
                                     VajehbanCard(Modifier.fillMaxWidth(), onClick = { viewModel.onIntent(LibraryIntent.OpenAudio(row)) }) {
                                         BidiText(row.title, Modifier.fillMaxWidth(), color = colors.ink, fontWeight = FontWeight.Bold)
-                                        Text(stringResource(Res.string.lib_lines, row.lines.size.toFa()), color = colors.muted)
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(stringResource(Res.string.lib_lines, row.lines.size.toFa()), color = colors.muted)
+                                            Text(stringResource(when (row.id) {
+                                                StationRecording.itemId -> Res.string.media_bundled_audio
+                                                1L -> Res.string.media_audio_missing
+                                                else -> Res.string.media_text_only
+                                            }), color = colors.muted)
+                                        }
                                     }
                                 }
                             }
@@ -320,6 +331,7 @@ fun LibraryScreen(
                                     if (!resume) {
                                         if (onPickText != null) StudyListRow(0, VajehbanIcons.Folder,
                                             stringResource(Res.string.book_file), stringResource(when {
+                                                pdfSupported && epubSupported -> Res.string.book_all_text_formats
                                                 pdfSupported -> Res.string.book_pdf
                                                 epubSupported -> Res.string.book_types
                                                 else -> Res.string.book_txt
@@ -380,39 +392,20 @@ fun LibraryScreen(
                                 }
                             }
                             LibraryCategory.READING -> {
-                                if (state.showImportBox) {
-                                    VajehbanCard {
-                                        VajehbanTextField(state.importTitle, { viewModel.onIntent(LibraryIntent.ImportTitleChanged(it)) }, stringResource(Res.string.reader_name))
-                                        Spacer(Modifier.height(8.dp))
-                                        VajehbanTextField(state.importBodyDe, { viewModel.onIntent(LibraryIntent.ImportBodyChanged(it)) }, stringResource(Res.string.reader_body), modifier = Modifier.heightIn(min = 120.dp, max = 260.dp), singleLine = false, inputDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
-                                        Spacer(Modifier.height(8.dp))
-                                        Text(stringResource(Res.string.reader_level), color = colors.ink)
-                                        LevelChooser(personalLevels, state.importLevel, viewModel::onIntent, importing = true)
-                                        Text(stringResource(Res.string.reader_hint), color = colors.muted, fontSize = 12.sp)
-                                        if (state.importFailed) Text(stringResource(Res.string.reader_failed), color = colors.error)
-                                        VajehbanPrimaryButton(stringResource(Res.string.reader_save),
-                                            { viewModel.onIntent(LibraryIntent.SavePersonalStory) }, Modifier.fillMaxWidth(),
-                                            enabled = !state.importing && state.importBodyDe.isNotBlank())
-                                        if (!state.importing) VajehbanSecondaryButton(stringResource(Res.string.reader_open),
-                                            { viewModel.onIntent(LibraryIntent.SaveImportedStory) }, Modifier.fillMaxWidth())
-                                    }
+                                if (state.showImportBox) ReaderImportForm(state, viewModel::onIntent)
+                                SceneImage(Res.drawable.vb_scene_01, 150.dp)
+                                val items = remember(state.stories, state.level, query) {
+                                    state.stories.filter { it.matches(state.level, query) }
                                 }
-                                SceneImage(if (state.personalOnly) Res.drawable.vb_scene_06 else Res.drawable.vb_scene_01, 150.dp)
-                                val available = if (state.personalOnly) state.personal else state.stories
-                                val items = remember(available, state.level, query) { available.filter { it.matches(state.level, query) } }
-                                if (items.isEmpty()) Text(stringResource(if (available.isEmpty()) Res.string.reader_empty else Res.string.l42_empty), color = colors.muted)
+                                if (items.isEmpty()) Text(stringResource(Res.string.l42_empty), color = colors.muted)
                                 items.forEachIndexed { index, story ->
-                                    StudyListRow(index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
-                                        if (personal) listOfNotNull(story.level.takeIf { it.isNotBlank() },
-                                            stringResource(Res.string.r45_size, story.sections().size.toFa()),
-                                            stringResource(Res.string.reader_count, (state.linkedCounts[story.id] ?: 0).toFa())).joinToString(" · ") else {
-                                            val count = story.wordCount()
-                                            stringResource(Res.string.lib_read_time, count.toFa(), ((count + 29) / 30).coerceAtLeast(1).toFa())
-                                        }) {
-                                        viewModel.onIntent(LibraryIntent.OpenStory(story))
-                                    }
+                                    val count = remember(story) { story.wordCount() }
+                                    StudyListRow(
+                                        index, VajehbanIcons.FileText, story.titleFa.ifBlank { story.titleDe },
+                                        stringResource(Res.string.lib_read_time, count.toFa(), ((count + 29) / 30).coerceAtLeast(1).toFa()),
+                                    ) { viewModel.onIntent(LibraryIntent.OpenStory(story)) }
                                 }
-                                if (!personal) VajehbanSecondaryButton(stringResource(Res.string.reader_saved),
+                                VajehbanSecondaryButton(stringResource(Res.string.reader_saved),
                                     { viewModel.onIntent(LibraryIntent.TogglePersonal) }, Modifier.fillMaxWidth())
                             }
                             LibraryCategory.AUDIO -> {
@@ -446,9 +439,6 @@ fun LibraryScreen(
                             else -> Res.string.book_file
                         }), pick, Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 8.dp, bottom = 28.dp), enabled = !state.importing)
                     }
-                    if (personal) VajehbanPrimaryButton(
-                        stringResource(if (state.showImportBox) Res.string.reader_close else Res.string.reader_add),
-                        { viewModel.onIntent(LibraryIntent.ToggleImportBox) }, Modifier.fillMaxWidth().padding(18.dp))
                 }
             }
 

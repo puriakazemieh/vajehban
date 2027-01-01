@@ -59,6 +59,8 @@ def inventory():
                              for level in ("C1", "C2"))
     workplace = read("feature-share/practice", "WorkplacePacks")
     workplace_phrases = read("feature-share/practice", "WorkplacePhrases")
+    workplace_materials = read("feature-share/practice", "WorkplaceMaterials").split('"""')[1]
+    exam_production = read(lessons, "ExamProductionPractice").split('"""')[1]
     regional = read("feature-share/practice", "RegionalPacks").split('"""')[1]
     catalog = read(lessons, "LessonsCatalog").split("object LessonsCatalog {")[1]
     workshop = read("core/data", "CafeUnit")
@@ -136,6 +138,7 @@ def inventory():
         "placement": catalog.split("val placementQuestions")[1].count("LessonStepUi(")
                      + placement.count("item(PlacementSkill.") + placement_extension,
         "advanced_practice_questions": advanced_questions,
+        "exam_supplemented_forms": sum(line.count("|") == 5 for line in exam_production.splitlines()),
         "short_reading_forms": {"forms": short_forms.count("@"),
                                 "questions": sum(line.count("|") == 4 for line in short_forms.splitlines())},
         "exam_items": catalog.count("OfficialExamItemUi(")
@@ -157,6 +160,9 @@ def inventory():
         "grammar_levels": Counter(re.findall(r'GrammarTopicUi\(\s*\d+L?,\s*"([^"]+)"', library)),
         "regional": {"packs": regional.count("@"), "terms": sum(line.count("|") == 2 for line in regional.splitlines())},
         "workplace": {"packs": workplace.count("SituationPack("), "terms": workplace.count("Triple("),
+                      "dialogues": len(re.findall(r"(?m)^\s*D\|", workplace_materials)),
+                      "documents": len(re.findall(r"(?m)^\s*F\|", workplace_materials)),
+                      "roleplays": len(re.findall(r"(?m)^\s*R\|", workplace_materials)),
                       "phrases": sum(line.count("|") == 1 for line in workplace_phrases.splitlines()
                                      if "line.split" not in line)},
         "a1_grammar_questions": a1_grammar_questions,

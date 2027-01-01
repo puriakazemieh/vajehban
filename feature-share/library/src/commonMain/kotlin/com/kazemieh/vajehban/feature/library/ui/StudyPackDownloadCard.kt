@@ -29,8 +29,28 @@ internal fun StudyPackDownloadCard(
     send: (LibraryIntent) -> Unit,
 ) {
     val colors = VajehbanTheme.colors
+    val confirm = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (confirm.value) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { confirm.value = false },
+            title = { Text(stringResource(Res.string.study_pack_storage_remove)) },
+            text = { Text(stringResource(Res.string.study_pack_storage_confirmation)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton({
+                    confirm.value = false
+                    send(LibraryIntent.ClearStudyPackDownloads)
+                }) { Text(stringResource(Res.string.study_pack_storage_remove)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton({ confirm.value = false }) {
+                    Text(stringResource(Res.string.nt_cancel))
+                }
+            },
+        )
+    }
     val message = when (result) {
         StudyPackResult.Installed -> Res.string.study_pack_updated
+        StudyPackResult.Cleared -> Res.string.study_pack_storage_cleared
         StudyPackResult.UpToDate -> Res.string.study_pack_current
         StudyPackResult.RolledBack -> Res.string.study_pack_rolled_back
         StudyPackResult.NoPrevious -> Res.string.study_pack_no_previous
@@ -49,6 +69,11 @@ internal fun StudyPackDownloadCard(
             if (status.canRollback) {
                 VajehbanSecondaryButton(stringResource(Res.string.study_pack_rollback),
                     { send(LibraryIntent.RollBackStudyPack) }, Modifier.fillMaxWidth(), enabled = !busy)
+            }
+            if (status.storedBytes > 0) {
+                Text(stringResource(Res.string.study_pack_storage_bytes, status.storedBytes.toFa()), color = colors.muted)
+                VajehbanSecondaryButton(stringResource(Res.string.study_pack_storage_remove),
+                    { confirm.value = true }, Modifier.fillMaxWidth(), enabled = !busy)
             }
             message?.let {
                 Text(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite },

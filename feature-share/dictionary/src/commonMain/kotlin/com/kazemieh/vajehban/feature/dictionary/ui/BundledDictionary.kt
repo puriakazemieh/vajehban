@@ -28,8 +28,9 @@ internal fun parseDictionaryRows(rows: String): List<DictEntryModel> =
         val columns = line.split('\t')
         require(columns.size >= 4)
         val (id, lemma, article) = columns
+        val entryId = id.toLong()
         DictEntryModel(
-            id = id.toLong(),
+            id = entryId,
             lemma = lemma,
             pos = "",
             article = article.ifEmpty { null },
@@ -37,6 +38,7 @@ internal fun parseDictionaryRows(rows: String): List<DictEntryModel> =
             cefrLevel = "",
             freqRank = null,
             meaningsFa = columns.drop(3),
+            examples = listOfNotNull(importedEntryExamples[entryId]),
             isImported = true,
         )
     }.toList()

@@ -205,15 +205,20 @@ fun App(
     initialSharedText: String? = null,
     initialScreen: Screen? = null,
     incomingScreens: kotlinx.coroutines.flow.Flow<Screen>? = null,
+    sharedTexts: kotlinx.coroutines.flow.Flow<String>? = null,
     onPickWords: (((String) -> Unit) -> Unit)? = null,
     onPickBook: (((String) -> Unit) -> Unit)? = null,
     pdfBooks: Boolean = false,
+    epubBooks: Boolean = onPickBook != null && !pdfBooks,
     onPickScan: (((String) -> Unit) -> Unit)? = null,
     onPermissions: (() -> Unit)? = null,
     onPinWidget: ((String, Boolean) -> Unit)? = null,
     onExport: ((String, String) -> Unit)? = null,
     onSchedule: ((Boolean, Int, Int) -> Unit)? = null,
+    onWeeklyReport: ((Boolean) -> Unit)? = null,
+    onAppLock: ((Boolean) -> Unit)? = null,
     prepareMicrophone: () -> Boolean = { false },
+    extendedReminders: Boolean = false,
     onThemeChanged: (Boolean) -> Unit = {},
 ) {
     val preferences = koinInject<VajehbanPreferences>()
@@ -258,6 +263,8 @@ fun App(
         }
     }
 
+    LaunchedEffect(sharedTexts) { sharedTexts?.collect { popupWordToken = it } }
+
     fun popOverlay() {
         overlayStack = if (overlayStack.isNotEmpty()) overlayStack.dropLast(1) else emptyList()
     }
@@ -282,7 +289,8 @@ fun App(
     val inLesson = currentTab == MainTab.LESSONS && (lessonState.activeTab != LessonsTrackTab.PATH || lessonState.activeLesson != null ||
         lessonState.showSyllabus || lessonState.placementRunning || lessonState.activeExamRunning || lessonState.chapter != null ||
         lessonState.choosingGoal || lessonState.showingPlan)
-    val inWord = currentTab == MainTab.DICTIONARY && dictionaryState.selectedEntry != null
+    val inCompound = currentTab == MainTab.DICTIONARY && dictionaryState.showCompound
+    val inWord = currentTab == MainTab.DICTIONARY && (dictionaryState.selectedEntry != null || inCompound)
     val exam = org.koin.compose.viewmodel.koinViewModel<BagExamViewModel>()
     val examState by exam.state.collectAsStateWithLifecycle()
     val bag = org.koin.compose.viewmodel.koinViewModel<WordBagViewModel>()
@@ -330,6 +338,7 @@ fun App(
                 else -> LessonsIntent.CloseLesson
             })
             currentTab == MainTab.LESSONS && lessonState.onlySaved -> lessons.onIntent(LessonsIntent.ToggleSaved)
+            inCompound -> dictionary.onIntent(DictionaryIntent.OpenCompound(false))
             inWord -> dictionary.onIntent(DictionaryIntent.CloseDetail)
             currentTab == MainTab.DICTIONARY && dictionaryState.historyOnly -> dictionary.onIntent(DictionaryIntent.ToggleHistory)
             currentTab == MainTab.DICTIONARY && dictionaryState.filtersVisible -> dictionary.onIntent(DictionaryIntent.ToggleFilters)
@@ -364,15 +373,16 @@ fun App(
     val mode = appearance?.preview ?: userSettings.themeMode
     val schedule = appearance?.night ?: userSettings.night
     val dark = if (schedule.enabled) {
-        val minute by remember {
+        val instant by remember {
             kotlinx.coroutines.flow.flow {
                 while (true) {
-                    emit(localMinute())
+                    emit(Clock.System.now())
                     delay(60_000L - Clock.System.now().toEpochMilliseconds().mod(60_000L))
                 }
             }
-        }.collectAsStateWithLifecycle(initialValue = localMinute())
-        schedule.darkAt(minute, mode.isDark(isSystemInDarkTheme()))
+        }.collectAsStateWithLifecycle(initialValue = Clock.System.now())
+        schedule.solarCoordinates?.let { com.kazemieh.vajehban.domain.usecase.isSolarNight(it, instant) }
+            ?: schedule.darkAt(localMinute(instant), mode.isDark(isSystemInDarkTheme()))
     } else mode.isDark(isSystemInDarkTheme())
     LaunchedEffect(dark) { onThemeChanged(dark) }
     VajehbanTheme(
@@ -477,13 +487,14 @@ fun App(
                             },
                             viewModel = lessons,
                             onOpenDrill = { pushOverlay(Screen.Drill(it)) },
+                            onRecordSound = { pushOverlay(Screen.Drill("voiceCheck", pronunciationSample = it)) },
                             onPlayTts = { tts.speak(it) },
                             onStopTts = { tts.stop() },
                             onShowToast = { toastMessage = it },
                         )
                         MainTab.LIBRARY -> LibraryScreen(
                             onPickText = onPickBook ?: onPickWords,
-                            epubSupported = onPickBook != null && !pdfBooks,
+                            epubSupported = onPickBook != null && epubBooks,
                             pdfSupported = pdfBooks,
                             imageScan = onPickScan != null,
                             onScanPage = { pushOverlay(Screen.AiScanner) },
@@ -491,6 +502,7 @@ fun App(
                             onStopTts = { tts.stop() },
                             onOpenWordPopup = { token -> popupWordToken = token },
                             onPlayTts = { text, speed -> tts.speak(text, speed) },
+                            onTrackedSpeech = if (tts.supportsTrackedSpeech) tts::speakAndWait else null,
                             onOpenDrill = { id -> pushOverlay(Screen.Drill(id)) },
                             onNavigateToBooks = {
                                 lessons.onIntent(LessonsIntent.CompanionBooks)
@@ -613,6 +625,7 @@ fun App(
                     )
                     is Screen.Drill -> PracticeDrillScreen(
                         drillType = overlay.type,
+                        pronunciationSample = overlay.pronunciationSample,
                         prepareMicrophone = prepareMicrophone,
                         onSlowTts = { tts.speak(it, 0.7f) },
                         stopAudio = { tts.stop() },
@@ -661,6 +674,8 @@ fun App(
                         draftId = (overlay as? Screen.StatsDetail)?.draftId,
                         onReadDraft = { pushOverlay(Screen.StatsDetail(StatsTab.COMMUNITY.name, it)) },
                         onPractice = { pushOverlay(Screen.Drill(it)) },
+                        weeklyReportEnabled = userSettings.weeklyReportNotification,
+                        onWeeklyReport = onWeeklyReport,
                         onNavigateBack = { popOverlay() },
                         onShowToast = { toastMessage = it },
                     )
@@ -821,6 +836,8 @@ fun App(
                             onExport = onExport,
                             onImport = { pushOverlay(Screen.AddWord("bag", "csv")) },
                             onSchedule = onSchedule,
+                            onAppLock = onAppLock,
+                            extendedReminders = extendedReminders,
                             onPermissions = onPermissions,
                             onStats = { pushOverlay(Screen.StatsDashboard) },
                             onOpenAppearance = { pushOverlay(Screen.Appearance) },
@@ -1011,7 +1028,7 @@ fun VajehbanNavigationBar(
     }
 }
 
-private fun localMinute(): Int {
-    val local = Clock.System.now().toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+private fun localMinute(instant: kotlin.time.Instant): Int {
+    val local = instant.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
     return local.hour * 60 + local.minute
 }

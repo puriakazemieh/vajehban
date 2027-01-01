@@ -1,6 +1,7 @@
 package com.kazemieh.vajehban.feature.library.ui
 
 import com.kazemieh.vajehban.common.model.LexemeStatus
+import com.kazemieh.vajehban.audio.LessonAudioPlayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -40,6 +41,9 @@ import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import com.kazemieh.vajehban.linguistics.DictEntryModel
 import com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.CancellationException
+import org.koin.compose.koinInject
 
 private typealias Send = (LibraryIntent) -> Unit
 private typealias Speak = (String, Float) -> Unit
@@ -270,15 +274,46 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
     val words = remember(item) { localWords(item.lines) }
     val index = s.currentLine
     val end = if (s.loopAbActive) s.endLine ?: index else index
+    val player = if (item.id == StationRecording.itemId) koinInject<LessonAudioPlayer>() else null
+    val recording by produceState<ByteArray?>(null, player) {
+        value = if (player?.isAvailable == true) {
+            try {
+                Res.readBytes(StationRecording.path)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+        } else null
+    }
+    DisposableEffect(player) {
+        onDispose { player?.stop() }
+    }
+    val stopAudio: () -> Unit = { player?.stop(); stop() }
+    fun playRange(first: Int, last: Int, repeat: Boolean) {
+        stopAudio()
+        val clip = recording?.let { StationRecording.range(it, first, last) }
+        if (clip == null || player?.play(clip, s.audioSpeed, repeat) != true) {
+            play(item.passage(first, last, repeat), s.audioSpeed)
+        }
+    }
+    val playText: Speak = { text, speed ->
+        stopAudio()
+        play(text, speed)
+    }
     val title = when (item.id) {
         2L -> stringResource(Res.string.lib_podcast)
         3L -> stringResource(Res.string.lib_news)
         4L -> stringResource(Res.string.l42_station)
         else -> item.titleFa.ifBlank { item.title }
     }
-    val speak = {
-        play(item.passage(index, end, s.loopAbActive), s.audioSpeed)
+    val audioLabel = stringResource(if (recording != null) Res.string.lib_station_audio else Res.string.lib_tts)
+    val source = when (item.id) {
+        2L -> "https://slowgerman.com/" to Res.string.source_slow_german_latest
+        3L -> "https://learngerman.dw.com/de/langsam-gesprochene-nachrichten/s-60040332" to Res.string.source_dw_latest
+        else -> null
     }
+    val linkHandler = androidx.compose.ui.platform.LocalUriHandler.current
     Column(Modifier.fillMaxSize().imePadding()) {
         DetailHeading(title, { send(LibraryIntent.CloseDetail) }, stringResource(Res.string.l42_options),
             { send(LibraryIntent.ToggleAudioOptions) })
@@ -291,18 +326,28 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
             }
             SceneImage(if (item.id == 3L || item.id == 6L) Res.drawable.vb_scene_01 else Res.drawable.vb_scene_04, coverHeight)
             BidiText(item.title, color = c.ink, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+            source?.let { (url, label) ->
+                VajehbanSecondaryButton(stringResource(label), { linkHandler.openUri(url) }, Modifier.fillMaxWidth())
+            }
             if (s.audioOptions) Text(listOf(item.kind, item.artistOrSource, item.level).joinToString(" · "), color = c.muted, fontSize = 13.sp)
             Column(Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(20.dp)).padding(16.dp)) {
-                PassageControls(index, item.lines.size, send, stop, stringResource(Res.string.lib_tts), speak)
+                PassageControls(index, item.lines.size, send, stopAudio, audioLabel) {
+                    playRange(index, end, s.loopAbActive)
+                }
+                if (recording != null) {
+                    Text(stringResource(Res.string.lib_station_interval,
+                        clipTimeText(StationRecording.start(index)), clipTimeText(StationRecording.end(end))),
+                        color = c.muted, fontSize = 13.sp)
+                }
                 if (s.audioOptions || s.loopAbActive || item.id == 3L) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0.75f, 1f, 1.25f).forEach { speed ->
                         Text((if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×"), Modifier.clip(RoundedCornerShape(12.dp))
                             .background(if (s.audioSpeed == speed) c.lavender else c.surface)
-                            .selectable(s.audioSpeed == speed, role = Role.RadioButton) { stop(); send(LibraryIntent.SetAudioSpeed(speed)) }.padding(12.dp), color = c.brand)
+                            .selectable(s.audioSpeed == speed, role = Role.RadioButton) { stopAudio(); send(LibraryIntent.SetAudioSpeed(speed)) }.padding(12.dp), color = c.brand)
                     }
                     Text(stringResource(Res.string.lib_repeat), Modifier.clip(RoundedCornerShape(12.dp))
                         .background(if (s.loopAbActive) c.primary else c.secondary)
-                        .selectable(s.loopAbActive, role = Role.Checkbox) { stop(); send(LibraryIntent.ToggleLoopAb) }.padding(12.dp),
+                        .selectable(s.loopAbActive, role = Role.Checkbox) { stopAudio(); send(LibraryIntent.ToggleLoopAb) }.padding(12.dp),
                         color = if (s.loopAbActive) c.inverse else c.muted)
                 }
             }
@@ -317,36 +362,36 @@ internal fun ListeningPanel(s: LibraryState, send: Send, play: Speak, stop: () -
             }
             if (s.audioWords) {
                 if (words.isEmpty()) Text(stringResource(Res.string.l42_no_vocab), color = c.muted)
-                words.forEach { StudyExample(listOfNotNull(it.article, it.lemma).joinToString(" "), it.meaningsFa.first(), play) }
+                words.forEach { StudyExample(listOfNotNull(it.article, it.lemma).joinToString(" "), it.meaningsFa.first(), playText) }
             } else item.lines.forEachIndexed { n, (de, fa) ->
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
                     .semantics { selected = n in index..end }
                     .background(if (n in index..end) c.lavender else c.surface)
-                    .clickable { send(LibraryIntent.Line(n)); play(de, s.audioSpeed) }.padding(16.dp),
+                    .clickable { send(LibraryIntent.Line(n)); playRange(n, n, false) }.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     BidiText(de, Modifier.fillMaxWidth(), textAlign = TextAlign.Left, color = c.ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Text(fa, color = c.muted, fontSize = 15.sp)
                     if (s.loopAbActive) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        VajehbanSecondaryButton(stringResource(Res.string.lib_start), { stop(); send(LibraryIntent.Line(n)) }, Modifier.weight(1f))
-                        VajehbanSecondaryButton(stringResource(Res.string.lib_end), { stop(); send(LibraryIntent.MarkEnd(n)) },
+                        VajehbanSecondaryButton(stringResource(Res.string.lib_start), { stopAudio(); send(LibraryIntent.Line(n)) }, Modifier.weight(1f))
+                        VajehbanSecondaryButton(stringResource(Res.string.lib_end), { stopAudio(); send(LibraryIntent.MarkEnd(n)) },
                             Modifier.weight(1f), enabled = n >= index)
                     }
                 }
             }
         }
-        VajehbanPrimaryButton(stringResource(Res.string.l42_listen), { send(LibraryIntent.ListeningExercise) },
+        VajehbanPrimaryButton(stringResource(Res.string.l42_listen), { stopAudio(); send(LibraryIntent.ListeningExercise) },
             Modifier.fillMaxWidth().padding(18.dp))
     }
     if (s.listeningExercise) {
-        val dismiss = { send(LibraryIntent.ListeningExercise) }
+        val dismiss = { stopAudio(); send(LibraryIntent.ListeningExercise) }
         AlertDialog(onDismissRequest = dismiss, containerColor = c.surface,
             title = { Text(stringResource(Res.string.l42_listen), color = c.ink) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(Res.string.l42_hear), color = c.ink)
-                    VajehbanSecondaryButton(stringResource(Res.string.lib_tts), {
-                        val line = item.lines.firstOrNull { it.first.contains(item.lyricsBlankWord, true) }
-                        play(line?.first ?: item.lyricsBlankWord, s.audioSpeed)
+                    VajehbanSecondaryButton(audioLabel, {
+                        val line = item.lines.indexOfFirst { it.first.contains(item.lyricsBlankWord, true) }
+                        if (line >= 0) playRange(line, line, false) else playText(item.lyricsBlankWord, s.audioSpeed)
                     })
                     VajehbanTextField(s.lyricsGameInput, { send(LibraryIntent.LyricsInputChanged(it)) },
                         stringResource(Res.string.l42_word), inputDirection = TextDirection.Ltr)
@@ -480,9 +525,18 @@ internal fun PersonalReader(s: LibraryState, send: Send, play: Speak, stop: () -
     val words = remember(text) { localWords(listOf(text to "")) }
     val scroll = remember(story.id, page) { androidx.compose.foundation.ScrollState(s.readerOffset) }
     val latest by rememberUpdatedState(page)
+    val persisted = s.personal.any { it.id == story.id }
+    val latestPersisted by rememberUpdatedState(persisted)
+    LaunchedEffect(scroll, persisted) {
+        if (persisted) {
+            snapshotFlow { scroll.value.takeIf { scroll.viewportSize > 0 && !scroll.isScrollInProgress } }
+                .filterNotNull()
+                .collect { send(LibraryIntent.SavePosition(story.id, it)) }
+        }
+    }
     DisposableEffect(scroll) {
         onDispose {
-            if (page == latest && s.personal.any { it.id == story.id }) {
+            if (page == latest && latestPersisted && scroll.viewportSize > 0) {
                 send(LibraryIntent.SavePosition(story.id, scroll.value))
             }
         }

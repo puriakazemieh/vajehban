@@ -28,6 +28,7 @@ data class ReadingStoryUi(
     }
 
     internal val chapterCount get() = chapterStarts.size.coerceAtLeast(1)
+    internal val readerPages by lazy { readerSections(paragraphs, detectChapters) }
 
     internal fun chapterRange(chapter: Int): IntRange {
         require(chapter in 0 until chapterCount)

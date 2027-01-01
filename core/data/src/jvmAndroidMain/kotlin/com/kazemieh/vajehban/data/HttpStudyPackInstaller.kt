@@ -93,6 +93,14 @@ internal class HttpStudyPackInstaller(
         store(bundled).rollback()
     }
 
+    override suspend fun storedBytes(bundled: StudyPack) = withContext(Dispatchers.IO) {
+        store(bundled).payloadBytes()
+    }
+
+    override suspend fun clearDownloads(bundled: StudyPack) = withContext(Dispatchers.IO) {
+        store(bundled).clearPayloads()
+    }
+
     override suspend fun download(bundled: StudyPack): StudyPackResult = withContext(Dispatchers.IO) {
         val signed = readManifest()
         val storage = store(bundled)

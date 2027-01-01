@@ -27,6 +27,11 @@ import com.kazemieh.vajehban.designsystem.components.*
 import com.kazemieh.vajehban.designsystem.generated.resources.*
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
 import org.jetbrains.compose.resources.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun ParallelReaderScreen(
@@ -35,6 +40,7 @@ internal fun ParallelReaderScreen(
     play: (String, Float) -> Unit,
     stop: () -> Unit,
     openWord: (String) -> Unit,
+    trackedSpeech: (suspend (String, Float) -> Boolean)?,
 ) {
     val story = state.selectedStory ?: return
     val c = VajehbanTheme.colors
@@ -46,6 +52,29 @@ internal fun ParallelReaderScreen(
     val words = remember(story) { localWords(lines) }
     val links = remember(current) { localWords(listOfNotNull(current)) }
     val scroll = key(story.id, index) { rememberScrollState() }
+    val scope = rememberCoroutineScope()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var narration by remember(story.id) { mutableStateOf<Job?>(null) }
+    var narrating by remember(story.id) { mutableStateOf(false) }
+    val stopCurrent by rememberUpdatedState(stop)
+
+    fun stopNarration() {
+        narration?.cancel()
+        narration = null
+        narrating = false
+        stopCurrent()
+    }
+
+    DisposableEffect(story.id, lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) stopNarration()
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            stopNarration()
+        }
+    }
     Box(Modifier.fillMaxSize().background(c.canvas)) {
         Column(Modifier.fillMaxSize()) {
             DetailHeading(stringResource(Res.string.lib_read), { send(LibraryIntent.CloseDetail) },
@@ -56,12 +85,29 @@ internal fun ParallelReaderScreen(
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(story.titleFa.ifBlank { story.titleDe }, Modifier.weight(1f), color = c.ink,
                         fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                    IconButton({ play(lines.joinToString(" ") { it.first }, state.audioSpeed) }, enabled = current != null) {
-                        Icon(VajehbanIcons.Speaker, stringResource(Res.string.l42_read), tint = c.brand)
+                    IconButton({
+                        if (narrating) stopNarration()
+                        else if (trackedSpeech == null) play(lines.joinToString(" ") { it.first }, state.audioSpeed)
+                        else {
+                            narrating = true
+                            narration = scope.launch {
+                                try {
+                                    for (line in index until chapterRange.last + 1) {
+                                        send(LibraryIntent.Line(line))
+                                        if (!trackedSpeech(lines[line].first, state.audioSpeed)) break
+                                    }
+                                } finally {
+                                    if (narration == coroutineContext[Job]) narrating = false
+                                }
+                            }
+                        }
+                    }, enabled = current != null) {
+                        Icon(if (narrating) VajehbanIcons.Close else VajehbanIcons.Speaker,
+                            stringResource(if (narrating) Res.string.parallel_stop else Res.string.l42_read), tint = c.brand)
                     }
                 }
                 if (story.chapterCount > 1) ChapterNavigation(chapter, story.chapterCount) {
-                    stop()
+                    stopNarration()
                     send(LibraryIntent.ReadChapter(it))
                 }
                 ExamProgressBar((index - chapterRange.first + 1f) / chapterRange.count().coerceAtLeast(1))
@@ -70,7 +116,7 @@ internal fun ParallelReaderScreen(
                 }
                 current?.let { (de, fa) ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(c.lavender)
-                        .clickable(role = Role.Button) { play(de, state.audioSpeed) }.padding(16.dp),
+                        .clickable(role = Role.Button) { stopNarration(); play(de, state.audioSpeed) }.padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         BidiText(de, Modifier.fillMaxWidth(), color = c.ink, fontSize = 19.sp, textAlign = TextAlign.Left)
                         if (state.bilingualParallel && fa.isNotBlank()) Text(fa, color = c.muted, fontSize = 15.sp)
@@ -88,7 +134,7 @@ internal fun ParallelReaderScreen(
                         verticalAlignment = Alignment.CenterVertically) {
                         Text(entry.meaningsFa.first(), Modifier.weight(1f), color = c.muted, fontSize = 14.sp)
                         BidiText(term, Modifier.weight(1.2f), color = c.ink, fontSize = 17.sp, textAlign = TextAlign.Left)
-                        IconButton({ play(term, state.audioSpeed) }) {
+                        IconButton({ stopNarration(); play(term, state.audioSpeed) }) {
                             Icon(VajehbanIcons.Speaker, stringResource(Res.string.dict_voice_entry, term), tint = c.brand)
                         }
                     }
@@ -129,11 +175,12 @@ internal fun ParallelReaderScreen(
                 .background(c.surface, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp)) {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0.75f, 1f, 1.25f).forEach { speed ->
-                        FilterChip(state.audioSpeed == speed, { stop(); send(LibraryIntent.SetAudioSpeed(speed)) },
+                        FilterChip(state.audioSpeed == speed, { stopNarration(); send(LibraryIntent.SetAudioSpeed(speed)) },
                             label = { Text(if (speed == 1f) stringResource(Res.string.rv_normal) else speed.toString().toFa() + "×") })
                     }
                 }
-                PassageControls(index, lines.size, send, stop, stringResource(Res.string.lib_read_section)) {
+                PassageControls(index, lines.size, send, ::stopNarration, stringResource(Res.string.lib_read_section)) {
+                    stopNarration()
                     if (current != null) play(current.first, state.audioSpeed)
                 }
             }

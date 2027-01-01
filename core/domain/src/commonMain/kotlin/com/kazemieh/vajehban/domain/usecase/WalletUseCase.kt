@@ -11,6 +11,7 @@ class WalletUseCase(private val repository: StatsRepository) {
             WalletItem.Refill -> WalletChange(item, date, -50)
             WalletItem.DailyRun -> WalletChange(item, date, 10, target = 5)
             WalletItem.DailyXp -> WalletChange(item, date, 20, target = 50)
+            WalletItem.DailyLessons -> WalletChange(item, date, 15, target = 2)
             WalletItem.DailyReviews -> WalletChange(item, date, 15, target = 10)
         }
     }

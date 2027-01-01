@@ -36,13 +36,13 @@ data class AsrTranscription(
 object TinyAsrCatalog {
     const val REPO_GITHUB = "https://github.com/dkaraush/tinyasr"
     const val REPO_HUGGINGFACE = "https://huggingface.co/TelegramMessenger/TinyASR"
-    const val LICENSE = "GPL-3.0"
+    const val LICENSE = "Apache-2.0"
     const val TOTAL_SUPPORTED_LANGUAGES = 75
 
     val germanPack = TinyAsrModelPack(
         langCode = "de",
         displayNameFa = "آلمانی (TinyASR · INT4)",
-        approxSizeMiB = 34,
+        approxSizeMiB = 31,
     )
 
     val persianPack = TinyAsrModelPack(

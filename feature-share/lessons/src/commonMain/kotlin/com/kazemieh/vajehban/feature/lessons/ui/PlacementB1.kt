@@ -12,7 +12,7 @@ internal val placementB1 = placementItems("B1", """
     Ich wusste nicht, ___ Tasche auf dem Stuhl lag.|wessen|wem|wen|wer
     Wir brauchen einen Plan, ___ alle wissen, was sie tun sollen.|damit|um|obwohl|ohne
     Zum Glück hat die Nachbarin bemerkt, dass die Tür offen ___.|stand|stehen|gestanden|stand offen
-    Du darfst mein Fahrrad benutzen, solange du es bis morgen ___.|zurückbringst|zurückbringen|zurückgebracht|bringst zurück
+    Du darfst mein Fahrrad benutzen, wenn du es bis morgen ___.|zurückbringst|zurückbringen|zurückgebracht|bringst zurück
     Der Bus war voll. ___ sind wir zu Fuß gegangen.|Deshalb|Obwohl|Weil|Damit
     Die Kinder haben vergessen, ihre Sportsachen ___.|mitzunehmen|zum mitnehmen|mitgenommen|mitnehmen zu
     Seit dem Umzug sehen wir ___ seltener.|uns|wir|unser|unsere

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">واژه‌بان</string>
+    <string name="alarm_channel">یادآوری‌های یادگیری</string>
+    <string name="alarm_lesson_title">درس امروز</string>
+    <string name="alarm_lesson_text">برای ادامهٔ مسیر آموزش، یک درس را کامل کن.</string>
+    <string name="alarm_streak_title">زنجیرهٔ یادگیری</string>
+    <string name="alarm_streak_text">با یک فعالیت امروز، زنجیرهٔ یادگیری‌ات را حفظ کن.</string>
     <string name="alarm_title">مرور واژه‌ها</string>
     <string name="alarm_text">وقت مرور واژه‌های آلمانی است.</string>
     <string name="alarm_blocked">مجوز اعلان غیرفعال است. از تنظیمات دستگاه آن را فعال کنید.</string>
@@ -15,4 +20,11 @@
     <string name="import_failed">یک فایل متنی UTF-8 با حجم حداکثر یک مگابایت انتخاب کن.</string>
     <string name="permissions_unavailable">تنظیمات مجوزهای دستگاه در دسترس نیست.</string>
     <string name="book_failed">کتاب خوانده نشد. فایل TXT یا EPUB متنی بدون قفل انتخاب کن. حجم EPUB تا ۸ مگابایت و متن تا ۱ مگابایت است.</string>
+    <string name="book_failed_pdf">فایل خوانده نشد. TXT، EPUB متنی یا PDF متنی بدون قفل انتخاب کن.</string>
+    <string name="import_anki_version">این نسخهٔ بسته باز نشد. در آنکی گزینهٔ سازگاری با نسخه‌های قدیمی را برای خروجی فعال کن، یا TSV بگیر.</string>
+    <string name="weekly_title">گزارش هفتگی یادگیری</string>
+    <string name="weekly_summary">%1$s امتیاز و %2$s مرور در هفت روز گذشته</string>
+    <string name="app_lock_title">واژه‌بان قفل است</string>
+    <string name="app_unlock">باز کردن برنامه</string>
+    <string name="app_lock_setup">ابتدا در تنظیمات Android برای دستگاه رمز، پین یا الگو تعیین کن.</string>
 </resources>

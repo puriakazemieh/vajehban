@@ -23,6 +23,7 @@ import platform.Foundation.NSInputStream
 import platform.Foundation.NSURL
 import platform.UIKit.*
 import platform.UniformTypeIdentifiers.UTTypeText
+import platform.UniformTypeIdentifiers.UTTypeJSON
 import platform.UniformTypeIdentifiers.UTTypeImage
 import platform.UniformTypeIdentifiers.UTTypePDF
 import com.kazemieh.vajehban.designsystem.generated.resources.book_pdf_error
@@ -66,7 +67,7 @@ private class TextPicker(
         if (pending != null || host.presentedViewController != null) return
         kind = type
         val accepted = when (type) {
-            ImportKind.WORDS -> listOf(UTTypeText)
+            ImportKind.WORDS -> listOf(UTTypeText, UTTypeJSON)
             ImportKind.BOOK -> listOf(UTTypeText, UTTypePDF)
             ImportKind.IMAGE -> listOf(UTTypeImage)
         }

@@ -123,6 +123,7 @@ data class CoursesState(
     val info: CourseInfo? = null,
     val courses: List<CourseUi> = defaultCourses(),
     val purchasedIds: Set<String> = emptySet(),
+    val purchasedProgress: Map<String, Int> = emptyMap(),
     val outlineExpanded: Boolean = false,
     val selectedCourse: CourseUi? = null,
     val checkoutCourse: CourseUi? = null,
@@ -178,12 +179,15 @@ class CoursesViewModel(
             _state.update {
                 if (it.checkoutCourse != course) return@update it
                 val receipt = (result as? ReceiptCheck.Resolved)?.receipt
+                val activated = receipt?.status == CourseReceipt.Status.Activated
+                val progress = receipt?.progressPercent?.takeIf { activated && it in 0..100 }
                 it.copy(
                     checking = false,
                     verification = result,
                     receipt = receipt ?: it.receipt,
-                    purchasedIds = if (receipt?.status == CourseReceipt.Status.Activated)
-                        it.purchasedIds + course.id else it.purchasedIds,
+                    purchasedIds = if (activated) it.purchasedIds + course.id else it.purchasedIds,
+                    purchasedProgress = if (progress != null) it.purchasedProgress + (course.id to progress)
+                        else it.purchasedProgress,
                 )
             }
         }
@@ -353,7 +357,10 @@ fun CoursesScreen(
                             Text(c.level, color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                         Text(c.longDesc, color = colors.ink, fontSize = 15.sp, lineHeight = 24.sp)
-                        if (owned) Text(stringResource(Res.string.download_unavailable), color = colors.muted)
+                        if (owned) {
+                            CourseProgress(state.purchasedProgress[c.id])
+                            Text(stringResource(Res.string.download_unavailable), color = colors.muted)
+                        }
                         if (saved) Text(stringResource(Res.string.course_remove), color = colors.brand,
                             modifier = Modifier.clickable { viewModel.onIntent(CoursesIntent.SaveCurrent) })
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -410,7 +417,9 @@ fun CoursesScreen(
                     if (!state.savedOnly && mine.isNotEmpty()) {
                         Text(stringResource(Res.string.course_mine), color = colors.ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
                         mine.forEach { course ->
-                            CompactCourse(course, true) { viewModel.onIntent(CoursesIntent.OpenCourse(course)) }
+                            CompactCourse(course, true, state.purchasedProgress[course.id]) {
+                                viewModel.onIntent(CoursesIntent.OpenCourse(course))
+                            }
                         }
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -461,7 +470,7 @@ fun CoursesScreen(
                                     Icon(VajehbanIcons.ArrowLeft, null, Modifier.size(23.dp), colors.brand)
                                 }
                             }
-                        } else CompactCourse(c, owned, open)
+                        } else CompactCourse(c, owned, onOpen = open)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (!state.isPro) VajehbanSecondaryButton(stringResource(Res.string.course_pro),
@@ -479,7 +488,7 @@ fun CoursesScreen(
 }
 
 @Composable
-private fun CompactCourse(course: CourseUi, owned: Boolean, onOpen: () -> Unit) {
+private fun CompactCourse(course: CourseUi, owned: Boolean, progress: Int? = null, onOpen: () -> Unit) {
     val colors = VajehbanTheme.colors
     VajehbanCard(Modifier.fillMaxWidth(), borderColor = colors.surface,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp), onClick = onOpen) {
@@ -490,8 +499,20 @@ private fun CompactCourse(course: CourseUi, owned: Boolean, onOpen: () -> Unit) 
                 Text(if (owned) stringResource(Res.string.course_owned)
                     else if (course.localPractice) stringResource(Res.string.c49_free) else stringResource(Res.string.course_price, course.priceThousandToman.toFa()),
                     color = if (owned) colors.success else colors.brand, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                CourseProgress(progress)
             }
         }
+    }
+}
+
+@Composable
+private fun CourseProgress(progress: Int?) {
+    if (progress != null) {
+        Text(
+            stringResource(Res.string.course_progress, progress.toFa()),
+            color = VajehbanTheme.colors.textPrimary,
+            fontSize = 14.sp,
+        )
     }
 }
 

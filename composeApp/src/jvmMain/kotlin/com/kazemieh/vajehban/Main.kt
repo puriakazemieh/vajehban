@@ -6,6 +6,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.kazemieh.vajehban.composeapp.App
 import com.kazemieh.vajehban.composeapp.initKoin
+import com.kazemieh.vajehban.composeapp.navigation.Screen
 import com.kazemieh.vajehban.data.studyPackUpdateModule
 import java.io.File
 import com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES
@@ -19,7 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import java.awt.Dimension
 
-fun main() = application {
+fun main(args: Array<String>) = application {
     val updateRoot = System.getProperty("vajehban.study.releaseRoot")
     val publisherKey = System.getProperty("vajehban.study.publisherKey")
     val updates = if (updateRoot != null && publisherKey != null) {
@@ -58,7 +59,8 @@ fun main() = application {
                 else callback(text)
             }
         }
-        App(prepareMicrophone = { true }, onPickWords = { pickFile(false, it) },
+        App(initialScreen = Screen.QuickWord().takeIf { "--quick-add" in args },
+            prepareMicrophone = { true }, onPickWords = { pickFile(false, it) },
             onPickBook = { pickFile(true, it) }, onExport = { name, body ->
             val dialog = java.awt.FileDialog(window, window.title, java.awt.FileDialog.SAVE)
             try {

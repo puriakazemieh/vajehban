@@ -1,0 +1,184 @@
+{
+  "curriculum": {
+    "A1": {
+      "activities": {
+        "Grammar": 150,
+        "Listening": 113,
+        "Reading": 115,
+        "Vocabulary": 222
+      },
+      "distinct_lesson_pairs": 128,
+      "gap_against_lesson_pairs": 672,
+      "lessons": 50,
+      "target": 800
+    },
+    "A2": {
+      "activities": {
+        "Grammar": 120,
+        "Listening": 120,
+        "Reading": 120,
+        "Vocabulary": 240
+      },
+      "distinct_lesson_pairs": 120,
+      "gap_against_lesson_pairs": 1080,
+      "lessons": 50,
+      "target": 1200
+    },
+    "B1": {
+      "activities": {
+        "Grammar": 120,
+        "Listening": 120,
+        "Reading": 120,
+        "Vocabulary": 240
+      },
+      "distinct_lesson_pairs": 119,
+      "gap_against_lesson_pairs": 1681,
+      "lessons": 50,
+      "target": 1800
+    },
+    "B2": {
+      "activities": {
+        "Grammar": 120,
+        "Listening": 120,
+        "Reading": 120,
+        "Vocabulary": 240
+      },
+      "distinct_lesson_pairs": 120,
+      "gap_against_lesson_pairs": 2080,
+      "lessons": 50,
+      "target": 2200
+    },
+    "C1": {
+      "activities": {
+        "Grammar": 120,
+        "Listening": 120,
+        "Reading": 120,
+        "Vocabulary": 240
+      },
+      "distinct_lesson_pairs": 119,
+      "gap_against_lesson_pairs": 2381,
+      "lessons": 50,
+      "target": 2500
+    },
+    "C2": {
+      "activities": {
+        "Grammar": 120,
+        "Listening": 120,
+        "Reading": 120,
+        "Vocabulary": 240
+      },
+      "distinct_lesson_pairs": 120,
+      "gap_against_lesson_pairs": 3380,
+      "lessons": 50,
+      "target": 3500
+    }
+  },
+  "example_review": {
+    "accepted": 0,
+    "catalogues": {
+      "CafeEntries": {
+        "accepted": 0,
+        "examples": 58,
+        "minutes": null,
+        "pending": 58,
+        "rejected": 0,
+        "rejection_rate": null,
+        "reviewed": 0,
+        "revise": 0
+      },
+      "OfflineDictionaryEngine": {
+        "accepted": 0,
+        "examples": 122,
+        "minutes": null,
+        "pending": 122,
+        "rejected": 0,
+        "rejection_rate": null,
+        "reviewed": 0,
+        "revise": 0
+      },
+      "TransportEntries": {
+        "accepted": 0,
+        "examples": 20,
+        "minutes": null,
+        "pending": 20,
+        "rejected": 0,
+        "rejection_rate": null,
+        "reviewed": 0,
+        "revise": 0
+      }
+    },
+    "examples": 200,
+    "minutes": null,
+    "pending": 200,
+    "rejected": 0,
+    "rejection_rate": null,
+    "reviewed": 0,
+    "revise": 0,
+    "source": "bundled"
+  },
+  "meaning_review": {
+    "accepted": 0,
+    "minutes": null,
+    "recorded_decisions": 0,
+    "rejected": 0,
+    "rejection_rate": null,
+    "revise": 0,
+    "rows": 100
+  },
+  "placement_review": {
+    "accepted": 0,
+    "minutes": null,
+    "recorded_decisions": 0,
+    "rejected": 0,
+    "rejection_rate": null,
+    "revise": 0,
+    "rows": 320
+  },
+  "supplemental": {
+    "exam_forms": 27,
+    "recorded_assets": 0,
+    "video_scripts": 24,
+    "workplace": {
+      "work_building": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      },
+      "work_hospitality": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      },
+      "work_it": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      },
+      "work_kitchen": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      },
+      "work_logistics": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      },
+      "work_office": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      },
+      "work_sales": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      },
+      "work_training": {
+        "D": 10,
+        "F": 5,
+        "R": 2
+      }
+    }
+  }
+}

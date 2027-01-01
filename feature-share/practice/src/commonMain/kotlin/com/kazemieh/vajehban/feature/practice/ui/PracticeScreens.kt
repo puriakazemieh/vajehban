@@ -4,6 +4,10 @@ import com.kazemieh.vajehban.designsystem.components.AnswerChoice
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.kazemieh.vajehban.drill.SentenceWordOrder
 import androidx.compose.ui.platform.LocalDensity
 import com.kazemieh.vajehban.drill.grammarPractice
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -230,6 +234,7 @@ fun PracticeDrillScreen(
     stopAudio: () -> Unit = {},
     onSlowTts: (String) -> Unit = onPlayTts,
     viewModel: PracticeViewModel = koinViewModel(),
+    pronunciationSample: String? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
@@ -251,8 +256,8 @@ fun PracticeDrillScreen(
             viewModel.onIntent(PracticeIntent.Leave)
         }
     }
-    LaunchedEffect(drillType) {
-        viewModel.onIntent(PracticeIntent.StartDrill(drillType))
+    LaunchedEffect(drillType, pronunciationSample) {
+        viewModel.onIntent(PracticeIntent.StartDrill(drillType, pronunciationSample))
     }
 
     LaunchedEffect(viewModel) {
@@ -426,6 +431,9 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                         Modifier.size(18.dp), tint = colors.muted)
                                 }
                                 if (pack.id == state.expanded) {
+                                    if (workplace) WorkplaceMaterialsPanel(pack.id) {
+                                        viewModel.onIntent(PracticeIntent.Speak(it))
+                                    }
                                     val showPhrases = pack.phrases.isNotEmpty() && state.showPackPhrases
                                     val terms = if (showPhrases) pack.phrases else pack.words
                                     if (pack.phrases.isNotEmpty()) {
@@ -492,6 +500,16 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                             BidiText(german, Modifier.fillMaxWidth(), color = colors.ink, fontSize = 23.sp,
                                 fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
                             Text(sentence.fa, color = colors.muted, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                            sentence.wordOrder?.let { order ->
+                                VajehbanCard(Modifier.fillMaxWidth()) {
+                                    Text(stringResource(Res.string.daily_pattern), color = colors.ink, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(when (order) {
+                                        SentenceWordOrder.MainClause -> Res.string.daily_pattern_main
+                                        SentenceWordOrder.Question -> Res.string.daily_pattern_question
+                                        SentenceWordOrder.SubordinateClause -> Res.string.daily_pattern_subordinate
+                                    }), color = colors.muted)
+                                }
+                            }
                             VajehbanSecondaryButton(stringResource(Res.string.dr9_repeat),
                                 { viewModel.onIntent(PracticeIntent.Speak(german)) }, Modifier.fillMaxWidth())
                             Text(stringResource(Res.string.dr9_make), color = colors.ink, fontWeight = FontWeight.Bold)
@@ -587,6 +605,7 @@ private fun PracticeContent(state: PracticeDrillState, viewModel: PracticeViewMo
                                                 .fillMaxWidth()
                                                 .clip(RoundedCornerShape(12.dp))
                                                 .background(colors.brandTint)
+                                                .semantics { liveRegion = LiveRegionMode.Polite }
                                                 .padding(12.dp),
                                         ) {
                                             if (state.drillType in grammarPractice) {
@@ -726,7 +745,7 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
                 ExamProgressBar(state.arrangeSelected.size.toFloat() / item.tokens.size.coerceAtLeast(1))
                 if (state.isAnswered) {
                     Text(stringResource(if (state.isCorrect) Res.string.a39_success else Res.string.a39_solution),
-                        color = if (state.isCorrect) colors.success else colors.error)
+                        Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = if (state.isCorrect) colors.success else colors.error)
                     if (!state.isCorrect) BidiText(item.tokens.joinToString(" "), Modifier.fillMaxWidth(),
                         color = colors.ink, textAlign = TextAlign.Left)
                 }
@@ -740,7 +759,10 @@ private fun ArrangementPanel(state: PracticeDrillState, send: (PracticeIntent) -
                         val available = index !in state.chosenSlots && !state.isAnswered
                         Box(Modifier.weight(1f).testTag("sentence-slot-$index").heightIn(min = 54.dp).clip(RoundedCornerShape(16.dp))
                             .background(if (!available) colors.secondary else if (listen) colors.surface else colors.lavender)
-                            .clickable(enabled = available, role = Role.Button) { send(PracticeIntent.PickArrangeToken(index)) }
+                            .clickable(enabled = available, role = Role.Button,
+                                onClickLabel = stringResource(Res.string.arrange_add_token, token)) {
+                                send(PracticeIntent.PickArrangeToken(index))
+                            }
                             .padding(6.dp), contentAlignment = Alignment.Center) {
                             BidiText(token, color = if (!available) colors.muted else if (listen) colors.ink else colors.brand,
                                 fontWeight = FontWeight.Bold, fontSize = 16.sp)

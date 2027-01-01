@@ -61,6 +61,33 @@ class FsrsV5SchedulerTest {
     }
 
     @Test
+    fun migratedSmallStabilityCanLapseEvenAfterClockMovesBack() {
+        val now = 2 * dayMs
+        val card = LeitnerCardSnapshot(wordId = 5, box = 1, dueAtMillis = now,
+            lastReviewAtMillis = now + dayMs, reps = 1, fsrsStability = 0.02, fsrsState = FsrsCardState.REVIEW)
+
+        val after = fsrs.onAnswer(card, ReviewRating.AGAIN, now)
+
+        assertEquals(0.1, after.fsrsStability)
+        assertEquals(FsrsCardState.RELEARNING, after.fsrsState)
+        assertEquals(10 * 60_000L, after.dueAtMillis - now)
+        assertTrue(!fsrs.isDue(after, after.dueAtMillis - 1))
+        assertTrue(fsrs.isDue(after, after.dueAtMillis))
+    }
+
+    @Test
+    fun stabilityBoxThresholdsAndMaximumIntervalAreInclusive() {
+        listOf(2.0, 6.0, 14.0, 30.0).forEachIndexed { index, threshold ->
+            assertEquals(index + 1, fsrs.stabilityToBox(threshold - 0.001))
+            assertEquals(index + 2, fsrs.stabilityToBox(threshold))
+        }
+        val now = 500 * dayMs
+        val card = LeitnerCardSnapshot(wordId = 6, box = 5, dueAtMillis = now,
+            lastReviewAtMillis = dayMs, reps = 12, fsrsStability = 3_600.0, fsrsState = FsrsCardState.REVIEW)
+        assertEquals(365 * dayMs, fsrs.onAnswer(card, ReviewRating.EASY, now).dueAtMillis - now)
+    }
+
+    @Test
     fun adaptiveSchedulerDelegatesBasedOnAlgorithmPreference() {
         var mode = SrsAlgorithm.LEITNER_5_BOX
         val adaptive = AdaptiveLeitnerScheduler(algorithmProvider = { mode })

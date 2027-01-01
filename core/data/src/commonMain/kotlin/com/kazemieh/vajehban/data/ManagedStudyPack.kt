@@ -19,6 +19,8 @@ internal interface StudyPackInstaller {
     suspend fun installed(bundled: StudyPack): InstalledStudyPack?
     suspend fun download(bundled: StudyPack): StudyPackResult
     suspend fun rollback(bundled: StudyPack): Boolean
+    suspend fun storedBytes(bundled: StudyPack): Long
+    suspend fun clearDownloads(bundled: StudyPack)
 }
 
 internal class ManagedStudyPack(
@@ -39,14 +41,13 @@ internal class ManagedStudyPack(
     override suspend fun refresh() {
         val backend = installer ?: return
         lock.withLock {
-            val installed = try {
-                backend.installed(bundled())
+            try {
+                apply(backend.installed(bundled()), backend.storedBytes(bundled()))
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 return@withLock
             }
-            apply(installed)
         }
     }
 
@@ -56,24 +57,35 @@ internal class ManagedStudyPack(
         if (it.rollback(bundled())) StudyPackResult.RolledBack else StudyPackResult.NoPrevious
     }
 
+    override suspend fun clearDownloads() = update {
+        it.clearDownloads(bundled())
+        StudyPackResult.Cleared
+    }
+
     private suspend fun update(action: suspend (StudyPackInstaller) -> StudyPackResult): StudyPackResult {
         val backend = installer ?: return StudyPackResult.Unavailable
         return lock.withLock {
             try {
-                val result = action(backend)
-                apply(backend.installed(bundled()))
-                result
+                action(backend)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 StudyPackResult.Failed
+            }.also { result ->
+                try {
+                    apply(backend.installed(bundled()), backend.storedBytes(bundled()))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    if (result != StudyPackResult.Failed) return@withLock StudyPackResult.Failed
+                }
             }
         }
     }
 
-    private fun apply(installed: InstalledStudyPack?) {
+    private fun apply(installed: InstalledStudyPack?, storedBytes: Long) {
         val next = installed?.pack ?: bundled()
         current.value = next
-        _status.value = StudyPackStatus(next.version, installed != null, installed?.canRollback == true)
+        _status.value = StudyPackStatus(next.version, installed != null, installed?.canRollback == true, storedBytes)
     }
 }

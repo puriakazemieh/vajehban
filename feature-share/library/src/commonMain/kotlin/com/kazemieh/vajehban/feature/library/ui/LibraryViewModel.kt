@@ -48,7 +48,7 @@ internal fun readerSections(
     if (page.isNotEmpty()) add(page)
 }
 
-internal fun ReadingStoryUi.sections() = readerSections(paragraphs, detectChapters)
+internal fun ReadingStoryUi.sections() = readerPages
 
 private const val CHAPTER_TAG = "vajehban:chapters:v1"
 private const val READER_TAG = "vajehban:reader:v2"
@@ -140,6 +140,7 @@ sealed interface LibraryIntent {
         val bilingual: Boolean? = null, val exercise: Boolean = false) : LibraryIntent
     data object OpenPersonal : LibraryIntent
     data object DownloadStudyPack : LibraryIntent
+    data object ClearStudyPackDownloads : LibraryIntent
     data object RollBackStudyPack : LibraryIntent
     data class ReviewWord(val index: Int?) : LibraryIntent
     data object RevealWord : LibraryIntent
@@ -250,6 +251,7 @@ class LibraryViewModel(
 
     fun onIntent(intent: LibraryIntent) {
         when (intent) {
+            LibraryIntent.ClearStudyPackDownloads -> updateStudyPack(studyPackUpdates::clearDownloads)
             LibraryIntent.DownloadStudyPack -> updateStudyPack(studyPackUpdates::download)
             LibraryIntent.RollBackStudyPack -> updateStudyPack(studyPackUpdates::rollback)
             is LibraryIntent.ReviewWord -> _state.update { it.copy(wordIndex = intent.index, wordRevealed = false) }

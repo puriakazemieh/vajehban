@@ -16,7 +16,7 @@ internal val placementA2 = placementItems("A2", """
     Lea kauft Gemüse, ___ heute Abend eine Suppe zu kochen.|um|damit|denn|wenn
     Ich ___ heute früher gehen, wenn das für Sie in Ordnung ist.|möchte|möchtest|möchten|möchtet
     Das sind die Bücher ___ neuen Schülers.|des|der|den|die
-    Morgen hole ich das Fahrrad ___.|ab|an gekommen|abgeholt|zu abholen
+    Morgen hole ich das Fahrrad in der Werkstatt ___.|ab|abholen|abgeholt|zu holen
     Die Wohnung von Sara liegt im dritten Stock. ___ Balkon ist klein.|Ihr|Ihre|Ihren|Ihrem
     [Vocabulary]
     Was macht man an der Kasse mit einem Einkauf?|bezahlen|ausleihen|umsteigen|ausdrucken

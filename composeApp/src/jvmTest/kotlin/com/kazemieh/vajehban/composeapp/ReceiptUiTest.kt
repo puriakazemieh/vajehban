@@ -40,7 +40,7 @@ class ReceiptUiTest {
                     3 -> throw java.io.IOException("offline")
                     else -> CourseReceipt.Status.Activated
                 }
-                return CourseReceipt(courseId, "test-only", status)
+                return CourseReceipt(courseId, "test-only", status, progressPercent = 65)
             }
         }
         val vm = CoursesViewModel(VajehbanPreferences(MapSettings()), CheckCourseReceipt(store))
@@ -75,6 +75,7 @@ class ReceiptUiTest {
             checkAgain("استعلام ممکن نشد")
             onNodeWithText("شروع دوره").assertDoesNotExist()
             assertTrue(vm.state.value.purchasedIds.isEmpty())
+            assertTrue(vm.state.value.purchasedProgress.isEmpty())
             checkAgain("دوره فعال شد")
             pair("paymentSuccess")
             onNodeWithText("دوره‌های من").assertIsDisplayed()
@@ -85,6 +86,9 @@ class ReceiptUiTest {
                 assertEquals(setOf(course.id), vm.state.value.purchasedIds)
                 assertEquals(null, vm.state.value.checkoutCourse)
             }
+            onNodeWithText("پیشرفت دوره ۶۵٪").assertIsDisplayed()
+            onAllNodesWithText(course.title).onFirst().performClick()
+            onNodeWithText("پیشرفت دوره ۶۵٪").performScrollTo().assertIsDisplayed()
         }
     }
 }

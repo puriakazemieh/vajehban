@@ -6,7 +6,13 @@ interface CourseReceiptRepository {
     suspend fun lookup(courseId: String, purchaseId: String?): CourseReceipt?
 }
 
-data class CourseReceipt(val courseId: String, val purchaseId: String, val status: Status) {
+data class CourseReceipt(
+    val courseId: String,
+    val purchaseId: String,
+    val status: Status,
+    /** Progress reported by the service for an activated course, in the range 0–100. */
+    val progressPercent: Int? = null,
+) {
     // Activated requires both verified payment and a current course entitlement.
     enum class Status { Pending, Activated, Declined }
 }

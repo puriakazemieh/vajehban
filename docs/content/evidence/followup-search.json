@@ -1,0 +1,70 @@
+{
+  "generated": {
+    "15000": {
+      "missing": 0,
+      "p50_us": 683.88,
+      "p95_us": 931.04,
+      "queries": 500,
+      "top5": 497
+    },
+    "25000": {
+      "missing": 0,
+      "p50_us": 2252.42,
+      "p95_us": 4448.83,
+      "queries": 500,
+      "top5": 494
+    },
+    "27127": {
+      "missing": 0,
+      "p50_us": 1301.08,
+      "p95_us": 2294.54,
+      "queries": 500,
+      "top5": 488
+    },
+    "5000": {
+      "missing": 0,
+      "p50_us": 300.29,
+      "p95_us": 392.42,
+      "queries": 500,
+      "top5": 500
+    }
+  },
+  "hand_authored": {
+    "fa": {
+      "missing": 1,
+      "p50_us": 2714.92,
+      "p95_us": 5725.25,
+      "queries": 10,
+      "top5": 9
+    },
+    "form": {
+      "missing": 1,
+      "p50_us": 3228.58,
+      "p95_us": 3799.54,
+      "queries": 10,
+      "top5": 9
+    },
+    "lemma": {
+      "missing": 0,
+      "p50_us": 2255.08,
+      "p95_us": 3229.83,
+      "queries": 10,
+      "top5": 10
+    },
+    "phrase": {
+      "missing": 3,
+      "p50_us": 2274.17,
+      "p95_us": 6456.42,
+      "queries": 10,
+      "top5": 7
+    },
+    "typo": {
+      "missing": 1,
+      "p50_us": 4688.46,
+      "p95_us": 7632.0,
+      "queries": 10,
+      "top5": 9
+    }
+  },
+  "tsv_bytes": 1750283
+}

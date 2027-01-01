@@ -13,6 +13,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -83,7 +86,11 @@ fun PreferenceScreen(isGoal: Boolean, onBack: () -> Unit, viewModel: SettingsVie
                                     keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
                                 ),
                             )
-                            if (state.goal <= 0) Text(stringResource(Res.string.goal_invalid), color = colors.error)
+                            if (state.goal <= 0) Text(
+                                stringResource(Res.string.goal_invalid),
+                                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                color = colors.error,
+                            )
                         }
                     }
                 } else {

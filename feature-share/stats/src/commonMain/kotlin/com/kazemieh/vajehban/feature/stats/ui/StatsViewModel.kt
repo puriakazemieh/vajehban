@@ -40,12 +40,14 @@ data class ChallengeDraft(val name: String = "", val goal: String = "", val days
 
 data class StatsDashboardState(
     val bagResult: Map<com.kazemieh.vajehban.preferences.BagTask, com.kazemieh.vajehban.preferences.AnswerCount> = emptyMap(),
+    val placementReading: com.kazemieh.vajehban.preferences.AnswerCount? = null,
     val challenge: ChallengeDraft? = null,
     val editing: ChallengeDraft? = null,
     val correction: String = "",
     val explanation: String = "",
     val postQuery: String = "",
     val bestRun: Int = 0,
+    val dailyLessons: Int = 0,
     val claimed: Set<WalletItem> = emptySet(),
     val processing: Boolean = false,
     val shopItem: WalletItem = WalletItem.Freeze,
@@ -102,6 +104,9 @@ class StatsViewModel(
             preferences.bagResult.collect { result -> _state.update { it.copy(bagResult = result) } }
         }
         viewModelScope.launch {
+            preferences.placementReading.collect { result -> _state.update { it.copy(placementReading = result) } }
+        }
+        viewModelScope.launch {
             combine(
                 statsRepository.observeStreak(),
                 statsRepository.observeGamification(),
@@ -137,7 +142,8 @@ class StatsViewModel(
                 val history = com.kazemieh.vajehban.domain.usecase.activityWindow(rows, 366, date)
                 val claims = statsRepository.claimedRewards(date.toString())
                 val run = statsRepository.bestDailyRun(date.toString())
-                _state.update { it.copy(history = history, claimed = claims, bestRun = run) }
+                val dailyLessons = statsRepository.dailyLessonCount(date.toString())
+                _state.update { it.copy(history = history, claimed = claims, bestRun = run, dailyLessons = dailyLessons) }
             }
         }
     }

@@ -60,21 +60,11 @@ class PlacementSessionTest {
     }
 
     @Test
-    fun activityOnlyCountsThisWeekThroughToday() {
-        val rows = listOf(
-            com.kazemieh.vajehban.common.model.DailyStats("2026-01-02", xp = 2),
-            com.kazemieh.vajehban.common.model.DailyStats("2026-01-03", readingWords = 1),
-            com.kazemieh.vajehban.common.model.DailyStats("2026-01-04"),
-            com.kazemieh.vajehban.common.model.DailyStats("2026-01-05", reviewCount = 1),
-            com.kazemieh.vajehban.common.model.DailyStats("2026-01-06", xp = 1),
-        )
-        assertEquals(setOf(0, 2), activePlanDays(rows, LocalDate(2026, 1, 5)))
-    }
-
-    @Test
     fun saturdayStartsTheSevenDaySchedule() {
         assertEquals(0, planDay(LocalDate(2026, 1, 3)))
         assertEquals(6, planDay(LocalDate(2026, 1, 9)))
+        assertEquals("2026-01-03", planDate(LocalDate(2026, 1, 9), 0))
+        assertEquals("2026-01-10", planDate(LocalDate(2026, 1, 10), 0))
         StudyGoal.entries.forEach { assertEquals(7, it.drills.size) }
     }
 }

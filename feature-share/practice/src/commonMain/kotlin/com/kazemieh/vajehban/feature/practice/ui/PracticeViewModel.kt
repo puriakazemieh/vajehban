@@ -72,6 +72,7 @@ data class PracticeDrillState(
     // Mistakes clinic
     val activeMistakes: List<Mistake> = emptyList(),
     // Shadowing & Pronunciation
+    val pronunciationSample: String? = null,
     val isRecording: Boolean = false,
     val elapsedSeconds: Int = 0,
     val showingHint: Boolean = false,
@@ -101,7 +102,7 @@ data class PracticeDrillState(
 
 sealed interface PracticeIntent {
     data class SelectGroup(val index: Int) : PracticeIntent
-    data class StartDrill(val type: String) : PracticeIntent
+    data class StartDrill(val type: String, val pronunciationSample: String? = null) : PracticeIntent
     data object TogglePackSearch : PracticeIntent
     data class FilterPacks(val level: String?) : PracticeIntent
     data class FindPack(val query: String) : PracticeIntent
@@ -176,7 +177,7 @@ class PracticeViewModel(
     fun onIntent(intent: PracticeIntent) {
         when (intent) {
             is PracticeIntent.SelectGroup -> _state.update { it.copy(groupIndex = intent.index) }
-            is PracticeIntent.StartDrill -> startDrill(intent.type)
+            is PracticeIntent.StartDrill -> startDrill(intent.type, intent.pronunciationSample)
             PracticeIntent.TogglePackSearch -> _state.update {
                 if (it.packSearch) it.copy(packSearch = false, search = "", expanded = null)
                 else it.copy(packSearch = true)
@@ -262,12 +263,13 @@ class PracticeViewModel(
             isDone = false, score = 0, sourceWords = words, wordPrompt = prompt) }
     }
 
-    private fun startDrill(type: String) {
+    private fun startDrill(type: String, pronunciationSample: String? = null) {
         if (type == "related") return drillWords(state.value.sourceWords, state.value.wordPrompt)
         stopSession()
         val base = PracticeDrillState(
             groupIndex = state.value.groupIndex,
             drillType = type,
+            pronunciationSample = pronunciationSample,
             recorderSupported = voiceRecorder.isSupported,
             activeMistakes = _state.value.activeMistakes,
             speedBestScore = _state.value.speedBestScore,
@@ -376,7 +378,7 @@ class PracticeViewModel(
                 _state.value = base.copy(title = "کلینیک نقاط ضعف ↩", mcItems = items, isDone = items.isEmpty(), activeMistakes = mistakes)
                 }
             }
-            "voiceCheck" -> _state.value = base.copy(isDone = pronunciationWords.isEmpty())
+            "voiceCheck" -> _state.value = base.copy(isDone = base.pronunciationCount == 0)
             "speakingChallenge" -> _state.value = base
             "shadow", "pronun" -> _state.value = base.copy(
                 title = if (type == "shadow") "شادوئینگ با صدای بومی 🔁" else "تمرین تلفظ و مقایسه A/B 🎙️",
@@ -536,7 +538,7 @@ class PracticeViewModel(
         if (s.drillType in voiceModes) onIntent(PracticeIntent.PauseAudio)
         val total = when (s.drillType) {
             "sentenceBuild", "listenArrange" -> s.arrangeItems.size
-            "voiceCheck" -> pronunciationWords.size
+            "voiceCheck" -> s.pronunciationCount
             "speakingChallenge" -> 1
             "shadow", "pronun" -> PracticeCatalog.shadowingSentences.size
             else -> s.mcItems.size
@@ -702,6 +704,9 @@ internal fun PracticeDrillState.canAdvance(): Boolean = !isDone && !isRecording 
 }
 
 internal val voiceModes = setOf("shadow", "pronun", "speakingChallenge", "voiceCheck")
+
+internal val PracticeDrillState.pronunciationCount: Int
+    get() = if (pronunciationSample == null) pronunciationWords.size else 1
 
 internal val pronunciationWords by lazy {
     com.kazemieh.vajehban.linguistics.OfflineDictionaryEngine.entries

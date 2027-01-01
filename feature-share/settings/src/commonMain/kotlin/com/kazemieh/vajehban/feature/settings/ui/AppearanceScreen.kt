@@ -89,7 +89,25 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
                     Switch(state.night.enabled, onCheckedChange = null)
                 }
                 if (state.night.enabled) {
-                    listOf(true to state.night.start, false to state.night.end).forEach { (start, minute) ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(colors.surface)
+                            .toggleable(state.solarNight, role = Role.Switch) { viewModel.onIntent(SettingsIntent.ToggleSolarNight) }
+                            .padding(15.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(stringResource(Res.string.night_solar), Modifier.weight(1f), color = colors.ink)
+                        Switch(state.solarNight, onCheckedChange = null)
+                    }
+                    if (state.solarNight) {
+                        Text(stringResource(Res.string.night_coordinates_hint), color = colors.muted)
+                        OutlinedTextField(state.latitude, {
+                            viewModel.onIntent(SettingsIntent.SetCoordinate(true, it))
+                        }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.night_latitude)) }, singleLine = true)
+                        OutlinedTextField(state.longitude, {
+                            viewModel.onIntent(SettingsIntent.SetCoordinate(false, it))
+                        }, Modifier.fillMaxWidth(), label = { Text(stringResource(Res.string.night_longitude)) }, singleLine = true)
+                        if (state.night.solarCoordinates == null) Text(stringResource(Res.string.night_coordinates_invalid), color = colors.error)
+                    } else listOf(true to state.night.start, false to state.night.end).forEach { (start, minute) ->
                         val title = stringResource(if (start) Res.string.night_start else Res.string.night_end)
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text(title, Modifier.weight(1f), color = colors.ink)
@@ -124,6 +142,7 @@ fun AppearanceScreen(onBack: () -> Unit, onAccess: () -> Unit, viewModel: Settin
             VajehbanPrimaryButton(
                 text = stringResource(Res.string.appearance_save),
                 onClick = { viewModel.onIntent(SettingsIntent.SaveAppearance) },
+                enabled = !state.night.enabled || !state.solarNight || state.night.solarCoordinates != null,
                 modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 28.dp),
             )
         }

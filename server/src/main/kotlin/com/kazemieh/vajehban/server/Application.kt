@@ -1,6 +1,19 @@
 package com.kazemieh.vajehban.server
 
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.HttpHeaders
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.request.receiveChannel
+import io.ktor.server.routing.delete
+import io.ktor.utils.io.readRemaining
+import kotlinx.io.readByteArray
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import java.nio.file.Path
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -8,13 +21,11 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import io.ktor.server.plugins.compression.Compression
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
 import kotlinx.serialization.Serializable
-import java.util.concurrent.ConcurrentHashMap
 
 @Serializable
 data class HealthResponse(val status: String, val service: String, val version: String, val aiProviderConfigured: Boolean)
@@ -25,6 +36,7 @@ data class AiPromptRequest(
     val level: String = "A2",
     val prompt: String,
     val contextWords: List<String> = emptyList(),
+    val consent: Boolean = false,
 )
 
 @Serializable
@@ -42,6 +54,7 @@ data class SyncSnapshotDto(
     val clientTimestamp: Long,
     val wordCount: Int,
     val payloadJson: String,
+    val expectedRevision: Long = 0,
 )
 
 @Serializable
@@ -49,19 +62,16 @@ data class SyncAckDto(
     val status: String,
     val serverTimestamp: Long,
     val syncedWordCount: Int,
+    val revision: Long = 0,
 )
 
 @Serializable
-data class AuthRequestDto(val email: String, val password: String, val name: String? = null)
-
-@Serializable
-data class AuthResponseDto(val token: String, val userId: String, val name: String, val email: String)
+data class SessionDto(val userId: String)
 
 @Serializable
 data class OtaCatalogDto(val version: String, val dictionaryFullUrl: String, val updatedAt: Long)
 
-private val aiCache = ConcurrentHashMap<String, AiPromptResponse>()
-private val syncStore = ConcurrentHashMap<String, SyncSnapshotDto>()
+private const val SNAPSHOT_LIMIT = 524_288L
 
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
@@ -70,75 +80,172 @@ fun main() {
 }
 
 fun Application.vajehbanModule() {
+    val directory = System.getenv("VAJEHBAN_SNAPSHOT_DIR")?.takeIf(String::isNotBlank)?.let(Path::of)
+    vajehbanModule(configuredSessionVerifier(), directory?.let(::SnapshotStore), configuredCoach(), configuredOtaCatalog())
+}
+
+internal fun Application.vajehbanModule(
+    verifier: SessionVerifier?,
+    syncStore: SnapshotStore?,
+    coach: CoachProvider? = null,
+    ota: OtaCatalogDto? = null,
+) {
     install(ContentNegotiation) { json() }
     install(Compression)
-    val hasRealLlmKey = !System.getenv("GEMINI_API_KEY").isNullOrBlank() || !System.getenv("OPENAI_API_KEY").isNullOrBlank()
-
     routing {
         get("/health") {
-            call.respond(HealthResponse(status = "ok", service = "vajehban-server", version = "1.0.0", aiProviderConfigured = hasRealLlmKey))
+            call.respond(HealthResponse(status = "ok", service = "vajehban-server", version = "1.0.0", aiProviderConfigured = coach != null && verifier != null))
         }
 
-        // Phase 32: AI Proxy with cache and deterministic pedagogical fallback
         post("/api/v1/ai/respond") {
-            val req = call.receive<AiPromptRequest>()
-            // The shared prompt cache must never contain a learner's personal vocabulary.
-            if (req.contextWords.isNotEmpty() || req.mode == "story") {
+            val req = call.readJson<AiPromptRequest>(16_384) ?: return@post
+            if (!req.valid()) {
+                call.respond(HttpStatusCode.BadRequest, mapOf("error" to "invalid_prompt"))
+                return@post
+            }
+            if (coach == null) {
                 call.respond(buildPedagogicalAiResponse(req))
                 return@post
             }
-            val cacheKey = "${req.mode}|${req.level}|${req.prompt.trim().lowercase()}"
-            aiCache[cacheKey]?.let { cached ->
-                call.respond(cached.copy(cached = true))
+            if (!req.consent) {
+                call.respond(HttpStatusCode.BadRequest, mapOf("error" to "consent_required"))
                 return@post
             }
-            val generated = buildPedagogicalAiResponse(req)
-            aiCache[cacheKey] = generated
-            call.respond(generated)
+            val account = call.authorize(verifier, "coach") ?: return@post
+            when (val result = coach.respond(account, req)) {
+                is CoachResult.Answer -> call.respond(result.message)
+                CoachResult.QuotaExceeded -> call.respond(HttpStatusCode.TooManyRequests, mapOf("error" to "coach_quota"))
+                CoachResult.Unavailable -> call.respond(HttpStatusCode.BadGateway, mapOf("error" to "coach_unavailable"))
+            }
         }
 
-        // Phase 43: Auth endpoints
         post("/api/v1/auth/login") {
-            val req = call.receive<AuthRequestDto>()
-            if (req.email.isBlank() || req.password.length < 4) {
-                call.respond(HttpStatusCode.BadRequest, mapOf("error" to "invalid_credentials"))
-                return@post
-            }
-            call.respond(
-                AuthResponseDto(
-                    token = "vj_jwt_${req.email.hashCode()}",
-                    userId = "u_${req.email.lowercase().hashCode()}",
-                    name = req.name ?: req.email.substringBefore("@"),
-                    email = req.email,
-                )
-            )
+            call.respond(HttpStatusCode.ServiceUnavailable, mapOf("error" to "use_identity_provider"))
+        }
+        get("/api/v1/auth/session") {
+            val account = call.authorize(verifier, null) ?: return@get
+            call.respond(SessionDto(account.subject))
         }
 
-        // Phase 44: Incremental Sync endpoints
         post("/api/v1/sync/push") {
-            val snap = call.receive<SyncSnapshotDto>()
-            syncStore[snap.userId] = snap
-            call.respond(SyncAckDto(status = "synced", serverTimestamp = System.currentTimeMillis(), syncedWordCount = snap.wordCount))
+            val account = call.authorize(verifier, "sync") ?: return@post
+            if (syncStore == null) {
+                call.respond(HttpStatusCode.ServiceUnavailable)
+                return@post
+            }
+            val input = call.readJson<SyncSnapshotDto>(SNAPSHOT_LIMIT) ?: return@post
+            if (input.userId != account.subject) {
+                call.respond(HttpStatusCode.Forbidden)
+                return@post
+            }
+            val data = runCatching { Json.parseToJsonElement(input.payloadJson) }.getOrNull()
+            if (input.wordCount !in 0..50_000 || input.expectedRevision < 0 ||
+                (data !is JsonObject && data !is JsonArray) ||
+                (data is JsonArray && data.size != input.wordCount)) {
+                call.respond(HttpStatusCode.BadRequest)
+                return@post
+            }
+            val stored = withContext(Dispatchers.IO) { syncStore.compareAndSet(account, input.expectedRevision, input) }
+            if (stored == null) call.respond(HttpStatusCode.Conflict, mapOf("error" to "revision_conflict"))
+            else call.respond(SyncAckDto("synced", stored.updatedAt, input.wordCount, stored.revision))
         }
         get("/api/v1/sync/pull/{userId}") {
-            val uid = call.parameters["userId"].orEmpty()
-            val snap = syncStore[uid]
-            if (snap == null) call.respond(HttpStatusCode.NotFound, mapOf("error" to "no_snapshot"))
-            else call.respond(snap)
+            val account = call.authorize(verifier, "sync") ?: return@get
+            if (call.parameters["userId"] != account.subject) {
+                call.respond(HttpStatusCode.Forbidden)
+                return@get
+            }
+            if (syncStore == null) {
+                call.respond(HttpStatusCode.ServiceUnavailable)
+                return@get
+            }
+            val current = withContext(Dispatchers.IO) { syncStore.read(account) }
+            call.response.headers.append(HttpHeaders.ETag, "\"${current.revision}\"")
+            val snapshot = current.snapshot
+            if (snapshot == null) call.respond(HttpStatusCode.NotFound, mapOf("error" to "no_snapshot"))
+            else call.respond(snapshot.copy(expectedRevision = current.revision))
+        }
+        delete("/api/v1/sync/snapshot") {
+            val account = call.authorize(verifier, "sync") ?: return@delete
+            if (syncStore == null) {
+                call.respond(HttpStatusCode.ServiceUnavailable)
+                return@delete
+            }
+            val revision = call.request.headers[HttpHeaders.IfMatch]?.trim('"')?.toLongOrNull()
+            if (revision == null || revision < 0) {
+                call.respond(HttpStatusCode(428, "Precondition Required"))
+                return@delete
+            }
+            val removed = withContext(Dispatchers.IO) { syncStore.compareAndSet(account, revision, null) }
+            if (removed == null) call.respond(HttpStatusCode.Conflict, mapOf("error" to "revision_conflict"))
+            else call.respond(SyncAckDto("deleted", removed.updatedAt, 0, removed.revision))
         }
 
-        // Phase 46: OTA Content Delivery manifest
         get("/api/v1/ota/manifest") {
-            call.respond(
-                OtaCatalogDto(
-                    version = "2026.12.1",
-                    dictionaryFullUrl = "https://kaikki.org/dictionary/German/",
-                    updatedAt = System.currentTimeMillis(),
-                )
-            )
+            if (ota == null) call.respond(HttpStatusCode.ServiceUnavailable, mapOf("error" to "catalog_unavailable"))
+            else call.respond(ota)
         }
     }
 }
+
+private fun configuredOtaCatalog(): OtaCatalogDto? {
+    val version = System.getenv("VAJEHBAN_OTA_VERSION")?.takeIf(String::isNotBlank) ?: return null
+    val url = System.getenv("VAJEHBAN_OTA_MANIFEST_URL") ?: return null
+    val uri = runCatching { java.net.URI(url) }.getOrNull() ?: return null
+    if (uri.scheme != "https" || uri.host == null || uri.userInfo != null) return null
+    val updatedAt = System.getenv("VAJEHBAN_OTA_UPDATED_AT")?.toLongOrNull()?.takeIf { it > 0 } ?: return null
+    return OtaCatalogDto(version, url, updatedAt)
+}
+
+private suspend inline fun <reified T> ApplicationCall.readJson(limit: Long): T? {
+    val bytes = receiveChannel().readRemaining(limit + 1).readByteArray()
+    if (bytes.size > limit) {
+        respond(HttpStatusCode.PayloadTooLarge)
+        return null
+    }
+    val result = runCatching { Json.decodeFromString<T>(bytes.decodeToString(throwOnInvalidSequence = true)) }.getOrNull()
+    if (result == null) respond(HttpStatusCode.BadRequest)
+    return result
+}
+
+private suspend fun ApplicationCall.authorize(verifier: SessionVerifier?, scope: String?): VerifiedAccount? {
+    if (verifier == null) {
+        respond(HttpStatusCode.ServiceUnavailable)
+        return null
+    }
+    val header = request.headers[HttpHeaders.Authorization]
+    val token = header?.takeIf { it.startsWith("Bearer ", ignoreCase = true) }?.substring(7)
+    if (token == null || token.length !in 1..8192 || token.any(Char::isWhitespace)) {
+        response.headers.append(HttpHeaders.WWWAuthenticate, "Bearer")
+        respond(HttpStatusCode.Unauthorized)
+        return null
+    }
+    val account = try {
+        verifier.verify(token)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        respond(HttpStatusCode.ServiceUnavailable)
+        return null
+    }
+    if (account == null) {
+        response.headers.append(HttpHeaders.WWWAuthenticate, "Bearer")
+        respond(HttpStatusCode.Unauthorized)
+        return null
+    }
+    if (scope != null && scope !in account.scopes) {
+        respond(HttpStatusCode.Forbidden)
+        return null
+    }
+    response.headers.append(HttpHeaders.CacheControl, "no-store")
+    return account
+}
+
+private fun AiPromptRequest.valid(): Boolean =
+    mode in setOf("roleplay", "writing", "story", "mnemonic", "analysis", "explain") &&
+        level in setOf("A1", "A2", "B1", "B2", "C1", "C2") &&
+        prompt.isNotBlank() && prompt.length <= 3000 &&
+        contextWords.size <= 12 && contextWords.all { it.isNotBlank() && it.length <= 128 }
 
 private fun buildPedagogicalAiResponse(req: AiPromptRequest): AiPromptResponse = when (req.mode) {
     "roleplay" -> AiPromptResponse(

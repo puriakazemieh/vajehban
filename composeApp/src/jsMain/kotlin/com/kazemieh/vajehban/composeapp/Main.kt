@@ -4,6 +4,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.kazemieh.vajehban.common.MAX_TEXT_IMPORT_BYTES
 import com.kazemieh.vajehban.common.decodeTextImport
+import com.kazemieh.vajehban.composeapp.navigation.Screen
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 import com.kazemieh.vajehban.designsystem.generated.resources.Res
 import com.kazemieh.vajehban.designsystem.generated.resources.import_text_failed
 import com.kazemieh.vajehban.designsystem.generated.resources.web_db_error
@@ -37,12 +40,18 @@ suspend fun main() {
         return
     }
     initKoin()
+    val initialScreen = Screen.QuickWord().takeIf { window.location.hash == "#quick-add" }
+    val shortcut = Channel<Screen>(Channel.CONFLATED)
+    val incomingScreens = shortcut.receiveAsFlow()
+    window.addEventListener("hashchange", {
+        if (window.location.hash == "#quick-add") shortcut.trySend(Screen.QuickWord())
+    })
     ComposeViewport(document.body!!) {
         val invalidText = stringResource(Res.string.import_text_failed)
-        App(onPickWords = { callback ->
+        App(initialScreen = initialScreen, incomingScreens = incomingScreens, onPickWords = { callback ->
             val picker = document.createElement("input") as HTMLInputElement
             picker.type = "file"
-            picker.accept = "text/*,.tsv,.csv,.txt"
+            picker.accept = "text/*,.tsv,.csv,.txt,.json"
             picker.onchange = {
                 val file = picker.files?.get(0)
                 if (file != null) {

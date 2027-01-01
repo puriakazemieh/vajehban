@@ -130,6 +130,18 @@ internal fun SyllabusScreen(state: LessonsState, send: (LessonsIntent) -> Unit) 
     }
 }
 
+private fun soundRules(group: Int) = when (group) {
+    0 -> LessonsCatalog.phonetics.filter { it.grapheme in listOf("ä", "ö", "ü", "ß") }
+    1 -> emptyList()
+    2 -> LessonsCatalog.phonetics.filter { it.grapheme !in listOf("ä", "ö", "ü", "ß") }
+    else -> LessonsCatalog.phonetics
+}
+
+private fun soundLabels(group: Int) =
+    if (group == 1) ('A'..'Z').map { it.toString() } else soundRules(group).map { it.grapheme }
+
+internal fun selectedSound(state: LessonsState): String? = soundLabels(state.soundGroup).getOrNull(state.soundIndex)
+
 @Composable
 internal fun SoundLesson(state: LessonsState, send: (LessonsIntent) -> Unit) {
     val c = VajehbanTheme.colors
@@ -140,13 +152,8 @@ internal fun SoundLesson(state: LessonsState, send: (LessonsIntent) -> Unit) {
                 label = { Text(stringResource(label)) })
         }
     }
-    val rules = when (state.soundGroup) {
-        0 -> LessonsCatalog.phonetics.filter { it.grapheme in listOf("ä", "ö", "ü", "ß") }
-        1 -> emptyList()
-        2 -> LessonsCatalog.phonetics.filter { it.grapheme !in listOf("ä", "ö", "ü", "ß") }
-        else -> LessonsCatalog.phonetics
-    }
-    val labels = if (state.soundGroup == 1) ('A'..'Z').map { it.toString() } else rules.map { it.grapheme }
+    val rules = soundRules(state.soundGroup)
+    val labels = soundLabels(state.soundGroup)
     val selected = labels.getOrNull(state.soundIndex) ?: return
     val sound = rules.getOrNull(state.soundIndex)
     VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = c.lavender) {

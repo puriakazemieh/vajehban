@@ -211,16 +211,21 @@ class AddWordViewModel(
             val now = Clock.System.now().toEpochMilliseconds()
             var completed = 0
             try {
-                for (word in toAdd) {
-                    useCases.addWord(word, toBag = s.destination == WordDestination.BAG, nowMillis = now)
-                    completed++
+                if (s.preview.isWordBackup) {
+                    useCases.addWord.addAll(toAdd, toBag = s.destination == WordDestination.BAG, nowMillis = now)
+                    completed = toAdd.size
+                } else {
+                    for (word in toAdd) {
+                        useCases.addWord(word, toBag = s.destination == WordDestination.BAG, nowMillis = now)
+                        completed++
+                    }
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 _state.update { it.copy(isSaving = false) }
                 throw cancelled
             } catch (_: Exception) {
                 // Retry from the first unconfirmed row. Keep the original quoting and optional examples.
-                val remainder = s.preview.sourceRows.drop(completed).joinToString("\n")
+                val remainder = if (s.preview.isWordBackup) s.pasted else s.preview.sourceRows.drop(completed).joinToString("\n")
                 _state.update {
                     it.copy(
                         isSaving = false, saveFailed = true, completedCount = completed,

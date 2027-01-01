@@ -51,6 +51,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.kazemieh.vajehban.common.model.ReviewDirection
 import com.kazemieh.vajehban.common.model.ReviewRating
 import com.kazemieh.vajehban.common.toFa
@@ -89,15 +92,27 @@ fun ReviewScreen(
     }
     val colors = VajehbanTheme.colors
 
-    DisposableEffect(viewModel) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val stopSpeech by androidx.compose.runtime.rememberUpdatedState(onStopSpeech)
+    DisposableEffect(viewModel, lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) viewModel.onIntent(ReviewIntent.Foreground(true))
+            if (event == Lifecycle.Event.ON_STOP) {
+                viewModel.onIntent(ReviewIntent.Foreground(false))
+                stopSpeech()
+            }
+        }
+        viewModel.onIntent(ReviewIntent.Foreground(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)))
+        lifecycle.addObserver(observer)
         onDispose {
+            lifecycle.removeObserver(observer)
             viewModel.onIntent(ReviewIntent.StopPlayback)
-            onStopSpeech()
+            stopSpeech()
         }
     }
 
-    LaunchedEffect(mode, boxNum, reverse, selectedIds) {
-        viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds))
+    LaunchedEffect(mode, boxNum, reverse, selectedIds, timedNight) {
+        viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds, timedNight))
     }
 
     LaunchedEffect(state.currentItem?.word?.id, state.isLoading) {
@@ -109,7 +124,7 @@ fun ReviewScreen(
     LaunchedEffect(viewModel) {
         viewModel.effect.collect { effect ->
             when (effect) {
-                is ReviewEffect.SpeakGerman -> onSpeakGerman(effect.text)
+                is ReviewEffect.SpeakGerman -> if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) onSpeakGerman(effect.text)
                 ReviewEffect.NavigateBack -> onNavigateBack()
             }
         }
@@ -162,7 +177,7 @@ fun ReviewScreen(
                     RetryPanel(
                         message = stringResource(if (state.loadFailed) Res.string.rv_load_error else Res.string.review_error),
                         label = stringResource(if (state.loadFailed) Res.string.rv_retry else Res.string.review_refresh),
-                        onRetry = { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds)) },
+                        onRetry = { viewModel.onIntent(ReviewIntent.Load(mode, boxNum, reverse, selectedIds, timedNight)) },
                     ) {
                         if (state.writeFailed) state.currentItem?.word?.let { word ->
                             BidiText(listOfNotNull(word.article, word.de).joinToString(" "), color = colors.ink,
@@ -182,6 +197,7 @@ fun ReviewScreen(
                             Text(
                                 stringResource(when {
                                     empty -> Res.string.review_empty
+                                    state.nightExpired -> Res.string.night_time_up
                                     standard -> Res.string.review_completed
                                     else -> Res.string.rv_session_done
                                 }),
@@ -193,6 +209,7 @@ fun ReviewScreen(
                                     state.movedBack.toFa(), state.unchanged.toFa())
                                 else if (mode == "handsfree" && state.promotedCount + state.againCount == 0) stringResource(Res.string.rv_played)
                                 else stringResource(Res.string.review_summary, state.promotedCount.toFa(), state.againCount.toFa()),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                                 color = colors.muted, textAlign = TextAlign.Center, fontSize = 16.sp, lineHeight = 24.sp,
                             )
                         }
@@ -217,7 +234,7 @@ fun ReviewScreen(
                             color = colors.brand, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                     ExamProgressBar(progress = state.progress)
-                    if (mode == "night" && timedNight) NightElapsed()
+                    state.nightRemainingSeconds?.let { NightRemaining(it) }
                     if (state.optionsOpen || (!standard && mode != "smart") || state.direction != ReviewDirection.DE_TO_FA) Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf(
                             ReviewDirection.DE_TO_FA to stringResource(Res.string.review_forward),
@@ -268,7 +285,7 @@ fun ReviewScreen(
                                             ReviewDirection.DE_TO_FA -> {
                                                 val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
                                                 val illustrationHeight = (cardHeight - 220.dp * fontScale).coerceIn(72.dp, 185.dp)
-                                                WordIllustration(item.word.de, illustrationHeight)
+                                                WordIllustration(item.word.de, illustrationHeight, item.word.exampleDe)
                                                 Spacer(Modifier.height(18.dp))
                                                 BidiText(
                                                     listOfNotNull(item.word.article, item.word.de).joinToString(" "),
@@ -508,23 +525,17 @@ private fun ReversePanel(state: ReviewState, alternatives: List<String>, send: (
             Text(word.fa, Modifier.fillMaxWidth().padding(vertical = 14.dp), textAlign = TextAlign.Center,
                 color = c.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
-        options.forEach { option ->
-            val selected = state.reverseChoice == option
-            val color = when {
-                state.reverseChecked && option == word.de -> c.success
-                state.reverseChecked && selected -> c.error
-                selected -> c.brand
-                else -> c.border
-            }
-            VajehbanCard(Modifier.fillMaxWidth(), borderColor = color,
-                backgroundColor = if (selected) c.lavender else c.card,
-                onClick = if (state.reverseChecked) null else ({ send(ReviewIntent.Guess(option)) })) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    val article = state.queue.firstOrNull { it.word.de == option }?.word?.article
-                    BidiText(listOfNotNull(article, option).joinToString(" "), Modifier.weight(1f), color = c.ink,
-                        textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
-                    androidx.compose.material3.RadioButton(selected, onClick = null, enabled = !state.reverseChecked)
-                }
+        options.forEachIndexed { index, option ->
+            com.kazemieh.vajehban.designsystem.components.AnswerChoice(
+                index = index,
+                selectedIndex = options.indexOf(state.reverseChoice).takeIf { it >= 0 },
+                correctIndex = options.indexOf(word.de).takeIf { state.reverseChecked },
+                enabled = !state.reverseChecked,
+                onSelect = { send(ReviewIntent.Guess(option)) }, showLabel = true,
+            ) {
+                val article = state.reversePool.firstOrNull { it.word.de == option }?.word?.article
+                BidiText(listOfNotNull(article, option).joinToString(" "), color = c.ink,
+                    textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
             }
         }
         when {
@@ -541,17 +552,10 @@ private fun ReversePanel(state: ReviewState, alternatives: List<String>, send: (
 }
 
 @Composable
-private fun NightElapsed() {
-    val elapsed by androidx.compose.runtime.produceState(0L) {
-        val start = kotlin.time.TimeSource.Monotonic.markNow()
-        while (true) {
-            kotlinx.coroutines.delay(1000)
-            value = start.elapsedNow().inWholeSeconds
-        }
-    }
+private fun NightRemaining(seconds: Int) {
     Text(
-        stringResource(Res.string.night_elapsed, (elapsed / 60).toString().toFa(),
-            (elapsed % 60).toString().padStart(2, '0').toFa()),
+        stringResource(Res.string.night_remaining, (seconds / 60).toFa(),
+            (seconds % 60).toString().padStart(2, '0').toFa()),
         color = VajehbanTheme.colors.muted, fontSize = 13.sp,
     )
 }

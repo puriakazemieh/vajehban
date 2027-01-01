@@ -69,7 +69,7 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
     val sprint = type == "sprint"
     val speed = type == "speed" || sprint
     val total = when {
-        type == "voiceCheck" -> pronunciationWords.size
+        type == "voiceCheck" -> s.pronunciationCount
         type == "speakingChallenge" -> 1
         voice -> PracticeCatalog.shadowingSentences.size
         type == "memory" -> s.memoryCards.size / 2
@@ -78,7 +78,7 @@ internal fun FocusDrillScreen(s: PracticeDrillState, send: Send, microphone: () 
     }
     val position = if (pairs) s.score else s.currentIndex + 1
     val close = { send(PracticeIntent.Close) }
-    val retry = { send(PracticeIntent.StartDrill(type)) }
+    val retry = { send(PracticeIntent.StartDrill(type, s.pronunciationSample)) }
     val focus = LocalFocusManager.current
     Box(Modifier.fillMaxSize().background(c.canvas)) {
         Column(Modifier.fillMaxSize().imePadding()) {
@@ -243,8 +243,14 @@ private fun AudioCard(s: PracticeDrillState, send: Send, stop: () -> Unit, avail
 
 @Composable
 private fun PronunciationComparison(s: PracticeDrillState, send: Send) {
-    val entry = pronunciationWords.getOrNull(s.currentIndex) ?: return
     val c = VajehbanTheme.colors
+    s.pronunciationSample?.let { sample ->
+        BidiText(sample, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 48.sp)
+        VajehbanSecondaryButton(stringResource(Res.string.drill_play),
+            { send(PracticeIntent.Speak(sample)) }, Modifier.fillMaxWidth(), enabled = !s.isRecording)
+        return
+    }
+    val entry = pronunciationWords.getOrNull(s.currentIndex) ?: return
     BidiText(entry.lemma, color = c.ink, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp)
     BidiText(stringResource(Res.string.vc_ipa, entry.ipa), color = c.muted, fontSize = 18.sp)
     if (s.showingHint) Text(entry.meaningsFa.first(), color = c.ink, fontSize = 16.sp)
@@ -293,7 +299,7 @@ private fun RecordingControls(s: PracticeDrillState, send: Send, stop: () -> Uni
             stringResource(when {
                 challenge -> Res.string.book_finish
                 s.drillType != "voiceCheck" -> Res.string.drill_next
-                s.currentIndex == pronunciationWords.lastIndex -> Res.string.book_finish
+                s.currentIndex == s.pronunciationCount - 1 -> Res.string.book_finish
                 else -> Res.string.vc_next
             }),
             { stop(); send(PracticeIntent.Next) }, Modifier.weight(1f))

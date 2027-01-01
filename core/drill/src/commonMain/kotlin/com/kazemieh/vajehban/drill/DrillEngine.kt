@@ -47,7 +47,11 @@ data class SentenceArrangeItem(
     val tokens: List<String>,
     val fa: String,
     val illustrationTerm: String? = null,
+    val wordOrder: SentenceWordOrder? = null,
 )
+
+@Serializable
+enum class SentenceWordOrder { MainClause, Question, SubordinateClause }
 
 @Serializable
 data class ImageWordItem(
@@ -96,9 +100,9 @@ object GermanDrillPools {
         MultipleChoiceDrillItem("Ich gehe ___ die Schule.", "به مدرسه می‌روم.", listOf("in", "auf", "an", "zu"), 0, "حرکت به داخل مکان (Wohin?) با in + Akkusativ می‌آید.", "in"),
         MultipleChoiceDrillItem("Das Buch liegt ___ dem Tisch.", "کتاب روی میز است.", listOf("auf", "in", "über", "zu"), 0, "قرار گرفتن ثابت روی سطح (Wo?) با auf + Dativ می‌آید.", "auf"),
         MultipleChoiceDrillItem("Wir warten ___ den Bus.", "منتظر اتوبوس هستیم.", listOf("auf", "für", "an", "mit"), 0, "فعل warten همیشه با حرف اضافه‌ی auf + Akkusativ می‌آید.", "auf"),
-        MultipleChoiceDrillItem("Sie fährt ___ dem Auto.", "با ماشین می‌رود.", listOf("mit", "in", "auf", "zu"), 0, "حرف اضافه‌ی mit همیشه Dativ می‌گیرد.", "mit"),
+        MultipleChoiceDrillItem("Sie fährt ___ dem Auto.", "با ماشین می‌رود.", listOf("mit", "seit", "aus", "zu"), 0, "حرف اضافه‌ی mit همیشه Dativ می‌گیرد.", "mit"),
         MultipleChoiceDrillItem("Ich denke ___ dich.", "به تو فکر می‌کنم.", listOf("an", "auf", "für", "über"), 0, "فعل denken با an + Akkusativ می‌آید.", "an"),
-        MultipleChoiceDrillItem("Der Zug kommt ___ Berlin.", "قطار از برلین می‌آید.", listOf("aus", "von", "nach", "zu"), 0, "برای مبدأ شهر/کشور از aus + Dativ استفاده می‌شود.", "aus"),
+        MultipleChoiceDrillItem("Der Zug kommt ___ Berlin.", "قطار از برلین می‌آید.", listOf("aus", "mit", "nach", "zu"), 0, "برای مبدأ شهر/کشور از aus + Dativ استفاده می‌شود.", "aus"),
         MultipleChoiceDrillItem("Ich fahre ___ dem Zug.", "با قطار می‌روم.", listOf("mit", "für", "ohne", "durch"), 0,
             "برای بیان وسیلهٔ سفر از mit و داتیو استفاده می‌کنیم.", "mit"),
         MultipleChoiceDrillItem("Sie wohnt ___ drei Jahren hier.", "سه سال است اینجا زندگی می‌کند.", listOf("seit", "für", "um", "bis"), 0,
@@ -107,6 +111,9 @@ object GermanDrillPools {
             "ساختار sich interessieren für با آکوزاتیو می‌آید.", "für"),
         MultipleChoiceDrillItem("Das Geschenk ist ___ meine Schwester.", "هدیه برای خواهرم است.", listOf("für", "bei", "aus", "mit"), 0,
             "گیرندهٔ هدیه را با für و آکوزاتیو معرفی می‌کنیم.", "für"),
+        MultipleChoiceDrillItem("Nach der Besprechung spricht Lara ___ ihrer Kollegin über die geänderten Arbeitszeiten.",
+            "لارا پس از جلسه با همکارش دربارهٔ ساعت‌های کاری تغییرکرده صحبت می‌کند.",
+            listOf("mit", "ohne", "durch", "gegen"), 0, "طرف گفت‌وگو با mit و داتیو می‌آید.", "mit"),
     )
 
     val clozePool = listOf(
@@ -124,6 +131,15 @@ object GermanDrillPools {
             "پس از جملهٔ وابسته، فعل صرف‌شدهٔ اصلی پیش از فاعل می‌آید.", "bleiben"),
         MultipleChoiceDrillItem("Kannst du das Fenster ___?", "می‌توانی پنجره را باز کنی؟", listOf("öffnen", "öffnest", "öffnet", "geöffnet"), 0,
             "پس از فعل وجهی، مصدر در انتهای جمله قرار می‌گیرد.", "öffnen"),
+        MultipleChoiceDrillItem("Ruf bitte an, ___ du am Bahnhof angekommen bist.",
+            "لطفاً به‌محض رسیدن به ایستگاه تماس بگیر.", listOf("sobald", "trotzdem", "denn", "sondern"), 0,
+            "sobald آغاز بند وابسته و به معنی «به‌محض اینکه» است.", "sobald"),
+        MultipleChoiceDrillItem("Die Lieferung ist ___ erfolgt als angekündigt.", "تحویل زودتر از زمان اعلام‌شده انجام شد.",
+            listOf("früher", "früh", "früheste", "am frühesten"), 0,
+            "پیش از als برای مقایسهٔ دو زمان از صورت مقایسه‌ای früher استفاده می‌کنیم.", "früher"),
+        MultipleChoiceDrillItem("Der Termin wurde gestern auf Dienstag ___.", "قرار دیروز به سه‌شنبه منتقل شد.",
+            listOf("verschoben", "verschiebt", "verschieben", "verschob"), 0,
+            "در گذشتهٔ مجهول، پس از wurde اسم مفعول verschoben در پایان می‌آید.", "verschoben"),
     )
 
     val collocationPool = listOf(
@@ -161,6 +177,12 @@ object GermanDrillPools {
             "مفعول مستقیم مذکر در آکوزاتیو den می‌گیرد.", "den"),
         MultipleChoiceDrillItem("___ Bücher gehören mir. (die Bücher)", "کتاب‌ها مال من هستند.", listOf("Die", "Den", "Der", "Dem"), 0,
             "کتاب‌ها فاعل جمع در نومیناتیو هستند.", "Die"),
+        MultipleChoiceDrillItem("Die Trainerin lobt ___ Kinder.", "مربی از بچه‌ها تعریف می‌کند (Akkusativ، جمع).",
+            listOf("die", "den", "der", "dem"), 0, "حرف تعریف جمع در آکوزاتیو die است.", "die Kinder"),
+        MultipleChoiceDrillItem("Die Taschen ___ Reisenden stehen im Flur.", "کیف‌های مسافران در راهرو هستند (Genitiv، جمع).",
+            listOf("der", "die", "den", "des"), 0, "حرف تعریف جمع در حالت ملکی der است.", "der Reisenden"),
+        MultipleChoiceDrillItem("Ich schreibe ___ Freunden eine Nachricht.", "به دوستان پیام می‌نویسم (Dativ، جمع).",
+            listOf("den", "die", "der", "des"), 0, "در داتیو جمع از den استفاده می‌کنیم. Freunde هم به Freunden تبدیل می‌شود.", "den Freunden"),
     )
 
     val numbersPool = listOf(
@@ -182,18 +204,18 @@ object GermanDrillPools {
     )
 
     val sentencePool = listOf(
-        SentenceArrangeItem(listOf("Wo", "ist", "der", "Bahnhof?"), "ایستگاه قطار کجاست؟", "Bahnhof"),
-        SentenceArrangeItem(listOf("Das", "Buch", "liegt", "auf", "dem", "Tisch"), "کتاب روی میز است.", "Buch"),
-        SentenceArrangeItem(listOf("Wie", "spät", "ist", "es?"), "ساعت چند است؟", "Uhr"),
-        SentenceArrangeItem(listOf("Wir", "fahren", "an", "den", "See"), "به کنار دریاچه می‌رویم.", "See"),
-        SentenceArrangeItem(listOf("Das", "Auto", "steht", "vor", "dem", "Haus"), "ماشین جلوی خانه است.", "Auto"),
-        SentenceArrangeItem(listOf("Der", "Hund", "schläft", "im", "Garten"), "سگ در باغ خوابیده است.", "Hund"),
-        SentenceArrangeItem(listOf("Ich", "kaufe", "Brot", "und", "Milch"), "نان و شیر می‌خرم.", "Brot"),
-        SentenceArrangeItem(listOf("Ich", "gehe", "heute", "ins", "Kino"), "امروز به سینما می‌روم.", "Kino"),
-        SentenceArrangeItem(listOf("Wir", "lernen", "jeden", "Tag", "Deutsch"), "ما هر روز آلمانی یاد می‌گیریم.", "lernen"),
-        SentenceArrangeItem(listOf("Sie", "trinkt", "gern", "grünen", "Tee"), "او دوست دارد چای سبز بنوشد.", "Tee"),
-        SentenceArrangeItem(listOf("Der", "Zug", "kommt", "um", "acht"), "قطار ساعت هشت می‌آید.", "Zug"),
-        SentenceArrangeItem(listOf("Ich", "bleibe", "hier,", "weil", "es", "regnet"), "اینجا می‌مانم چون باران می‌بارد.", "Regen"),
+        SentenceArrangeItem(listOf("Wo", "ist", "der", "Bahnhof?"), "ایستگاه قطار کجاست؟", "Bahnhof", SentenceWordOrder.Question),
+        SentenceArrangeItem(listOf("Das", "Buch", "liegt", "auf", "dem", "Tisch"), "کتاب روی میز است.", "Buch", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Wie", "spät", "ist", "es?"), "ساعت چند است؟", "Uhr", SentenceWordOrder.Question),
+        SentenceArrangeItem(listOf("Wir", "fahren", "an", "den", "See"), "به کنار دریاچه می‌رویم.", "See", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Das", "Auto", "steht", "vor", "dem", "Haus"), "ماشین جلوی خانه است.", "Auto", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Der", "Hund", "schläft", "im", "Garten"), "سگ در باغ خوابیده است.", "Hund", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Ich", "kaufe", "Brot", "und", "Milch"), "نان و شیر می‌خرم.", "Brot", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Ich", "gehe", "heute", "ins", "Kino"), "امروز به سینما می‌روم.", "Kino", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Wir", "lernen", "jeden", "Tag", "Deutsch"), "ما هر روز آلمانی یاد می‌گیریم.", "lernen", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Sie", "trinkt", "gern", "grünen", "Tee"), "او دوست دارد چای سبز بنوشد.", "Tee", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Der", "Zug", "kommt", "um", "acht"), "قطار ساعت هشت می‌آید.", "Zug", SentenceWordOrder.MainClause),
+        SentenceArrangeItem(listOf("Ich", "bleibe", "hier,", "weil", "es", "regnet"), "اینجا می‌مانم چون باران می‌بارد.", "Regen", SentenceWordOrder.SubordinateClause),
     )
 
     val imagePool = listOf(

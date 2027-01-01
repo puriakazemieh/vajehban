@@ -1,0 +1,16 @@
+import org.gradle.testing.jacoco.tasks.JacocoReport
+gradle.beforeProject { p ->
+    if (p.path in [':core:leitner', ':core:drill']) {
+        p.pluginManager.apply('jacoco')
+        p.tasks.register('auditCoverage', JacocoReport) {
+            dependsOn('jvmTest')
+            executionData(p.layout.buildDirectory.file('jacoco/jvmTest.exec'))
+            classDirectories.from(p.layout.buildDirectory.dir('classes/kotlin/jvm/main'))
+            sourceDirectories.from(p.file('src/commonMain/kotlin'))
+            reports {
+                xml.required = true
+                html.required = true
+            }
+        }
+    }
+}

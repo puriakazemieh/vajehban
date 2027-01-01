@@ -7,6 +7,7 @@ import com.kazemieh.vajehban.common.toFa
 import com.kazemieh.vajehban.domain.repository.StatsRepository
 import com.kazemieh.vajehban.domain.usecase.LeitnerUseCaseGroup
 import com.kazemieh.vajehban.preferences.VajehbanPreferences
+import com.kazemieh.vajehban.preferences.AnswerCount
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +17,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 enum class LessonsTrackTab(val labelFa: String) {
     PATH("مسیر A1–B2"),
@@ -46,6 +51,9 @@ internal fun placementSession(random: kotlin.random.Random = kotlin.random.Rando
 
 internal fun planDay(date: kotlinx.datetime.LocalDate) = (date.dayOfWeek.ordinal + 2) % 7
 
+internal fun planDate(today: LocalDate, index: Int): String =
+    today.minus(planDay(today), DateTimeUnit.DAY).plus(index, DateTimeUnit.DAY).toString()
+
 data class LessonsState(
     val vocabSaving: Boolean = false,
     val chapterSaveError: String? = null,
@@ -56,7 +64,8 @@ data class LessonsState(
     val studyGoal: StudyGoal? = null,
     val choosingGoal: Boolean = false,
     val showingPlan: Boolean = false,
-    val activity: List<com.kazemieh.vajehban.common.model.DailyStats> = emptyList(),
+    val expandedTaskHistories: Set<Int> = emptySet(),
+    val planHistory: Map<Int, Map<String, String>> = emptyMap(),
     val chapter: TextbookChapterUi? = null,
     val chapterMode: ChapterMode = ChapterMode.Overview,
     val chapterIndex: Int = 0,
@@ -115,6 +124,12 @@ data class LessonsState(
         }
 }
 
+internal fun LessonsState.expireExamAt(elapsedSeconds: Int, limitSeconds: Int): LessonsState {
+    if (!activeExamRunning || examIntro || examDone || !examTimed || elapsedSeconds < limitSeconds) return this
+    val unanswered = examPool.drop(examIdx + if (examAnswered) 1 else 0)
+    return copy(examSeconds = limitSeconds, examDone = true, examErrors = examErrors + unanswered.map { it.id })
+}
+
 internal fun LessonsState.reviewPool() = examPool.filter { it.id in examFlags || it.id in examErrors }
 
 sealed interface LessonsIntent {
@@ -127,6 +142,8 @@ sealed interface LessonsIntent {
     data object ShowPlan : LessonsIntent
     data object ClosePlan : LessonsIntent
     data class StartDay(val index: Int) : LessonsIntent
+    data class ToggleTaskHistory(val index: Int) : LessonsIntent
+    data class SetTaskCompleted(val index: Int, val completed: Boolean) : LessonsIntent
     data class FindBook(val query: String) : LessonsIntent
     data class FilterBook(val level: String?) : LessonsIntent
     data class OpenChapter(val chapter: TextbookChapterUi) : LessonsIntent
@@ -159,7 +176,7 @@ sealed interface LessonsIntent {
     data class ConfigureAdvancedPractice(val level: String) : LessonsIntent
     data class ExamLevel(val level: String) : LessonsIntent
     data object ToggleTimer : LessonsIntent
-    data object PracticeSound : LessonsIntent
+    data class PracticeSound(val sample: String) : LessonsIntent
     data object ToggleFeedback : LessonsIntent
     data object FlagQuestion : LessonsIntent
     data class SelectPlacement(val index: Int) : LessonsIntent
@@ -178,6 +195,7 @@ sealed interface LessonsEffect {
     data object SaveFailed : LessonsEffect
     data class Drill(val id: String) : LessonsEffect
     data class PlayTts(val text: String) : LessonsEffect
+    data class RecordSound(val sample: String) : LessonsEffect
     data class ShowToast(val message: String) : LessonsEffect
 }
 
@@ -237,12 +255,11 @@ class LessonsViewModel(
                 _state.update { it.copy(units = units) }
             }
         }
-        viewModelScope.launch {
-            statsRepository.observeRecentDailyStats(7).collect { rows ->
-                _state.update { it.copy(activity = rows) }
-            }
-        }
     }
+
+    private fun planHistory(goal: StudyGoal?): Map<Int, Map<String, String>> =
+        goal?.drills?.mapIndexed { index, drill -> index to preferences.planCompletions(goal.name, index, drill) }
+            ?.toMap().orEmpty()
 
     fun onIntent(intent: LessonsIntent) {
         when (intent) {
@@ -261,11 +278,11 @@ class LessonsViewModel(
             LessonsIntent.ConfirmGoal -> {
                 val goal = state.value.goalDraft ?: return
                 preferences.learningGoal = goal.name
-                _state.update { it.copy(studyGoal = goal, choosingGoal = false, showingPlan = true) }
+                _state.update { it.copy(studyGoal = goal, choosingGoal = false, showingPlan = true, planHistory = planHistory(goal)) }
             }
             LessonsIntent.ShowPlan -> _state.update {
                 it.copy(showingPlan = it.studyGoal != null, choosingGoal = it.studyGoal == null,
-                    goalDraft = it.studyGoal ?: StudyGoal.Migration)
+                    goalDraft = it.studyGoal ?: StudyGoal.Migration, planHistory = planHistory(it.studyGoal))
             }
             LessonsIntent.ClosePlan -> _state.update {
                 if (it.choosingGoal) it.copy(choosingGoal = false) else it.copy(showingPlan = false)
@@ -273,6 +290,18 @@ class LessonsViewModel(
             is LessonsIntent.StartDay -> state.value.studyGoal?.drills?.getOrNull(intent.index)?.let {
                 _effect.trySend(LessonsEffect.Drill(it))
             } ?: Unit
+            is LessonsIntent.ToggleTaskHistory -> _state.update {
+                val selected = it.expandedTaskHistories
+                it.copy(expandedTaskHistories = if (intent.index in selected) selected - intent.index else selected + intent.index)
+            }
+            is LessonsIntent.SetTaskCompleted -> {
+                val goal = state.value.studyGoal ?: return
+                val drill = goal.drills.getOrNull(intent.index) ?: return
+                val today = com.kazemieh.vajehban.domain.usecase.activityDate()
+                preferences.setPlanCompletion(goal.name, intent.index, drill, planDate(today, intent.index),
+                    today.toString().takeIf { intent.completed })
+                _state.update { it.copy(planHistory = planHistory(goal)) }
+            }
             is LessonsIntent.FindBook -> _state.update { it.copy(bookQuery = intent.query) }
             is LessonsIntent.FilterBook -> _state.update { it.copy(bookLevel = intent.level) }
             is LessonsIntent.OpenChapter -> {
@@ -380,7 +409,7 @@ class LessonsViewModel(
             }
             LessonsIntent.CheckPlacement -> state.value.placementChoice?.let { handlePlacement(it) } ?: Unit
             LessonsIntent.ClosePlacement -> _state.update { it.copy(placementRunning = false) }
-            LessonsIntent.PracticeSound -> _effect.trySend(LessonsEffect.Drill("pronun"))
+            is LessonsIntent.PracticeSound -> _effect.trySend(LessonsEffect.RecordSound(intent.sample))
             is LessonsIntent.ConfigureExam -> {
                 val pool = examQuestions(intent.name)
                 if (pool.isNotEmpty()) _state.update { it.copy(activeExamRunning = true, examIntro = true,
@@ -434,11 +463,9 @@ class LessonsViewModel(
                 timer = viewModelScope.launch {
                     while (state.value.activeExamRunning && !state.value.examDone) {
                         val elapsed = timerStart.elapsedNow().inWholeSeconds.toInt()
-                        if (current.examTimed && elapsed >= limit) {
-                            val session = state.value
-                            val remaining = session.examPool.drop(session.examIdx + if (session.examAnswered) 1 else 0)
-                            _state.update { it.copy(examSeconds = limit, examDone = true,
-                                examErrors = it.examErrors + remaining.map { item -> item.id }) }
+                        val session = state.value
+                        val expired = session.expireExamAt(elapsed, limit)
+                        if (expired != session && _state.compareAndSet(session, expired)) {
                             if (session.examScore > 0) awardXp(session.examScore * 10)
                             break
                         }
@@ -473,10 +500,11 @@ class LessonsViewModel(
         if (!s.stepAnswered || s.lessonDone) return
         val next = s.stepIndex + 1
         if (next >= lesson.steps.size) {
-            preferences.markLessonComplete(lesson.id)
+            val date = com.kazemieh.vajehban.domain.usecase.activityDate().toString()
+            preferences.markLessonComplete(lesson.id, date)
             unlockNextLesson(lesson.id)
             _state.update { it.copy(lessonDone = true) }
-            awardXp(20)
+            awardXp(20, date, lesson.id)
         } else {
             _state.update { it.copy(stepIndex = next, selectedOption = null, stepAnswered = false) }
         }
@@ -513,6 +541,10 @@ class LessonsViewModel(
         val nextIdx = s.placementIdx + 1
         if (nextIdx >= s.placementPool.size) {
             val level = suggestedLevel(nextScore)
+            val reading = s.placementPool.indices.filter { s.placementPool[it].skill == PlacementSkill.Reading }
+            if (reading.isNotEmpty()) {
+                preferences.savePlacementReading(AnswerCount(reading.count { results[it] }, reading.size))
+            }
             val passed = level != "A1"
             if (passed) preferences.passedPlacement = true
             preferences.update { it.copy(userLevel = level) }
@@ -582,9 +614,14 @@ class LessonsViewModel(
         }
     }
 
-    private fun awardXp(xp: Int) {
+    private fun awardXp(
+        xp: Int,
+        date: String = com.kazemieh.vajehban.domain.usecase.activityDate().toString(),
+        completedLessonId: Long? = null,
+    ) {
         viewModelScope.launch {
-            statsRepository.recordDailyProgress(com.kazemieh.vajehban.domain.usecase.activityDate().toString(), xp, 1, 1, xp / 2)
+            if (completedLessonId != null) statsRepository.recordCompletedLesson(date, completedLessonId)
+            statsRepository.recordDailyProgress(date, xp, 1, 1, xp / 2)
             val gam = statsRepository.observeGamification().first()
             statsRepository.saveGamification(gam.copy(dailyXp = gam.dailyXp + xp, weeklyXp = gam.weeklyXp + xp, coins = gam.coins + xp / 2))
         }
@@ -613,9 +650,3 @@ internal val LessonsState.wordPosition: Int
 internal val LessonsState.chapterLength: Int
     get() = if ((chapterMode == ChapterMode.Quiz || chapterMode == ChapterMode.Result) && quizOrder.isNotEmpty())
         quizOrder.size else chapter?.words?.size ?: 0
-
-internal fun activePlanDays(rows: List<com.kazemieh.vajehban.common.model.DailyStats>, today: kotlinx.datetime.LocalDate): Set<Int> =
-    com.kazemieh.vajehban.domain.usecase.activityWindow(rows, planDay(today) + 1, today)
-        .mapIndexedNotNull { index, row ->
-            index.takeIf { row.xp > 0 || row.reviewCount > 0 || row.listeningSec > 0 || row.readingWords > 0 }
-        }.toSet()

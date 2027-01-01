@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -88,7 +89,9 @@ fun DictionaryScreen(
         val resultsScroll = rememberScrollState()
         LaunchedEffect(state.query, state.historyOnly, state.resultsPage) { resultsScroll.scrollTo(0) }
         val selected = state.selectedEntry
-        if (selected != null) {
+        if (state.showCompound) {
+            CompoundScreen(state, viewModel::onIntent)
+        } else if (selected != null) {
             WordDetailView(
                 state = state,
                 entry = selected,
@@ -153,36 +156,9 @@ fun DictionaryScreen(
                 if (state.query.isBlank() && state.mode == DictionaryMode.WORDS && state.recentEntries.isNotEmpty()) {
                     RecentEntries(state, viewModel::onIntent)
                 }
-                if (state.mode == DictionaryMode.WORDS) state.compoundResult?.let { compound ->
-                    Text(stringResource(Res.string.dict_compound), color = colors.ink, fontWeight = FontWeight.Bold)
-                    com.kazemieh.vajehban.designsystem.components.WordIllustration(compound.original, 158.dp)
-                    VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
-                        BidiText(listOfNotNull(compound.inferredArticle, compound.original).joinToString(" "),
-                            color = colors.ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            compound.parts.asReversed().forEach { part ->
-                                BidiText(part.text, Modifier.background(colors.card, RoundedCornerShape(12.dp)).padding(12.dp),
-                                    color = colors.brand, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        compound.parts.forEach { part ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Text(part.meaningFa, Modifier.weight(1f), color = colors.muted)
-                                BidiText(part.text, Modifier.weight(1f), color = colors.brand, fontWeight = FontWeight.Bold)
-                            }
-                        }
-                        if (compound.inferredArticle != null) Text(stringResource(Res.string.dict_compound_rule), color = colors.muted)
-                    }
-                    state.compoundEntry?.let { entry ->
-                        val saved = state.compoundSaved == entry.id
-                        if (state.compoundFailed == entry.id) Text(stringResource(Res.string.dict_failed), color = colors.error)
-                        VajehbanPrimaryButton(
-                            stringResource(if (saved) Res.string.dict_bag_saved else Res.string.book_add),
-                            { viewModel.onIntent(DictionaryIntent.SaveCompound) },
-                            Modifier.fillMaxWidth(), enabled = !state.saving && !saved,
-                        )
-                    }
+                if (state.mode == DictionaryMode.WORDS && state.compoundResult != null) {
+                    VajehbanSecondaryButton(stringResource(Res.string.dict_compound),
+                        { viewModel.onIntent(DictionaryIntent.OpenCompound(true)) }, Modifier.fillMaxWidth())
                 }
                 when (state.mode) {
                     DictionaryMode.WORDS -> {
@@ -648,11 +624,14 @@ private fun WordDetailView(
                     activeRows.forEachIndexed { idx, (pron, form) ->
                         if (idx > 0) HorizontalDivider(color = colors.divider)
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            BidiText(form, Modifier.weight(1.4f), textAlign = androidx.compose.ui.text.style.TextAlign.Right, color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            BidiText(pron, Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            BidiText(form, Modifier.weight(2f), textAlign = androidx.compose.ui.text.style.TextAlign.Left,
+                                color = colors.brand, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            BidiText(pron, Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Left,
+                                color = colors.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         }
                     }
                 }

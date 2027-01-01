@@ -499,6 +499,7 @@ fun AiStudioScreen(
                                 onClick = { viewModel.onIntent(AiStudioIntent.SaveMemory) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                            Text(stringResource(Res.string.memory_save_scope), color = colors.muted, fontSize = 13.sp)
                             if (state.memorySave == MemorySave.Missing || state.memorySave == MemorySave.Failed) {
                                 Text(stringResource(if (state.memorySave == MemorySave.Missing)
                                     Res.string.memory_missing else Res.string.memory_failed), color = colors.error)

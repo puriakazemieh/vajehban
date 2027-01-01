@@ -29,6 +29,25 @@ class SignedPackStoreTest {
 
     @AfterTest fun cleanup() { root.deleteRecursively() }
 
+    @Test fun removingPayloadsFreesSpaceAndKeepsThePublishedVersion() {
+        val note = File(root, "notes").apply { writeText("یادداشت") }
+        val storage = store()
+        val installed = signed(2, "pack2")
+        storage.install(installed) { "pack2".byteInputStream() }
+        assertFailsWith<IOException> { storage.install(signed(3, "pack3")) { "pa".byteInputStream() } }
+        assertEquals(7L, storage.payloadBytes())
+        storage.clearPayloads()
+        assertEquals(0L, storage.payloadBytes())
+        assertNull(storage.active())
+        assertEquals(2, storage.latestVersion())
+        assertEquals("یادداشت", note.readText())
+        storage.install(installed) { offset ->
+            assertEquals(0L, offset)
+            "pack2".byteInputStream()
+        }
+        assertEquals("pack2", storage.active()?.readText())
+    }
+
     @Test fun resumeAcrossRestartAndRollBack() {
         val user = File(root, "notes").apply { writeText("خصوصی") }
         store().install(signed(1, "pack1")) { "pack1".byteInputStream() }

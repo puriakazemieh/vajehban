@@ -521,8 +521,20 @@ class StatsLocalDataSourceImpl(
         return best
     }
 
+    private suspend fun completedLessons(date: String): Set<Long> =
+        db.appMetaQueries.selectValue("lessons:$date").awaitAsOneOrNull()
+            ?.split(',')?.mapNotNull { it.toLongOrNull() }?.toSet().orEmpty()
+
+    override suspend fun dailyLessonCount(date: String) = completedLessons(date).size
+
+    override suspend fun recordCompletedLesson(date: String, lessonId: Long) {
+        db.transaction {
+            db.appMetaQueries.upsertValue("lessons:$date", (completedLessons(date) + lessonId).joinToString(","))
+        }
+    }
+
     override suspend fun claimedRewards(date: String): Set<WalletItem> =
-        setOf(WalletItem.DailyXp, WalletItem.DailyReviews, WalletItem.DailyRun).filterTo(mutableSetOf()) {
+        setOf(WalletItem.DailyXp, WalletItem.DailyReviews, WalletItem.DailyRun, WalletItem.DailyLessons).filterTo(mutableSetOf()) {
             db.appMetaQueries.selectValue("claimed:${it.name}:$date").awaitAsOneOrNull() != null
         }
 
@@ -540,16 +552,15 @@ class StatsLocalDataSourceImpl(
                 q.upsertStreak(streak.current_streak, streak.longest_streak, streak.freeze_count + 1, streak.last_active_date)
             }
             WalletItem.Refill -> Unit
-            WalletItem.DailyXp, WalletItem.DailyReviews, WalletItem.DailyRun -> {
+            WalletItem.DailyXp, WalletItem.DailyReviews, WalletItem.DailyRun, WalletItem.DailyLessons -> {
                 val key = "claimed:${change.item.name}:${change.date}"
                 if (db.appMetaQueries.selectValue(key).awaitAsOneOrNull() != null)
                     return@transactionWithResult WalletResult.AlreadyClaimed
-                val day = q.selectDailyStatsByDate(change.date).awaitAsOneOrNull()
-                    ?: return@transactionWithResult WalletResult.Incomplete
                 val current = when (change.item) {
-                    WalletItem.DailyXp -> day.xp
+                    WalletItem.DailyXp -> q.selectDailyStatsByDate(change.date).awaitAsOneOrNull()?.xp ?: 0L
                     WalletItem.DailyRun -> bestDailyRun(change.date).toLong()
-                    else -> day.review_count
+                    WalletItem.DailyLessons -> dailyLessonCount(change.date).toLong()
+                    else -> q.selectDailyStatsByDate(change.date).awaitAsOneOrNull()?.review_count ?: 0L
                 }
                 if (current < change.target) return@transactionWithResult WalletResult.Incomplete
                 db.appMetaQueries.upsertValue(key, "1")

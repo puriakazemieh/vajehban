@@ -8,7 +8,7 @@ internal val placementB2 = placementItems("B2", """
     Die Kosten stiegen, ___ die Nachfrage entgegen der Prognose zurückging.|während|trotzdem|infolge|angesichts
     Anstatt den Entwurf sofort ___, las sie zuerst die Anmerkungen.|freizugeben|zu freigeben|freigeben zu|freigab
     Die Bewerber erhielten die Aufgabe, einen selbst ___ Entwurf zu erläutern.|entwickelten|entwickeltes|entwickeltem|entwickelnder
-    Der Ablauf ließe sich vereinfachen, ___ man doppelte Prüfungen abschaffte.|indem|obwohl|zumal|denn
+    Der Ablauf ließe sich vereinfachen, ___ man doppelte Prüfungen abschaffte. Welches Wort nennt das Mittel?|indem|obwohl|zumal|denn
     ___ der neue Plan genehmigt sein sollte, beginnt der Umbau frühestens im Herbst.|Selbst wenn|Aufgrund|Trotz|Damit
     Der Bericht beruht auf Daten, die erst nach Abschluss der Erhebung ___ wurden.|ausgewertet|auswerten|werteten aus|auswertete
     Wer den Vertrag früher kündigen will, ist verpflichtet, die Kündigung schriftlich ___.|einzureichen|einreichte|eingereicht|reicht ein

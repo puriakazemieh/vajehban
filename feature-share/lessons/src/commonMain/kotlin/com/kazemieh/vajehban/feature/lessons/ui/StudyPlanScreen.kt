@@ -1,23 +1,21 @@
 package com.kazemieh.vajehban.feature.lessons.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material3.Checkbox
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -25,28 +23,19 @@ import androidx.compose.runtime.Composable
 import com.kazemieh.vajehban.designsystem.components.SceneImage
 import com.kazemieh.vajehban.designsystem.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kazemieh.vajehban.common.toFa
-import com.kazemieh.vajehban.designsystem.components.BidiText
 import com.kazemieh.vajehban.designsystem.components.ExamProgressBar
-import com.kazemieh.vajehban.designsystem.components.GenderBadge
 import com.kazemieh.vajehban.designsystem.components.DetailHeading
 import com.kazemieh.vajehban.designsystem.components.VajehbanCard
-import com.kazemieh.vajehban.designsystem.components.VajehbanDarkButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanIcons
 import com.kazemieh.vajehban.designsystem.components.VajehbanPrimaryButton
 import com.kazemieh.vajehban.designsystem.components.VajehbanSecondaryButton
 import com.kazemieh.vajehban.designsystem.theme.VajehbanTheme
-import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit) {
@@ -66,27 +55,31 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                         if (state.choosingGoal) 161.dp else 148.dp)
                     if (state.choosingGoal) {
                         Text(stringResource(Res.string.p70_guide), color = c.muted)
-                        labels.forEach { (goal, label) ->
-                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { send(LessonsIntent.PickGoal(goal)) },
-                                backgroundColor = if (goal == state.goalDraft) c.positive else c.surface) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    val icon = when (goal) {
-                                        StudyGoal.Migration -> VajehbanIcons.FileText
-                                        StudyGoal.Degree -> VajehbanIcons.TabCourses
-                                        StudyGoal.Work -> VajehbanIcons.Bag
-                                        StudyGoal.Travel -> VajehbanIcons.Compass
+                        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            labels.forEach { (goal, label) ->
+                                VajehbanCard(Modifier.fillMaxWidth().selectable(goal == state.goalDraft, role = Role.RadioButton) {
+                                    send(LessonsIntent.PickGoal(goal))
+                                },
+                                    backgroundColor = if (goal == state.goalDraft) c.positive else c.surface) {
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                        val icon = when (goal) {
+                                            StudyGoal.Migration -> VajehbanIcons.FileText
+                                            StudyGoal.Degree -> VajehbanIcons.TabCourses
+                                            StudyGoal.Work -> VajehbanIcons.Bag
+                                            StudyGoal.Travel -> VajehbanIcons.Compass
+                                        }
+                                        Icon(icon, null, tint = if (goal == state.goalDraft) c.success else c.brand)
+                                        Column(Modifier.weight(1f)) {
+                                            Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
+                                            Text(stringResource(when (goal) {
+                                                StudyGoal.Migration -> Res.string.p70_migration
+                                                StudyGoal.Degree -> Res.string.p70_degree
+                                                StudyGoal.Work -> Res.string.p70_work
+                                                StudyGoal.Travel -> Res.string.p70_trip
+                                            }), color = c.muted, fontSize = 13.sp)
+                                        }
+                                        Icon(VajehbanIcons.ChevronBack, null, tint = c.muted)
                                     }
-                                    Icon(icon, null, tint = if (goal == state.goalDraft) c.success else c.brand)
-                                    Column(Modifier.weight(1f)) {
-                                        Text(stringResource(label), color = c.ink, fontWeight = FontWeight.Bold)
-                                        Text(stringResource(when (goal) {
-                                            StudyGoal.Migration -> Res.string.p70_migration
-                                            StudyGoal.Degree -> Res.string.p70_degree
-                                            StudyGoal.Work -> Res.string.p70_work
-                                            StudyGoal.Travel -> Res.string.p70_trip
-                                        }), color = c.muted, fontSize = 13.sp)
-                                    }
-                                    Icon(VajehbanIcons.ChevronBack, null, tint = c.muted)
                                 }
                             }
                         }
@@ -94,12 +87,14 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                         Text(stringResource(labels.getValue(goal)), color = c.brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Text(stringResource(Res.string.study_proposal), color = c.muted)
                         val today = com.kazemieh.vajehban.domain.usecase.activityDate()
-                        val active = activePlanDays(state.activity, today)
-                        Row(Modifier.fillMaxWidth()) {
-                            Text(stringResource(Res.string.s52_active), Modifier.weight(1f), color = c.ink)
-                            Text(stringResource(Res.string.review_queue_position, active.size.toFa(), goal.drills.size.toFa()), color = c.brand)
+                        val completed = goal.drills.indices.count { index ->
+                            planDate(today, index) in state.planHistory[index].orEmpty()
                         }
-                        ExamProgressBar(active.size.toFloat() / goal.drills.size)
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(stringResource(Res.string.plan_tasks_completed), Modifier.weight(1f), color = c.ink)
+                            Text(stringResource(Res.string.review_queue_position, completed.toFa(), goal.drills.size.toFa()), color = c.brand)
+                        }
+                        ExamProgressBar(completed.toFloat() / goal.drills.size)
                         val days = stringResource(Res.string.settings_week).split('،')
                         goal.drills.forEachIndexed { index, drill ->
                             val label = when (drill) {
@@ -117,12 +112,32 @@ internal fun StudyPlanScreen(state: LessonsState, send: (LessonsIntent) -> Unit)
                                 "collocations" -> Res.string.study_pairs
                                 else -> Res.string.study_grammar
                             }
-                            VajehbanCard(Modifier.fillMaxWidth(), onClick = { send(LessonsIntent.StartDay(index)) }) {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Text(days[index], color = c.brand)
-                                    if (index == planDay(today)) Text(stringResource(Res.string.v44_today), color = c.success)
-                                    Text(stringResource(label), Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
-                                    Icon(VajehbanIcons.Play, stringResource(Res.string.study_go), tint = c.brand)
+                            val task = stringResource(label)
+                            val planned = planDate(today, index)
+                            val history = state.planHistory[index].orEmpty()
+                            val completion = history[planned]
+                            val toggleLabel = stringResource(Res.string.plan_mark_completed, task)
+                            VajehbanCard(Modifier.fillMaxWidth()) {
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Column(Modifier.weight(1f).clickable(role = Role.Button) { send(LessonsIntent.StartDay(index)) }
+                                        .padding(vertical = 8.dp)) {
+                                        Text(days[index], color = c.brand)
+                                        if (index == planDay(today)) Text(stringResource(Res.string.v44_today), color = c.success)
+                                        Text(task, color = c.ink, fontWeight = FontWeight.Bold)
+                                        if (completion != null) Text(stringResource(Res.string.plan_completed_on, completion.toFa()), color = c.success)
+                                    }
+                                    Checkbox(completion != null, { send(LessonsIntent.SetTaskCompleted(index, it)) },
+                                        Modifier.semantics { contentDescription = toggleLabel })
+                                }
+                                val previous = history.filterKeys { it < planned }.entries.sortedByDescending { it.key }
+                                if (previous.isNotEmpty()) {
+                                    androidx.compose.material3.TextButton({ send(LessonsIntent.ToggleTaskHistory(index)) }) {
+                                        Text(stringResource(if (index in state.expandedTaskHistories) Res.string.plan_hide_history else Res.string.plan_history))
+                                    }
+                                    if (index in state.expandedTaskHistories) previous.forEach { (_, completedOn) ->
+                                        Text(stringResource(Res.string.plan_completed_on, completedOn.toFa()), color = c.muted)
+                                    }
                                 }
                             }
                         }

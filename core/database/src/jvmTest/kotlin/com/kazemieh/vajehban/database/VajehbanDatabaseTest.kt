@@ -81,6 +81,24 @@ class VajehbanDatabaseTest {
         assertEquals(10, source.observeGamification().first().coins)
     }
 
+    @Test fun distinctLessonsAreCountedOncePerLocalDay() = runTest {
+        val db = createInMemoryDb()
+        val source = StatsLocalDataSourceImpl(db)
+        source.updateGamification(com.kazemieh.vajehban.common.model.GamificationProfile(coins = 0))
+        val today = WalletChange(WalletItem.DailyLessons, "2027-01-01", 15, 2)
+        repeat(2) { source.recordCompletedLesson(today.date, 10L) }
+        assertEquals(1, source.dailyLessonCount(today.date))
+        assertEquals(WalletResult.Incomplete, source.applyWalletChange(today))
+        source.recordCompletedLesson(today.date, 11L)
+        val reopened = StatsLocalDataSourceImpl(db)
+        assertEquals(2, reopened.dailyLessonCount(today.date))
+        assertEquals(WalletResult.Applied, reopened.applyWalletChange(today))
+        assertEquals(WalletResult.AlreadyClaimed, reopened.applyWalletChange(today))
+        assertEquals(WalletResult.Incomplete, reopened.applyWalletChange(today.copy(date = "2027-01-02")))
+        assertEquals(0, reopened.dailyLessonCount("2027-01-02"))
+        assertEquals(15, reopened.observeGamification().first().coins)
+    }
+
     @Test
     fun rewardAndClaimAreCommittedTogetherAndSurviveReopeningTheSource() = runTest {
         val db = createInMemoryDb()

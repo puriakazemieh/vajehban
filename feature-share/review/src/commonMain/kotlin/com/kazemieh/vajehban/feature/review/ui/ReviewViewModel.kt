@@ -40,6 +40,8 @@ data class ReviewState(
     val againCount: Int = 0,
     val isDone: Boolean = false,
     val handsFreePlaying: Boolean = false,
+    val nightRemainingSeconds: Int? = null,
+    val nightExpired: Boolean = false,
     val automaticGrade: Boolean = false,
     val speed: Int = 1,
     val reversePool: List<WordWithCard> = emptyList(),
@@ -68,7 +70,10 @@ data class ReviewState(
 
 sealed interface ReviewIntent {
     data object ToggleOptions : ReviewIntent
-    data class Load(val mode: String, val boxNum: Int?, val reverse: Boolean, val selectedIds: List<Long>) : ReviewIntent
+    data class Load(
+        val mode: String, val boxNum: Int?, val reverse: Boolean, val selectedIds: List<Long>, val timedNight: Boolean = false,
+    ) : ReviewIntent
+    data class Foreground(val active: Boolean) : ReviewIntent
     data class Move(val delta: Int) : ReviewIntent
     data class Speed(val speed: Int) : ReviewIntent
     data object ToggleGrade : ReviewIntent
@@ -101,11 +106,20 @@ class ReviewViewModel(
     val effect = _effect.receiveAsFlow()
 
     private var handsFreeJob: Job? = null
+    private var nightTimer: Job? = null
+    private var foreground = true
 
     fun onIntent(intent: ReviewIntent) {
         when (intent) {
             ReviewIntent.ToggleOptions -> _state.update { it.copy(optionsOpen = !it.optionsOpen) }
             is ReviewIntent.Load -> loadQueue(intent)
+            is ReviewIntent.Foreground -> {
+                foreground = intent.active
+                if (!foreground) {
+                    handsFreeJob?.cancel()
+                    _state.update { it.copy(handsFreePlaying = false) }
+                }
+            }
             is ReviewIntent.Move -> {
                 if (state.value.isSaving) return
                 val index = state.value.currentIndex + intent.delta
@@ -125,6 +139,7 @@ class ReviewViewModel(
             ReviewIntent.StopPlayback -> {
                 loading?.cancel()
                 handsFreeJob?.cancel()
+                nightTimer?.cancel()
                 _state.update { it.copy(handsFreePlaying = false) }
             }
             ReviewIntent.ToggleHandsFree -> toggleHandsFree()
@@ -148,6 +163,7 @@ class ReviewViewModel(
         val boxNum = intent.boxNum
         loading?.cancel()
         handsFreeJob?.cancel()
+        nightTimer?.cancel()
         loading = viewModelScope.launch {
             _state.value = ReviewState(isLoading = true, mode = mode)
             val now = Clock.System.now().toEpochMilliseconds()
@@ -174,7 +190,7 @@ class ReviewViewModel(
                 _state.update { it.copy(isLoading = false, loadFailed = true) }
                 return@launch
             }
-            val startHandsFree = mode == "handsfree" && queue.isNotEmpty()
+            val startHandsFree = mode == "handsfree" && queue.isNotEmpty() && foreground
             _state.value = ReviewState(
                 isLoading = false,
                 mode = mode,
@@ -191,13 +207,14 @@ class ReviewViewModel(
                 handsFreePlaying = startHandsFree,
             )
             if (startHandsFree) runHandsFreeLoop()
+            if (mode == "night" && intent.timedNight && queue.isNotEmpty()) startNightTimer()
         }
     }
 
     private fun gradeCurrent(rating: ReviewRating) {
         val s = _state.value
         val item = s.currentItem ?: return
-        if (!s.isFlipped || s.isSaving || s.writeFailed) return
+        if (s.isDone || !s.isFlipped || s.isSaving || s.writeFailed) return
         _state.value = s.copy(isSaving = true)
         viewModelScope.launch {
             val now = Clock.System.now()
@@ -231,13 +248,26 @@ class ReviewViewModel(
                     isFlipped = false,
                     promotedCount = it.promotedCount + if (isCorrect) 1 else 0,
                     againCount = it.againCount + if (!isCorrect) 1 else 0,
-                    isDone = nextIndex >= it.queue.size,
+                    isDone = it.isDone || nextIndex >= it.queue.size,
                 )
             }
         }
     }
 
+    private fun startNightTimer() {
+        nightTimer = viewModelScope.launch {
+            val start = kotlin.time.TimeSource.Monotonic.markNow()
+            while (!state.value.isDone) {
+                val elapsed = start.elapsedNow().inWholeSeconds
+                _state.update { it.countDownNight(elapsed) }
+                if (state.value.isDone) break
+                delay(250)
+            }
+        }
+    }
+
     private fun toggleHandsFree() {
+        if (!foreground) return
         val next = !_state.value.handsFreePlaying
         _state.update { it.copy(handsFreePlaying = next) }
         if (next) runHandsFreeLoop() else handsFreeJob?.cancel()
@@ -266,8 +296,15 @@ class ReviewViewModel(
 
     override fun onCleared() {
         handsFreeJob?.cancel()
+        nightTimer?.cancel()
         super.onCleared()
     }
+}
+
+internal fun ReviewState.countDownNight(elapsedSeconds: Long): ReviewState {
+    if (isDone || mode != "night") return this
+    val remaining = (300 - elapsedSeconds.coerceIn(0, 300)).toInt()
+    return copy(nightRemainingSeconds = remaining, nightExpired = remaining == 0, isDone = remaining == 0)
 }
 
 internal fun ReviewState.advancePlayback(): ReviewState {

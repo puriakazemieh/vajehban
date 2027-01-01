@@ -33,6 +33,10 @@ import androidx.compose.runtime.LaunchedEffect
 import com.kazemieh.vajehban.designsystem.components.noteParagraphs
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -155,13 +159,18 @@ fun NotesScreen(
                         return@Column
                     }
                     if (state.isEditing) {
-                        Text(stringResource(Res.string.note_title), color = colors.ink, fontWeight = FontWeight.Bold)
+                        val titleLabel = stringResource(Res.string.note_title)
+                        val bodyLabel = stringResource(Res.string.note_body)
+                        Text(titleLabel, color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.titleInput, { viewModel.onIntent(NotesIntent.TitleChanged(it)) },
-                            stringResource(Res.string.note_title), fieldIcon = VajehbanIcons.Pencil, cornerRadius = 16.dp)
-                        Text(stringResource(Res.string.note_body), color = colors.ink, fontWeight = FontWeight.Bold)
+                            titleLabel, Modifier.semantics { contentDescription = titleLabel },
+                            fieldIcon = VajehbanIcons.Pencil, cornerRadius = 16.dp)
+                        Text(bodyLabel, color = colors.ink, fontWeight = FontWeight.Bold)
                         VajehbanTextField(state.bodyInput, { viewModel.onIntent(NotesIntent.BodyChanged(it)) },
-                            stringResource(Res.string.note_body), Modifier.fillMaxWidth().heightIn(min = 300.dp, max = 460.dp), singleLine = false, cornerRadius = 20.dp)
-                        if (state.saveFailed) Text(stringResource(Res.string.v44_failed), color = colors.error)
+                            bodyLabel, Modifier.fillMaxWidth().heightIn(min = 240.dp, max = 460.dp)
+                                .semantics { contentDescription = bodyLabel }, singleLine = false, cornerRadius = 20.dp)
+                        if (state.saveFailed) Text(stringResource(Res.string.v44_failed), color = colors.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
                     } else {
                         VajehbanTextField(state.searchQuery, { viewModel.onIntent(NotesIntent.SearchChanged(it)) },
                             stringResource(Res.string.note_search), search = true, clearLabel = stringResource(Res.string.dict_clear))

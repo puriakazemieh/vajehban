@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from pilot import summary
+from pilot import capacity, summary
 
 
 class PilotTest(TestCase):
@@ -25,3 +25,13 @@ class PilotTest(TestCase):
         for invalid in (dict(consent="no"), dict(code="P11"), dict(retest="9999-01-01"), dict(code="P01"), dict(retest="2026-01-07"), dict(order="")):
             with self.assertRaises(ValueError):
                 summary(self.rows[:-1] + [self.rows[-1] | invalid])
+
+
+    def test_capacity_counts_accepted_work_per_hour(self):
+        rows = [
+            dict(artifact="example", minutes="30", produced="10", accepted="6"),
+            dict(artifact="example", minutes="15", produced="4", accepted="3"),
+        ]
+        self.assertEqual(capacity(rows)["example"]["accepted_per_hour"], 12)
+        with self.assertRaises(ValueError):
+            capacity([dict(artifact="example", minutes="15", produced="4", accepted="5")])

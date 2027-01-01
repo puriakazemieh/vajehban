@@ -93,6 +93,10 @@ class WordWidget : AppWidgetProvider() {
                     view.setTextViewTextSize(R.id.widget_title, android.util.TypedValue.COMPLEX_UNIT_SP, size)
                     view.setTextViewText(R.id.widget_title, title)
                     view.setTextViewText(R.id.widget_subtitle, subtitle)
+                    val height = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                    val showSubtitle = height !in 1..59
+                    view.setViewVisibility(R.id.widget_subtitle, if (showSubtitle) android.view.View.VISIBLE else android.view.View.GONE)
+                    view.setContentDescription(R.id.widget_root, if (showSubtitle && subtitle != title) "$title، $subtitle" else title)
                     val open = Intent(context, MainActivity::class.java).setAction(OPEN).putExtra("kind", kind)
                     view.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(context, id, open,
                         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))

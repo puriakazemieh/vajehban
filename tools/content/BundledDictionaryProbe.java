@@ -22,11 +22,11 @@ class BundledDictionaryProbe {
         "/composeResources/com.kazemieh.vajehban.feature.dictionary.generated.resources/files/german-persian.tsv";
 
     record Query(String value, Predicate<DictEntryModel> matches) {}
-    record Score(int topFive, int missing, double p50Us, double p95Us) {
+    record Score(int first, int topFive, int missing, double p50Us, double p95Us) {
         String json(int samples) {
             return String.format(Locale.ROOT,
-                "{\"queries\":%d,\"top5\":%d,\"missing\":%d,\"p50_us\":%.2f,\"p95_us\":%.2f}",
-                samples, topFive, missing, p50Us, p95Us);
+                "{\"queries\":%d,\"top1\":%d,\"top5\":%d,\"missing\":%d,\"p50_us\":%.2f,\"p95_us\":%.2f}",
+                samples, first, topFive, missing, p50Us, p95Us);
         }
     }
 
@@ -71,18 +71,25 @@ class BundledDictionaryProbe {
         var fullRows = new ArrayList<>(seed);
         fullRows.addAll(imports);
         var full = new OfflineDictionaryIndex(fullRows);
+        var exactQueries = fullRows.stream().map(DictEntryModel::getLemma).distinct()
+            .map(lemma -> new Query(lemma, hit -> hit.getLemma().equalsIgnoreCase(lemma)))
+            .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        Collections.shuffle(exactQueries, new Random(42));
+        var exactSample = exactQueries.subList(0, 500);
         var handAuthored = new ArrayList<String>();
         for (var group : groups.entrySet()) {
             var queries = group.getValue();
             handAuthored.add("\"" + group.getKey() + "\":" + measure(full, queries).json(queries.size()));
         }
         System.out.println("{\"tsv_bytes\":" + size + ",\"generated\":{" + String.join(",", suites)
-            + "},\"hand_authored\":{" + String.join(",", handAuthored) + "}}");
+            + "},\"exact_headword_sample\":" + measure(full, exactSample).json(exactSample.size())
+            + ",\"hand_authored\":{" + String.join(",", handAuthored) + "}}");
     }
 
     private static Score measure(OfflineDictionaryIndex index, List<Query> queries) {
         for (var query : queries) index.search(query.value(), null);
         long[] elapsed = new long[queries.size()];
+        int first = 0;
         int missing = 0;
         int topFive = 0;
         for (int position = 0; position < queries.size(); position++) {
@@ -97,6 +104,7 @@ class BundledDictionaryProbe {
                     break;
                 }
             }
+            if (rank == 0) first++;
             if (rank >= 0 && rank < 5) topFive++;
             if (rank < 0) {
                 missing++;
@@ -106,6 +114,6 @@ class BundledDictionaryProbe {
         Arrays.sort(elapsed);
         int median = (int) Math.ceil(0.50 * elapsed.length) - 1;
         int p95 = (int) Math.ceil(0.95 * elapsed.length) - 1;
-        return new Score(topFive, missing, elapsed[median] / 1000.0, elapsed[p95] / 1000.0);
+        return new Score(first, topFive, missing, elapsed[median] / 1000.0, elapsed[p95] / 1000.0);
     }
 }

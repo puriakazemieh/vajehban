@@ -494,6 +494,8 @@ object VajehbanIcons {
     val Sparkles by lazy { outline("Sparkles", "M10 4Q11 13 19 14Q11 15 10 22Q9 15 2 14Q9 13 10 4Z M18 2V8 M15 5H21") }
     val Trophy by lazy { outline("Trophy", "M6 3H18V9a6 6 0 0 1 -12 0Z M6 5H2Q2 11 7 11 M18 5H22Q22 11 17 11 M12 15V21 M7 21H17") }
     val Contrast by lazy { outline("Contrast", "M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0 -20 M12 2V22 M15 6V18 M18 9V15") }
+    val StreakFreeze by lazy { outline("StreakFreeze", "M12 3V21 M4.2 7.5L19.8 16.5 M4.2 16.5L19.8 7.5 M9 5.5L12 8L15 5.5 M9 18.5L12 16L15 18.5 M5 10.5L8.5 10L7 6.5 M19 13.5L15.5 14L17 17.5 M5 13.5L8.5 14L7 17.5 M19 10.5L15.5 10L17 6.5") }
+    val RefillHeart by lazy { outline("RefillHeart", "M12 21L4 13C-2 6 7 0 12 6C17 0 26 6 20 13Z M8.8 11.7H15.2 M12 8.5V14.9") }
     val Shield by lazy { outline("Shield", "M12 2L20 5V11Q20 18 12 22Q4 18 4 11V5Z M8 11L11 14L16 9") }
     val Heart by lazy { outline("Heart", "M12 21L4 13C-2 6 7 0 12 6C17 0 26 6 20 13Z") }
     val Mail by lazy { outline("Mail", "M3 5H21V19H3Z M3 6L12 13L21 6") }

@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Icon
@@ -83,6 +86,8 @@ fun StatsDashboardScreen(
     onPractice: (String) -> Unit,
     onNavigateBack: () -> Unit,
     onShowToast: (String) -> Unit,
+    weeklyReportEnabled: Boolean = false,
+    onWeeklyReport: ((Boolean) -> Unit)? = null,
     viewModel: StatsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -135,8 +140,9 @@ fun StatsDashboardScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             DetailHeading(title = stringResource(section.title()), onBack = { viewModel.onIntent(StatsIntent.Close) })
             LaunchedEffect(section) { viewModel.onIntent(StatsIntent.SelectTab(section)) }
+            val sectionScroll = androidx.compose.runtime.key(section) { rememberScrollState() }
             Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(sectionScroll).padding(horizontal = 18.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(if (section == StatsTab.SKILLS) 10.dp else 14.dp),
             ) {
                 if (state.activeTab == section && (section == StatsTab.QUESTS || section == StatsTab.SHOP)) {
@@ -149,7 +155,9 @@ fun StatsDashboardScreen(
                             WalletResult.Insufficient -> Res.string.stats_no_coin
                             WalletResult.Unavailable -> Res.string.stats_failed
                         }
-                        Text(stringResource(label), color = colors.ink)
+                        Text(stringResource(label), color = colors.ink, modifier = Modifier.semantics {
+                            liveRegion = if (result == WalletResult.Unavailable) LiveRegionMode.Assertive else LiveRegionMode.Polite
+                        })
                     }
                 }
                 when (section) {
@@ -171,7 +179,9 @@ fun StatsDashboardScreen(
                         SceneImage(Res.drawable.vb_scene_01, 164.dp)
                         val assessed = state.skills.updatedAt > 0 &&
                             state.skills.copy(updatedAt = 0L) != com.kazemieh.vajehban.common.model.SkillProfile()
-                        if (!assessed && state.bagResult.isEmpty()) Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
+                        if (!assessed && state.bagResult.isEmpty() && state.placementReading == null) {
+                            Text(stringResource(Res.string.stats_no_skill), color = colors.muted)
+                        }
                         if (!assessed && state.bagResult.isNotEmpty()) {
                             Text(stringResource(Res.string.bag_result_label), color = colors.muted)
                         }
@@ -191,6 +201,7 @@ fun StatsDashboardScreen(
                                 else -> null
                             }
                             val result = task?.let { state.bagResult[it] }?.takeUnless { assessed }
+                            val reading = state.placementReading.takeIf { name == Res.string.s52_read }
                             val label = when (task) {
                                 BagTask.TRANSLATION -> Res.string.bag_translate
                                 BagTask.SPELLING -> Res.string.quick_dictation
@@ -203,6 +214,8 @@ fun StatsDashboardScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(name), Modifier.weight(1f), color = colors.ink, fontWeight = FontWeight.Bold)
                                     Text(when {
+                                        reading != null -> stringResource(Res.string.stats_placement_reading,
+                                            reading.correct.toFa(), reading.total.toFa())
                                         result != null && label != null -> stringResource(Res.string.bag_accuracy,
                                             stringResource(label), result.correct.toFa(), result.total.toFa())
                                         assessed -> score.coerceIn(0, 100).toFa() + "٪"
@@ -210,9 +223,10 @@ fun StatsDashboardScreen(
                                     },
                                         color = colors.brand, fontSize = 13.sp)
                                 }
-                                if (assessed || result != null) {
+                                if (assessed || result != null || reading != null) {
                                     Spacer(Modifier.height(10.dp))
-                                    ExamProgressBar(if (result != null) result.correct.toFloat() / result.total
+                                    val answers = reading ?: result
+                                    ExamProgressBar(if (answers != null) answers.correct.toFloat() / answers.total
                                         else score.coerceIn(0, 100) / 100f)
                                 }
                             }
@@ -310,9 +324,12 @@ fun StatsDashboardScreen(
                                             val record = pair.first
                                             val active = record.xp > 0 || record.reviewCount > 0 || record.readingWords > 0 || record.listeningSec > 0
                                             val shape = RoundedCornerShape(12.dp)
+                                            val activity = stringResource(if (active) Res.string.stats_day_active else Res.string.stats_day_inactive)
+                                            val dayLabel = stringResource(Res.string.stats_day_accessible, pair.second.day.toFa(), name, cell.year.toFa(), activity)
                                             Box(Modifier.weight(1f).height(44.dp).clip(shape)
                                                 .background(if (active) colors.primary else colors.lavender)
                                                 .then(if (record == day) Modifier.border(2.dp, colors.ink, shape) else Modifier)
+                                                .semantics { contentDescription = dayLabel }
                                                 .selectable(record == day, role = Role.RadioButton) {
                                                     viewModel.onIntent(StatsIntent.Day(record.date))
                                                 },
@@ -331,6 +348,15 @@ fun StatsDashboardScreen(
                     }
                     StatsTab.WEEK -> {
                         SceneImage(Res.drawable.vb_scene_08, 154.dp)
+                        if (onWeeklyReport != null) {
+                            val weeklyReportLabel = stringResource(Res.string.stats_weekly_notification)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                Text(stringResource(Res.string.stats_weekly_notification), Modifier.weight(1f), color = colors.ink)
+                                androidx.compose.material3.Switch(weeklyReportEnabled, onCheckedChange = onWeeklyReport,
+                                    modifier = Modifier.semantics { contentDescription = weeklyReportLabel })
+                            }
+                        }
                         val week = state.history.takeLast(7)
                         val xp = week.sumOf { it.xp }
                         val reviews = week.sumOf { it.reviewCount }
@@ -362,10 +388,11 @@ fun StatsDashboardScreen(
                     StatsTab.QUESTS -> {
                         SceneImage(Res.drawable.vb_scene_08, 173.dp)
                         val today = state.history.lastOrNull()
-                        listOf(WalletItem.DailyReviews, WalletItem.DailyXp, WalletItem.DailyRun).forEach { item ->
+                        listOf(WalletItem.DailyReviews, WalletItem.DailyXp, WalletItem.DailyRun, WalletItem.DailyLessons).forEach { item ->
                             val offer = WalletUseCase.offer(item, today?.date.orEmpty())
                             val (title, current) = when (item) {
                                 WalletItem.DailyRun -> Res.string.stats_today_run to state.bestRun
+                                WalletItem.DailyLessons -> Res.string.stats_today_lessons to state.dailyLessons
                                 WalletItem.DailyXp -> Res.string.stats_today_xp to (today?.xp ?: 0)
                                 else -> Res.string.stats_today_reviews to (today?.reviewCount ?: 0)
                             }
@@ -407,7 +434,7 @@ fun StatsDashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Icon(if (freeze) VajehbanIcons.Shield else VajehbanIcons.Heart, null,
+                                Icon(if (freeze) VajehbanIcons.StreakFreeze else VajehbanIcons.RefillHeart, null,
                                     Modifier.size(44.dp).background(if (freeze) colors.lavender else colors.rose,
                                         RoundedCornerShape(14.dp)).padding(10.dp),
                                     tint = if (freeze) colors.brand else colors.pink)

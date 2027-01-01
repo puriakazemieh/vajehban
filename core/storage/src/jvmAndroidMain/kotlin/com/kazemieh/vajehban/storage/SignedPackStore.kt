@@ -145,6 +145,22 @@ class SignedPackStore(
         return true
     }
 
+    @Synchronized
+    fun payloadBytes(): Long = payloadFiles().sumOf { it.length() }
+
+    @Synchronized
+    fun clearPayloads() {
+        for (file in payloadFiles()) {
+            if (!file.delete()) throw IOException("cannot remove stored pack payload")
+        }
+    }
+
+    private fun payloadFiles(): List<File> {
+        val files = dir.listFiles() ?: throw IOException("cannot inspect pack storage")
+        val payloadName = Regex("[0-9a-f]{64}([.]part)?")
+        return files.filter { it.isFile && payloadName.matches(it.name) }
+    }
+
     private fun discardSupersededStaging(keepHash: String) {
         val files = dir.listFiles() ?: throw IOException("cannot inspect staging files")
         val stagingName = Regex("[0-9a-f]{64}[.]part")

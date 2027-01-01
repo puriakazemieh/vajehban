@@ -307,7 +307,7 @@ class AiStudioViewModel(
         val correction = GermanLinguistics.checkGermanTextOffline(text).firstOrNull()?.messageFa
         _state.update { it.copy(isBusy = true, consent = false, requestFailed = false) }
         request = viewModelScope.launch {
-            val reply = apiClient.requestAi(AiRequestDto(mode = "roleplay", level = level, prompt = text)).getOrNull()
+            val reply = apiClient.requestAi(AiRequestDto(mode = "roleplay", level = level, prompt = text, consent = true)).getOrNull()
             if (!isActive) return@launch
             _state.update { s ->
                 if (reply == null) s.copy(isBusy = false, requestFailed = true)
@@ -379,7 +379,7 @@ class AiStudioViewModel(
         val level = state.level
         _state.update { it.copy(isBusy = true, consent = false, requestFailed = false, noWords = false) }
         request = viewModelScope.launch {
-            val reply = apiClient.requestAi(AiRequestDto(mode = "story", level = level, prompt = "story", contextWords = picked)).getOrNull()
+            val reply = apiClient.requestAi(AiRequestDto(mode = "story", level = level, prompt = "story", contextWords = picked, consent = true)).getOrNull()
             if (!isActive) return@launch
             _state.update {
                 if (reply == null) it.copy(isBusy = false, requestFailed = true)
@@ -446,12 +446,24 @@ class AiStudioViewModel(
         _state.update { it.copy(memorySave = MemorySave.Saving) }
         viewModelScope.launch {
             val result = try {
-                val target = words.findByGerman(term)
-                if (target == null || target.deletedAt != null) MemorySave.Missing else {
-                    val updated = appendMemory(target, draft.memoryImage, Clock.System.now().toEpochMilliseconds())
-                    if (updated != target) words.saveWord(updated)
-                    MemorySave.Saved
+                val entry = OfflineDictionaryEngine.lookupExactOrInflected(term)?.entry
+                val meaning = entry?.meaningsFa?.firstOrNull { it.isNotBlank() }
+                var outcome = MemorySave.Missing
+                words.withWordTransaction {
+                    val target = words.findByGerman(term) ?: entry?.let { words.findByGerman(it.lemma) }
+                    val now = Clock.System.now().toEpochMilliseconds()
+                    if (target != null && target.deletedAt == null) {
+                        val updated = appendMemory(target, draft.memoryImage, now)
+                        if (updated != target) words.saveWord(updated)
+                        outcome = MemorySave.Saved
+                    } else if (target == null && entry != null && meaning != null) {
+                        val word = Word(de = entry.lemma, fa = meaning, article = entry.article,
+                            ipa = entry.ipa.takeIf { it.isNotBlank() }, createdAt = now, updatedAt = now)
+                        words.saveWord(appendMemory(word, draft.memoryImage, now))
+                        outcome = MemorySave.Saved
+                    }
                 }
+                outcome
             } catch (cancel: kotlinx.coroutines.CancellationException) {
                 throw cancel
             } catch (_: Exception) {

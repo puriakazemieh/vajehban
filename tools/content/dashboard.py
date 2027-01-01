@@ -38,6 +38,7 @@ def build():
                           f'<td>{fa(row["failures"]+row["errors"])}</td><td>{fa(row["skipped"])}</td></tr>'
                           for key, row in tests.items())
     library = current["library"]
+    workplace = current["workplace"]
     return f"""<!doctype html>
 <html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>پروندهٔ محتوای واژه‌بان</title>
@@ -50,13 +51,15 @@ table{{width:100%;border-collapse:collapse}} td,th{{text-align:start;border-bott
 section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .shots{{display:grid;gap:1em;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
 </style>
 <main><h1>پروندهٔ محتوای واژه‌بان</h1><strong>{counts}</strong>
-<p>پذیرش نهایی باز است. آمار مربوط به نسخهٔ ثبت‌شده در گیت است.</p>
-{link("../INTEGRATED.md","پلن یکپارچهٔ محتوا و طرح")}{link("../IMPLEMENTATION.md","گزارش تغییرات")}{link("../BACKLOG.csv","جدول اجرا")}{link("../RELEASE_STATUS.md","پذیرش ۲۶ مرحله")}{link("../current.json","موجودی")}
+<p>پذیرش نهایی باز است. آمار از کاتالوگ و شواهد ثبت‌شده خوانده می‌شود.</p>
+{link("../CONTENT_FOLLOWUP.md","پیگیری مرحله‌های باز")}{link("../INTEGRATED.md","پلن یکپارچهٔ محتوا و طرح")}{link("../IMPLEMENTATION.md","گزارش تغییرات")}{link("../BACKLOG.csv","جدول اجرا")}{link("../RELEASE_STATUS.md","پذیرش ۲۶ مرحله")}{link("../current.json","موجودی")}
 <h2>کتابخانه و فرهنگ</h2>
 <p>{fa(current["dictionary"]["searchable_headwords"])} سرواژهٔ قابل جست‌وجو · {fa(current["dictionary"]["examples"])} مثال تألیفی ·
 {fa(library["GrammarTopicUi"])} موضوع دستور · {fa(library["ReadingStoryUi"])} خواندنی · {fa(library["AudioSongOrPodcastUi"])} شنیدنی ·
 {fa(current["animated_dialogues"]["clips"])} پویانمایی زیرنویس‌دار با
 {fa(current["animated_dialogues"]["questions"])} پرسش درک مطلب</p>
+<p>{fa(workplace["dialogues"])} مکالمهٔ شغلی، {fa(workplace["documents"])} سند تمرینی،
+{fa(workplace["roleplays"])} نقش‌آفرینی و {fa(current["exam_supplemented_forms"])} فرم دارای تمرین تکمیلی</p>
 <p>از {fa(review["examples"])} مثال پایلوت، برای {fa(review["reviewed"])} مثال تصمیم بازبین مستقل ثبت شده است. آزمون هفت‌روزه هنوز اجرا نشده است.</p>
 {link("EDITORIAL.md","بازخوانی داخلی")}{link("EDITS.csv","اصلاحات")}{link("../REVIEW.csv","کاربرگ")}
 {link("../PILOT_PROTOCOL.md","رضایت و آزمون")}{link("../OBSERVATIONS.csv","فرم خام")}
@@ -66,7 +69,7 @@ section{{overflow:auto}} img{{max-width:100%;height:auto}} figure{{margin:0}} .s
 <h2>آزمون‌های نرم‌افزاری</h2>
 <section><table><thead><tr><th>هدف</th><th>آزمون</th><th>خطا یا شکست</th><th>اجرا نشده</th></tr></thead><tbody>{tests_table}</tbody></table></section>
 <p>در {fa(probe["synthetic_queries"])} جست‌وجوی تولیدشده از {fa(probe["entries"])} مدخل، در {fa(probe["missing"])} مورد نتیجهٔ مورد انتظار غایب بود. آزمون عملکرد روی مجموعهٔ تألیفی فرهنگ اجرا شده است.</p>
-{link("gradle.json","نتایج Gradle")}{link("search.json","زمان جست‌وجو")}{link("INSTALL.md","آزمون نصب")}
+{link("gradle.json","نتایج Gradle")}{link("followup-search.json","سنجش دوبارهٔ جست‌وجو")}{link("INSTALL.md","آزمون نصب")}
 {link("../../design/redesign-v2/evidence/study-pack-rollback-paired.jpg","بازگشت بستهٔ درس در دو تم")}
 <h2>تصاویر آزمون</h2>
 {link("../../design/redesign-v2/evidence/pass185-108.jpg","مقایسهٔ بسته‌های مهاجرت")}

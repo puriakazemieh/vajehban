@@ -100,7 +100,7 @@ fun AddWordScreen(
                     .padding(horizontal = spacing.pagePadding, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (importOnly) {
+                if (importOnly && !preview.isWordBackup) {
                     Text(stringResource(Res.string.wid_file_help), color = colors.muted)
                     com.kazemieh.vajehban.designsystem.components.VajehbanCard(Modifier.fillMaxWidth(), backgroundColor = colors.lavender) {
                         val defaults = listOf(Res.string.z109_front, Res.string.z109_back, Res.string.z109_extra)
@@ -113,10 +113,14 @@ fun AddWordScreen(
                         }
                         targets.forEachIndexed { target, label ->
                             val menu = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                            val columnInput = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
                             Box {
                                 Row(
                                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                        .clickable(enabled = !state.isSaving && !state.saveFailed, role = Role.Button) { menu.value = true },
+                                        .clickable(enabled = !state.isSaving && !state.saveFailed, role = Role.Button) {
+                                            columnInput.value = (order[target] + 1).toFa()
+                                            menu.value = true
+                                        },
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
@@ -124,7 +128,39 @@ fun AddWordScreen(
                                     BidiText(sources[order[target]], color = colors.ink, fontWeight = FontWeight.Bold)
                                     androidx.compose.material3.Icon(VajehbanIcons.Next, null, tint = colors.muted)
                                 }
-                                androidx.compose.material3.DropdownMenu(menu.value, { menu.value = false }) {
+                                if (count > 32 && menu.value) {
+                                    val source = columnInput.value.mapNotNull { it.digitToIntOrNull() }
+                                        .joinToString("").toIntOrNull()?.minus(1)
+                                    val valid = source != null && source in 0 until count
+                                    androidx.compose.material3.AlertDialog(
+                                        onDismissRequest = { menu.value = false },
+                                        title = { Text(stringResource(label)) },
+                                        text = {
+                                            androidx.compose.material3.OutlinedTextField(
+                                                value = columnInput.value,
+                                                onValueChange = { columnInput.value = it.filter(Char::isDigit).take(3) },
+                                                label = { Text(stringResource(Res.string.anki_column_number, count.toFa())) },
+                                                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                                                ),
+                                                singleLine = true,
+                                            )
+                                        },
+                                        confirmButton = {
+                                            androidx.compose.material3.TextButton({
+                                                val selected = source ?: return@TextButton
+                                                menu.value = false
+                                                viewModel.onIntent(AddWordIntent.MapColumn(target, selected))
+                                            }, enabled = valid) { Text(stringResource(Res.string.anki_map_column)) }
+                                        },
+                                        dismissButton = {
+                                            androidx.compose.material3.TextButton({ menu.value = false }) {
+                                                Text(stringResource(Res.string.nt_cancel))
+                                            }
+                                        },
+                                    )
+                                }
+                                androidx.compose.material3.DropdownMenu(menu.value && count <= 32, { menu.value = false }) {
                                     sources.forEachIndexed { source, name ->
                                         androidx.compose.material3.DropdownMenuItem(
                                             text = { BidiText(name, color = colors.ink) },
@@ -139,7 +175,7 @@ fun AddWordScreen(
                             }
                         }
                     }
-                } else Row(
+                } else if (!importOnly) Row(
                     modifier = Modifier.selectableGroup().fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
@@ -256,11 +292,17 @@ fun AddWordScreen(
                         androidx.compose.material3.Icon(VajehbanIcons.Next, null, tint = colors.muted)
                     }
                 }
+                if (!manual && preview.isWordBackup) {
+                    Text(stringResource(Res.string.word_backup_restore_note), color = colors.muted)
+                }
                 if (!manual && state.pasted.isNotBlank()) {
                     preview.words.take(10).forEach { word ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text(word.fa, Modifier.weight(1f), color = colors.ink)
                             BidiText(listOfNotNull(word.article, word.de).joinToString(" "), Modifier.weight(1f), color = colors.brand)
+                        }
+                        if (importOnly) word.exampleDe?.let { example ->
+                            BidiText(example, Modifier.fillMaxWidth(), color = colors.muted)
                         }
                     }
                 } else if (!manual && !importOnly) {

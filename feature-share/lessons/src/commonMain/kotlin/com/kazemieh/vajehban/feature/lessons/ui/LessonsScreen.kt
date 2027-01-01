@@ -71,6 +71,7 @@ fun LessonsScreen(
     onCloseBooks: (() -> Unit)? = null,
     onOpenResource: (com.kazemieh.vajehban.common.model.StudyResource) -> Unit,
     onStopTts: () -> Unit = {},
+    onRecordSound: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val colors = VajehbanTheme.colors
@@ -82,6 +83,7 @@ fun LessonsScreen(
                 LessonsEffect.SaveFailed -> onShowToast(saveError)
                 is LessonsEffect.Drill -> onOpenDrill(effect.id)
                 is LessonsEffect.PlayTts -> onPlayTts(effect.text)
+                is LessonsEffect.RecordSound -> onRecordSound(effect.sample)
                 is LessonsEffect.ShowToast -> onShowToast(effect.message)
             }
         }
@@ -287,7 +289,8 @@ private fun TrackDetail(state: LessonsState, send: (LessonsIntent) -> Unit) {
             }
         }
         if (sounds) VajehbanPrimaryButton(stringResource(Res.string.e75_record),
-            { send(LessonsIntent.PracticeSound) }, Modifier.fillMaxWidth().padding(18.dp))
+            { selectedSound(state)?.let { send(LessonsIntent.PracticeSound(it)) } }, Modifier.fillMaxWidth().padding(18.dp),
+            enabled = selectedSound(state) != null)
     }
 }
 
@@ -525,6 +528,7 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                                 label = { Text(stringResource(Res.string.exam_short_number, form.number.toFa())) })
                         }
                     }
+                    ExamProductionPanel(shortForm.id) { onIntent(LessonsIntent.Speak(it)) }
                 } else if (name != null) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     examQuestions(name).map { it.level }.distinct().sorted().forEach { level ->
                         androidx.compose.material3.FilterChip(state.examPool.all { it.level == level },
@@ -594,10 +598,13 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                 }
                 val q = state.examPool[state.examIdx]
                 ExamProgressBar((state.examIdx + 1f) / state.examPool.size)
+                val separator = if (q.family == "Goethe-Zertifikat" && q.level == "B1" && q.section == "Lesen")
+                    q.prompt.lastIndexOf("\n\n") else -1
+                val passage = if (separator >= 0) q.prompt.substring(0, separator) else q.prompt
                 VajehbanCard(radius = 18.dp) {
                     Text("${q.examName} · ${q.section} (${q.level})", color = colors.brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
-                    ExamText(q.prompt)
+                    ExamText(passage)
                     q.audioDe?.let { transcript ->
                         val stop by androidx.compose.runtime.rememberUpdatedState(stopAudio)
                         androidx.compose.runtime.DisposableEffect(q.id) { onDispose { stop() } }
@@ -605,6 +612,13 @@ private fun OfficialExamView(state: LessonsState, onIntent: (LessonsIntent) -> U
                             { onIntent(LessonsIntent.Speak(transcript)) })
                         if (state.examAnswered && state.examFeedback) ExamText(transcript)
                     }
+                }
+                if (separator >= 0) {
+                    val question = q.prompt.substring(separator + 2)
+                    val rtl = question.firstOrNull { it.isLetter() }?.let { it in '؀'..'ۿ' } == true
+                    BidiText(question, Modifier.fillMaxWidth().semantics { heading() }, color = colors.ink,
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold, textAlign = if (rtl) TextAlign.Right else TextAlign.Left,
+                        forceLtr = !rtl)
                 }
                 q.options.forEachIndexed { idx, opt ->
                     AnswerChoice(idx, state.examSelected, q.correctIndex.takeIf { state.examAnswered && state.examFeedback },

@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,12 +52,14 @@ import com.kazemieh.vajehban.designsystem.generated.resources.appearance_title
 import com.kazemieh.vajehban.designsystem.generated.resources.settings_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import kotlinx.coroutines.flow.filterNotNull
 
 @Composable
 fun SettingsScreen(
     section: String?,
     onOpenSection: (String) -> Unit,
     onPermissions: (() -> Unit)? = null,
+    onAppLock: ((Boolean) -> Unit)? = null,
     onSchedule: ((Boolean, Int, Int) -> Unit)?,
     onExport: ((String, String) -> Unit)?,
     onStats: () -> Unit,
@@ -68,6 +72,7 @@ fun SettingsScreen(
     onCourses: () -> Unit,
     onImport: () -> Unit,
     onShowToast: (String) -> Unit,
+    extendedReminders: Boolean = false,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -109,12 +114,19 @@ fun SettingsScreen(
         (s.reminderMinute % 60).toString().padStart(2, '0').toFa())
     val scrollStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     scrollStates.SaveableStateProvider(section ?: "settings") {
+    val initialScroll = remember(viewModel, section) { viewModel.scrollPosition(section) }
+    val scroll = rememberScrollState(initialScroll)
+    LaunchedEffect(viewModel, section, scroll) {
+        snapshotFlow { scroll.value.takeIf { scroll.viewportSize > 0 && !scroll.isScrollInProgress } }
+            .filterNotNull()
+            .collect { send(SettingsIntent.SaveScrollPosition(section, it)) }
+    }
     Box(modifier = Modifier.fillMaxSize().background(colors.background)) {
         Column(modifier = Modifier.fillMaxSize()) {
             DetailHeading(title = stringResource(titles[section] ?: Res.string.settings_title), onBack = { viewModel.onIntent(SettingsIntent.Close) })
 
             Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(horizontal = 18.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when (section) {
@@ -175,6 +187,10 @@ fun SettingsScreen(
                                 }
                             }
                         }
+                        if (state.alarm && onSchedule != null && extendedReminders) {
+                            ToggleRow(stringResource(Res.string.settings_remind_lesson), state.remindLessons) { send(SettingsIntent.ToggleLessonReminder) }
+                            ToggleRow(stringResource(Res.string.settings_remind_streak), state.remindStreak) { send(SettingsIntent.ToggleStreakReminder) }
+                        }
                         Text(if (onSchedule == null) unsupported else stringResource(Res.string.settings_permission), color = colors.muted)
                         if (state.alarm && state.days == 0) Text(stringResource(Res.string.settings_choose_day), color = colors.error)
                         VajehbanPrimaryButton(save, { send(SettingsIntent.SaveAlarm) }, Modifier.fillMaxWidth(),
@@ -227,6 +243,10 @@ fun SettingsScreen(
                     "privacy" -> {
                         SceneImage(Res.drawable.vb_scene_07, 145.dp)
                         Text(stringResource(Res.string.settings_privacy_note), color = colors.ink)
+                        if (onAppLock != null) {
+                            ToggleRow(stringResource(Res.string.privacy_app_lock), s.appLock) { onAppLock(!s.appLock) }
+                            Text(stringResource(Res.string.privacy_recording_session), color = colors.muted)
+                        }
                         if (onPermissions != null) MenuItem(stringResource(Res.string.z129_permissions), VajehbanIcons.Lock, 0,
                             stringResource(Res.string.z129_system)) { send(SettingsIntent.Permissions) }
                         MenuItem(stringResource(Res.string.settings_files), VajehbanIcons.Cards, 1) { send(SettingsIntent.OpenSection("files")) }

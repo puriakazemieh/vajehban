@@ -6,6 +6,21 @@ import kotlin.test.assertTrue
 
 class PracticeExamTest {
     @Test
+    fun deadlineKeepsAnsweredScoreAndAddsUnansweredItemsOnlyOnce() {
+        val pool = examQuestions("Goethe-Zertifikat", "B1").take(3)
+        assertEquals(3, pool.size)
+        val session = LessonsState(activeExamRunning = true, examTimed = true, examPool = pool,
+            examAnswered = true, examScore = 1)
+        assertEquals(session, session.expireExamAt(179, 180))
+        val result = session.expireExamAt(180, 180)
+        assertEquals(true, result.examDone)
+        assertEquals(180, result.examSeconds)
+        assertEquals(1, result.examScore)
+        assertEquals(pool.drop(1).map { it.id }.toSet(), result.examErrors)
+        assertEquals(result, result.expireExamAt(181, 180))
+    }
+
+    @Test
     fun advancedPracticeIsSeparateFromAdaptivePlacementAndRetainsAudio() {
         assertEquals(160, advancedPracticeBank.size)
         assertEquals(160, advancedPracticeBank.distinctBy { it.prompt }.size)

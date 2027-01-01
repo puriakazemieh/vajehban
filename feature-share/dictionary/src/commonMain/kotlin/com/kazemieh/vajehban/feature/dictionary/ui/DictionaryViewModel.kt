@@ -54,6 +54,7 @@ data class DictionaryState(
     val hits: List<DictionarySearchHit> = OfflineDictionaryEngine.search(""),
     val parallelExamples: List<DictExampleSentence> = OfflineDictionaryEngine.searchParallelExamples(""),
     val compoundResult: CompoundSplitResult? = null,
+    val showCompound: Boolean = false,
     val compoundEntry: DictEntryModel? = null,
     val selectedEntry: DictEntryModel? = null,
     val entryTrail: List<Long> = emptyList(),
@@ -110,6 +111,7 @@ sealed interface DictionaryIntent {
     data class ChooseForm(val form: String) : DictionaryIntent
     data object NextForm : DictionaryIntent
     data object SaveCompound : DictionaryIntent
+    data class OpenCompound(val open: Boolean) : DictionaryIntent
     data class TenseSelected(val index: Int) : DictionaryIntent
     data class ToggleBookmark(val entryId: Long) : DictionaryIntent
     data class Speak(val text: String) : DictionaryIntent
@@ -235,6 +237,7 @@ class DictionaryViewModel(
             }
             is DictionaryIntent.ChooseForm -> _state.update { it.copy(verbPractice = it.verbPractice?.choose(intent.form)) }
             DictionaryIntent.NextForm -> _state.update { it.copy(verbPractice = it.verbPractice?.advance()) }
+            is DictionaryIntent.OpenCompound -> _state.update { it.copy(showCompound = intent.open) }
             DictionaryIntent.SaveCompound -> state.value.compoundEntry?.let {
                 if (it.id != state.value.compoundSaved) saveEntry(it, toBag = true, compound = true)
             }

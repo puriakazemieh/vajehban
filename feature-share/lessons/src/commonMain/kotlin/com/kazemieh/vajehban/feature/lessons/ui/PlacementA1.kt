@@ -16,7 +16,7 @@ internal val placementA1 = placementItems("A1", """
     Ich fahre jeden Tag ___ dem Bus.|mit|für|ohne|durch
     Das Buch ist neu. ___ kostet zehn Euro.|Es|Er|Sie|Ihr
     Habt ihr Durst? Ich hole ___ Flasche Wasser für euch.|eine|ein|einen|einem
-    Die Fenster sind offen. Bitte ___ die Fenster zu!|mach|macht zu|machst|mache ich
+    Nils, bitte ___ die Fenster zu!|mach|macht|machst|mache ich
     Lisa hat zwei Kinder. ___ Kinder gehen in die Schule.|Ihre|Sein|Ihr|Euer
     [Vocabulary]
     Welches Wort bezeichnet ein Getränk?|Saft|Brot|Käse|Reis

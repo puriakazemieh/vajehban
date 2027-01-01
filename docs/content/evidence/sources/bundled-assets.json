@@ -1,0 +1,170 @@
+[
+  {
+    "evidence": "evidence/sources/d05a.json",
+    "file": "feature-share/dictionary/src/commonMain/composeResources/files/german-persian.tsv",
+    "scope": "CC-BY-SA-4.0-distribution-with-attribution",
+    "sha256": "06e348f925c61f06f518db2ef74a808d4df794ed51308cfc551e02c649d83a50",
+    "source": "D05a / 2803d678"
+  },
+  {
+    "evidence": "evidence/sources/d05a.json",
+    "file": "feature-share/dictionary/src/commonMain/composeResources/files/german-persian-attribution.txt",
+    "scope": "CC-BY-SA-4.0-distribution-with-attribution",
+    "sha256": "0cf998ac2d06faa1c83ccbf54b8274709b476c1f06b1d88dddfff5b6d25502f4",
+    "source": "D05a / 2803d678"
+  },
+  {
+    "evidence": "https://github.com/rastikerdar/vazirmatn/blob/v33.003/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/vazirmatn_bold.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "f635fdbea28f265de395ba83b4b1570dcf2f58d13c65469e61903b1c2d2ae723",
+    "source": "Vazirmatn 33.003"
+  },
+  {
+    "evidence": "https://github.com/rastikerdar/vazirmatn/blob/v33.003/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/vazirmatn_extrabold.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "5181c2e436cf1d5cf1c5631821b43d81881dca040a12c9a442ef5dc0007001cf",
+    "source": "Vazirmatn 33.003"
+  },
+  {
+    "evidence": "https://github.com/rastikerdar/vazirmatn/blob/v33.003/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/vazirmatn_medium.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "b986623e4ddef10755e04be39f8ea7bcb1dc08bfe8dd0aa6af395736f256ad4a",
+    "source": "Vazirmatn 33.003"
+  },
+  {
+    "evidence": "https://github.com/rastikerdar/vazirmatn/blob/v33.003/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/vazirmatn_regular.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "b69fd4c680b8f3f225feabcc655a2c585d97627b8f5f5c0f9985e894069f3a56",
+    "source": "Vazirmatn 33.003"
+  },
+  {
+    "evidence": "https://github.com/rastikerdar/vazirmatn/blob/v33.003/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/vazirmatn_semibold.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "3f239d8364c14ee32c46b6839fa197c28958358b82a9673d2c6acc8506d78bc5",
+    "source": "Vazirmatn 33.003"
+  },
+  {
+    "evidence": "https://github.com/rastikerdar/vazirmatn/blob/v33.003/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/files/licenses/Vazirmatn-OFL.txt",
+    "scope": "font-redistribution-OFL",
+    "sha256": "17e355067c8284f47743a1ee3b1ef7ff684ff0601eda357f9353b10b3016ab31",
+    "source": "Vazirmatn 33.003"
+  },
+  {
+    "evidence": "https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/outfit_bold.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "7ab919d4153c7ce93a534baa5337c507be88cdc2aced74eb42e35a7b9d86e65b",
+    "source": "Outfit 1.100 (embedded metadata)"
+  },
+  {
+    "evidence": "https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/outfit_extrabold.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "1442d38fbd779152e6bd8da3b89dd1c6fa8d4cfb6275a26121807caa96eb957b",
+    "source": "Outfit 1.100 (embedded metadata)"
+  },
+  {
+    "evidence": "https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/font/outfit_medium.ttf",
+    "scope": "font-redistribution-OFL",
+    "sha256": "0fab60dad63f3e4a5c3425fccd08ad6860f1a1a2e8a82743ba0fc365f0c87f6e",
+    "source": "Outfit 1.100 (embedded metadata)"
+  },
+  {
+    "evidence": "https://github.com/Outfitio/Outfit-Fonts/blob/main/OFL.txt",
+    "file": "core/designsystem/src/commonMain/composeResources/files/licenses/Outfit-OFL.txt",
+    "scope": "font-redistribution-OFL",
+    "sha256": "e2a6bbb2589b85bac1690ec8f220b22a9c3af9bfda56df6391f7ab491c7a039f",
+    "source": "Outfit 1.100 (embedded metadata)"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_01.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "657bd637391744df1e6cec3642c381423e4f70c800cc3dd692f54739debf633a",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_02.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "296a1eba76015902c12867f3184528e1c1680499d2aaa4a7f6728d4e6afc4324",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_03.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "bf97523ed9155d03b967acf5e3aebff8798cb6887178b6d295b5f85205370158",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_04.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "e71751d3e169d2b79d33c331851314a55c368acb4001d09f76c52eecfef014c2",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_05.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "bc6ddbc4ba9848ccb4cc79bf57e7db15ce23b14cf12feeb3b19747b80afb07f5",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_06.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "98aa550bd4f9da63e5fe598f087a164fb4daf17b56dde8c82c5bb9cfbc080c14",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_07.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "87049d9d4e48863b18f980b138e3545e77d5020dd64a3ab7cdeb988c235f91ee",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_08.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "20f176f6deaa76aa53141eecf9ec46bbf538f877bd75b494a35a6cba072ab840",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_09.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "29e7f30741ce91420d9e988a20742c82c5cc8ae24ad001b6a1e3fb50a9a2e99b",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_10.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "52ee2330202806c098dd9c46a81cc33728a67426e15907ca552379d37ef2feae",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../design/redesign-v2/README.md",
+    "file": "core/designsystem/src/commonMain/composeResources/drawable/vb_scene_11.png",
+    "scope": "owner-confirmation-pending",
+    "sha256": "23d5012993354db6cceb18409054cdaa863df7c7749dee1491520a9d565a7e45",
+    "source": "design handoff"
+  },
+  {
+    "evidence": "../ATTRIBUTION.md",
+    "file": "core/designsystem/src/commonMain/composeResources/files/audio/station-dialogue.wav",
+    "scope": "speech-generation-documented-review-pending",
+    "sha256": "0a7d97155f662a535e3414e9a8738b32f1d0e8d6da8f13c34d61724be1868a5a",
+    "source": "Vajehban / Sound speech"
+  }
+]

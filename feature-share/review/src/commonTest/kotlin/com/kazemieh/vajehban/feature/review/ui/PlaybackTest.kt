@@ -10,6 +10,20 @@ import kotlin.test.assertTrue
 
 class PlaybackTest {
     @Test
+    fun timedNightEndsAtFiveMinutesWithoutChangingRecordedGrades() {
+        val session = ReviewState(mode = "night", promotedCount = 2, againCount = 1)
+        val before = session.countDownNight(299)
+        assertFalse(before.isDone)
+        assertEquals(1, before.nightRemainingSeconds)
+        val finished = before.countDownNight(300)
+        assertTrue(finished.isDone)
+        assertTrue(finished.nightExpired)
+        assertEquals(2, finished.promotedCount)
+        assertEquals(1, finished.againCount)
+        assertEquals(finished, finished.countDownNight(360))
+    }
+
+    @Test
     fun onlyCountsActualBoxChangesAndExcludesBagCards() {
         val result = ReviewState().countMove(1, 2).countMove(4, 1)
             .countMove(5, 5).countMove(1, 1).countMove(1, null)

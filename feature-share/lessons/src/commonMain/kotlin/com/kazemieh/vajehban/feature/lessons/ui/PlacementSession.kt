@@ -43,7 +43,7 @@ internal val placementBank by lazy {
         item(PlacementSkill.Grammar, "B1", "Wenn ich mehr Zeit hätte, ___ ich öfter kochen.", "würde|war|werde|habe"),
         item(PlacementSkill.Grammar, "B1", "Er wollte wissen, ___ die Bibliothek geöffnet ist.", "ob|denn|trotzdem|sondern"),
         item(PlacementSkill.Grammar, "B2", "Die gestern ___ Unterlagen liegen im Büro.", "eingereichten|einreichende|eingereichtem|einreichen"),
-        item(PlacementSkill.Grammar, "B2", "Er spricht, als ___ er alles gewusst.", "hätte|hatte|wäre|würde"),
+        item(PlacementSkill.Grammar, "B2", "Er spricht, als ___ er alles gewusst. Welche Form bildet hier den Konjunktiv II der Vergangenheit?", "hätte|hatte|wäre|würde"),
         item(PlacementSkill.Vocabulary, "A1", "Womit schreibt man auf Papier?", "mit einem Stift|mit einem Teller|mit einem Schuh|mit einem Glas"),
         item(PlacementSkill.Vocabulary, "A2", "Das Handy ist kaputt. Was kann eine Werkstatt tun?", "es reparieren|es ausdrucken|es unterschreiben|es abschließen"),
         item(PlacementSkill.Vocabulary, "B1", "Was bedeutet „die Frist verlängern“?", "mehr Zeit geben|die Gebühr erhöhen|sofort antworten|einen Vertrag kündigen"),

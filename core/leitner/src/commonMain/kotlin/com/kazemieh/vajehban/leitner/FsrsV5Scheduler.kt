@@ -39,13 +39,14 @@ class FsrsV5Scheduler(
             val state = if (rating == ReviewRating.AGAIN) FsrsCardState.LEARNING else FsrsCardState.REVIEW
             Triple(s0, d0, state)
         } else {
-            val retrievability = retrievability(elapsedDays, card.fsrsStability)
+            val stability = card.fsrsStability.coerceAtLeast(0.1)
+            val retrievability = retrievability(elapsedDays, stability)
             val newD = nextDifficulty(card.fsrsDifficulty, rating)
             if (rating == ReviewRating.AGAIN) {
-                val forgetS = nextForgetStability(newD, card.fsrsStability, retrievability)
+                val forgetS = nextForgetStability(newD, stability, retrievability)
                 Triple(forgetS, newD, FsrsCardState.RELEARNING)
             } else {
-                val recallS = nextRecallStability(newD, card.fsrsStability, retrievability, rating)
+                val recallS = nextRecallStability(newD, stability, retrievability, rating)
                 Triple(recallS, newD, FsrsCardState.REVIEW)
             }
         }

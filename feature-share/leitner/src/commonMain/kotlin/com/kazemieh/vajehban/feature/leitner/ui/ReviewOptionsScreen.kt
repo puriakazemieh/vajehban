@@ -37,6 +37,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
+import com.kazemieh.vajehban.preferences.ManagedCardSelection
+import com.kazemieh.vajehban.preferences.ReviewBehavior
 
 enum class CardFilter { All, Due, Difficult, New }
 
@@ -55,6 +57,7 @@ data class ReviewOptionsState(
 )
 
 sealed interface OptionsIntent {
+    data class Open(val kind: String) : OptionsIntent
     data class Find(val text: String) : OptionsIntent
     data class ToggleBox(val box: Int) : OptionsIntent
     data class Filter(val filter: CardFilter) : OptionsIntent
@@ -85,20 +88,34 @@ class ReviewOptionsViewModel(
         viewModelScope.launch {
             repository.observeAllCards().collect { rows ->
                 val valid = rows.mapTo(mutableSetOf()) { it.word.id }
-                _state.update { it.copy(cards = rows.sortedBy { row -> row.card.box },
-                    selected = it.selected.intersect(valid), isLoading = false) }
+                val previous = _state.value
+                val current = previous.copy(cards = rows.sortedBy { row -> row.card.box },
+                    selected = previous.selected.intersect(valid), isLoading = false)
+                _state.value = current
+                if (previous.selected != current.selected) saveSelection(current)
             }
         }
     }
 
     fun onIntent(intent: OptionsIntent) {
         when (intent) {
-            is OptionsIntent.Find -> _state.update { it.copy(query = intent.text) }
-            is OptionsIntent.ToggleBox -> _state.update {
+            is OptionsIntent.Open -> {
+                val behavior = preferences.reviewBehavior(intent.kind)
+                val saved = preferences.managedCardSelection()
+                _state.update {
+                    val available = it.cards.mapTo(mutableSetOf()) { card -> card.word.id }
+                    it.copy(query = saved.query, filter = CardFilter.entries.find { filter -> filter.name == saved.filter } ?: CardFilter.All,
+                        boxes = saved.boxes, selected = if (it.isLoading) saved.wordIds else saved.wordIds.intersect(available),
+                        smart = preferences.snapshot.value.srsAlgorithm == SrsAlgorithm.FSRS_V5,
+                        speak = behavior.speak, reverse = behavior.reverse, dimNight = behavior.dimNight, untimedNight = behavior.untimedNight)
+                }
+            }
+            is OptionsIntent.Find -> updateSelection { it.copy(query = intent.text) }
+            is OptionsIntent.ToggleBox -> updateSelection {
                 it.copy(boxes = if (intent.box in it.boxes) it.boxes - intent.box else it.boxes + intent.box)
             }
-            is OptionsIntent.Filter -> _state.update { it.copy(filter = intent.filter) }
-            is OptionsIntent.Select -> _state.update {
+            is OptionsIntent.Filter -> updateSelection { it.copy(filter = intent.filter) }
+            is OptionsIntent.Select -> updateSelection {
                 it.copy(selected = if (intent.id in it.selected) it.selected - intent.id else it.selected + intent.id)
             }
             is OptionsIntent.Algorithm -> _state.update { it.copy(smart = intent.smart) }
@@ -112,9 +129,21 @@ class ReviewOptionsViewModel(
                 if (intent.kind == "smart") preferences.update {
                     it.copy(srsAlgorithm = if (current.smart) SrsAlgorithm.FSRS_V5 else SrsAlgorithm.LEITNER_5_BOX)
                 }
+                if (intent.kind != "manage") preferences.saveReviewBehavior(intent.kind,
+                    ReviewBehavior(current.speak, current.reverse, current.dimNight, current.untimedNight))
                 _effect.trySend(OptionsEffect.Start(intent.kind, current))
             }
         }
+    }
+
+    private fun updateSelection(transform: (ReviewOptionsState) -> ReviewOptionsState) {
+        val next = transform(state.value)
+        _state.value = next
+        saveSelection(next)
+    }
+
+    private fun saveSelection(state: ReviewOptionsState) {
+        preferences.saveManagedCardSelection(ManagedCardSelection(state.query, state.filter.name, state.boxes, state.selected))
     }
 }
 
@@ -135,7 +164,8 @@ fun ReviewOptionsScreen(
         night -> Res.string.rv_night
         else -> Res.string.rv_smart
     }
-    LaunchedEffect(vm) {
+    LaunchedEffect(vm, kind) {
+        vm.onIntent(OptionsIntent.Open(kind))
         vm.effect.collect { effect ->
             when (effect) {
                 is OptionsEffect.Start -> onStart(effect.kind, effect.state)
@@ -182,10 +212,12 @@ fun ReviewOptionsScreen(
                             Text(stringResource(Res.string.z82_words, rows.size.toFa()), color = c.brand)
                         } }
                         items(rows, key = { it.word.id }) { row ->
-                            val select = { vm.onIntent(OptionsIntent.Select(row.word.id)) }
-                            VajehbanCard(Modifier.fillMaxWidth(), radius = 16.dp, borderColor = c.surface, contentPadding = PaddingValues(6.dp), onClick = select) {
+                            val selected = row.word.id in state.selected
+                            VajehbanCard(Modifier.fillMaxWidth().toggleable(selected, role = Role.Checkbox) {
+                                vm.onIntent(OptionsIntent.Select(row.word.id))
+                            }, radius = 16.dp, borderColor = c.surface, contentPadding = PaddingValues(6.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Checkbox(row.word.id in state.selected, { select() })
+                                    Checkbox(selected, onCheckedChange = null)
                                     Text(row.word.fa, color = c.muted, modifier = Modifier.weight(1f), fontSize = 13.sp)
                                     BidiText(listOfNotNull(row.word.article, row.word.de).joinToString(" "),
                                         modifier = Modifier.weight(1f), color = c.ink, fontWeight = FontWeight.Bold)
